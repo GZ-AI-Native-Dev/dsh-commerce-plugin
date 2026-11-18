@@ -177,7 +177,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     if (mediaType === "video") {
       visualPath = join(workingDir, "contact-sheet.png");
       const metadata = await probeMedia(assetPath);
-      const sheet = await generateContactSheet({ videoPath: assetPath, outPath: visualPath, frames: 8, thumbWidth: 220, waveHeight: 0 });
+      const sheet = await generateContactSheet({ videoPath: assetPath, outPath: visualPath, frames: 16, thumbWidth: 220, waveHeight: 0 });
       sampleContext = `duration ${metadata.duration.toFixed(2)}s; ${sheet.cuts.length + 1} detected scenes; frame cells in chronological order at ${sheet.frameTimes.map((time) => `${time}s`).join(", ")}`;
     }
     const bytes = await readFile(visualPath);
