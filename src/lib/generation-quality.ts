@@ -130,7 +130,10 @@ export function buildShotQualityContract(input: {
     input.hasPreviousReference ? "Opening state should continue naturally from the accepted previous-shot tail" : undefined,
   ]);
   const rows: Array<Omit<ShotQualityDimension, "weight"> & { weight: number }> = [
-    { id: "visual-fidelity", weight: 18, required: true, criteria: unique(["Clear, coherent commercial imagery without anatomy, geometry, texture, flicker or compression artifacts"]) },
+    { id: "visual-fidelity", weight: 18, required: true, criteria: unique([
+      "Clear, coherent commercial imagery without anatomy, geometry, texture, flicker or compression artifacts",
+      ...(input.mediaType === "video" ? ["Human-object interaction follows physical laws: hands grip naturally, the product has weight (straps drape, flaps close under gravity), nothing floats or clips through, no extra limbs or warped joints, motion has continuous starts and ends"] : []),
+    ]) },
     ...(input.mediaType === "video" ? [{ id: "temporal-coherence" as const, weight: 18, required: true, criteria: unique(["Stable subjects and background across time", `Smooth, intentional motion for camera direction: ${shot.camera}`]) }] : []),
     { id: "shot-alignment", weight: 24, required: true, criteria: unique([shot.description, shot.prompt, intent.subject, intent.environment]) },
     { id: "subject-fidelity", weight: productCritical || characterCritical ? 20 : 10, required: productCritical || characterCritical, criteria: unique([
@@ -296,6 +299,7 @@ export function buildQualityEvaluationPrompt(contract: ShotQualityContract, loca
   const language = locale === "en" ? "English" : "简体中文";
   return `You are a strict commercial-video quality reviewer. Image 1 is the generated ${contract.mediaType === "video" ? "video contact sheet" : "image"}. Any following images are references in this order: ${contract.referenceRoles.slice(1).join(", ") || "none"}.
 Judge only visible evidence. Do not identify real people. Compare appearance without naming anyone. Treat the requested shot contract as authoritative and return ONLY one JSON object with all prose in ${language}.
+${contract.mediaType === "video" ? "For a video contact sheet, compare ADJACENT cells: the product's pattern, color, shape, strap and branding and the presenter's face, hairstyle and outfit must stay stable between neighboring cells. A sudden appearance change, hard cut, jump cut or reframing between adjacent cells is a critical temporal-coherence / subject-fidelity defect. Abrupt hand or limb repositioning without motion is a critical action-binding defect." : ""}
 ${sampleContext ? `Sampling context: ${sampleContext}` : ""}
 Shot contract JSON:
 ${JSON.stringify(contract)}
