@@ -94,6 +94,12 @@ test('missing video configuration preserves prepared storyboard without substitu
   assert.equal(calls.filter(c => c.url.endsWith('/ai/video') || c.url.endsWith('/compose')).length, 0);
 });
 
+test('user voice type flows from create into the ugc plan request', async () => {
+  const { jobs, calls } = await fixture();
+  await jobs.start({ ...input, voice: 'calm low mature female voice' }); await Promise.all(jobs.active.values());
+  const ugcCall = calls.find(c => c.url.endsWith('/llm/ugc-plan'));
+  assert.equal(ugcCall.body.voice, 'calm low mature female voice');
+});
 test('rejected visual review stops before composition', async () => {
   const { jobs, calls } = await fixture({ review: 'reject' });
   await jobs.start(input); await Promise.all(jobs.active.values());

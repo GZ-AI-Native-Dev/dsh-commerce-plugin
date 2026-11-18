@@ -44,14 +44,14 @@ export function validateUgcPlan(value: unknown, images: UgcImage[], duration: nu
   return p;
 }
 
-export function compileUgcPrompt(plan: UgcPlan, images: UgcImage[], duration: number, language: string, packagingLock = '', presenterReferenceId?: number, productReferenceId?: number): string {
+export function compileUgcPrompt(plan: UgcPlan, images: UgcImage[], duration: number, language: string, packagingLock = '', userVoice = '', presenterReferenceId?: number, productReferenceId?: number): string {
   return [
     ...images.map(i => `@图${i.id} / Image ${i.id} 是${i.description}\n包装可辨文字（原字锁定）:${JSON.stringify(i.packagingText)}\n广告图文案（不得进入包装或视频叠字）:${JSON.stringify(i.advertisingText)}\n无法确认的文字（不得猜写）:${JSON.stringify(i.uncertainText)}`),
     `制作完整${duration}秒9:16真人第一人称带货口播视频。参考素材锁定指定主播身份和商品外观，不得把纯商品图片作为开场画面。`,
     UGC_DIRECTION,
     presenterReferenceId ? `主播身份最高优先级硬锁：@图${presenterReferenceId} / Image ${presenterReferenceId} 中的同一位女孩本人作为唯一主播。严格保留她的脸型五官、发型发色、肤色、服装和配饰，不是重新生成一个相似风格的女孩。她对镜头亲口介绍并亲手演示，不能只当背景模特或静态照片。此身份覆盖任何默认棕色卷发/白衣人设。` : '',
     productReferenceId ? `商品款式最高优先级硬锁：@图${productReferenceId} / Image ${productReferenceId} 中实际拿着/背着的同一款产品、颜色、花纹和配件。其他图片若颜色/花纹不同，只能辅助理解结构，不得混入本片，不能换色或换款。` : '',
-    `主播定妆硬锁：${plan.presenter}\n声音硬锁：${plan.voice}\n场景硬锁：${plan.environment}`,
+    `主播定妆硬锁：${plan.presenter}\n声音硬锁：${userVoice ? `${userVoice}；模型声音描述（${plan.voice}）必须与之一致` : plan.voice}\n场景硬锁：${plan.environment}`,
     `全片商品锚点：${plan.productLocks.join('；')}`, packagingLock ? `用户指定包装文字硬锁（原文，不可改写）：${packagingLock}` : '',
     `对白语言：${language}。必须实际生成有声对白，不是静音动作，也不是后期画外音；所有露脸口播音画同步。以下花括号内是唯一要说的台词，花括号不出现在画面。`,
     ...plan.scenes.map(s => `${s.start}-${s.end}s：${s.framing}；${s.action}；参考${s.referenceIds.map(id=>`@图${id} (Image ${id})`).join('、')}；${s.presenterVisible ? '同一主播在画面内' : '商品/手部特写，同一主播声音连续'}；${s.mouthVisible ? '嘴部可见，严格口型同步' : '本段无需强行露脸'}。{${s.dialogue}}`),
