@@ -57,3 +57,7 @@ next-env.d.ts
 /task_plan.md
 /findings.md
 /progress.md
+
+# ClipForge 插件构建产物（可再生：next build + 拷贝生成，不入库）
+integrations/deepseek-harness/backend/
+integrations/deepseek-harness/*.tgz
