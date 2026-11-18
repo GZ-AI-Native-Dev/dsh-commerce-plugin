@@ -32,9 +32,19 @@ export async function POST(req: NextRequest) {
     // Xcoder 1.0 is a reasoning model: it prefixes its fenced JSON with leading blank lines and
     // occasionally truncates the visible `content` (real JSON then lives in reasoning_content).
     // A single strict parse 422s the whole plan, so trim, retry, and fall back to reasoning.
+    // Returns `any` (JSON.parse) deliberately: downstream access (r.images, draft, reviewed)
+    // relies on the untyped shape before validateUgcPlan narrows it. Do not re-annotate unknown.
     const parseReply = (text: string) => {
-      const t = stripThinkBlocks(text || '').trim().replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, '').trim();
-      return t ? JSON.parse(t) : null;
+      const base = stripThinkBlocks(text || '').trim().replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, '').trim();
+      if (!base) return null;
+      try { return JSON.parse(base); } catch { /* recover from a thinking preamble below */ }
+      // Xcoder reasoning sometimes prefixes the fenced JSON with a plain-text thinking
+      // preamble ("我们需要回答用户。用…") that survives stripThinkBlocks. Recover the JSON
+      // object by slicing from the first '{' to the last '}' so the preamble is ignored.
+      const start = base.indexOf('{');
+      const end = base.lastIndexOf('}');
+      if (start >= 0 && end > start) { try { return JSON.parse(base.slice(start, end + 1)); } catch { /* give up */ } }
+      return null;
     };
     async function ask(content: OpenAI.Chat.Completions.ChatCompletionContentPart[]) {
       let lastErr: unknown;
@@ -68,7 +78,7 @@ export async function POST(req: NextRequest) {
     if (b.voice !== undefined && (typeof b.voice !== 'string' || b.voice.length > 200)) throw new Error('voice must be a string of at most 200 characters');
     const brief=String(b.requirements||'').slice(0,20000), lock=String(b.packagingLock||'').slice(0,8000), voice=String(b.voice||'');
     const literals=[...brief.matchAll(/\{([^{}]+)\}/g)].map(m=>m[1].trim()).filter(s=>/[\u0e00-\u0e7f]/.test(s));
-    const identity = b.presenterReferenceId ? `唯一主播必须是@图${b.presenterReferenceId}中的人物本人。以图片清单的实际脸、头发、衣服、配饰为准，覆盖所有默认人设，不得改成白衣棕色卷发的其他女孩。商品必须为@图${b.productReferenceId || b.presenterReferenceId}中她拿着或背着的同一颜色花纹款式；其他款式图片不得造成混色换款。` : '';
+    const identity = b.presenterReferenceId ? `唯一主播必须是@图${b.presenterReferenceId}中的人物本人。以图片清单的实际脸、头发、衣服、配饰为准，覆盖所有默认人设，不得改成白衣棕色卷发的其他女孩。只锁定该图的脸、发型、五官与肤色作为身份，忽略图中人物的身体姿态、服装、场景、动作，不得把参考图里的身体或场景带进视频。商品必须为@图${b.productReferenceId || b.presenterReferenceId}中她拿着或背着的同一颜色花纹款式；其他款式图片不得造成混色换款。` : '';
     const instruction=`${UGC_DIRECTION}\n${identity}\n当前商品：${project.productName}\n图片清单：${JSON.stringify(images)}\n语言：${language}，总时长${duration}秒。主播要求：${b.presenter || (b.presenterReferenceId ? `严格匹配@图${b.presenterReferenceId}中的人物脸、发型、衣服和配饰` : '成年女性，棕色长卷发，白色家居上衣，自然妆容')}\n${voice ? `语音类型硬要求（覆盖模型的自由选择，voice 必须落实它）：${voice}\n` : ''}用户创作要求（不得覆盖无字幕无BGM、固定主播、参考图真实性约束）：${brief}\n包装原文硬锁：${lock}\n用户若提供花括号对白，必须逐字保留。\n返回JSON {"presenter":"全片固定的脸、发型服装身份","voice":"固定音色、情绪语速和语言","environment":"固定环境与光线","productLocks":["当前商品的外观锚点和已证实用途"],"scenes":[{"start":0,"end":3,"framing":"景别/运镜","action":"谁拿什么做什么，真实可执行动作","dialogue":"该语言原文台词","referenceIds":[1],"presenterVisible":true,"mouthVisible":true}]}。4–8段时间连续，总时长精确${duration}。第一段不超过3秒，至少3段露脸，开头结尾嘴部可见。不能退化成静物视频。`;
     const draft=await ask([{type:'text',text:instruction}]);
     const reviewed=await ask([{type:'text',text:`${instruction}\n这是脚本质量评审：检查并修正以下草稿，尤其是图片编号、包装字、广告字区分、主播固定、动作可执行、口型、开头露脸、语言与时间。不得把泰语改成英语/中文，不得新增使用功效或洗发巾示例里的商品信息。仅输出同结构的修正后完整JSON：${JSON.stringify(draft)}`}]);
@@ -83,7 +93,8 @@ export async function POST(req: NextRequest) {
     await writeFile(join(dir,`${name}.json`),JSON.stringify({plan,images,prompt,language,duration,presenterReferenceId:b.presenterReferenceId,productReferenceId:b.productReferenceId || b.presenterReferenceId},null,2));
     await writeFile(join(dir,`${name}.txt`),prompt);
     return NextResponse.json({plan,images,prompt,scriptId:saved.id,shots:[shot],promptUrl:`/api/files/${b.projectId}/${name}.txt`,planUrl:`/api/files/${b.projectId}/${name}.json`,review:{model:b.llmConfig.model,validated:true}});
-  } catch {
+  } catch (e) {
+    console.error('[ugc-plan] validation failed:', (e as Error).message, (e as Error).stack?.split('\n').slice(0,4).join(' | '));
     // Never return upstream bodies or client configuration containing keys.
     return NextResponse.json({error:'UGC planning failed validation; no video task was submitted'}, {status:422});
   }
