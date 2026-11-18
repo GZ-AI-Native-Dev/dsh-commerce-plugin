@@ -16,6 +16,11 @@ const SHOTS = [
 ];
 
 describe("buildJudgePrompt（判官团二期）", () => {
+  it("preserves Thai narration with English visual descriptions", () => {
+    const p = buildJudgePrompt([{ shotId: 1, voiceover: "กระเป๋าวินเทจใบนี้", description: "Brown product on white background" }]);
+    expect(p).toContain("保持自然泰语");
+    expect(p).not.toContain("All issues and rewrites in English");
+  });
   it("五判官各就位 + 口语铁律注入 + 长度约束 + 合规红线 + 证据规则 + 分级判据", () => {
     const p = buildJudgePrompt(SHOTS, { styleLabel: "达人口播" });
     expect(p).toContain("节奏官");

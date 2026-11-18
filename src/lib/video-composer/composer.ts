@@ -76,7 +76,9 @@ export interface DrawtextOpts {
  */
 export function buildDrawtext(o: DrawtextOpts): string {
   const p: string[] = [];
-  if (o.fontFile) p.push(`fontfile='${escapeSubtitlesPath(o.fontFile)}'`);
+  const thaiFont = '/usr/share/fonts/truetype/noto/NotoSansThai-Regular.ttf';
+  const fontFile = /[\u0E00-\u0E7F]/.test(o.text) && existsSync(thaiFont) ? thaiFont : o.fontFile;
+  if (fontFile) p.push(`fontfile='${escapeSubtitlesPath(fontFile)}'`);
   p.push("expansion=none");
   p.push(`text='${escapeDrawText(o.text)}'`);
   p.push(`fontsize=${o.fontSize}`);
@@ -263,10 +265,26 @@ export function chunkCaption(
   const total = Math.max(endTime - startTime, 0.1);
 
   const phrases = splitPhrases(clean);
-  if (phrases.length > 1) {
+  // Over-long phrases (Thai and other space-delimited scripts without sentence punctuation)
+  // would otherwise become one giant unreadable card — sub-split them at word boundaries into
+  // readable groups. CJK phrases are dense and stay whole.
+  const MAX_PHRASE_WEIGHT = 14;
+  const expanded: string[] = [];
+  for (const ph of phrases) {
+    if (cardWeight(ph) <= MAX_PHRASE_WEIGHT) { expanded.push(ph); continue; }
+    const words = ph.split(/\s+/).filter(Boolean);
+    if (words.length < 2) { expanded.push(ph); continue; }
+    let buf = "";
+    for (const w of words) {
+      if (buf && cardWeight(buf) + cardWeight(w) > MAX_PHRASE_WEIGHT) { expanded.push(buf); buf = w; }
+      else buf = buf ? `${buf} ${w}` : w;
+    }
+    if (buf) expanded.push(buf);
+  }
+  if (expanded.length > 1) {
     // budget: how many cards this time window can display readably
     const maxCards = Math.max(1, Math.min(Math.floor(total / MIN_CARD_SECONDS), MAX_CAPTION_CARDS));
-    const cards = phrases.slice();
+    const cards = expanded.slice();
     // merge tiny fragments (e.g. a lone "哇！") with the shorter neighbour
     for (let i = 0; i < cards.length && cards.length > 1; ) {
       if (cardWeight(cards[i]) >= 3) {
