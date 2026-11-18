@@ -27,6 +27,14 @@ import { assignCharacterVoices } from "@/lib/character-voices";
 import { desc, and } from "drizzle-orm";
 
 type ComposeRequestBody = {
+  targetDurationSec?: number;
+  scriptId?: string;
+  subtitles?: boolean;
+  overlaysEnabled?: boolean;
+  bgmEnabled?: boolean;
+  preserveNativeTimeline?: boolean;
+  requireNativeAudio?: boolean;
+  expectedDurationSec?: number;
   exportAudioStems?: boolean;
   voiceoverOverrides?: Array<{ shotId: number; voiceover: string }>;
   ttsConfig?: TTSConfig;
@@ -145,7 +153,7 @@ export async function POST(
     const productImages = (project.productImages ?? []) as string[];
 
     const scriptRows = await db.select().from(scriptsTable).where(eq(scriptsTable.projectId, id));
-    const selected = scriptRows.find((s) => s.selected) ?? scriptRows[0];
+    const selected = body.scriptId ? scriptRows.find((s) => s.id === body.scriptId) : scriptRows.find((s) => s.selected) ?? scriptRows[0];
     if (!selected || !Array.isArray(selected.shots) || selected.shots.length === 0) {
       return NextResponse.json({ error: "尚未生成脚本，无法合成" }, { status: 400 });
     }
@@ -300,7 +308,11 @@ export async function POST(
     const validPreset = isRenderPreset(body.renderPreset) ? body.renderPreset : undefined;
     // caption style preset (standard/bold/minimal/karaoke); invalid values fall back to the default look
     const captionPresetRaw: unknown = body.captionPreset;
-    const captionPreset = isCaptionPreset(captionPresetRaw) ? captionPresetRaw : undefined;
+    // Native UGC talking-head defaults to the creator-yellow caption look (matches the reference
+    // cut); an explicit preset always wins.
+    const captionPreset = isCaptionPreset(captionPresetRaw)
+      ? captionPresetRaw
+      : body.requireNativeAudio === true ? "yellow" : undefined;
     const profile = resolveRenderProfile(validPreset);
     const resolution: "720p" | "1080p" = validPreset
       ? profile.resolution
@@ -365,6 +377,7 @@ export async function POST(
         }
       }
       const nativeAudio = isVideo ? await videoHasAudio(local) : false;
+      if (body.requireNativeAudio && !nativeAudio) throw new Error("Native talking-head speech is missing; refusing silent/TTS fallback");
       const vo =
         shot.voiceover && !nativeAudio
           ? await buildVoiceover(shot.shotId, shot.voiceover, shot.characterId ? characterVoices.get(shot.characterId) : undefined, shot.type)
@@ -392,7 +405,8 @@ export async function POST(
         }
       } else if (nativeAudio) {
         const mediaDur = await probeDuration(local);
-        if (mediaDur > 0) duration = Math.min(Math.max(mediaDur, 1.5), 20);
+        if (mediaDur > 0) duration = body.preserveNativeTimeline ? mediaDur : Math.min(Math.max(mediaDur, 1.5), 20);
+        if (body.preserveNativeTimeline && typeof body.expectedDurationSec === 'number' && Math.abs(mediaDur - body.expectedDurationSec) > 0.25) throw new Error('Native UGC runtime mismatch; refusing speech trimming or time stretching');
       } else if (isVideo) {
         const mediaDur = await probeDuration(local);
         if (mediaDur > 0) sourceDuration = mediaDur;
@@ -427,6 +441,17 @@ export async function POST(
       r.clip.duration = paddedDurations[i];
     });
 
+    // Optional fixed runtime: distribute additional breathing room without truncating speech.
+    if (typeof body.targetDurationSec === "number") {
+      const target = body.targetDurationSec;
+      const current = buildSubtitleTimeline(rendered.map(r => ({ duration: r.duration, transition: r.clip.transition }))).total;
+      if (!Number.isFinite(target) || target < current - 0.05 || target > 180) {
+        throw new Error("Requested runtime cannot contain the complete narration");
+      }
+      const extra = Math.max(0, target - current) / rendered.length;
+      for (const r of rendered) { r.duration += extra; r.clip.duration = r.duration; }
+    }
+
     const clips = rendered.map((r) => r.clip);
 
     // Subtitle + overlay timeline (pure functions in timeline.ts): accumulates the rendered
@@ -451,8 +476,8 @@ export async function POST(
         };
       })
     );
-    const subtitleTexts = timeline.cues;
-    const karaokeLines = timeline.karaokeLines;
+    const subtitleTexts = body.subtitles === false ? [] : timeline.cues;
+    const karaokeLines = body.subtitles === false ? [] : timeline.karaokeLines;
     const overlays: { text: string; style: "title" | "highlight" | "price" | "badge"; startTime: number; endTime: number }[] = [
       ...timeline.overlays,
     ];
@@ -469,9 +494,11 @@ export async function POST(
       )
     );
 
+    if (body.overlaysEnabled === false) overlays.length = 0;
+
     // 背景音乐（可选）：① 用户上传的 bgmPath；② freeBgm=true 时自动取一条免费 CC 音乐。合成时混入并自动压低。
-    let bgmLocal = body.bgmPath ? toLocalPath(body.bgmPath) : undefined;
-    if (!bgmLocal && body.freeBgm === true) {
+    let bgmLocal = body.bgmEnabled !== false && body.bgmPath ? toLocalPath(body.bgmPath) : undefined;
+    if (body.bgmEnabled !== false && !bgmLocal && body.freeBgm === true) {
       // 配乐情绪：① 用户在视频页显式选的 bgmMood 优先；② 否则按商品品类自动挑（美妆→upbeat / 美食→warm…）
       const moodQuery =
         typeof body.bgmMood === "string" && body.bgmMood
@@ -517,7 +544,7 @@ export async function POST(
     }
 
     // 商品卡贴片（opt-in）：用商品图首图 + 商品名做左下角挂车卡
-    if (body.productCard === true) {
+    if (body.overlaysEnabled !== false && body.productCard === true) {
       const cardImg = toLocalPath(productImages[0]);
       if (cardImg) {
         config.productCard = {
