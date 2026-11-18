@@ -132,9 +132,13 @@ export function buildShotQualityContract(input: {
   const rows: Array<Omit<ShotQualityDimension, "weight"> & { weight: number }> = [
     { id: "visual-fidelity", weight: 18, required: true, criteria: unique([
       "Clear, coherent commercial imagery without anatomy, geometry, texture, flicker or compression artifacts",
-      ...(input.mediaType === "video" ? ["Human-object interaction follows physical laws: hands grip naturally, the product has weight (straps drape, flaps close under gravity), nothing floats or clips through, no extra limbs or warped joints, motion has continuous starts and ends"] : []),
+      ...(input.mediaType === "video" ? ["Human-object interaction follows physical laws: hands grip naturally, the product has weight (straps drape, flaps close under gravity), nothing floats or clips through, no extra limbs or warped joints, motion has continuous starts and ends", "Flag any frame where a secondary prop (glass, cup, fruit) floats in mid-air with no visible support - not on a surface, not in a hand - as critical.", "Flag any frame where a chain, strap, or cord twists into a zigzag, spiral, or abnormal coil instead of a smooth gravity drape - a critical physics violation.", "Flag any body turn, pivot, or reposition that happens too fast or suddenly without a natural smooth tempo - a critical motion-continuity violation."] : []),
     ]) },
-    ...(input.mediaType === "video" ? [{ id: "temporal-coherence" as const, weight: 18, required: true, criteria: unique(["Stable subjects and background across time", `Smooth, intentional motion for camera direction: ${shot.camera}`]) }] : []),
+    ...(input.mediaType === "video" ? [{ id: "temporal-coherence" as const, weight: 18, required: true, criteria: unique([
+      "Stable subjects and background across time",
+      `Smooth, intentional motion for camera direction: ${shot.camera}`,
+      "The way the presenter grips or holds the product must stay continuous across adjacent frames: no sudden re-grip, no hand swap, no full-body re-pose (e.g. hand-held jumping to shoulder/crossbody carry), no product teleport. Any change of carry style or angle must be one smooth subtle motion, never a jump — compare each cell to its neighbours and flag a pose that appears in one cell but not the frames immediately before and after it",
+    ]) }] : []),
     { id: "shot-alignment", weight: 24, required: true, criteria: unique([shot.description, shot.prompt, intent.subject, intent.environment]) },
     { id: "subject-fidelity", weight: productCritical || characterCritical ? 20 : 10, required: productCritical || characterCritical, criteria: unique([
       ...bible.characterAnchors,

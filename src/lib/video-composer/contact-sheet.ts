@@ -31,7 +31,9 @@ export interface ContactSheetLayout {
 
 /** Clamp the layout knobs to sane bounds (agents pass arbitrary numbers). */
 export function resolveContactSheetLayout(opts: { frames?: number; thumbWidth?: number; waveHeight?: number; hasAudio: boolean }): ContactSheetLayout {
-  const frames = Math.min(12, Math.max(4, Math.round(opts.frames ?? 8)));
+  // cap at 48 so dense temporal sampling can catch sub-second pose snaps / motion jumps
+  // (12 was the v1 cap and silently hid fast re-poses between cells)
+  const frames = Math.min(48, Math.max(4, Math.round(opts.frames ?? 8)));
   const thumbWidth = Math.min(320, Math.max(120, Math.round(opts.thumbWidth ?? 180)));
   const waveHeight = opts.hasAudio ? Math.min(200, Math.max(80, Math.round(opts.waveHeight ?? 120))) : 0;
   return { frames, thumbWidth, waveHeight, sheetWidth: frames * thumbWidth };
