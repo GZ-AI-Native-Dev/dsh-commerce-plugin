@@ -45,6 +45,18 @@ describe("generation quality contracts", () => {
     expect(contract.referenceRoles).toEqual(["generated-output", "source-keyframe", "product-reference", "previous-shot-tail"]);
   });
 
+  it("includes a floating-secondary-prop physics criterion for video shots", () => {
+    const contract = buildShotQualityContract({ shot, mediaType: "video" });
+    const fidelity = contract.dimensions.find((dimension) => dimension.id === "visual-fidelity");
+    expect(fidelity?.criteria.some((criterion) => /secondary prop/i.test(criterion) && /floats? in mid-air|no visible support/i.test(criterion))).toBe(true);
+    // abnormal chain/strap + too-fast body turn are also flagged as physics/motion violations
+    expect(fidelity?.criteria.some((criterion) => /chain, strap, or cord/i.test(criterion) && /zigzag, spiral/i.test(criterion))).toBe(true);
+    expect(fidelity?.criteria.some((criterion) => /body turn, pivot, or reposition/i.test(criterion) && /too fast/i.test(criterion))).toBe(true);
+    // still images have no physics criterion at all
+    const still = buildShotQualityContract({ shot, mediaType: "image" });
+    expect(still.dimensions.find((dimension) => dimension.id === "visual-fidelity")?.criteria.some((criterion) => /secondary prop/i.test(criterion))).toBe(false);
+  });
+
   it("drops the temporal dimension for a still image", () => {
     const contract = buildShotQualityContract({ shot, mediaType: "image" });
     expect(contract.dimensions.some((dimension) => dimension.id === "temporal-coherence")).toBe(false);
