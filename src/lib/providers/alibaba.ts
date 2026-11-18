@@ -45,6 +45,8 @@ interface AliTaskOutput {
   }>
   video_url?: string
   cover_image_url?: string
+  code?: string
+  message?: string
   error_code?: string
   error_message?: string
   submit_time?: string
@@ -68,9 +70,15 @@ export class AlibabaProvider extends BaseProvider {
    * Get authentication headers - Alibaba Bailian uses API-Key auth
    */
   protected getAuthHeaders(): Record<string, string> {
-    return {
+    const headers: Record<string, string> = {
       Authorization: `Bearer ${this.config.apiKey}`,
     }
+    // 绿网审核会把正常带货文案/素材提示词判为 inappropriate content（DataInspectionFailed）：
+    // 该账户已开通跳过权限，逐请求携带 disable 头，input/output 都要关
+    if (/dashscope/i.test(this.config.baseUrl || '')) {
+      headers['X-DashScope-DataInspection'] = '{"input":"disable", "output":"disable"}'
+    }
+    return headers
   }
 
   /**
@@ -129,13 +137,21 @@ export class AlibabaProvider extends BaseProvider {
    * Generate a video
    */
   async generateVideo(options: VideoOptions): Promise<VideoResult> {
+    const { taskId } = await this.submitVideoTask(options)
+    const status = await this.pollTaskStatus(taskId, { interval: 15000 })
+    const result = this.requireResult(status.result) as VideoResult
+    result.modelId = options.modelId
+    return result
+  }
+
+  async submitVideoTask(options: VideoOptions): Promise<{ taskId: string; modelId: string }> {
     // models that support audio embed the voiceover into the prompt
     let prompt = options.prompt
     if (options.audioEnabled && options.voiceover) {
       prompt = `${options.prompt}. 旁白: "${options.voiceover}"`
     }
 
-    const body = {
+    const legacyBody = {
       model: options.modelId,
       input: {
         prompt,
@@ -165,9 +181,32 @@ export class AlibabaProvider extends BaseProvider {
       },
     }
 
+    const wan3 = /^wan3\.0-video(?:-prime)?$/.test(options.modelId)
+    const media = [
+      ...(options.firstFrameUrl ? [{ type: 'first_frame', url: options.firstFrameUrl }] : []),
+      ...(options.lastFrameUrl ? [{ type: 'last_frame', url: options.lastFrameUrl }] : []),
+      ...(options.referenceImageUrls || []).map(url => ({ type: 'reference_image', url })),
+      ...(options.referenceVideoUrls || (options.referenceVideoUrl ? [options.referenceVideoUrl] : [])).map(url => ({ type: 'reference_video', url })),
+      ...(options.referenceAudioUrls || []).map(url => ({ type: 'reference_audio', url })),
+    ]
+    if (wan3 && media.some(m => m.type.endsWith('_frame')) && media.some(m => m.type.startsWith('reference_'))) {
+      throw new ProviderError('首尾帧不能与参考素材混用', 'INVALID_INPUT', this.name)
+    }
+    const duration = options.duration ?? 5
+    const resolution = (options.resolution || '1080P').toUpperCase()
+    const ratio = options.aspectRatio || 'adaptive'
+    if (wan3 && (!Number.isInteger(duration) || (duration !== -1 && (duration < 2 || duration > 30)) || !['1080P', '720P', '480P'].includes(resolution) || !['adaptive', '21:9', '16:9', '4:3', '1:1', '3:4', '9:16'].includes(ratio))) {
+      throw new ProviderError('Wan 3.0 视频参数无效', 'INVALID_INPUT', this.name)
+    }
+    const body = wan3 ? {
+      model: options.modelId,
+      input: { prompt, ...(media.length ? { media } : {}) },
+      parameters: { duration, resolution, ratio, audio: options.audioEnabled ?? false, seed: options.seed, prompt_extend: false },
+    } : legacyBody
+
     // video generation uses the async API
     const response = await this.request<AliResponse<AliAsyncOutput>>(
-      '/services/aigc/video-generation/generation',
+      wan3 ? '/services/aigc/video-generation/video-synthesis' : '/services/aigc/video-generation/generation',
       {
         method: 'POST',
         body,
@@ -183,15 +222,7 @@ export class AlibabaProvider extends BaseProvider {
     }
     const taskId = response.output.task_id
 
-    // poll with a longer interval since video generation takes more time
-    const finalStatus = await this.pollTaskStatus(taskId, {
-      interval: 5000,
-    })
-
-    // the status API does not echo back the model; backfill using the caller's modelId
-    const result = this.requireResult(finalStatus.result) as VideoResult
-    result.modelId = options.modelId
-    return result
+    return { taskId, modelId: options.modelId }
   }
 
   /**
@@ -203,6 +234,7 @@ export class AlibabaProvider extends BaseProvider {
     )
 
     const data = response.output
+    if (!data?.task_status) throw new ProviderError('任务状态响应缺失', 'INVALID_RESPONSE', this.name)
     const status = this.mapStatus(data.task_status)
 
     const taskStatus: TaskStatus = {
@@ -243,8 +275,8 @@ export class AlibabaProvider extends BaseProvider {
 
     // failure info
     if (status === 'failed') {
-      taskStatus.error = data.error_message
-      taskStatus.errorCode = data.error_code
+      taskStatus.error = data.message || data.error_message
+      taskStatus.errorCode = data.code || data.error_code
     }
 
     return taskStatus
@@ -257,6 +289,7 @@ export class AlibabaProvider extends BaseProvider {
     // model list confirmed from official Alibaba Bailian docs (2026-03)
     // docs: https://help.aliyun.com/zh/model-studio/image-to-video-api-reference/
     const models: Model[] = [
+      { id: 'wan3.0-video-prime', name: '万相 3.0 高速版', modes: ['text-to-video', 'image-to-video', 'video-to-video'], mediaType: 'video', provider: this.name },
       // ==================== Video generation (Wan series) ====================
       // --- wan2.6 series (latest) ---
       {
