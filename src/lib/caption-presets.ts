@@ -11,7 +11,7 @@
  * without knowing presets exist.
  */
 
-export type CaptionPresetId = "standard" | "bold" | "minimal" | "karaoke";
+export type CaptionPresetId = "standard" | "bold" | "minimal" | "karaoke" | "yellow";
 
 export interface CaptionPresetSpec {
   id: CaptionPresetId;
@@ -34,6 +34,9 @@ export const CAPTION_PRESETS: Record<CaptionPresetId, CaptionPresetSpec> = {
   bold: { id: "bold", fontSizeRatio: 0.062, color: "white", strokeWidth: 6, box: false },
   // minimal: smaller, thin stroke, no box — clean documentary/lifestyle look
   minimal: { id: "minimal", fontSizeRatio: 0.042, color: "white", strokeWidth: 2, box: false },
+  // creator-yellow: gold text, heavy black outline, no box — the high-retention talking-head
+  // caption look used on native UGC commerce videos (matches the reference cut)
+  yellow: { id: "yellow", fontSizeRatio: 0.062, color: "0xFFD60A", strokeWidth: 6, box: false },
   // karaoke: delegates to the existing ASS per-character highlight path (price/number accent built in)
   karaoke: { id: "karaoke", fontSizeRatio: 0.05, color: "white", strokeWidth: 3, box: { color: "black@0.45" }, karaoke: true },
 };

@@ -37,6 +37,7 @@ interface ShotTextPatch {
   voiceover?: string;
   description?: string;
   camera?: string;
+  prompt?: string;
 }
 
 /** Hard cap for an edited camera sentence (motion prompts must stay camera-led and short). */
@@ -77,6 +78,7 @@ export async function PATCH(
           ...shot,
           ...(typeof p.voiceover === "string" && { voiceover: p.voiceover.trim() }),
           ...(typeof p.description === "string" && { description: p.description.trim() }),
+          ...(typeof p.prompt === "string" && { prompt: p.prompt.trim().slice(0, 1600) }),
           ...(typeof p.camera === "string" && { camera: p.camera.trim().slice(0, CAMERA_MAX_LEN) }),
         };
       });

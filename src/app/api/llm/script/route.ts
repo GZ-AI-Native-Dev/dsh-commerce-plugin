@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { commerceVideoShots } from "@/lib/product-shot-plan";
 import { getDataDir } from "@/lib/paths";
 import { readFile } from "fs/promises";
 import { join } from "path";
@@ -236,7 +237,7 @@ export async function POST(req: NextRequest) {
                 | "custom",
               title: s.title,
               totalDuration: s.totalDuration,
-              shots: s.shots,
+              shots: body.visualMode === "ai_video" ? commerceVideoShots(s.shots) : s.shots,
               // dialogue-script cast (drama style) — read back at compose time for multi-voice TTS
               ...(s.characters?.length && { characters: s.characters }),
               selected: i === 0, // select the first script set by default
