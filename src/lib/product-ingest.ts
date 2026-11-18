@@ -164,6 +164,22 @@ export function extractTikTokImages(html: string, baseUrl: string): string[] {
 
 // ==================== Main parsing ====================
 
+/**
+ * Heuristic: is this HTML an anti-bot / security-check interstitial rather than a real product
+ * page? Storefronts (e.g. TikTok Shop) gate the product page behind a "Security Check" that sets
+ * a session cookie; a plain fetch drops it and keeps getting the challenge. We detect the
+ * challenge so the caller can retry with the captured cookie instead of parsing a challenge page
+ * as if it were a product (title "Security Check", zero images).
+ */
+export function isBotChallenge(html: string, title: string): boolean {
+  // Real product markers present → it's a genuine product page, never a challenge, even if the
+  // title looks odd. Checked first so a challenge-looking title can't misclassify a real page.
+  if (/__MODERN_ROUTER_DATA__|application\/ld\+json|og:image/i.test(html)) return false;
+  if (/security\s*check|just\s+a\s+moment|please\s+(?:verify|complete)|human\s+verification|checking\s+your\s+browser|captcha/i.test(title)) return true;
+  if (/security\s*check|captcha|gstatic\.com\/recaptcha|challenge-platform|verifying/i.test(html)) return true;
+  return false;
+}
+
 /** Parse product info from a product page HTML (JSON-LD first, OG/Twitter/title as fallback) */
 export function parseProductFromHtml(html: string, baseUrl: string): ProductIngest {
   const ld = extractJsonLdProduct(html);

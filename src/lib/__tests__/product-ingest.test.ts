@@ -5,6 +5,7 @@ import {
   getMeta,
   toAbsolute,
   extractJsonLdProduct,
+  isBotChallenge,
 } from "@/lib/product-ingest";
 
 describe("product-ingest helpers", () => {
@@ -131,4 +132,23 @@ it("extracts only current TikTok product gallery, excluding reviews and related 
   ] } } } })}</script>`;
   expect(parseProductFromHtml(html, "https://shop.tiktok.com/us/pdp/shaver/123").images).toEqual(["https://cdn.example/a.webp", "https://cdn.example/b.webp"]);
   expect(parseProductFromHtml(html, "https://shop.tiktok.com/us/pdp/shaver/789").images).toEqual([]);
+});
+
+describe("isBotChallenge", () => {
+  it("识别 TikTok Security Check 页（标题命中 + 无商品标记）", () => {
+    expect(isBotChallenge("<html><title>Security Check</title></html>", "Security Check")).toBe(true);
+  });
+  it("识别 Cloudflare Just a moment 挑战页", () => {
+    expect(isBotChallenge("<html><body>checking your browser</body></html>", "Just a moment...")).toBe(true);
+  });
+  it("有真实商品标记时不判为挑战（标题再怪也不算）", () => {
+    const real = `<html><title>Security Check</title><script type="application/ld+json">{"@type":"Product","name":"X"}</script></html>`;
+    expect(isBotChallenge(real, "Security Check")).toBe(false);
+  });
+  it("og:image 存在即视为真实商品页", () => {
+    expect(isBotChallenge(`<html><meta property="og:image" content="/a.jpg"><title>验证中</title></html>`, "验证中")).toBe(false);
+  });
+  it("普通空页（无挑战标记、无商品标记）不判为挑战", () => {
+    expect(isBotChallenge("<html><body>nothing</body></html>", "")).toBe(false);
+  });
 });
