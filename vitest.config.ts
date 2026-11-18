@@ -9,7 +9,8 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
-    // exclude node_modules, build artifacts (.next/standalone copies e2e in), and the Playwright e2e directory
-    exclude: ["**/node_modules/**", "**/.next/**", "**/dist/**", "**/e2e/**"],
+    // exclude node_modules, build artifacts (.next/standalone copies e2e in), the Playwright e2e directory,
+    // and the deepseek-harness plugin (its tests are node:test suites, run with `node --test`, not vitest)
+    exclude: ["**/node_modules/**", "**/.next/**", "**/dist/**", "**/e2e/**", "**/integrations/**"],
   },
 });

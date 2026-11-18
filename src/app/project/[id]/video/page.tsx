@@ -55,8 +55,8 @@ interface ComposeConfig {
   ctaText: string;
   /** 带货：左下角商品卡贴片（商品图缩略+名+购买引导，需商品图） */
   productCard: boolean;
-  /** caption style preset: standard boxed / bold punch / minimal / word-by-word karaoke */
-  captionPreset: "standard" | "bold" | "minimal" | "karaoke";
+  /** caption style preset: standard boxed / bold punch / minimal / word-by-word karaoke / creator yellow (native UGC) */
+  captionPreset: "standard" | "bold" | "minimal" | "karaoke" | "yellow";
   /** 旁白闪避：旁白一响自动压低 BGM、停顿回升，旁白更清晰 */
   bgmDuck: boolean;
   /** 配乐强度（归一化 0..1，后端会再次做安全限制） */

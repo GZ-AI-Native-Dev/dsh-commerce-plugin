@@ -73,6 +73,7 @@ const CAPTION_LABELS: Record<CaptionPresetId, { zh: string; en: string }> = {
   bold: { zh: "大字冲击", en: "Bold" },
   minimal: { zh: "极简", en: "Minimal" },
   karaoke: { zh: "卡拉OK", en: "Karaoke" },
+  yellow: { zh: "创作者黄", en: "Creator Yellow" },
 };
 // shot-type → i18n key for the camera-plan selects
 const SHOT_LABEL_KEYS: Record<string, string> = {
