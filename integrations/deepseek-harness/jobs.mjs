@@ -1,18 +1,21 @@
 import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { ensureBackend, ffmpegAvailable, bundledBackendDir, shutdownBundledBackends } from './backend.mjs';
 
 const idPattern = /^[a-zA-Z0-9_-]{8,100}$/;
 const schema = properties => ({ type: 'object', properties, additionalProperties: false });
 const output = { schema: { type: 'object', additionalProperties: true }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] };
 export class CommerceJobs {
-  constructor(config, { fetchImpl = fetch, pollMs = 3000 } = {}) {
+  constructor(config, { fetchImpl = fetch, pollMs = 3000, ensureBackend: ensureBackendImpl } = {}) {
     this.config = config; this.fetch = fetchImpl; this.pollMs = pollMs;
+    this.ensureBackend = ensureBackendImpl ?? ensureBackend; // injectable so tests stay hermetic
     this.active = new Map(); this.lock = Promise.resolve(); this.controller = new AbortController();
   }
-  close() { this.controller.abort(); }
+  close() { this.controller.abort(); shutdownBundledBackends(); }
   async api(c, path, body, method = body === undefined ? 'GET' : 'POST') {
-    const response = await this.fetch(`${c.baseUrl}${path}`, {
+    const live = await this.ensureBackend(c); // self-contained: boot the bundled backend if the configured one is down
+    const response = await this.fetch(`${live.baseUrl}${path}`, {
       method, headers: { 'Content-Type': 'application/json' },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       signal: AbortSignal.any([this.controller.signal, AbortSignal.timeout(path === '/api/ai/video' ? 30 * 60_000 : 300_000)]), redirect: 'error',
@@ -34,8 +37,14 @@ export class CommerceJobs {
   }
   async doctor() {
     const c = await this.config();
-    const result = { clipforge: c.baseUrl, model: c.llm.model, apiKeyConfigured: !!c.llm.apiKey, videoGenerationEnabled: c.videoGenerationEnabled === true, videoConfigured: !!(c.video?.provider && c.video?.model && c.video?.apiKey), videoProvider: c.video?.provider || null, videoModel: c.video?.model || null };
-    try { await this.api(c, '/api/project'); result.clipforgeReachable = true; } catch { result.clipforgeReachable = false; }
+    const result = { clipforge: c.baseUrl, model: c.llm.model, apiKeyConfigured: !!c.llm.apiKey, videoGenerationEnabled: c.videoGenerationEnabled === true, videoConfigured: !!(c.video?.provider && c.video?.model && c.video?.apiKey), videoProvider: c.video?.provider || null, videoModel: c.video?.model || null, bundledBackend: !!bundledBackendDir(), ffmpeg: ffmpegAvailable() };
+    try {
+      const live = await this.ensureBackend(c);
+      result.clipforgeReachable = true;
+      result.backend = live.backend; // 'existing' | 'bundled'
+      result.clipforge = live.baseUrl;
+      if (live.backendPid) { result.backendPid = live.backendPid; result.backendDataDir = live.backendDataDir; }
+    } catch (e) { result.clipforgeReachable = false; result.backendError = e.message; }
     if (c.llm.apiKey) {
       try {
         const res = await this.fetch(`${c.llm.baseUrl}/models`, { headers: { Authorization: `Bearer ${c.llm.apiKey}` }, redirect: 'error', signal: AbortSignal.timeout(20_000) });
@@ -131,6 +140,7 @@ export class CommerceJobs {
     return { jobId, compositionId: result.compositionId, originalVideoUrl: job.originalVideoUrl, status: 'running' };
   }
   async run(c, job, resume) {
+    c = await this.ensureBackend(c); // projectUrl and every step below must target the live backend
     const step = async (stage, operation) => { job.stage = stage; await this.save(c, job); return operation(); };
     if (!resume) {
       const ingest = await step('ingest', () => this.api(c, '/api/ingest/product', { url: job.input.url }));
@@ -194,7 +204,9 @@ export class CommerceJobs {
       const compose = await step('compose', () => this.api(c, `${path}/compose`, {
         scriptId: job.scriptId, freeTts: { enabled: false }, aspectRatio: '9:16', preserveNativeTimeline: true, requireNativeAudio: true, expectedDurationSec: job.input.durationSec,
         ...(String(c.video.options?.resolution).toLowerCase() === '720p' ? { resolution: '720p' } : { renderPreset: 'hd' }), freeBgm: false, bgmEnabled: false, voiceGround: false,
-        subtitles: false, overlaysEnabled: false, karaoke: false, productCard: false, aigcBadge: false,
+        // Subtitles are the default for the composed deliverable (creator-yellow native UGC look);
+        // postprocess remains the way to re-burn or adjust them. aigcBadge stays off by design.
+        subtitles: true, overlaysEnabled: false, karaoke: false, productCard: false, aigcBadge: false,
       }));
       if (!compose.compositionId) throw new Error('No composition receipt');
       job.compositionId = compose.compositionId;

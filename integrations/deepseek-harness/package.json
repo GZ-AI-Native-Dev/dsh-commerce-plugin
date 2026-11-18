@@ -1,7 +1,7 @@
 {
   "name": "dsh-clipforge-commerce",
-  "version": "0.3.0",
-  "description": "Product URL to quality-checked commerce video in DeepSeek Harness, powered by Xcoder",
+  "version": "0.5.0",
+  "description": "Product URL to quality-checked commerce video in DeepSeek Harness — self-contained ClipForge backend, Xcoder UGC planning, Wan 3.0 native talking-head, physics/natural-law action lock",
   "type": "module",
   "main": "./index.mjs",
   "exports": {
@@ -11,6 +11,7 @@
   },
   "files": [
     "*.mjs",
+    "backend",
     "dsh-plugin.json",
     "cordis.patch.yml",
     "README.md",

@@ -10,7 +10,7 @@ async function fixture(options = {}) {
   const jobsDir = await mkdtemp(join(tmpdir(), 'commerce-test-'));
   const config = { videoGenerationEnabled: true, video: options.noVideo ? {} : { provider: 'alibaba', model: 'wan3.0-video-prime', apiKey: 'video-secret', options: {} }, baseUrl: 'http://localhost:3000', jobsDir, llm: { baseUrl: 'https://xcoder.invalid/v1', model: 'Xmodel-LLM-coder1.0', apiKey: 'secret-test-key' } };
   const calls = [];
-  const jobs = new CommerceJobs(async () => config, { pollMs: 1, fetchImpl: async (url, init) => {
+  const jobs = new CommerceJobs(async () => config, { pollMs: 1, ensureBackend: async c => c, fetchImpl: async (url, init) => {
     const body = init.body && JSON.parse(init.body); calls.push({ url, body });
     if (options.failure && url.includes(options.failure)) return new Response('secret-test-key', { status: 502 });
     let value;
