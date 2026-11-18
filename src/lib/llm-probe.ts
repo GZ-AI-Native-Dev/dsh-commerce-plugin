@@ -18,7 +18,7 @@
  * the probe passes and carries a warning instead of a red cross.
  */
 
-import { explainLLMStatus, isLegacyPollinations, isTokenCapRejection, type LLMMessagePair } from "@/lib/llm-error";
+import { dashScopeGreenNetHeaders, explainLLMStatus, isLegacyPollinations, isTokenCapRejection, type LLMMessagePair } from "@/lib/llm-error";
 import { listModels, modelListHint, normalizeChatBase } from "@/lib/llm-models";
 
 /** Probe completion budget. Large enough that no provider treats it as "cannot produce output". */
@@ -54,7 +54,8 @@ async function probeCompletion(
 ): Promise<{ res: Response; text: string }> {
   const res = await fetchImpl(`${base}/chat/completions`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    // DashScope green-net header so the probe sees exactly what generation will see
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", ...dashScopeGreenNetHeaders(base) },
     body: JSON.stringify({
       model,
       messages: [{ role: "user", content: "hi" }],

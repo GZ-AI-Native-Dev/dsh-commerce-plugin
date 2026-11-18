@@ -1,3 +1,4 @@
+import { xcoderFetch } from "@/lib/xcoder-transport";
 /**
  * LLM client factory + failure messages for OpenAI-compatible endpoints.
  *
@@ -200,6 +201,26 @@ export function optionalParamRetryFetch(
   };
 }
 
+/** True when the endpoint is Alibaba DashScope (百炼) — native or OpenAI-compatible mode. */
+export function isDashScope(baseUrl?: string): boolean {
+  return /dashscope/i.test(baseUrl || "");
+}
+
+/**
+ * DashScope (百炼) runs a "绿网" content-safety pass over every request and answers flagged inputs
+ * or outputs with `DataInspectionFailed` / "Input text data may contain inappropriate content." —
+ * ordinary marketing copy (e.g. 湿巾"私处护理"卖点) trips it, so generation looks "misconfigured"
+ * when the key, model and endpoint are all fine. Accounts that opted in skip the pass by shipping
+ * this header on every request (value must stay the literal JSON *string*, input and output both
+ * disabled; a real JSON object or disabling one side re-triggers the filter). Scoped by baseUrl:
+ * other providers 400 on the unknown header, so it must never leave for a non-DashScope host.
+ */
+export function dashScopeGreenNetHeaders(baseUrl?: string): Record<string, string> {
+  return isDashScope(baseUrl)
+    ? { "X-DashScope-DataInspection": '{"input":"disable", "output":"disable"}' }
+    : {};
+}
+
 /**
  * Build an OpenAI-compatible client with this project's shared reliability settings.
  * Free/keyless endpoints (Pollinations, Ollama) accept any non-empty key; the SDK requires one.
@@ -215,9 +236,11 @@ export function createLLMClient(config: LLMClientConfig): OpenAI {
     apiKey: config.apiKey || "no-key",
     // SDK default is 2; free/shared endpoints flap enough to be worth one more attempt.
     maxRetries: 3,
+    // Green-net off for DashScope so 绿网审核 can't veto a legitimate generation request.
+    defaultHeaders: dashScopeGreenNetHeaders(config.baseUrl),
     // Cap recovery and optional-param recovery apply everywhere (our params, our problem); the
     // 402 hook only where 402 is genuinely transient. Composed so one wrapper feeds the other.
-    fetch: optionalParamRetryFetch(tokenCapRetryFetch(retryFreePool402 ? freePoolRetryFetch() : fetch)),
+    fetch: xcoderFetch(optionalParamRetryFetch(tokenCapRetryFetch(retryFreePool402 ? freePoolRetryFetch() : fetch))),
   });
 }
 
