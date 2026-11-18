@@ -141,6 +141,27 @@ function jsonLdImages(node: any): string[] {
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
+/** Read only the current TikTok PDP product gallery, never reviews/recommendations. */
+export function extractTikTokImages(html: string, baseUrl: string): string[] {
+  const url = new URL(baseUrl);
+  if (url.hostname !== "shop.tiktok.com") return [];
+  const productId = url.pathname.match(/\/(\d+)\/?$/)?.[1];
+  if (!productId) return [];
+  const block = html.match(/<script\b[^>]*id=["']__MODERN_ROUTER_DATA__["'][^>]*>([\s\S]*?)<\/script>/i)?.[1];
+  if (!block) return [];
+  try {
+    const data = JSON.parse(block);
+    for (const page of Object.values(data.loaderData ?? {}) as Array<{ page_config?: { components_map?: unknown[] } }>) {
+      for (const raw of page?.page_config?.components_map ?? []) {
+        const info = (raw as { component_data?: { product_info?: { product_id?: string; images?: Array<{ url_list?: string[] }> } } })?.component_data?.product_info;
+        if (String(info?.product_id) !== productId) continue;
+        return (info?.images ?? []).slice(0, 12).map(image => image.url_list?.[0]).filter((u): u is string => typeof u === "string");
+      }
+    }
+  } catch { /* Malformed or changed hydration: retain standard metadata fallback. */ }
+  return [];
+}
+
 // ==================== Main parsing ====================
 
 /** Parse product info from a product page HTML (JSON-LD first, OG/Twitter/title as fallback) */
@@ -167,6 +188,7 @@ export function parseProductFromHtml(html: string, baseUrl: string): ProductInge
 
   // images: JSON-LD + OG + Twitter, all converted to absolute URLs, deduplicated
   const raw: string[] = [
+    ...extractTikTokImages(html, baseUrl),
     ...jsonLdImages(ld ?? {}),
     ...(getMeta(html, ["og:image", "og:image:secure_url"]) ? [getMeta(html, ["og:image", "og:image:secure_url"])!] : []),
     ...(getMeta(html, ["twitter:image", "twitter:image:src"]) ? [getMeta(html, ["twitter:image", "twitter:image:src"])!] : []),

@@ -12,7 +12,7 @@ import { apiError, errText } from "@/lib/api-error";
 
 const UA = "Mozilla/5.0 (compatible; ClipForge/1.0; +https://github.com/xixihhhh/clipforge)";
 const MAX_HTML_BYTES = 3 * 1024 * 1024;
-const MAX_IMAGES = 3;
+const MAX_IMAGES = 9;
 
 /** Download a single product image to local disk with SSRF protection (safeFetch validates each redirect hop to block og:image pointing to internal addresses). */
 async function safeDownloadImage(url: string, destDir: string, base: string): Promise<string> {

@@ -123,3 +123,12 @@ describe("product-ingest 解析健壮性回归", () => {
     expect(p.priceText).toBe("$29.90");
   });
 });
+
+it("extracts only current TikTok product gallery, excluding reviews and related products", () => {
+  const html = `<script type="application/json" id="__MODERN_ROUTER_DATA__">${JSON.stringify({ loaderData: { page: { page_config: { components_map: [
+    { component_data: { product_info: { product_id: "123", images: [{ url_list: ["https://cdn.example/a.webp", "https://mirror.example/a.webp"] }, { url_list: ["https://cdn.example/b.webp"] }] }, review_info: { images: ["https://cdn.example/review.webp"] } } },
+    { component_data: { product_info: { product_id: "456", images: [{ url_list: ["https://cdn.example/other.webp"] }] } } },
+  ] } } } })}</script>`;
+  expect(parseProductFromHtml(html, "https://shop.tiktok.com/us/pdp/shaver/123").images).toEqual(["https://cdn.example/a.webp", "https://cdn.example/b.webp"]);
+  expect(parseProductFromHtml(html, "https://shop.tiktok.com/us/pdp/shaver/789").images).toEqual([]);
+});

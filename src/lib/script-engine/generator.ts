@@ -551,7 +551,7 @@ export async function analyzeProduct(
   const model = config.visionModel || config.model;
 
   // Build message content with images
-  const imageContent: OpenAI.Chat.Completions.ChatCompletionContentPart[] = imageUrls.map(
+  const imageContent: OpenAI.Chat.Completions.ChatCompletionContentPart[] = imageUrls.slice(0, 3).map(
     (url) => ({
       type: "image_url" as const,
       image_url: { url, detail: "high" as const },
