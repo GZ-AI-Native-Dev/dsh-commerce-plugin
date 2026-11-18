@@ -1,0 +1,22 @@
+# 视频产物（大文件）
+*.mp4
+*.mov
+*.webm
+
+# 备份文件与备份目录
+*.bak
+_wetwipe_dedup_backup/
+
+# 构建产物
+dist/
+
+# 嵌套的独立仓库（有自己的 .git，单独管理，避免被当成 gitlink）
+clipforge/
+
+# Agent 工具状态目录
+.agents/
+.codex/
+.gstack/
+
+# 杂项
+.DS_Store
