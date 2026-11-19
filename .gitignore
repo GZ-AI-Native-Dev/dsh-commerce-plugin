@@ -18,5 +18,8 @@ clipforge/
 .codex/
 .gstack/
 
+# 密钥与环境变量（不要提交到 git）
+.env
+
 # 杂项
 .DS_Store
