@@ -1,3 +1,69 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+node_modules/
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# electron-builder 打包产物
+/release/
+/dist/
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# 数据目录（数据库、上传文件、输出视频）
+/data/
+
+# Claude Code
+CLAUDE.md
+AGENTS.md
+.claude/
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# Local work records
+/task_plan.md
+/findings.md
+/progress.md
+
+# ClipForge 插件构建产物（可再生：next build + 拷贝生成，不入库）
+integrations/deepseek-harness/backend/
+integrations/deepseek-harness/*.tgz
+
+# ===== 以下为本工作区规则 =====
+
 # 视频产物（大文件）
 *.mp4
 *.mov
@@ -17,9 +83,3 @@ clipforge/
 .agents/
 .codex/
 .gstack/
-
-# 密钥与环境变量（不要提交到 git）
-.env
-
-# 杂项
-.DS_Store
