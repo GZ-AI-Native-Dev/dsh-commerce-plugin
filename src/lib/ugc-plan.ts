@@ -6,10 +6,22 @@ export interface UgcImage {
 export interface UgcScene {
   start: number; end: number; framing: string; action: string; dialogue: string;
   referenceIds: number[]; presenterVisible: boolean; mouthVisible: boolean;
+  /** Aesthetic control for this shot: focal length / depth of field, light direction, camera-motion speed. */
+  aesthetic?: string;
 }
 export interface UgcPlan {
   presenter: string; voice: string; environment: string;
   productLocks: string[]; scenes: UgcScene[];
+  /** 总述: one sentence stating theme, perspective, narrative style and overall mood. */
+  overview?: string;
+  /** 参考素材引用: declarative bindings of what each Image N controls (identity / appearance / motion / scene). */
+  referenceBindings?: string[];
+  /** 音效/BGM: concrete ambient-sound design for this film. */
+  sounds?: string;
+  /** 风格/情绪: art style + color tone + mood. */
+  style?: string;
+  /** 负向提示词清单: film-specific artifacts to avoid, on top of the fixed UGC safety net. */
+  negatives?: string[];
 }
 export const UGC_DIRECTION = `真人第一人称带货口播，主播面对手机前置镜头直接说话，拿实物演示。不是商品静物轮播，不是画外音配商品图。
 同一位成年主播全片固定；如指定主播参考图，脸、发型、肤色、服装、配饰严格以该图为准，不能换脸、换装、变声，且只锁定该图的脸、发型、五官、肤色作为身份，忽略图中人物的身体姿态、服装、场景与动作，绝不把参考图里的身体或场景带进视频。只有没有主播参考图也没有用户人设时，默认成年女性、棕色长卷发、白色家居上衣、自然妆容。
@@ -31,11 +43,20 @@ export function validateUgcPlan(value: unknown, images: UgcImage[], duration: nu
   const p = value as UgcPlan;
   for (const key of ['presenter', 'voice', 'environment'] as const) if (typeof p[key] !== 'string' || !p[key].trim()) throw new Error(`Missing ${key}`);
   if (!Array.isArray(p.productLocks) || !p.productLocks.length || p.productLocks.some(x => typeof x !== 'string' || !x.trim())) throw new Error('Missing product locks');
+  // Official Wan 3.0 formula sections: every one is optional in the plan so the compiler
+  // can back-fill a safe default, but a present value must be real text (empty strings
+  // would silently produce blank sections in the compiled prompt).
+  if (p.overview !== undefined && (typeof p.overview !== 'string' || !p.overview.trim())) throw new Error('Invalid overview');
+  if (p.referenceBindings !== undefined && (!Array.isArray(p.referenceBindings) || p.referenceBindings.some(x => typeof x !== 'string' || !x.trim()))) throw new Error('Invalid reference bindings');
+  if (p.sounds !== undefined && (typeof p.sounds !== 'string' || !p.sounds.trim())) throw new Error('Invalid sounds');
+  if (p.style !== undefined && (typeof p.style !== 'string' || !p.style.trim())) throw new Error('Invalid style');
+  if (p.negatives !== undefined && (!Array.isArray(p.negatives) || p.negatives.some(x => typeof x !== 'string' || !x.trim()))) throw new Error('Invalid negatives');
   if (!Array.isArray(p.scenes) || p.scenes.length < 4 || p.scenes.length > 8) throw new Error('UGC requires 4–8 timed scenes');
   let end = 0;
   for (const s of p.scenes) {
     if (!Number.isFinite(s.start) || !Number.isFinite(s.end) || s.start !== end || s.end <= s.start) throw new Error('UGC timeline must be contiguous');
     for (const key of ['framing','action','dialogue'] as const) if (typeof s[key] !== 'string' || !s[key].trim()) throw new Error(`Missing scene ${key}`);
+    if (s.aesthetic !== undefined && (typeof s.aesthetic !== 'string' || !s.aesthetic.trim())) throw new Error(`Invalid scene aesthetic at ${s.start}s`);
     if (typeof s.presenterVisible !== 'boolean' || typeof s.mouthVisible !== 'boolean') throw new Error('Missing on-camera flags');
     if (!Array.isArray(s.referenceIds) || !s.referenceIds.length || s.referenceIds.some(id => !images.some(i => i.id === id))) throw new Error('Unknown image reference');
     if (language === 'th-TH' && (!/[\u0e00-\u0e7f]/.test(s.dialogue) || /[\u3400-\u9fff]/.test(s.dialogue))) throw new Error('Thai dialogue must remain Thai');
@@ -54,17 +75,52 @@ export function validateUgcPlan(value: unknown, images: UgcImage[], duration: nu
   return p;
 }
 
+/**
+ * Fixed UGC safety-net negatives: every clause here fixed a real generation bug
+ * (roll2 identity drift, floating secondary props, chain drape, grip repositioning).
+ * They live ONLY in the negative section — shot lines stay pure positive prose,
+ * per the Wan 3.0 guide rule that the negative list must not repeat the positive prompt.
+ */
+const UGC_FIXED_NEGATIVES = [
+  '无硬切、无快切、无突然跳景别、无突然变焦',
+  '无换脸、无第二张脸、无赤裸或换装',
+  '无商品变形、无换色换款、无第二件商品',
+  '无物体悬浮、无穿模、无多余肢体、无扭曲关节、无瞬移',
+  '无次要道具悬空、无物体凭空出现或消失',
+  '无快速转身、无突然重定位、无肩带绳带扭结缠绕',
+  '无换握点、无换手、无全身重位',
+  '无字幕、无标题、无贴纸、无广告文字、无水印式文案、无商品卡',
+  '无包装文字翻译增删拼错变形、无广告卖点印到包装上',
+  '无身体镜头、无商品或包装特写、无重构图、无拉远到全身',
+  '无静物轮播、无画外音配商品图',
+];
+
 export function compileUgcPrompt(plan: UgcPlan, images: UgcImage[], duration: number, language: string, packagingLock = '', userVoice = '', presenterReferenceId?: number, productReferenceId?: number): string {
+  // Official order: 总述 leads, then 参考素材引用 (inventory + bindings), then shots.
+  const overview = plan.overview?.trim()
+    || `${plan.presenter}，在${plan.environment}，第一人称面对手机前置镜头口播带货、亲手演示实物，一条连续手持运镜从开头痛点钩子讲到结尾CTA`;
+  // 参考素材引用: declarative bindings of what each reference controls.
+  const bindings = [
+    presenterReferenceId ? `主播的脸、发型、五官与肤色参考Image ${presenterReferenceId}，是唯一的身份锚点；该图中的身体姿态、服装、场景与动作一律忽略，不带进视频。` : '',
+    productReferenceId ? `商品的颜色、花纹、形状与配件参考Image ${productReferenceId}，是唯一的款式锚点；其他图片若颜色或花纹不同，只辅助理解结构，不混入本片。` : '',
+    ...(plan.referenceBindings ?? []),
+  ].filter(Boolean);
+  const voice = userVoice ? `${userVoice}；模型声音描述（${plan.voice}）必须与之一致` : plan.voice;
+  // 音效/BGM: describe the concrete action sounds so the model auto-fills ambient audio.
+  const sounds = plan.sounds?.trim() || '按画面中的动作与材质自动匹配音效';
+  // 风格与情绪: art style + color tone + mood.
+  const style = plan.style?.trim() || 'UGC手机自拍质感，轻微手持感，自然窗光，暖色居家背景；情绪兴奋有感染力，语速稍快但清楚，动作轻快';
+  // 负向提示词清单: only what should NOT appear; the fixed safety net plus film-specific items.
+  const negatives = [...UGC_FIXED_NEGATIVES, ...(plan.negatives ?? [])].join('，');
   return [
+    `总述：${duration}秒9:16竖屏真人第一人称带货口播。${overview}`,
     ...images.map(i => `@图${i.id} / Image ${i.id} 是${i.description}\n包装可辨文字（原字锁定）:${JSON.stringify(i.packagingText)}\n广告图文案（不得进入包装或视频叠字）:${JSON.stringify(i.advertisingText)}\n无法确认的文字（不得猜写）:${JSON.stringify(i.uncertainText)}`),
-    `制作完整${duration}秒9:16真人第一人称带货口播视频。参考素材锁定指定主播身份和商品外观，不得把纯商品图片作为开场画面。`,
-    UGC_DIRECTION,
-    presenterReferenceId ? `主播身份最高优先级硬锁：@图${presenterReferenceId} / Image ${presenterReferenceId} 中的同一位女孩本人作为唯一主播。严格保留她的脸型五官、发型发色、肤色、服装和配饰，不是重新生成一个相似风格的女孩。她对镜头亲口介绍并亲手演示，不能只当背景模特或静态照片。此身份覆盖任何默认棕色卷发/白衣人设。` : '',
-    productReferenceId ? `商品款式最高优先级硬锁：@图${productReferenceId} / Image ${productReferenceId} 中实际拿着/背着的同一款产品、颜色、花纹和配件。其他图片若颜色/花纹不同，只能辅助理解结构，不得混入本片，不能换色或换款。` : '',
-    `主播定妆硬锁：${plan.presenter}\n声音硬锁：${userVoice ? `${userVoice}；模型声音描述（${plan.voice}）必须与之一致` : plan.voice}\n场景硬锁：${plan.environment}`,
-    `全片商品锚点：${plan.productLocks.join('；')}`, packagingLock ? `用户指定包装文字硬锁（原文，不可改写）：${packagingLock}` : '',
-    `对白语言：${language}。必须实际生成有声对白，不是静音动作，也不是后期画外音；所有露脸口播音画同步。以下花括号内是唯一要说的台词，花括号不出现在画面。`,
-    ...plan.scenes.map(s => `${s.start}-${s.end}s：${s.framing}；${s.action}；参考${s.referenceIds.map(id=>`@图${id} (Image ${id})`).join('、')}；${s.presenterVisible ? '同一主播在画面内' : '商品/手部特写，同一主播声音连续'}；${s.mouthVisible ? '嘴部可见，严格口型同步' : '本段无需强行露脸'}。{${s.dialogue}}`),
-    '最终检查：同一位主播、同一声音、同一产品。全片单一近景或中近景，只拍脸和手持商品，不切身体镜头、不切包装特写、不重构图、不出现第二张脸或赤裸。只读上述对白；不朗读导演指令。不添加字幕/文字贴片/背景音乐，不改变包装文字。不静物轮播，不无人口播，不用单张产品图平移缩放替代真人演示。不硬切、不快切、不跳景别，商品与主播全程逐帧稳定、不变形不换款；握持方式全片一致、不全身重位，换背法或换持法只靠口播加轻提肩带、轻晃示意。次要道具（玻璃杯、水果、餐具等）必须稳放在台面或被手明确握持，若既不握持也无承托则不得出现在画面，绝不悬空。所有动作符合物理与自然规律：物体有重量与重力，不悬浮、不穿模、不变形、不瞬移，动作有连贯起止与自然加减速。',
+    ...bindings,
+    packagingLock ? `用户指定包装文字硬锁（原文，不可改写）：${packagingLock}` : '',
+    `对白语言：${language}。声音：${voice}。必须实际生成有声对白，不是静音动作、不是后期画外音；主播亲口说出台词，露脸段落嘴部清楚可见，口型与台词逐字同步。`,
+    ...plan.scenes.map((s, i) => `镜头${i + 1}（${s.start}-${s.end}s）：${s.framing}。${s.action}${s.aesthetic ? `，${s.aesthetic}` : ''}。参考${s.referenceIds.map(id => `@图${id} (Image ${id})`).join('、')}。${s.presenterVisible ? '同一主播在画面内' : '商品或手部特写，同一主播声音连续'}${s.mouthVisible ? '，嘴部可见' : ''}。主播说："${s.dialogue}"${s.mouthVisible ? '，口型同步' : ''}。`),
+    `音效与BGM：${sounds}。无BGM、无歌曲、无背景伴奏，仅主播自然声音与轻微真实环境声。`,
+    `风格与情绪：${style}。`,
+    `负向提示词清单：${negatives}。`,
   ].filter(Boolean).join('\n\n');
 }
