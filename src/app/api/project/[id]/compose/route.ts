@@ -376,6 +376,7 @@ export async function POST(
           continue;
         }
       }
+      if (body.preserveNativeTimeline && !isVideo) throw new Error("Native video is missing; refusing still-image fallback");
       const nativeAudio = isVideo ? await videoHasAudio(local) : false;
       if (body.requireNativeAudio && !nativeAudio) throw new Error("Native talking-head speech is missing; refusing silent/TTS fallback");
       const vo =

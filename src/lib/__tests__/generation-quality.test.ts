@@ -20,6 +20,16 @@ const shot: Shot = {
 };
 
 describe("generation quality contracts", () => {
+  it("allows scripted fashion cuts while retaining identity and physical quality checks", () => {
+    const contract = buildShotQualityContract({ shot: { ...shot, adMode: "fashion" }, mediaType: "video" });
+    const temporal = contract.dimensions.find(d => d.id === "temporal-coherence")!.criteria.join(" ");
+    expect(temporal).toContain("allow scripted cuts");
+    expect(temporal).toContain("intentional match cuts");
+    expect(temporal).not.toContain("no sudden re-grip");
+    expect(contract.dimensions.find(d => d.id === "subject-fidelity")?.required).toBe(true);
+    expect(contract.dimensions.find(d => d.id === "visual-fidelity")?.criteria.some(c => c.includes("physical laws"))).toBe(true);
+  });
+
   it("weights video, product, action, and continuity requirements from the real shot", () => {
     const contract = buildShotQualityContract({
       shot,
