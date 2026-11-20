@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "input": {
+    "adMode": "fashion",
+    "url": "https://example.com/product",
+    "durationSec": 8,
+    "language": "ja-JP",
+    "presenterGender": "male",
+    "presenter": "成年男性主播。Adult man in a black coat",
+    "voice": "Low warm male voice",
+    "requirements": "Show tactile leather in soft daylight",
+    "packagingLock": "",
+    "subtitles": false,
+    "aspectRatio": "9:16",
+    "dryRun": false
+  },
+  "models": {
+    "llm": "panel-script-073",
+    "review": "panel-review-073",
+    "imageRefinement": "panel-image-073",
+    "imageTranslation": "panel-translate-073",
+    "video": "panel-video-073"
+  },
+  "originalReferencesUsed": true,
+  "refinementDisabled": true,
+  "configurationSource": {
+    "kind": "host-profile",
+    "path": "/tmp/clipforge-079-profile/profiles/web/cordis.patch.yml",
+    "entryId": "clipforge-commerce"
+  },
+  "generationMode": "generate",
+  "mockedVideoSubmissions": 1
+}

@@ -1,0 +1,17 @@
+{
+  "version": "0.7.9",
+  "sourceCommit": "6747fd6",
+  "sha256": "7efd86fb160e36091098d7f0f5377665c9d7fae4c669e6c70624e9e6ea30d2c0",
+  "pluginTests": 89,
+  "storyboardTests": 13,
+  "skillValidation": true,
+  "skillIncludedInArchive": true,
+  "skillInjectedIntoConfiguredWriterAndReviewerOnlyInFashionMode": true,
+  "skillBodyExcludedFromFinalVideoPrompt": true,
+  "archiveOfflineInstall": true,
+  "nativeRuntime": "linux-x64 actual Sharp/FFmpeg/FFprobe; five platform payload headers/hashes verified",
+  "panelSaveRefreshRestart": true,
+  "savedSettingsReachNewJob": true,
+  "paidCloudGenerationTested": false,
+  "newVideoVisualQualityVerified": false
+}
