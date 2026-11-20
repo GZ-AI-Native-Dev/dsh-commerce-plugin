@@ -1,0 +1,65 @@
+{
+  "version": "0.7.2",
+  "archive": "dsh-clipforge-commerce-0.7.2-universal.tgz",
+  "sha256": "2c8c13fce76aa7adbff279fdaa33e900a429839b3765ae81661ee59bad4c7914",
+  "bytes": 308718859,
+  "sourceRepository": "clipforge",
+  "sourceCommit": "d0be87d",
+  "features": [
+    "commerce/fashion panel selection",
+    "compact official Wan 3.0 shot structure",
+    "five optimization principles in generation and review",
+    "per-shot positive product and audio anchors",
+    "distinct on-camera, voiceover and inner-monologue delivery",
+    "generic browser image ingestion bundled in native engine"
+  ],
+  "verification": {
+    "typecheck": "passed",
+    "sharedUnitTests": 47,
+    "pluginUnitTests": 32,
+    "offlineInstall": "passed: fresh DSH_HOME and empty store, offline + ignore-scripts",
+    "nativeAssets": "all five platform payloads: hashes and binary headers verified",
+    "nativeExecution": "Linux x64: Sharp, FFmpeg, FFprobe, subtitles, silent fashion and optional music passed",
+    "browser": {
+      "version": "0.7.2",
+      "checks": [
+        {
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "title": "A Light in the Attic",
+          "inventory": 1,
+          "downloadedAndDecoded": 1,
+          "passed": true
+        },
+        {
+          "url": "https://shop.tiktok.com/us/pdp/powerful-mini-turbo-jet-fan-handheld-blower/1732392794170430163",
+          "title": "Powerful Mini Turbo Jet Fan Handheld Blower - Portable Type-C Cordless Rechargeable Air Duster with Fast Charging, 298g, 180g Max Wind Pressure, Adjustable Speed, USB Port, Glow in the Dark for Car Cleaning, Keyboard Maintenance",
+          "inventory": 26,
+          "downloadedAndDecoded": 9,
+          "passed": true
+        }
+      ]
+    },
+    "archiveScan": "no .env, .git, jobs, receipts, cache or backend directories",
+    "harnessPanel": {
+      "archiveInstalledNormally": true,
+      "saveAndRefresh": true,
+      "hostRestart": true,
+      "newJobUsesPersistedPreferences": true,
+      "narrowLayout": true,
+      "pageErrors": 0,
+      "savedValues": {
+        "adMode": "fashion",
+        "durationSec": 8,
+        "subtitles": false
+      }
+    }
+  },
+  "limits": [
+    "Cloud model/video responses mocked; no paid video generation or credential authentication claimed.",
+    "Windows/macOS native payloads verified statically; actual execution tested only on Linux.",
+    "Chromium must be cached or configured via CLIPFORGE_BROWSER_EXECUTABLE; otherwise first use downloads it and requires network/system libraries.",
+    "Sites requiring login/captcha may require user-supplied product images."
+  ],
+  "officialGuide": "https://www.alibabacloud.com/help/en/model-studio/wan3-video-generation-prompt-guide",
+  "testCommit": "883a46e"
+}
