@@ -4,6 +4,8 @@ import { homedir } from 'node:os';
 
 export async function resolveConfig(input = {}, env = process.env) {
   const c = typeof input?.get === 'function' ? input.get() : input;
+  const adMode = c.adMode ?? env.CLIPFORGE_AD_MODE ?? 'commerce';
+  if (!['commerce', 'fashion'].includes(adMode)) throw new Error('Invalid advertising mode');
   const apiKeyEnv = c.apiKeyEnv || 'XMODELS_API_KEY';
   let apiKey = env.XCODER_API_KEY || env[apiKeyEnv];
   // Read only the named credential. Do not source/execute shell config files.
@@ -44,6 +46,7 @@ export async function resolveConfig(input = {}, env = process.env) {
   const allowed = ['duration', 'resolution', 'aspectRatio', 'fps', 'seed', 'negativePrompt', 'audioEnabled'];
   if (!videoOptions || Array.isArray(videoOptions) || typeof videoOptions !== 'object' || Object.keys(videoOptions).some(k => !allowed.includes(k))) throw new Error('Invalid videoOptionsJson keys');
   return {
+    adMode,
     videoGenerationEnabled: c.videoGenerationEnabled === true || (c.videoGenerationEnabled === undefined && env.CLIPFORGE_VIDEO_GENERATION_ENABLED === 'true'),
     video: { provider: videoProvider, model: videoModel, apiKey: videoKey, baseUrl: videoBaseUrl || undefined, options: videoOptions },
     baseUrl: baseUrl.replace(/\/+$/, ''),

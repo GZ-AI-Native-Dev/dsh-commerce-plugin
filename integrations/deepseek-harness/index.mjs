@@ -3,6 +3,10 @@ import { resolveConfig } from './config.mjs';
 import { CommerceJobs, toolDefinitions } from './jobs.mjs';
 export const name = 'dsh-clipforge-commerce';
 export const Config = s.object({
+  adMode: s.union([
+    s.const('commerce').description('电商广告'),
+    s.const('fashion').description('时尚广告'),
+  ]).description('广告模式').default('commerce'),
   videoGenerationEnabled: s.boolean(), baseUrl: s.string(), xcoderBaseUrl: s.string(), xcoderModel: s.string(),
   videoEnvFile: s.string(), videoProvider: s.string(), videoModel: s.string(), videoBaseUrl: s.string(), videoApiKeyEnv: s.string(), videoOptionsJson: s.string(),
   apiKeyEnv: s.string(), envFile: s.string(), jobsDir: s.string(),
