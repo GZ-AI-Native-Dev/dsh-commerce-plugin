@@ -401,6 +401,8 @@ export interface ScriptCharacter {
 }
 
 export interface Shot {
+  /** Advertising direction, persisted with the script for mode-aware review. */
+  adMode?: "commerce" | "fashion";
   shotId: number;
   type: "hook" | "pain_point" | "product_reveal" | "demo" | "social_proof" | "cta";
   duration: number; // Seconds
