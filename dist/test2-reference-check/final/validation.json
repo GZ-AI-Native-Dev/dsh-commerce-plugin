@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "retained": [
+    {
+      "source": "test2/c0c74c172e684f34b3b3870873f2b61c~tplv-fhlh96nyum-resize-webp_800_800.webp",
+      "output": "dist/test2-reference-check/final/02-product-size-original.webp",
+      "identicalBytes": true,
+      "sha256": "46220274e93dbab4db0e3deca2c9423083352a084f13b86fe7aad92c08761e93"
+    },
+    {
+      "source": "test2/c464f53000db48879d611d7b34550853~tplv-fhlh96nyum-resize-webp_800_800.webp",
+      "output": "dist/test2-reference-check/final/03-product-kit-original.webp",
+      "identicalBytes": true,
+      "sha256": "0d7f8c4d5c3734aa82360c9fbad79a02c6e964d17accc8088e9b20fe53d4f189"
+    }
+  ],
+  "generated": [
+    "01-product-views.png",
+    "04-presenter-holding-product.png",
+    "05-product-usage-scene.png"
+  ],
+  "qualityReviews": "All three generated images passed configured vision review; fifth image checked for product function, scene, operation, presenter, interaction and absence of exaggerated effects/advertising overlays.",
+  "models": "read from local .env; no video generated",
+  "interruptedExtraAttempt": "Initial selection erroneously scheduled kit editing; interrupted, supplier acceptance/billing unknown, not retried or used. Corrected selection retains explicitly approved originals."
+}
