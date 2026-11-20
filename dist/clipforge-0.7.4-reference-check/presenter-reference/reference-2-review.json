@@ -1,0 +1,23 @@
+{
+  "path": "/root/video-make/dist/clipforge-0.7.4-reference-check/presenter-reference/reference-2.png",
+  "model": "qwen-image-3.0-pro",
+  "requestId": "4c4e7529-f9d2-9975-bd97-11f11e8e3816",
+  "options": {
+    "size": "2048*1152"
+  },
+  "width": 2048,
+  "height": 1152,
+  "review": {
+    "checks": {
+      "identityPreserved": true,
+      "consistentAcrossViews": true,
+      "requiredViews": true,
+      "naturalAnatomy": true,
+      "wardrobePreserved": true,
+      "cleanComposition": true,
+      "sharpDetails": true
+    },
+    "issues": [],
+    "description": "Face-sheet with front, side-profile and three-quarter head-and-shoulders portraits of the same adult model, matching the source hairline, braided hairstyle, face identity and navy gold-embroidered mandarin-collar vest with gold frog closure over a white shirt, on a clean gray background."
+  }
+}
