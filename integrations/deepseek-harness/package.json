@@ -1,7 +1,7 @@
 {
   "name": "dsh-clipforge-commerce",
-  "version": "0.5.0",
-  "description": "Product URL to quality-checked commerce video in DeepSeek Harness — self-contained ClipForge backend, Xcoder UGC planning, Wan 3.0 native talking-head, physics/natural-law action lock",
+  "version": "0.6.0",
+  "description": "Product URL to commerce or playful editorial fashion advertising, with compact Wan 3.0 prompts and a bundled ClipForge backend",
   "type": "module",
   "main": "./index.mjs",
   "exports": {

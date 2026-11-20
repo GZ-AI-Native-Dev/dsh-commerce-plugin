@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -37,7 +38,7 @@ export class CommerceJobs {
   }
   async doctor() {
     const c = await this.config();
-    const result = { clipforge: c.baseUrl, model: c.llm.model, apiKeyConfigured: !!c.llm.apiKey, videoGenerationEnabled: c.videoGenerationEnabled === true, videoConfigured: !!(c.video?.provider && c.video?.model && c.video?.apiKey), videoProvider: c.video?.provider || null, videoModel: c.video?.model || null, bundledBackend: !!bundledBackendDir(), ffmpeg: ffmpegAvailable() };
+    const result = { clipforge: c.baseUrl, model: c.llm.model, adMode: c.adMode ?? 'commerce', apiKeyConfigured: !!c.llm.apiKey, videoGenerationEnabled: c.videoGenerationEnabled === true, videoConfigured: !!(c.video?.provider && c.video?.model && c.video?.apiKey), videoProvider: c.video?.provider || null, videoModel: c.video?.model || null, bundledBackend: !!bundledBackendDir(), ffmpeg: ffmpegAvailable() };
     try {
       const live = await this.ensureBackend(c);
       result.clipforgeReachable = true;
@@ -62,8 +63,10 @@ export class CommerceJobs {
       const url = new URL(args.url);
       if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error('A public HTTP(S) product URL is required');
       if (args.dryRun !== undefined && typeof args.dryRun !== 'boolean') throw new Error('dryRun must be boolean');
-      const durationSec = args.durationSec ?? 30;
-      if (!Number.isInteger(durationSec) || durationSec < 15 || durationSec > 30) throw new Error('durationSec must be an integer from 15 to 30');
+      const adMode = args.adMode ?? c.adMode ?? 'commerce';
+      if (!['commerce', 'fashion'].includes(adMode)) throw new Error('Invalid advertising mode');
+      const durationSec = args.durationSec ?? (adMode === 'fashion' ? 15 : 30);
+      if (!Number.isInteger(durationSec) || durationSec < (adMode === 'fashion' ? 6 : 15) || durationSec > 30) throw new Error('durationSec must be an integer: commerce 15–30, fashion 6–30');
       const aspectRatio = args.aspectRatio ?? '9:16';
       if (aspectRatio !== '9:16') throw new Error('Invalid aspectRatio');
       if (args.voice !== undefined && (typeof args.voice !== 'string' || args.voice.length > 100)) throw new Error('Invalid voice');
@@ -72,10 +75,10 @@ export class CommerceJobs {
       if (!['th-TH','zh-CN','en-US'].includes(language)) throw new Error('Invalid language');
       for (const key of ['presenter','packagingLock']) if (args[key] !== undefined && (typeof args[key] !== 'string' || args[key].length > 8000)) throw new Error(`Invalid ${key}`);
       for (const key of ['presenterReferenceId','productReferenceId']) if (args[key] !== undefined && (!Number.isInteger(args[key]) || args[key] < 1 || args[key] > 9)) throw new Error('Reference index must be 1–9');
-      const input = { presenterReferenceId: args.presenterReferenceId, productReferenceId: args.productReferenceId || args.presenterReferenceId, url: url.href, durationSec, aspectRatio, language, presenter: args.presenter || '', voice: args.voice || '', packagingLock: args.packagingLock || '', requirements: args.requirements || '', dryRun: args.dryRun !== false || c.videoGenerationEnabled !== true, format: 'ugc_first_person' };
+      const input = { adMode, presenterReferenceId: args.presenterReferenceId, productReferenceId: args.productReferenceId || args.presenterReferenceId, url: url.href, durationSec, aspectRatio, language, presenter: args.presenter || '', voice: args.voice || '', packagingLock: args.packagingLock || '', requirements: args.requirements || '', dryRun: args.dryRun !== false || c.videoGenerationEnabled !== true, format: adMode === 'fashion' ? 'fashion_editorial' : 'ugc_first_person' };
       try {
         const existing = await this.read(c, args.requestId);
-        if (JSON.stringify(existing.input) !== JSON.stringify(input)) throw new Error('requestId already belongs to a different request');
+        if (!isDeepStrictEqual(JSON.parse(JSON.stringify({ ...existing.input, adMode: existing.input.adMode ?? 'commerce' })), JSON.parse(JSON.stringify(input)))) throw new Error('requestId already belongs to a different request');
         return this.status({ jobId: args.requestId });
       } catch (e) { if (e.code !== 'ENOENT') throw e; }
       const job = { jobId: args.requestId, input, status: 'running', stage: 'queued', createdAt: new Date().toISOString(), model: c.llm.model };
@@ -124,9 +127,9 @@ export class CommerceJobs {
     if (typeof subtitles !== 'boolean' || (bgmPath !== undefined && (typeof bgmPath !== 'string' || !bgmPath.startsWith('/api/files/')))) throw new Error('Use a local uploaded bgmPath and boolean subtitles');
     const c = await this.config();
     const job = await this.read(c, jobId);
-    if (this.active.has(jobId) || !job.compositionId || !['done','needs_review'].includes(job.status) || job.input?.format !== 'ugc_first_person') throw new Error('Finish and review the native UGC video before postproduction');
+    if (this.active.has(jobId) || !job.compositionId || !['done','needs_review'].includes(job.status) || !['ugc_first_person', 'fashion_editorial'].includes(job.input?.format)) throw new Error('Finish and review the native UGC video before postproduction');
     const result = await this.api(c, `/api/project/${encodeURIComponent(job.projectId)}/compose`, {
-      scriptId: job.scriptId, freeTts: { enabled: false }, requireNativeAudio: true,
+      scriptId: job.scriptId, freeTts: { enabled: false }, requireNativeAudio: job.input.format !== 'fashion_editorial' || job.ugcPlan?.scenes.some(s => s.dialogue?.trim()) === true,
       preserveNativeTimeline: true, expectedDurationSec: job.input.durationSec, aspectRatio: '9:16', resolution: '720p',
       subtitles, overlaysEnabled: false, karaoke: false, productCard: false, aigcBadge: false,
       freeBgm: false, bgmEnabled: !!bgmPath, ...(bgmPath ? { bgmPath, bgmVolume: 0.12, bgmDuck: true } : {}), voiceGround: false,
@@ -149,8 +152,8 @@ export class CommerceJobs {
       job.product = ingest.product; job.productImages = ingest.productImages;
       await this.save(c, job);
       if (!job.projectId || !ingest.product?.title || !ingest.productImages?.length) throw new Error('No usable product images');
-      const generated = await step('ugc_plan', () => this.api(c, '/api/llm/ugc-plan', {
-        projectId: job.projectId, llmConfig: c.llm, durationSec: job.input.durationSec,
+      const generated = await step(job.input.adMode === 'fashion' ? 'fashion_plan' : 'ugc_plan', () => this.api(c, '/api/llm/ugc-plan', {
+        projectId: job.projectId, adMode: job.input.adMode ?? 'commerce', llmConfig: c.llm, durationSec: job.input.durationSec,
         language: job.input.language, presenterReferenceId: job.input.presenterReferenceId, productReferenceId: job.input.productReferenceId, presenter: job.input.presenter,
         voice: job.input.voice, packagingLock: job.input.packagingLock, requirements: job.input.requirements,
       }));
@@ -161,13 +164,13 @@ export class CommerceJobs {
       job.stage = 'ready_for_video';
       if (job.input.dryRun || !(c.video?.provider && c.video?.model && c.video?.apiKey)) {
         job.status = job.input.dryRun ? 'prepared' : 'awaiting_video_config';
-        job.next = c.videoGenerationEnabled === true ? 'Review the complete UGC prompt, then explicitly resume to generate native talking-head video' : 'Preparation complete. Video generation is disabled; no Wan request was sent.';
+        job.next = c.videoGenerationEnabled === true ? 'Review the prepared advertising prompt, then explicitly resume to generate video' : 'Preparation complete. Video generation is disabled; no Wan request was sent.';
         await this.save(c, job); return;
       }
     }
     if (!job.compositionId) {
       if (c.videoGenerationEnabled !== true) throw new Error('Video generation is disabled');
-      if (job.input?.format !== 'ugc_first_person' || !job.nativePrompt) throw new Error('Legacy product-showcase jobs cannot resume as UGC; prepare a new job');
+      if (!['ugc_first_person', 'fashion_editorial'].includes(job.input?.format) || !job.nativePrompt) throw new Error('Legacy product-showcase jobs cannot resume as UGC; prepare a new job');
       if (c.video.provider !== 'alibaba' || c.video.model !== 'wan3.0-video-prime') throw new Error('Native UGC requires the configured Wan 3.0 prime audio/reference adapter');
       const path = `/api/project/${encodeURIComponent(job.projectId)}`;
       job.videoAssets ||= [];
@@ -175,7 +178,7 @@ export class CommerceJobs {
         if (job.videoAssets.some(a => a.shotId === shot.shotId && a.review && a.review.verdict !== 'reject')) continue;
         job.videoAssets = job.videoAssets.filter(a => a.shotId !== shot.shotId);
         const prompt = job.nativePrompt;
-        const generated = await step('native_ugc_video', () => this.api(c, '/api/ai/video', {
+        const generated = await step(job.input.adMode === 'fashion' ? 'fashion_video' : 'native_ugc_video', () => this.api(c, '/api/ai/video', {
           provider: c.video.provider, model: c.video.model, apiKey: c.video.apiKey, baseUrl: c.video.baseUrl,
           projectId: job.projectId, shotId: shot.shotId, mode: 'text-to-video',
           referenceImageUrls: job.imageReferences.map(image => image.url), prompt,
@@ -202,11 +205,10 @@ export class CommerceJobs {
         }
       }
       const compose = await step('compose', () => this.api(c, `${path}/compose`, {
-        scriptId: job.scriptId, freeTts: { enabled: false }, aspectRatio: '9:16', preserveNativeTimeline: true, requireNativeAudio: true, expectedDurationSec: job.input.durationSec,
+        scriptId: job.scriptId, freeTts: { enabled: false }, aspectRatio: '9:16', preserveNativeTimeline: true, requireNativeAudio: job.input.format !== 'fashion_editorial' || job.ugcPlan?.scenes.some(s => s.dialogue?.trim()) === true, expectedDurationSec: job.input.durationSec,
         ...(String(c.video.options?.resolution).toLowerCase() === '720p' ? { resolution: '720p' } : { renderPreset: 'hd' }), freeBgm: false, bgmEnabled: false, voiceGround: false,
-        // Subtitles are the default for the composed deliverable (creator-yellow native UGC look);
-        // postprocess remains the way to re-burn or adjust them. aigcBadge stays off by design.
-        subtitles: true, overlaysEnabled: false, karaoke: false, productCard: false, aigcBadge: false,
+        // Fashion keeps the clean editorial frame; commerce retains its existing caption default.
+        subtitles: job.input.format !== 'fashion_editorial', overlaysEnabled: false, karaoke: false, productCard: false, aigcBadge: false,
       }));
       if (!compose.compositionId) throw new Error('No composition receipt');
       job.compositionId = compose.compositionId;
@@ -233,10 +235,10 @@ export class CommerceJobs {
 }
 export function toolDefinitions(jobs) {
   return [
-    { name: 'clipforge_commerce_create', description: '商品链接→Xcoder逐图编号与包装文字分析→固定主播第一人称UGC分镜与泰语对白→脚本评审→完整原生口播视频与口型→ClipForge质检合成。默认仅准备，返回完整提示词，不调用视频模型。原片无字幕无BGM；成片后可选postprocess添加字幕配乐，绝不用TTS旁白替代人物原声。语音类型要求逐字锁进提示词。禁用生成时create/resume均不得调用Wan。requestId重试不变。', parameters: { ...schema({ dryRun: { type: 'boolean' }, url: { type: 'string' }, requestId: { type: 'string' }, durationSec: { type: 'integer', description: 'Integer from 15 to 30 seconds' }, aspectRatio: { type: 'string', enum: ['9:16'] }, language: { type: 'string', enum: ['th-TH','zh-CN','en-US'] }, presenterReferenceId: { type: 'integer', description: 'Gallery image number (1–9) whose person is the exact on-camera presenter. Identity/outfit override defaults.' }, productReferenceId: { type: 'integer', description: 'Gallery image number locking exact product color/pattern; defaults to presenter reference.' }, presenter: { type: 'string', description: 'Fixed adult presenter appearance, outfit and environment' }, voice: { type: 'string', description: 'Required presenter voice type, timbre, emotion and pace; locked verbatim into the native prompt' }, packagingLock: { type: 'string', description: 'Exact confirmed packaging text; never advertising overlays' }, requirements: { type: 'string', description: 'At most 20000 characters; optional full timecoded prompt with literal dialogue in braces' } }), required: ['url', 'requestId'] }, output, execute: args => jobs.start(args) },
+    { name: 'clipforge_commerce_create', description: '商品链接→商品分析→按adMode生成电商口播或时尚趣味高级广告→官方时间码分镜→视频质检合成。adMode省略时遵循配置台选择；commerce为电商口播，fashion为时尚视觉广告，默认无对白无字幕，允许配乐与多镜头。默认仅准备，返回完整提示词，不调用视频模型。电商原片无字幕无BGM；成片后可选postprocess添加字幕配乐，绝不用TTS旁白替代人物原声。语音类型要求逐字锁进提示词。禁用生成时create/resume均不得调用Wan。requestId重试不变。', parameters: { ...schema({ adMode: { type: 'string', enum: ['commerce', 'fashion'], description: 'Optional override of the console advertising mode; omit to use configured mode' }, dryRun: { type: 'boolean' }, url: { type: 'string' }, requestId: { type: 'string' }, durationSec: { type: 'integer', description: 'Commerce: 15–30 seconds (default 30); fashion: 6–30 (default 15)' }, aspectRatio: { type: 'string', enum: ['9:16'] }, language: { type: 'string', enum: ['th-TH','zh-CN','en-US'] }, presenterReferenceId: { type: 'integer', description: 'Gallery image number (1–9) whose person is the exact on-camera presenter. Identity/outfit override defaults.' }, productReferenceId: { type: 'integer', description: 'Gallery image number locking exact product color/pattern; defaults to presenter reference.' }, presenter: { type: 'string', description: 'Fixed adult presenter appearance, outfit and environment' }, voice: { type: 'string', description: 'Required presenter voice type, timbre, emotion and pace; locked verbatim into the native prompt' }, packagingLock: { type: 'string', description: 'Exact confirmed packaging text; never advertising overlays' }, requirements: { type: 'string', description: 'At most 20000 characters; optional full timecoded prompt with literal dialogue in braces' } }), required: ['url', 'requestId'] }, output, execute: args => jobs.start(args) },
     { name: 'clipforge_commerce_status', description: '查询视频任务。done 才是质检通过；needs_review 需要检查报告；blocked/failed 不得声称高质量成片已完成。previewUrl 仅用于审核。', parameters: { ...schema({ jobId: { type: 'string' } }), required: ['jobId'] }, output, execute: args => jobs.status(args) },
-    { name: 'clipforge_commerce_resume', description: '显式生成已准备的UGC原生口播（计费）；videoGenerationEnabled必须已开启。关闭时绝不请求模型。只恢复已有合成或明确prepared任务，旧静物任务与失败云任务禁止自动重试。', parameters: { ...schema({ jobId: { type: 'string' } }), required: ['jobId'] }, output, execute: args => jobs.resume(args) },
-    { name: 'clipforge_commerce_postprocess', description: '原生口播成片后可选添加字幕和已上传背景音乐；保留人物原声与口型，不调用视频模型或TTS，保留原片。字幕基于已审核脚本，需核对实际口播。', parameters: { ...schema({ jobId: { type: 'string' }, subtitles: { type: 'boolean' }, bgmPath: { type: 'string', description: 'Uploaded music /api/files/... path; omit for no music' } }), required: ['jobId'] }, output, execute: args => jobs.postprocess(args) },
+    { name: 'clipforge_commerce_resume', description: '显式生成已准备的电商或时尚广告（计费），沿用任务创建时的模式；videoGenerationEnabled必须已开启。关闭时绝不请求模型。只恢复已有合成或明确prepared任务，旧静物任务与失败云任务禁止自动重试。', parameters: { ...schema({ jobId: { type: 'string' } }), required: ['jobId'] }, output, execute: args => jobs.resume(args) },
+    { name: 'clipforge_commerce_postprocess', description: '电商或时尚成片后可选添加字幕和已上传背景音乐；保留人物原声与口型，不调用视频模型或TTS，保留原片。字幕基于已审核脚本，需核对实际口播。', parameters: { ...schema({ jobId: { type: 'string' }, subtitles: { type: 'boolean' }, bgmPath: { type: 'string', description: 'Uploaded music /api/files/... path; omit for no music' } }), required: ['jobId'] }, output, execute: args => jobs.postprocess(args) },
     { name: 'clipforge_commerce_doctor', description: '检查 ClipForge 服务、Xcoder 密钥是否已配置以及模型是否可用；不显示密钥。', parameters: schema({}), output, execute: () => jobs.doctor() },
   ];
 }

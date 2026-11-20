@@ -14,3 +14,15 @@ test('native Cordis loads the plugin, registers five tools and disposes them', a
   await fiber.dispose();
   assert.equal(registered.size, 0);
 });
+
+test('console exposes two named advertising choices and a commerce default', () => {
+  const mode = plugin.Config.dict.adMode;
+  assert.equal(mode.meta.description, '广告模式');
+  assert.equal(mode.meta.default, 'commerce');
+  assert.deepEqual(mode.list.map(option => [option.value, option.meta.description]), [
+    ['commerce', '电商广告'], ['fashion', '时尚广告'],
+  ]);
+  assert.equal(plugin.Config({}).adMode, 'commerce');
+  assert.equal(plugin.Config({ adMode: 'fashion' }).adMode, 'fashion');
+  assert.throws(() => plugin.Config({ adMode: 'invalid' }));
+});

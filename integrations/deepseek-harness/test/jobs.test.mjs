@@ -128,3 +128,48 @@ test('postproduction preserves native speech and original film without another v
  assert.equal(calls.filter(c=>c.url.endsWith('/ai/video')).length,1);
  assert.ok((await jobs.status({jobId:input.requestId})).originalVideoUrl);
 });
+
+test('fashion config propagates through planning, generation and subtitle-free composition', async () => {
+  const { jobs, config, calls } = await fixture(); config.adMode = 'fashion';
+  await jobs.start({ ...input, durationSec: 8 }); await Promise.all(jobs.active.values());
+  const result = await jobs.status({ jobId: input.requestId });
+  assert.equal(result.status, 'done');
+  assert.equal(result.input.adMode, 'fashion');
+  assert.equal(result.input.format, 'fashion_editorial');
+  assert.equal(calls.find(c => c.url.endsWith('/llm/ugc-plan')).body.adMode, 'fashion');
+  assert.equal(calls.find(c => c.url.endsWith('/ai/video')).body.options.duration, 8);
+  const compose = calls.find(c => c.url.endsWith('/compose')).body;
+  assert.equal(compose.subtitles, false);
+  assert.equal(compose.requireNativeAudio, false);
+  assert.equal(compose.preserveNativeTimeline, true);
+  assert.deepEqual(compose.freeTts, { enabled: false });
+  await jobs.postprocess({ jobId: input.requestId }); await Promise.all(jobs.active.values());
+  assert.equal(calls.filter(c => c.url.endsWith('/ai/video')).length, 1);
+});
+
+test('mode is pinned at preparation even if console selection changes before resume', async () => {
+  const { jobs, config, calls } = await fixture(); config.adMode = 'fashion';
+  await jobs.start({ ...input, dryRun: true }); await Promise.all(jobs.active.values());
+  config.adMode = 'commerce';
+  await jobs.resume({ jobId: input.requestId }); await Promise.all(jobs.active.values());
+  const result = await jobs.status({ jobId: input.requestId });
+  assert.equal(result.input.adMode, 'fashion'); assert.equal(result.input.durationSec, 15);
+  assert.equal(calls.find(c => c.url.endsWith('/compose')).body.subtitles, false);
+});
+
+test('request mode overrides config and unknown modes fail before ingest', async () => {
+  const { jobs, config, calls } = await fixture(); config.adMode = 'fashion';
+  await assert.rejects(jobs.start({ ...input, adMode: 'unknown' }), /mode/);
+  await assert.rejects(jobs.start({ ...input, adMode: 'commerce', durationSec: 8 }), /durationSec/);
+  assert.equal(calls.length, 0);
+  await jobs.start({ ...input, adMode: 'commerce' }); await Promise.all(jobs.active.values());
+  assert.equal(calls.find(c => c.url.endsWith('/llm/ugc-plan')).body.adMode, 'commerce');
+});
+
+test('config defaults, environment and explicit selection resolve consistently', async () => {
+  const env = { XCODER_API_KEY: 'test', CLIPFORGE_VIDEO_API_KEY: 'test' };
+  assert.equal((await resolveConfig({}, env)).adMode, 'commerce');
+  assert.equal((await resolveConfig({}, { ...env, CLIPFORGE_AD_MODE: 'fashion' })).adMode, 'fashion');
+  assert.equal((await resolveConfig({ adMode: 'commerce' }, { ...env, CLIPFORGE_AD_MODE: 'fashion' })).adMode, 'commerce');
+  await assert.rejects(resolveConfig({ adMode: 'invalid' }, env), /mode/);
+});

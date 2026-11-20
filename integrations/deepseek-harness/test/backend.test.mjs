@@ -1,9 +1,11 @@
 import { test } from 'node:test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
-import { createServer } from 'node:net';
 import { createServer as httpServer } from 'node:http';
 import {
-  bundledBackendDir, ffmpegAvailable, isReachable, ensureBackend,
+  bundledBackendDir, ffmpegAvailable, isReachable, ensureBackend, launchBundledBackend,
 } from '../backend.mjs';
 
 test('bundled backend is present inside the plugin', async () => {
@@ -30,13 +32,20 @@ test('ensureBackend uses a reachable configured backend as-is', async () => {
   srv.close();
 });
 
-test('ensureBackend auto-launches the bundled backend when the configured one is down', { timeout: 90_000 }, async () => {
-  const dir = bundledBackendDir();
-  if (!dir) { test.skip('no bundled backend in this checkout'); return; }
-  const live = await ensureBackend({ baseUrl: 'http://127.0.0.1:1', jobsDir: '/tmp/x' }); // port 1 is closed
-  assert.equal(live.backend, 'bundled');
-  assert.ok(live.backendPid, 'should expose the launched pid');
-  assert.notEqual(live.baseUrl, 'http://127.0.0.1:1');
-  assert.equal(await isReachable(live.baseUrl), true, 'launched backend must answer /api/project');
-  process.kill(live.backendPid, 'SIGTERM'); // clean up the auto-launched server
+test('bundled backend launches with isolated data and serves project requests', { timeout: 60_000 }, async () => {
+  const dataDir = await mkdtemp(join(tmpdir(), 'clipforge-backend-test-'));
+  let live;
+  try {
+    live = await launchBundledBackend({ dataDir, timeoutMs: 30_000 });
+    assert.ok(live.pid);
+    assert.equal(await isReachable(live.baseUrl), true);
+  } finally {
+    if (live?.child) {
+      live.child.ref();
+      const exited = new Promise(resolve => live.child.once('exit', resolve));
+      live.child.kill('SIGTERM');
+      await exited;
+    }
+    await rm(dataDir, { recursive: true, force: true });
+  }
 });

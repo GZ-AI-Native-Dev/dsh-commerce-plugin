@@ -4,6 +4,7 @@
       inject:
         - tools
       config:
+        adMode: commerce
         baseUrl: http://127.0.0.1:3000
         xcoderBaseUrl: https://xmodels.ai/api/coder/v1
         xcoderModel: Xmodel-LLM-coder1.0
