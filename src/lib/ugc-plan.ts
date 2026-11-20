@@ -59,6 +59,9 @@ export function validateUgcPlan(value: unknown, images: UgcImage[], duration: nu
     if (s.aesthetic !== undefined && (typeof s.aesthetic !== 'string' || !s.aesthetic.trim())) throw new Error(`Invalid scene aesthetic at ${s.start}s`);
     if (typeof s.presenterVisible !== 'boolean' || typeof s.mouthVisible !== 'boolean') throw new Error('Missing on-camera flags');
     if (!Array.isArray(s.referenceIds) || !s.referenceIds.length || s.referenceIds.some(id => !images.some(i => i.id === id))) throw new Error('Unknown image reference');
+    // Official Wan 3.0 shot pacing: every segment runs 2–5 seconds. Long beats are the
+    // documented cause of temporal drift, and the guide's timecode spec is explicit.
+    if (s.end - s.start < 2 || s.end - s.start > 5) throw new Error(`Scene ${s.start}s must run 2–5 seconds, got ${s.end - s.start}s`);
     if (language === 'th-TH' && (!/[\u0e00-\u0e7f]/.test(s.dialogue) || /[\u3400-\u9fff]/.test(s.dialogue))) throw new Error('Thai dialogue must remain Thai');
     // Single-framing guarantee: the camera must stay a close-up on the face + hand-held product.
     // Require an explicit face/close-up marker in the framing. A body / medium / full-body shot
@@ -114,6 +117,9 @@ export function compileUgcPrompt(plan: UgcPlan, images: UgcImage[], duration: nu
   const negatives = [...UGC_FIXED_NEGATIVES, ...(plan.negatives ?? [])].join('，');
   return [
     `总述：${duration}秒9:16竖屏真人第一人称带货口播。${overview}`,
+    // Official continuity convention, stated positively: segments continue seamlessly
+    // from the last frame of the previous one — the guide's "无缝衔接上一镜最后一帧".
+    '全片一镜到底：手持镜头连续运动，各时间段首尾相接、无缝延续上一段最后一帧，段间不切换镜头、不换景别。',
     ...images.map(i => `@图${i.id} / Image ${i.id} 是${i.description}\n包装可辨文字（原字锁定）:${JSON.stringify(i.packagingText)}\n广告图文案（不得进入包装或视频叠字）:${JSON.stringify(i.advertisingText)}\n无法确认的文字（不得猜写）:${JSON.stringify(i.uncertainText)}`),
     ...bindings,
     packagingLock ? `用户指定包装文字硬锁（原文，不可改写）：${packagingLock}` : '',
