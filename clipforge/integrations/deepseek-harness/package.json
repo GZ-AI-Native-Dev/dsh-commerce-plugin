@@ -1,0 +1,87 @@
+{
+  "name": "dsh-clipforge-commerce",
+  "version": "0.8.2",
+  "description": "Harness 原生电商、时尚与多变体展示（showcase）广告，Wan3 提示词优化（wan3-pe 五段式）、通用浏览器抓图、官方精简分镜与跨平台媒体工具",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./client": "./client.js"
+  },
+  "files": [
+    "index.mjs",
+    "config.mjs",
+    "preferences.mjs",
+    "jobs.mjs",
+    "engine.mjs",
+    "native-runtime.mjs",
+    "product-images.mjs",
+    "cli.mjs",
+    "native",
+    "native-assets",
+    "native-manifest.json",
+    "dsh-plugin.json",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "client.js",
+    "languages.json",
+    "model-config-check.mjs",
+    "host-config.mjs",
+    "runtime-options.mjs",
+    "reference-set.mjs",
+    "reference-images.mjs",
+    "skills"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "doctor": "node cli.mjs doctor",
+    "pack:bundle": "node pack.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "AGPL-3.0-only",
+  "dependencies": {
+    "@deepseek-ai/schemastery": "3.19.0",
+    "playwright": "1.58.2",
+    "undici": "7.30.2",
+    "yaml": "2.8.2"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4 <5"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ],
+      "platform": "web"
+    }
+  },
+  "bundledDependencies": [
+    "@deepseek-ai/schemastery",
+    "playwright",
+    "yaml",
+    "undici"
+  ],
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    }
+  },
+  "bundleDependencies": [
+    "@deepseek-ai/schemastery",
+    "playwright",
+    "yaml",
+    "undici"
+  ]
+}
