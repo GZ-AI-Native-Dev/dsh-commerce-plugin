@@ -1,0 +1,184 @@
+{
+  "plan": {
+    "presenter": "Casting: A — black long-haired, slim, wearing white base black dot fine-strap dress, silver cuff bracelet. B — light brown-haired, slim, seated, wearing brown base white dot dress, beige cuff, brown shoulder bag. C — brown long-haired, slim, wearing black base white dot dress, gold thin bracelet.",
+    "voice": "No dialogue",
+    "environment": "Dark wooden door interior, brown velvet sofa room, outdoor gravel with greenery.",
+    "overview": "Three polka-dot dresses connect through hair lift, bag-strap adjustment, and left turn in rapid street-style cuts.",
+    "referenceBindings": [
+      "Image 1: only locks white black-dot dress and indoor sofa context, not used in final cut.",
+      "Image 2: only locks cream-yellow black-dot dress and white wall outdoor context, not used.",
+      "Image 3: locks model B identity and brown white-dot dress with brown sofa scene.",
+      "Image 4: only locks wine-red black-dot dress and white wall cement ground, not used.",
+      "Image 5: locks model C identity and black white-dot dress with outdoor gravel scene.",
+      "Image 6: locks model A identity and white black-dot dress with dark wooden door scene.",
+      "Image 7: only locks cream-yellow dot dress detail, not used.",
+      "Image 8: only reinforces brown white-dot dress and sofa scene, not used.",
+      "Image 9: only reinforces white black-dot dress and home selfie pose, not used."
+    ],
+    "sounds": "Only diegetic sounds: hair friction, bag strap creak, dress hem swing, foot tap on gravel, door draft; no music, no voice.",
+    "style": "Street-style rapid cut; muted natural tones; confident tactile realism.",
+    "negatives": [
+      "hand clipping into body",
+      "dress silhouette distortion",
+      "mouth movement without dialogue"
+    ],
+    "productLocks": [
+      "white base black dot fine-strap dress, bodice knot, waist seam, A-line hem",
+      "brown base white dot fine-strap dress, bodice gathering, waist seam, A-line hem",
+      "black base white dot fine-strap dress, bodice knot, waist seam, A-line hem"
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 3,
+        "framing": "Medium full shot, static, model A at dark wooden door.",
+        "action": "A raises right hand through black hair, lowers wrist to side, side face lifts.",
+        "anchors": [
+          "A black hair, silver cuff",
+          "white black-dot knot bodice, A-line hem"
+        ],
+        "sounds": "door draft, hair friction",
+        "delivery": "on_camera",
+        "aesthetic": "50mm f2.8 soft side light from door, low contrast.",
+        "dialogue": "",
+        "referenceIds": [
+          6
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 3,
+        "end": 6,
+        "framing": "Medium seated shot, static low angle, model B before brown sofa.",
+        "action": "B starts with right hand on bag strap at lower third, adjusts strap, head tilts down then up.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "A lowers hand from hair, side profile still, door frame at right edge.",
+          "incoming": "B seated low, bag strap hand at same lower-third level."
+        },
+        "anchors": [
+          "B light brown hair, beige cuff",
+          "brown white-dot gathered bodice, A-line hem"
+        ],
+        "sounds": "bag strap creak, sofa fabric shift",
+        "delivery": "on_camera",
+        "aesthetic": "35mm f4 warm interior light, shallow depth.",
+        "dialogue": "",
+        "referenceIds": [
+          3
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "framing": "Full shot, slight follow, model C on outdoor gravel.",
+        "action": "C starts mid-left turn, continues turning, hem swings, foot taps gravel, ends facing camera.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "B lifts head, eyes meet lens, body weight forward.",
+          "incoming": "C already rotating left, shoulder line continuing forward motion."
+        },
+        "anchors": [
+          "C brown long hair, gold bracelet",
+          "black white-dot knot bodice, A-line hem"
+        ],
+        "sounds": "hem swing, foot tap on gravel",
+        "delivery": "on_camera",
+        "aesthetic": "24mm f5.6 natural daylight, full body readable.",
+        "dialogue": "",
+        "referenceIds": [
+          5
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      }
+    ]
+  },
+  "images": [
+    {
+      "id": 1,
+      "description": "室内场景，一名黑发人物身穿白色底黑色波点吊带连衣裙，胸前有打褶设计，收腰A字裙摆；人物手持黑色长方形手包，左手腕戴金色手链，背景为浅色沙发、条纹地毯和圆形边几。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-showcase-001/product-1.png",
+      "url": "file:///root/video-make/test6/jobs/test6-showcase-001/product-1.png"
+    },
+    {
+      "id": 2,
+      "description": "户外白墙边，一名人物身穿奶黄色底黑色波点吊带连衣裙，胸前打褶、收腰、A字长裙摆；人物双手自然下垂轻扶裙身，左手腕戴木质手镯，背景为白色墙面与水泥地面。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-showcase-001/product-2.png",
+      "url": "file:///root/video-make/test6/jobs/test6-showcase-001/product-2.png"
+    },
+    {
+      "id": 3,
+      "description": "室内场景，一名浅棕发人物身穿棕色底白色波点吊带连衣裙，胸前打褶、收腰、A字长裙摆；人物右手提棕色单肩包，左手腕戴米白色宽手镯，背景为棕色绒面沙发。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-showcase-001/product-3.png",
+      "url": "file:///root/video-make/test6/jobs/test6-showcase-001/product-3.png"
+    },
+    {
+      "id": 4,
+      "description": "一名女性模特身穿酒红色底黑色波点吊带连衣裙，胸前扭结设计，收腰，下摆带褶皱，细肩带。模特长发，双手置于腰侧，右手腕戴宽手镯，左手戴戒指。背景为白色墙面与灰色水泥地面。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-showcase-001/product-4.png",
+      "url": "file:///root/video-make/test6/jobs/test6-showcase-001/product-4.png"
+    },
+    {
+      "id": 5,
+      "description": "一名女性模特身穿黑色底白色波点吊带连衣裙，胸前扭结设计，收腰，细肩带。模特棕色长发，戴金色细手镯与耳环。背景为户外砂石地面与树木绿植。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-showcase-001/product-5.png",
+      "url": "file:///root/video-make/test6/jobs/test6-showcase-001/product-5.png"
+    },
+    {
+      "id": 6,
+      "description": "一名女性模特身穿白色底黑色波点吊带连衣裙，胸前扭结设计，细肩带，裙摆呈不规则褶皱。模特黑色长发，抬手姿势，手腕戴银色宽手镯，手指戴戒指。背景为深色木门与白色门框。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-showcase-001/product-6.png",
+      "url": "file:///root/video-make/test6/jobs/test6-showcase-001/product-6.png"
+    },
+    {
+      "id": 7,
+      "description": "长卷发女性，佩戴细项链和耳环，穿奶黄色（淡黄）细肩带吊带波点长裙，胸前与腰腹部为较大深色波点，裙摆为密集细密小波点，收腰A字长款裙摆；背景为白色围墙，无可见文字。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-showcase-001/product-7.png",
+      "url": "file:///root/video-make/test6/jobs/test6-showcase-001/product-7.png"
+    },
+    {
+      "id": 8,
+      "description": "棕色长卷发女性，佩戴方形耳环和手镯，穿棕色底白色波点细肩带吊带长裙，上身波点较大、裙摆波点细密，收腰长款；背景为棕色绒面沙发，手持棕色手提包，无可见文字。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-showcase-001/product-8.png",
+      "url": "file:///root/video-make/test6/jobs/test6-showcase-001/product-8.png"
+    },
+    {
+      "id": 9,
+      "description": "黑发女性镜前自拍，手持手机遮面，穿白色底黑色波点细肩带吊带长裙，胸前与腰部为较大黑波点、裙摆为细密小黑波点，收腰长款；肩背黑色包，背景为居家沙发、地毯与墙面装饰画，无可见文字。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-showcase-001/product-9.png",
+      "url": "file:///root/video-make/test6/jobs/test6-showcase-001/product-9.png"
+    }
+  ],
+  "prompt": "Three polka-dot dresses connect through hair lift, bag-strap adjustment, and left turn in rapid street-style cuts. 9 seconds, 9:16. Rhythmic editorial shots. Presenter: Casting: A — black long-haired, slim, wearing white base black dot fine-strap dress, silver cuff bracelet. B — light brown-haired, slim, seated, wearing brown base white dot dress, beige cuff, brown shoulder bag. C — brown long-haired, slim, wearing black base white dot dress, gold thin bracelet.. Setting: Dark wooden door interior, brown velvet sofa room, outdoor gravel with greenery. Image 1: only locks white black-dot dress and indoor sofa context, not used in final cut. Image 2: only locks cream-yellow black-dot dress and white wall outdoor context, not used. Image 3: locks model B identity and brown white-dot dress with brown sofa scene. Image 4: only locks wine-red black-dot dress and white wall cement ground, not used. Image 5: locks model C identity and black white-dot dress with outdoor gravel scene. Image 6: locks model A identity and white black-dot dress with dark wooden door scene. Image 7: only locks cream-yellow dot dress detail, not used. Image 8: only reinforces brown white-dot dress and sofa scene, not used. Image 9: only reinforces white black-dot dress and home selfie pose, not used. Product: white base black dot fine-strap dress, bodice knot, waist seam, A-line hem; brown base white dot fine-strap dress, bodice gathering, waist seam, A-line hem; black base white dot fine-strap dress, bodice knot, waist seam, A-line hem. No dialogue or voiceover.\n\nShot 1 (00:00-00:03): Medium full shot, static, model A at dark wooden door. A raises right hand through black hair, lowers wrist to side, side face lifts. 50mm f2.8 soft side light from door, low contrast. A black hair, silver cuff. white black-dot knot bodice, A-line hem. Sound: door draft, hair friction. End cue: A lowers hand from hair, side profile still, door frame at right edge.\n\nShot 2 (00:03-00:06): Medium seated shot, static low angle, model B before brown sofa. Opening (motivated_cut): B seated low, bag strap hand at same lower-third level. B starts with right hand on bag strap at lower third, adjusts strap, head tilts down then up. 35mm f4 warm interior light, shallow depth. B light brown hair, beige cuff. brown white-dot gathered bodice, A-line hem. Sound: bag strap creak, sofa fabric shift. End cue: B lifts head, eyes meet lens, body weight forward.\n\nShot 3 (00:06-00:09): Full shot, slight follow, model C on outdoor gravel. Opening (motivated_cut): C already rotating left, shoulder line continuing forward motion. C starts mid-left turn, continues turning, hem swings, foot taps gravel, ends facing camera. 24mm f5.6 natural daylight, full body readable. C brown long hair, gold bracelet. black white-dot knot bodice, A-line hem. Sound: hem swing, foot tap on gravel.\n\nStyle and mood: Street-style rapid cut; muted natural tones; confident tactile realism. Only diegetic sounds: hair friction, bag strap creak, dress hem swing, foot tap on gravel, door draft; no music, no voice.\n\nNegative prompt list: No subtitles or advertising overlays, no watermarks, hand clipping into body, dress silhouette distortion, mouth movement without dialogue."
+}

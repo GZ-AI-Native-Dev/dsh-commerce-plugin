@@ -1,0 +1,30 @@
+[2026-11-23T06:35:54.331Z] prompt length=7493
+[2026-11-23T06:35:55.473Z] task_id=20261123-143555-dasiwa-f360e8 status=pending
+[2026-11-23T06:36:16.751Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:36:37.365Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:36:59.777Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:37:20.354Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:37:41.165Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:38:01.763Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:38:22.925Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:38:43.500Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:39:05.930Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:39:26.544Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:39:47.108Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:40:07.662Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:40:28.806Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:40:49.416Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:41:10.052Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:41:31.635Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:41:53.280Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:42:13.838Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:42:35.394Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:42:57.612Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:43:18.195Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:43:38.755Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:43:59.340Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:44:19.956Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:44:40.546Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:45:01.698Z] status=generating progress=ComfyUI 渲染中 
+[2026-11-23T06:45:22.260Z] status=done progress=完成 
+[2026-11-23T06:45:24.059Z] saved 10033924 bytes video_size=10033924

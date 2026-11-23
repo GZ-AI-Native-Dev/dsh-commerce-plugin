@@ -1,0 +1,232 @@
+{
+  "plan": {
+    "presenter": "Adult male model in navy zip jacket, beige cap, khaki pants",
+    "voice": "No dialogue",
+    "environment": "Stone porch, shallow steps, soft daylight",
+    "overview": "Editorial fashion film follows a confident male model on stone steps; his navy jacket responds to each gesture, creating restrained tactile motion.",
+    "referenceBindings": [
+      "Image 1 locks the male model's face, beige cap, navy jacket, and khaki pants",
+      "Image 2 locks only the jacket's back seam and ribbed hem",
+      "Image 5 locks the front placket, left chest polo emblem, and soft microfiber texture"
+    ],
+    "sounds": "Stone-step taps, short zipper glide, soft microfiber swish, and quiet ambient hush; no narration",
+    "style": "Cinematic fashion film, muted warm neutrals, soft side light, restrained confident mood",
+    "negatives": [
+      "hand clipping",
+      "emblem distortion",
+      "extra person or background collage"
+    ],
+    "productLocks": [
+      "navy bi-swing jacket",
+      "left chest polo emblem",
+      "zip front and ribbed hem/cuffs"
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 3.5,
+        "framing": "full body, slow push from porch step toward model",
+        "action": "Adult male model steps from porch onto a shallow stone step; his right hand lightly adjusts the navy jacket lapel, then lowers.",
+        "anchors": [
+          "navy zip jacket",
+          "beige cap"
+        ],
+        "sounds": "soft shoe tap on stone, light jacket swish",
+        "delivery": "on_camera",
+        "aesthetic": "35mm, shallow step shadows, soft side light, slow push",
+        "dialogue": "",
+        "referenceIds": [
+          1
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 3.5,
+        "end": 7,
+        "framing": "chest close-up, following hand along zipper",
+        "action": "Camera follows his right hand as it pulls the navy zipper two inches down, then releases; the placket moves softly.",
+        "transition": {
+          "type": "action",
+          "outgoing": "hand finishes lapel adjustment, jacket front settles",
+          "incoming": "same hand rises to the zipper and pulls two inches down"
+        },
+        "anchors": [
+          "left chest polo emblem",
+          "navy placket"
+        ],
+        "sounds": "small zipper glide, cloth whisper",
+        "delivery": "on_camera",
+        "aesthetic": "50mm shallow depth, side light on placket",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          5
+        ],
+        "presenterVisible": true,
+        "mouthVisible": false
+      },
+      {
+        "start": 7,
+        "end": 10.5,
+        "framing": "mid shot, controlled turn revealing back seam",
+        "action": "Model begins turning away from camera, revealing the jacket back seam and ribbed hem; his weight shifts onto the rear foot.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "hand leaves zipper, model's torso starts turning away",
+          "incoming": "camera lands on mid shot, same turn reveals back seam"
+        },
+        "anchors": [
+          "navy back seam",
+          "ribbed hem"
+        ],
+        "sounds": "low footstep on stone, quiet fabric swish",
+        "delivery": "on_camera",
+        "aesthetic": "50mm, controlled highlight on back seam",
+        "dialogue": "",
+        "referenceIds": [
+          2,
+          1
+        ],
+        "presenterVisible": true,
+        "mouthVisible": false
+      },
+      {
+        "start": 10.5,
+        "end": 15,
+        "framing": "sleeve cuff close-up, hand resting at side",
+        "action": "Model's left hand rests in his pocket; the navy sleeve and ribbed cuff settle, his gaze turns toward the step.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "model faces away, left hand slides into pocket",
+          "incoming": "camera lands on same wrist, cuff and watch strap settled"
+        },
+        "anchors": [
+          "brown watch strap",
+          "ribbed cuff"
+        ],
+        "sounds": "distant ambient hush, slight cloth shift",
+        "delivery": "on_camera",
+        "aesthetic": "85mm macro detail, soft edge shadow",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          5
+        ],
+        "presenterVisible": true,
+        "mouthVisible": false
+      }
+    ]
+  },
+  "images": [
+    {
+      "id": 1,
+      "description": "男性模特正面半身，戴米色棒球帽，帽前有深色刺绣马球标志；身穿深蓝色立领拉链夹克，拉链敞开，左胸处有白色刺绣马球标志；内搭浅蓝色开领衬衫与蓝色圆领T恤；腰系棕色编织皮腰带，金属带扣；下穿卡其色长裤；左手插袋，左手腕戴棕色表带圆形腕表。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/pdp-ralphlauren-jacket-001/product-1.png",
+      "url": "file:///root/video-make/test6/jobs/pdp-ralphlauren-jacket-001/product-1.png"
+    },
+    {
+      "id": 2,
+      "description": "男性模特背面，戴米色棒球帽，帽后有调节带；展示深蓝色夹克背面，立领、背部中线拼接缝、罗纹收口下摆，袖口带按扣；下穿卡其色长裤，双手自然下垂。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/pdp-ralphlauren-jacket-001/product-2.png",
+      "url": "file:///root/video-make/test6/jobs/pdp-ralphlauren-jacket-001/product-2.png"
+    },
+    {
+      "id": 3,
+      "description": "男性模特正面近景，戴米色棒球帽；身穿深蓝色立领拉链夹克，拉链部分合拢，左胸处有白色刺绣马球标志；内搭浅蓝色开领衬衫；左手腕戴棕色表带圆形腕表，双手置于身侧。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/pdp-ralphlauren-jacket-001/product-3.png",
+      "url": "file:///root/video-make/test6/jobs/pdp-ralphlauren-jacket-001/product-3.png"
+    },
+    {
+      "id": 4,
+      "description": "一名深色短发男性的侧面半身像，仅可见下颌、颈部与躯干；身穿深蓝色立领拉链夹克，前襟微敞，内搭浅米色翻领与灰蓝色衬衫，左手插入侧袋，手腕佩戴棕色表带、深色表盘的手表；夹克左胸处有金色马球运动员刺绣标志（图形，非文字）。背景为浅色纹理墙面。无清晰可辨文字。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/pdp-ralphlauren-jacket-001/product-4.png",
+      "url": "file:///root/video-make/test6/jobs/pdp-ralphlauren-jacket-001/product-4.png"
+    },
+    {
+      "id": 5,
+      "description": "深蓝色夹克正面平铺展示，立领、前中金属拉链、左胸马球刺绣标志（图形，非文字），两侧斜插袋，下摆与袖口为罗纹收口；领内为格纹衬里并缝有深色领标，领标上方可辨 “POLO”，其下一行小字因分辨率不足无法确认。无广告文字。",
+      "packagingText": [
+        "POLO"
+      ],
+      "advertisingText": [],
+      "uncertainText": [
+        "领标 POLO 下方一行小字，模糊不可辨"
+      ],
+      "path": "/root/video-make/test6/jobs/pdp-ralphlauren-jacket-001/product-5.png",
+      "url": "file:///root/video-make/test6/jobs/pdp-ralphlauren-jacket-001/product-5.png"
+    },
+    {
+      "id": 6,
+      "description": "一张白底表格图，顶部深灰标题栏，黑色表头行，浅色数据行，内容为人体测量尺码对照（英寸）。无商品实物、包装或广告元素。",
+      "packagingText": [
+        "Body measurement (unit : inch)",
+        "Size",
+        "Chest(in)",
+        "Waist(in)",
+        "XS",
+        "30.9-33.9",
+        "25.9-27.9",
+        "S",
+        "35.0-36.9",
+        "27.9-30.0",
+        "M",
+        "37.9-40.0",
+        "30.0-31.9",
+        "L",
+        "40.9-45.0",
+        "31.9-33.9",
+        "XL",
+        "45.9-47.9",
+        "33.9-35.9",
+        "XXL",
+        "48.9-51.9",
+        "35.9-37.9"
+      ],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/pdp-ralphlauren-jacket-001/product-6.png",
+      "url": "file:///root/video-make/test6/jobs/pdp-ralphlauren-jacket-001/product-6.png"
+    },
+    {
+      "id": 7,
+      "description": "一名男性模特站立，头戴卡其色棒球帽，帽前有刺绣标志。他身穿深蓝色拉链夹克，左胸有 Polo 刺绣标志，内搭浅蓝色衬衫和蓝色T恤，下穿卡其色长裤，系棕色皮带，脚穿白色帆布鞋，左手腕戴手表，背景为浅米色墙面。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/pdp-ralphlauren-jacket-001/product-7.png",
+      "url": "file:///root/video-make/test6/jobs/pdp-ralphlauren-jacket-001/product-7.png"
+    },
+    {
+      "id": 8,
+      "description": "一名男性模特站立，身穿米色拉链夹克，左胸有 Polo 刺绣标志，内搭黑色高领衫，下穿白色长裤，系棕色皮带，脚穿棕色乐福鞋，背景为浅灰褐色墙面。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/pdp-ralphlauren-jacket-001/product-8.png",
+      "url": "file:///root/video-make/test6/jobs/pdp-ralphlauren-jacket-001/product-8.png"
+    },
+    {
+      "id": 9,
+      "description": "一名男性模特站立，身穿黑色拉链夹克，左胸有 Polo 刺绣标志，内搭灰色 Polo 衫，下穿白色长裤，系棕色皮带配金属扣，脚穿棕色乐福鞋，背景为浅灰褐色墙面。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/pdp-ralphlauren-jacket-001/product-9.png",
+      "url": "file:///root/video-make/test6/jobs/pdp-ralphlauren-jacket-001/product-9.png"
+    }
+  ],
+  "prompt": "Editorial fashion film follows a confident male model on stone steps; his navy jacket responds to each gesture, creating restrained tactile motion. 15 seconds, 9:16. Rhythmic editorial shots. Presenter: Adult male model in navy zip jacket, beige cap, khaki pants. Setting: Stone porch, shallow steps, soft daylight. Image 1 locks the male model's face, beige cap, navy jacket, and khaki pants. Image 2 locks only the jacket's back seam and ribbed hem. Image 5 locks the front placket, left chest polo emblem, and soft microfiber texture. Product: navy bi-swing jacket; left chest polo emblem; zip front and ribbed hem/cuffs. No dialogue or voiceover.\n\nShot 1 (00:00-00:03.500): full body, slow push from porch step toward model. Adult male model steps from porch onto a shallow stone step; his right hand lightly adjusts the navy jacket lapel, then lowers. 35mm, shallow step shadows, soft side light, slow push. navy zip jacket. beige cap. Sound: soft shoe tap on stone, light jacket swish. End cue: hand finishes lapel adjustment, jacket front settles.\n\nShot 2 (00:03.500-00:07): chest close-up, following hand along zipper. Opening (action): same hand rises to the zipper and pulls two inches down. Camera follows his right hand as it pulls the navy zipper two inches down, then releases; the placket moves softly. 50mm shallow depth, side light on placket. left chest polo emblem. navy placket. Sound: small zipper glide, cloth whisper. End cue: hand leaves zipper, model's torso starts turning away.\n\nShot 3 (00:07-00:10.500): mid shot, controlled turn revealing back seam. Opening (motivated_cut): camera lands on mid shot, same turn reveals back seam. Model begins turning away from camera, revealing the jacket back seam and ribbed hem; his weight shifts onto the rear foot. 50mm, controlled highlight on back seam. navy back seam. ribbed hem. Sound: low footstep on stone, quiet fabric swish. End cue: model faces away, left hand slides into pocket.\n\nShot 4 (00:10.500-00:15): sleeve cuff close-up, hand resting at side. Opening (motivated_cut): camera lands on same wrist, cuff and watch strap settled. Model's left hand rests in his pocket; the navy sleeve and ribbed cuff settle, his gaze turns toward the step. 85mm macro detail, soft edge shadow. brown watch strap. ribbed cuff. Sound: distant ambient hush, slight cloth shift.\n\nStyle and mood: Cinematic fashion film, muted warm neutrals, soft side light, restrained confident mood. Stone-step taps, short zipper glide, soft microfiber swish, and quiet ambient hush; no narration.\n\nNegative prompt list: No subtitles or advertising overlays, no watermarks, hand clipping, emblem distortion, extra person or background collage."
+}
