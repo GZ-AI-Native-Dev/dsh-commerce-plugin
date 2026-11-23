@@ -17,8 +17,8 @@ const MODEL = 'wan3.0-video-prime';
 const promptPath = join(OUT_DIR, 'prompt.txt');
 const prompt = (await readFile(promptPath, 'utf8')).trim();
 
-// 提交前闸门：提示词必须经 wan3-pe + ai-transition-prompts 优化，结构校验不过禁止提交
-execFileSync('node', ['/root/video-make/scripts/gate-video-prompt.mjs', promptPath, '--strict'], { stdio: 'inherit' });
+// 提交前闸门：提示词必须经 wan3-pe + ai-transition-prompts 优化；参考图模式还需客户确认文件
+execFileSync('node', ['/root/video-make/scripts/gate-video-prompt.mjs', promptPath, '--strict', '--reference-images'], { stdio: 'inherit' });
 
 // 顺序即 prompt 中 图1..图5 的位置
 const OSS_BASE = 'https://spicy-cc-us.oss-us-west-1.aliyuncs.com/kaisteel-test6';
