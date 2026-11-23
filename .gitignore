@@ -179,3 +179,6 @@ openmotion/.git.moved/
 /.repository-backups/
 **/.git.moved/
 **/.git.backup/
+
+# Local diagnostic screenshot (must not be committed again)
+/截屏2026-11-23 18.11.26.png
