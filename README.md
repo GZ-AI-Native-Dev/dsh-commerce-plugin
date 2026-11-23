@@ -1,3 +1,16 @@
+# Video Make
+
+Video Make 是本仓库的总项目；`clipforge/` 与 `openmotion/` 是内部模块，统一由根目录 Git 仓库管理。
+
+- `clipforge/`：ClipForge 应用及插件集成源码。
+- `openmotion/`：OpenMotion 动效、模板与渲染引擎源码。
+- 根目录 `src/`、`integrations/`：保留现有启动入口的历史应用代码，与 `clipforge/` 存在差异，尚未完成迁移；修改前请确认实际运行目录。
+- 仓库维护和各模块命令见 [仓库结构说明](docs/repository-layout.md)。
+
+以下保留原有 ClipForge 使用文档及上游署名。
+
+---
+
 <p align="center"><img src="docs/banner.png" alt="ClipForge — 开源 AI 带货短视频神器，一张商品图自动产出抖音小店/快手/小红书/TikTok Shop 卖货短视频" width="820"/></p>
 
 # ClipForge — 开源 AI 带货短视频神器 ｜ 一张商品图，自动出卖货视频
