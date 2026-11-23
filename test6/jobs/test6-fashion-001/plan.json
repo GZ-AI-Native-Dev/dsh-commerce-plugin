@@ -1,0 +1,169 @@
+{
+  "plan": {
+    "presenter": "high-ponytail adult woman, relaxed athletic face, same person throughout",
+    "voice": "No dialogue",
+    "environment": "street court edge, sunlit concrete, wire fence, tennis net, natural daylight",
+    "overview": "A sunlit street-court fashion film follows a high-ponytailed woman in green drawstring wide-leg pants, showing relaxed steps, a turn, drawstring adjustment and a light racket flick, with fabric inertia, natural light and playful momentum.",
+    "referenceBindings": [
+      "Image 1 binds only high ponytail presenter identity, court sunlight and net background, not its blue-gray pants",
+      "Image 3 binds green drawstring wide-leg pants, wooden racket and mesh bag usage",
+      "Image 4 binds only green high-waist drawstring pants product shape, not hair or variant thumbnails"
+    ],
+    "sounds": "Footsteps, fabric hem swish, soft racket tap, bag handle clink, faint net rustle; no dialogue, no BGM.",
+    "style": "9:16 vertical fashion editorial, warm street sunlight, muted sport colors, clean magazine framing, light handheld motion, playful controlled.",
+    "negatives": [
+      "hands pass through racket or bag",
+      "pants change color or become a skirt",
+      "voiceover, on-screen ad text, or default home-streamer setting"
+    ],
+    "productLocks": [
+      "green drawstring wide-leg pants, loose hem",
+      "high waist drawstring knot, visible cord",
+      "lightweight sporty fabric, no added logo or text"
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 4,
+        "framing": "full body, low three-quarter tracking, open court light",
+        "action": "The high-ponytail woman steps forward on sunlit court edge, left hand holding white/black bag, right hand carrying wooden racket, green wide hems sway with each light bounce, drawstring shifts subtly.",
+        "anchors": [
+          "high ponytail woman",
+          "green drawstring wide-leg pants, white/black bag"
+        ],
+        "sounds": "footsteps on concrete, soft fabric hem swish, faint net rustle",
+        "delivery": "on_camera",
+        "aesthetic": "natural side daylight, shallow-to-mid depth, slow handheld follow",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          3
+        ],
+        "presenterVisible": true,
+        "mouthVisible": false
+      },
+      {
+        "start": 4,
+        "end": 8,
+        "framing": "medium, pivot follow, slight push into waist and hem",
+        "action": "From the forward step, she pivots left, racket arm trailing, bag counterbalances, wide hem arcs outward, drawstring knot catches light, then the hem settles as she stops.",
+        "transition": {
+          "type": "action",
+          "outgoing": "forward step completes, right arm extended with racket, bag at left side",
+          "incoming": "same left pivot continues, hem opens, bag counterbalances, waist enters frame"
+        },
+        "anchors": [
+          "green drawstring knot, high waist",
+          "high ponytail woman"
+        ],
+        "sounds": "fabric swish, soft footstep, light racket tap",
+        "delivery": "on_camera",
+        "aesthetic": "side light on fabric, mid depth, controlled follow",
+        "dialogue": "",
+        "referenceIds": [
+          3,
+          4
+        ],
+        "presenterVisible": true,
+        "mouthVisible": false
+      },
+      {
+        "start": 8,
+        "end": 12,
+        "framing": "waist detail close-up, shallow focus, gentle push",
+        "action": "Her hand reaches to the green drawstring, fingers loosen and retighten the knot, cord slides, woven fabric texture and loose hem fall are visible, then the hand releases.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "turned stance settles, bag rests at side, hem near waist",
+          "incoming": "same hand reaches to drawstring, waist detail fills frame"
+        },
+        "anchors": [
+          "green drawstring knot, cord",
+          "loose wide-leg hem"
+        ],
+        "sounds": "fabric rustle, small cord slide, faint bag handle clink",
+        "delivery": "on_camera",
+        "aesthetic": "raking sunlight, shallow depth, still hand-held",
+        "dialogue": "",
+        "referenceIds": [
+          4,
+          3
+        ],
+        "presenterVisible": true,
+        "mouthVisible": false
+      },
+      {
+        "start": 12,
+        "end": 15,
+        "framing": "full body pull-back, final step, clean frame",
+        "action": "She releases the drawstring, takes one light step back into the court, racket taps once, hem lifts and settles, bag bounces once, ending on a relaxed standing pose.",
+        "transition": {
+          "type": "action",
+          "outgoing": "drawstring hand releases, waist relaxed, body centered",
+          "incoming": "full frame resumes, step begins back, hem swings"
+        },
+        "anchors": [
+          "green wide-leg pants",
+          "high ponytail woman, white/black bag"
+        ],
+        "sounds": "final footstep, hem swish, soft ball bounce",
+        "delivery": "on_camera",
+        "aesthetic": "balanced daylight, mid depth, gentle pull-back",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          3
+        ],
+        "presenterVisible": true,
+        "mouthVisible": false
+      }
+    ]
+  },
+  "images": [
+    {
+      "id": 1,
+      "description": "拼图。左侧主图：一名扎高马尾的女子，穿白色无袖背心与蓝灰色抽绳宽腿裤，脚穿浅色运动鞋，左手提白色黑带运动包，右手持蓝色网球拍，站在粉红色网球场上。右上小图：同女子正面站立提包。右下小图：同女子侧身展示裤腰抽绳。背景为绿色墙面与白色字母招牌、网球网。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [
+        "KHO",
+        "OOKH"
+      ],
+      "path": "/root/video-make/test6/jobs/test6-fashion-001/product-1.png",
+      "url": "file:///root/video-make/test6/jobs/test6-fashion-001/product-1.png"
+    },
+    {
+      "id": 2,
+      "description": "拼图。左侧主图：一名扎高马尾的女子，穿白色无袖背心与卡其/米色抽绳宽腿裤，脚穿浅色运动鞋，左手提白色黑带运动包，右手持蓝色网球拍，站在粉红色网球场上。右上小图：同女子正面站立提包。右下小图：同女子侧身展示裤腰抽绳。背景为绿色墙面与白色字母招牌、网球网。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [
+        "KHO",
+        "OOK"
+      ],
+      "path": "/root/video-make/test6/jobs/test6-fashion-001/product-2.png",
+      "url": "file:///root/video-make/test6/jobs/test6-fashion-001/product-2.png"
+    },
+    {
+      "id": 3,
+      "description": "拼图。左侧主图：一名女子腰部至脚部特写，穿紫红色背心与绿色抽绳宽腿裤，手持木质网球拍，站在铁丝网旁。右上小图：同女子背身行走，持拍与编织包。右下小图：同女子背身站立，提编织包。背景为蓝色网球场与铁丝网，未见明显文字。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-fashion-001/product-3.png",
+      "url": "file:///root/video-make/test6/jobs/test6-fashion-001/product-3.png"
+    },
+    {
+      "id": 4,
+      "description": "画面主体为一名站立女性，金色长发，上身穿深紫红色无袖短款背心，露出腰腹，下身穿绿色高腰抽绳宽腿裤，裤腰有抽绳系带，脚穿浅色运动鞋。她一手持手机，一手持卷状物体，肩背一个粉色格纹大包。右侧排列八张小图，分别为同款裤子的不同配色展示，包括黑色、绿色、灰色、米色、粉色、蓝色及深灰色等。",
+      "packagingText": [],
+      "advertisingText": [
+        "Yeokou"
+      ],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-fashion-001/product-4.png",
+      "url": "file:///root/video-make/test6/jobs/test6-fashion-001/product-4.png"
+    }
+  ],
+  "prompt": "A sunlit street-court fashion film follows a high-ponytailed woman in green drawstring wide-leg pants, showing relaxed steps, a turn, drawstring adjustment and a light racket flick, with fabric inertia, natural light and playful momentum. 15 seconds, 9:16. Rhythmic editorial shots. Presenter: high-ponytail adult woman, relaxed athletic face, same person throughout. Setting: street court edge, sunlit concrete, wire fence, tennis net, natural daylight. Image 1 binds only high ponytail presenter identity, court sunlight and net background, not its blue-gray pants. Image 3 binds green drawstring wide-leg pants, wooden racket and mesh bag usage. Image 4 binds only green high-waist drawstring pants product shape, not hair or variant thumbnails. Product: green drawstring wide-leg pants, loose hem; high waist drawstring knot, visible cord; lightweight sporty fabric, no added logo or text. No dialogue or voiceover.\n\nShot 1 (00:00-00:04): full body, low three-quarter tracking, open court light. The high-ponytail woman steps forward on sunlit court edge, left hand holding white/black bag, right hand carrying wooden racket, green wide hems sway with each light bounce, drawstring shifts subtly. natural side daylight, shallow-to-mid depth, slow handheld follow. high ponytail woman. green drawstring wide-leg pants, white/black bag. Sound: footsteps on concrete, soft fabric hem swish, faint net rustle. End cue: forward step completes, right arm extended with racket, bag at left side.\n\nShot 2 (00:04-00:08): medium, pivot follow, slight push into waist and hem. Opening (action): same left pivot continues, hem opens, bag counterbalances, waist enters frame. From the forward step, she pivots left, racket arm trailing, bag counterbalances, wide hem arcs outward, drawstring knot catches light, then the hem settles as she stops. side light on fabric, mid depth, controlled follow. green drawstring knot, high waist. high ponytail woman. Sound: fabric swish, soft footstep, light racket tap. End cue: turned stance settles, bag rests at side, hem near waist.\n\nShot 3 (00:08-00:12): waist detail close-up, shallow focus, gentle push. Opening (motivated_cut): same hand reaches to drawstring, waist detail fills frame. Her hand reaches to the green drawstring, fingers loosen and retighten the knot, cord slides, woven fabric texture and loose hem fall are visible, then the hand releases. raking sunlight, shallow depth, still hand-held. green drawstring knot, cord. loose wide-leg hem. Sound: fabric rustle, small cord slide, faint bag handle clink. End cue: drawstring hand releases, waist relaxed, body centered.\n\nShot 4 (00:12-00:15): full body pull-back, final step, clean frame. Opening (action): full frame resumes, step begins back, hem swings. She releases the drawstring, takes one light step back into the court, racket taps once, hem lifts and settles, bag bounces once, ending on a relaxed standing pose. balanced daylight, mid depth, gentle pull-back. green wide-leg pants. high ponytail woman, white/black bag. Sound: final footstep, hem swish, soft ball bounce.\n\nStyle and mood: 9:16 vertical fashion editorial, warm street sunlight, muted sport colors, clean magazine framing, light handheld motion, playful controlled. Footsteps, fabric hem swish, soft racket tap, bag handle clink, faint net rustle; no dialogue, no BGM.\n\nNegative prompt list: No subtitles or advertising overlays, no watermarks, hands pass through racket or bag, pants change color or become a skirt, voiceover, on-screen ad text, or default home-streamer setting."
+}

@@ -1,0 +1,460 @@
+{
+  "jobId": "test6-fashion-001",
+  "engine": "harness-native-v1",
+  "configurationSource": {
+    "kind": "host-profile",
+    "path": "/root/video-make/test6/clipforge.profile.yml",
+    "entryId": "clipforge-commerce"
+  },
+  "input": {
+    "adMode": "fashion",
+    "images": [
+      "/root/video-make/test6/2fa54fa0379e430cba5cd2e92eaa0d86~tplv-fhlh96nyum-resize-webp_800_800.webp",
+      "/root/video-make/test6/910fe58114e54028bb8c9d2c68667d60~tplv-fhlh96nyum-resize-webp_800_800.webp",
+      "/root/video-make/test6/970a6c5488294d0b8537f7fd08029b91~tplv-fhlh96nyum-resize-webp_800_800.webp",
+      "/root/video-make/test6/7091b7f5156a4e1ab5ae2f3752779fc8~tplv-fhlh96nyum-crop-webp_800_800.webp"
+    ],
+    "productName": "女士运动抽绳宽腿裤",
+    "productDescription": "轻薄透气抽绳束腰阔腿裤，运动休闲两用，多色可选",
+    "durationSec": 15,
+    "language": "zh-CN",
+    "presenterGender": "female",
+    "presenter": "成年女性主播。",
+    "voice": "",
+    "requirements": "街头感、阳光、趣味：城市街头/球场边的真实光线下，模特轻松活泼地穿这条阔腿裤——迈步、转身、拎包、玩球拍，裙摆裤摆随动作摆动，有阳光感和街头活力，动作有因果、镜头有变化，不要僵硬摆拍。",
+    "packagingLock": "",
+    "subtitles": false,
+    "aspectRatio": "9:16",
+    "dryRun": false
+  },
+  "status": "done",
+  "stage": "finished",
+  "createdAt": "2026-11-23T01:55:04.851Z",
+  "model": "Xmodel-LLM-coder1.0",
+  "updatedAt": "2026-11-23T01:59:48.508Z",
+  "usageReport": {
+    "modelCalls": [
+      {
+        "stage": "ugc_plan",
+        "model": "Xmodel-LLM-coder1.0",
+        "startedAt": "2026-11-23T01:55:05.330Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 812,
+          "completion_tokens_details": {
+            "reasoning_tokens": 388
+          },
+          "prompt_tokens": 3048,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024,
+            "image_tokens": 1875
+          },
+          "reasoning_tokens": 388,
+          "total_tokens": 3860
+        }
+      },
+      {
+        "stage": "ugc_plan",
+        "model": "Xmodel-LLM-coder1.0",
+        "startedAt": "2026-11-23T01:55:49.255Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 368,
+          "completion_tokens_details": {
+            "reasoning_tokens": 231
+          },
+          "prompt_tokens": 1784,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024,
+            "image_tokens": 625
+          },
+          "reasoning_tokens": 231,
+          "total_tokens": 2152
+        }
+      },
+      {
+        "stage": "ugc_plan",
+        "model": "Xmodel-LLM-coder1.0",
+        "startedAt": "2026-11-23T01:56:01.754Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 7321,
+          "completion_tokens_details": {
+            "reasoning_tokens": 5991
+          },
+          "prompt_tokens": 4976,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024
+          },
+          "reasoning_tokens": 5991,
+          "total_tokens": 12297
+        }
+      },
+      {
+        "stage": "ugc_plan",
+        "model": "Xmodel-LLM-coder1.0",
+        "startedAt": "2026-11-23T01:57:47.913Z",
+        "status": "submitted_or_unknown"
+      }
+    ],
+    "imageSubmissions": [],
+    "operations": [
+      {
+        "stage": "ingest",
+        "startedAt": "2026-11-23T01:55:04.854Z",
+        "status": "completed",
+        "finishedAt": "2026-11-23T01:55:05.283Z"
+      },
+      {
+        "stage": "ugc_plan",
+        "startedAt": "2026-11-23T01:55:05.284Z",
+        "status": "completed",
+        "finishedAt": "2026-11-23T01:57:56.038Z"
+      },
+      {
+        "stage": "native_ugc_video_submit",
+        "startedAt": "2026-11-23T01:57:56.039Z",
+        "status": "completed",
+        "finishedAt": "2026-11-23T01:57:58.182Z"
+      },
+      {
+        "stage": "native_ugc_video_poll",
+        "startedAt": "2026-11-23T01:57:58.192Z",
+        "status": "completed",
+        "finishedAt": "2026-11-23T01:59:44.477Z"
+      },
+      {
+        "stage": "save_video",
+        "startedAt": "2026-11-23T01:59:44.477Z",
+        "status": "completed",
+        "finishedAt": "2026-11-23T01:59:48.506Z"
+      },
+      {
+        "stage": "deliver_video",
+        "startedAt": "2026-11-23T01:59:48.507Z",
+        "status": "completed",
+        "finishedAt": "2026-11-23T01:59:48.507Z"
+      }
+    ],
+    "cost": null,
+    "costStatus": "供应商未提供可核实账单；提交失败也可能计费，请按回执核对。"
+  },
+  "operations": [
+    {
+      "stage": "ingest",
+      "startedAt": "2026-11-23T01:55:04.854Z",
+      "status": "completed",
+      "finishedAt": "2026-11-23T01:55:05.283Z"
+    },
+    {
+      "stage": "ugc_plan",
+      "startedAt": "2026-11-23T01:55:05.284Z",
+      "status": "completed",
+      "finishedAt": "2026-11-23T01:57:56.038Z"
+    },
+    {
+      "stage": "native_ugc_video_submit",
+      "startedAt": "2026-11-23T01:57:56.039Z",
+      "status": "completed",
+      "finishedAt": "2026-11-23T01:57:58.182Z"
+    },
+    {
+      "stage": "native_ugc_video_poll",
+      "startedAt": "2026-11-23T01:57:58.192Z",
+      "status": "completed",
+      "finishedAt": "2026-11-23T01:59:44.477Z"
+    },
+    {
+      "stage": "save_video",
+      "startedAt": "2026-11-23T01:59:44.477Z",
+      "status": "completed",
+      "finishedAt": "2026-11-23T01:59:48.506Z"
+    },
+    {
+      "stage": "deliver_video",
+      "startedAt": "2026-11-23T01:59:48.507Z",
+      "status": "completed",
+      "finishedAt": "2026-11-23T01:59:48.507Z"
+    }
+  ],
+  "product": {
+    "title": "女士运动抽绳宽腿裤",
+    "description": "轻薄透气抽绳束腰阔腿裤，运动休闲两用，多色可选"
+  },
+  "images": [
+    {
+      "id": 1,
+      "path": "/root/video-make/test6/jobs/test6-fashion-001/product-1.png"
+    },
+    {
+      "id": 2,
+      "path": "/root/video-make/test6/jobs/test6-fashion-001/product-2.png"
+    },
+    {
+      "id": 3,
+      "path": "/root/video-make/test6/jobs/test6-fashion-001/product-3.png"
+    },
+    {
+      "id": 4,
+      "path": "/root/video-make/test6/jobs/test6-fashion-001/product-4.png"
+    }
+  ],
+  "modelCalls": [
+    {
+      "stage": "ugc_plan",
+      "model": "Xmodel-LLM-coder1.0",
+      "startedAt": "2026-11-23T01:55:05.330Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 812,
+        "completion_tokens_details": {
+          "reasoning_tokens": 388
+        },
+        "prompt_tokens": 3048,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024,
+          "image_tokens": 1875
+        },
+        "reasoning_tokens": 388,
+        "total_tokens": 3860
+      }
+    },
+    {
+      "stage": "ugc_plan",
+      "model": "Xmodel-LLM-coder1.0",
+      "startedAt": "2026-11-23T01:55:49.255Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 368,
+        "completion_tokens_details": {
+          "reasoning_tokens": 231
+        },
+        "prompt_tokens": 1784,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024,
+          "image_tokens": 625
+        },
+        "reasoning_tokens": 231,
+        "total_tokens": 2152
+      }
+    },
+    {
+      "stage": "ugc_plan",
+      "model": "Xmodel-LLM-coder1.0",
+      "startedAt": "2026-11-23T01:56:01.754Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 7321,
+        "completion_tokens_details": {
+          "reasoning_tokens": 5991
+        },
+        "prompt_tokens": 4976,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "reasoning_tokens": 5991,
+        "total_tokens": 12297
+      }
+    },
+    {
+      "stage": "ugc_plan",
+      "model": "Xmodel-LLM-coder1.0",
+      "startedAt": "2026-11-23T01:57:47.913Z",
+      "status": "submitted_or_unknown"
+    }
+  ],
+  "warnings": [
+    {
+      "stage": "script_review",
+      "reason": "脚本模型接口 HTTP 500；请检查模型名称、地址、权限及视觉能力",
+      "at": "2026-11-23T01:57:56.035Z",
+      "action": "保留已完成成果，使用现有来源素材继续；未自动重试付费生成"
+    }
+  ],
+  "plan": {
+    "presenter": "high-ponytail adult woman, relaxed athletic face, same person throughout",
+    "voice": "No dialogue",
+    "environment": "street court edge, sunlit concrete, wire fence, tennis net, natural daylight",
+    "overview": "A sunlit street-court fashion film follows a high-ponytailed woman in green drawstring wide-leg pants, showing relaxed steps, a turn, drawstring adjustment and a light racket flick, with fabric inertia, natural light and playful momentum.",
+    "referenceBindings": [
+      "Image 1 binds only high ponytail presenter identity, court sunlight and net background, not its blue-gray pants",
+      "Image 3 binds green drawstring wide-leg pants, wooden racket and mesh bag usage",
+      "Image 4 binds only green high-waist drawstring pants product shape, not hair or variant thumbnails"
+    ],
+    "sounds": "Footsteps, fabric hem swish, soft racket tap, bag handle clink, faint net rustle; no dialogue, no BGM.",
+    "style": "9:16 vertical fashion editorial, warm street sunlight, muted sport colors, clean magazine framing, light handheld motion, playful controlled.",
+    "negatives": [
+      "hands pass through racket or bag",
+      "pants change color or become a skirt",
+      "voiceover, on-screen ad text, or default home-streamer setting"
+    ],
+    "productLocks": [
+      "green drawstring wide-leg pants, loose hem",
+      "high waist drawstring knot, visible cord",
+      "lightweight sporty fabric, no added logo or text"
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 4,
+        "framing": "full body, low three-quarter tracking, open court light",
+        "action": "The high-ponytail woman steps forward on sunlit court edge, left hand holding white/black bag, right hand carrying wooden racket, green wide hems sway with each light bounce, drawstring shifts subtly.",
+        "anchors": [
+          "high ponytail woman",
+          "green drawstring wide-leg pants, white/black bag"
+        ],
+        "sounds": "footsteps on concrete, soft fabric hem swish, faint net rustle",
+        "delivery": "on_camera",
+        "aesthetic": "natural side daylight, shallow-to-mid depth, slow handheld follow",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          3
+        ],
+        "presenterVisible": true,
+        "mouthVisible": false
+      },
+      {
+        "start": 4,
+        "end": 8,
+        "framing": "medium, pivot follow, slight push into waist and hem",
+        "action": "From the forward step, she pivots left, racket arm trailing, bag counterbalances, wide hem arcs outward, drawstring knot catches light, then the hem settles as she stops.",
+        "transition": {
+          "type": "action",
+          "outgoing": "forward step completes, right arm extended with racket, bag at left side",
+          "incoming": "same left pivot continues, hem opens, bag counterbalances, waist enters frame"
+        },
+        "anchors": [
+          "green drawstring knot, high waist",
+          "high ponytail woman"
+        ],
+        "sounds": "fabric swish, soft footstep, light racket tap",
+        "delivery": "on_camera",
+        "aesthetic": "side light on fabric, mid depth, controlled follow",
+        "dialogue": "",
+        "referenceIds": [
+          3,
+          4
+        ],
+        "presenterVisible": true,
+        "mouthVisible": false
+      },
+      {
+        "start": 8,
+        "end": 12,
+        "framing": "waist detail close-up, shallow focus, gentle push",
+        "action": "Her hand reaches to the green drawstring, fingers loosen and retighten the knot, cord slides, woven fabric texture and loose hem fall are visible, then the hand releases.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "turned stance settles, bag rests at side, hem near waist",
+          "incoming": "same hand reaches to drawstring, waist detail fills frame"
+        },
+        "anchors": [
+          "green drawstring knot, cord",
+          "loose wide-leg hem"
+        ],
+        "sounds": "fabric rustle, small cord slide, faint bag handle clink",
+        "delivery": "on_camera",
+        "aesthetic": "raking sunlight, shallow depth, still hand-held",
+        "dialogue": "",
+        "referenceIds": [
+          4,
+          3
+        ],
+        "presenterVisible": true,
+        "mouthVisible": false
+      },
+      {
+        "start": 12,
+        "end": 15,
+        "framing": "full body pull-back, final step, clean frame",
+        "action": "She releases the drawstring, takes one light step back into the court, racket taps once, hem lifts and settles, bag bounces once, ending on a relaxed standing pose.",
+        "transition": {
+          "type": "action",
+          "outgoing": "drawstring hand releases, waist relaxed, body centered",
+          "incoming": "full frame resumes, step begins back, hem swings"
+        },
+        "anchors": [
+          "green wide-leg pants",
+          "high ponytail woman, white/black bag"
+        ],
+        "sounds": "final footstep, hem swish, soft ball bounce",
+        "delivery": "on_camera",
+        "aesthetic": "balanced daylight, mid depth, gentle pull-back",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          3
+        ],
+        "presenterVisible": true,
+        "mouthVisible": false
+      }
+    ]
+  },
+  "nativePrompt": "A sunlit street-court fashion film follows a high-ponytailed woman in green drawstring wide-leg pants, showing relaxed steps, a turn, drawstring adjustment and a light racket flick, with fabric inertia, natural light and playful momentum. 15 seconds, 9:16. Rhythmic editorial shots. Presenter: high-ponytail adult woman, relaxed athletic face, same person throughout. Setting: street court edge, sunlit concrete, wire fence, tennis net, natural daylight. Image 1 binds only high ponytail presenter identity, court sunlight and net background, not its blue-gray pants. Image 3 binds green drawstring wide-leg pants, wooden racket and mesh bag usage. Image 4 binds only green high-waist drawstring pants product shape, not hair or variant thumbnails. Product: green drawstring wide-leg pants, loose hem; high waist drawstring knot, visible cord; lightweight sporty fabric, no added logo or text. No dialogue or voiceover.\n\nShot 1 (00:00-00:04): full body, low three-quarter tracking, open court light. The high-ponytail woman steps forward on sunlit court edge, left hand holding white/black bag, right hand carrying wooden racket, green wide hems sway with each light bounce, drawstring shifts subtly. natural side daylight, shallow-to-mid depth, slow handheld follow. high ponytail woman. green drawstring wide-leg pants, white/black bag. Sound: footsteps on concrete, soft fabric hem swish, faint net rustle. End cue: forward step completes, right arm extended with racket, bag at left side.\n\nShot 2 (00:04-00:08): medium, pivot follow, slight push into waist and hem. Opening (action): same left pivot continues, hem opens, bag counterbalances, waist enters frame. From the forward step, she pivots left, racket arm trailing, bag counterbalances, wide hem arcs outward, drawstring knot catches light, then the hem settles as she stops. side light on fabric, mid depth, controlled follow. green drawstring knot, high waist. high ponytail woman. Sound: fabric swish, soft footstep, light racket tap. End cue: turned stance settles, bag rests at side, hem near waist.\n\nShot 3 (00:08-00:12): waist detail close-up, shallow focus, gentle push. Opening (motivated_cut): same hand reaches to drawstring, waist detail fills frame. Her hand reaches to the green drawstring, fingers loosen and retighten the knot, cord slides, woven fabric texture and loose hem fall are visible, then the hand releases. raking sunlight, shallow depth, still hand-held. green drawstring knot, cord. loose wide-leg hem. Sound: fabric rustle, small cord slide, faint bag handle clink. End cue: drawstring hand releases, waist relaxed, body centered.\n\nShot 4 (00:12-00:15): full body pull-back, final step, clean frame. Opening (action): full frame resumes, step begins back, hem swings. She releases the drawstring, takes one light step back into the court, racket taps once, hem lifts and settles, bag bounces once, ending on a relaxed standing pose. balanced daylight, mid depth, gentle pull-back. green wide-leg pants. high ponytail woman, white/black bag. Sound: final footstep, hem swish, soft ball bounce.\n\nStyle and mood: 9:16 vertical fashion editorial, warm street sunlight, muted sport colors, clean magazine framing, light handheld motion, playful controlled. Footsteps, fabric hem swish, soft racket tap, bag handle clink, faint net rustle; no dialogue, no BGM.\n\nNegative prompt list: No subtitles or advertising overlays, no watermarks, hands pass through racket or bag, pants change color or become a skirt, voiceover, on-screen ad text, or default home-streamer setting.",
+  "imageReferences": [
+    {
+      "id": 1,
+      "description": "拼图。左侧主图：一名扎高马尾的女子，穿白色无袖背心与蓝灰色抽绳宽腿裤，脚穿浅色运动鞋，左手提白色黑带运动包，右手持蓝色网球拍，站在粉红色网球场上。右上小图：同女子正面站立提包。右下小图：同女子侧身展示裤腰抽绳。背景为绿色墙面与白色字母招牌、网球网。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [
+        "KHO",
+        "OOKH"
+      ],
+      "path": "/root/video-make/test6/jobs/test6-fashion-001/product-1.png",
+      "url": "file:///root/video-make/test6/jobs/test6-fashion-001/product-1.png"
+    },
+    {
+      "id": 2,
+      "description": "拼图。左侧主图：一名扎高马尾的女子，穿白色无袖背心与卡其/米色抽绳宽腿裤，脚穿浅色运动鞋，左手提白色黑带运动包，右手持蓝色网球拍，站在粉红色网球场上。右上小图：同女子正面站立提包。右下小图：同女子侧身展示裤腰抽绳。背景为绿色墙面与白色字母招牌、网球网。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [
+        "KHO",
+        "OOK"
+      ],
+      "path": "/root/video-make/test6/jobs/test6-fashion-001/product-2.png",
+      "url": "file:///root/video-make/test6/jobs/test6-fashion-001/product-2.png"
+    },
+    {
+      "id": 3,
+      "description": "拼图。左侧主图：一名女子腰部至脚部特写，穿紫红色背心与绿色抽绳宽腿裤，手持木质网球拍，站在铁丝网旁。右上小图：同女子背身行走，持拍与编织包。右下小图：同女子背身站立，提编织包。背景为蓝色网球场与铁丝网，未见明显文字。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-fashion-001/product-3.png",
+      "url": "file:///root/video-make/test6/jobs/test6-fashion-001/product-3.png"
+    },
+    {
+      "id": 4,
+      "description": "画面主体为一名站立女性，金色长发，上身穿深紫红色无袖短款背心，露出腰腹，下身穿绿色高腰抽绳宽腿裤，裤腰有抽绳系带，脚穿浅色运动鞋。她一手持手机，一手持卷状物体，肩背一个粉色格纹大包。右侧排列八张小图，分别为同款裤子的不同配色展示，包括黑色、绿色、灰色、米色、粉色、蓝色及深灰色等。",
+      "packagingText": [],
+      "advertisingText": [
+        "Yeokou"
+      ],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-fashion-001/product-4.png",
+      "url": "file:///root/video-make/test6/jobs/test6-fashion-001/product-4.png"
+    }
+  ],
+  "planPath": "/root/video-make/test6/jobs/test6-fashion-001/plan.json",
+  "promptPath": "/root/video-make/test6/jobs/test6-fashion-001/prompt.txt",
+  "submissionStarted": true,
+  "videoConnection": {
+    "provider": "alibaba",
+    "model": "wan3.0-video-prime",
+    "baseUrl": "https://dashscope-intl.aliyuncs.com/api/v1",
+    "protocol": "dashscope-video",
+    "endpoint": "/services/aigc/video-generation/video-synthesis",
+    "pollEndpoint": "/tasks/{id}",
+    "options": {
+      "resolution": "720P",
+      "audioEnabled": true
+    }
+  },
+  "videoTaskId": "a0283734-7347-4e3a-8fde-7502d4ccb3e3",
+  "nativeVideoPath": "/root/video-make/test6/jobs/test6-fashion-001/native.mp4",
+  "videoPath": "/root/video-make/test6/jobs/test6-fashion-001/native.mp4",
+  "videoUrl": "file:///root/video-make/test6/jobs/test6-fashion-001/native.mp4"
+}

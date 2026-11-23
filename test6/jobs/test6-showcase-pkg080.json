@@ -1,0 +1,537 @@
+{
+  "jobId": "test6-showcase-pkg080",
+  "engine": "harness-native-v1",
+  "configurationSource": {
+    "kind": "host-profile",
+    "path": "/root/video-make/test6/clipforge.profile.yml",
+    "entryId": "clipforge-commerce"
+  },
+  "input": {
+    "adMode": "showcase",
+    "images": [
+      "/root/video-make/test6/tiktok_pdp_scrape/gallery-01.webp",
+      "/root/video-make/test6/tiktok_pdp_scrape/gallery-02.webp",
+      "/root/video-make/test6/tiktok_pdp_scrape/gallery-03.webp",
+      "/root/video-make/test6/tiktok_pdp_scrape/gallery-04.webp",
+      "/root/video-make/test6/tiktok_pdp_scrape/gallery-05.webp",
+      "/root/video-make/test6/tiktok_pdp_scrape/gallery-06.webp",
+      "/root/video-make/test6/tiktok_pdp_scrape/gallery-07.webp",
+      "/root/video-make/test6/tiktok_pdp_scrape/sku-coffee-brown.webp",
+      "/root/video-make/test6/tiktok_pdp_scrape/sku-white.webp"
+    ],
+    "productName": "波点连衣裙",
+    "productDescription": "圆领短袖波点连衣裙，收腰A字裙摆，多色可选：棕、黑、奶黄、酒红、白",
+    "durationSec": 9,
+    "language": "zh-CN",
+    "presenterGender": "female",
+    "presenter": "成年女性主播。",
+    "voice": "",
+    "requirements": "不同模特×不同颜色变体×不同场景轮换快切，像街头快剪广告：每位模特一个可执行的小动作（扶包、拢头发、点地、转身），坐姿站姿表情彼此不同，不重复构图，无对白。",
+    "packagingLock": "",
+    "subtitles": false,
+    "aspectRatio": "9:16",
+    "dryRun": true
+  },
+  "status": "prepared",
+  "stage": "ready_for_video",
+  "createdAt": "2026-11-23T03:49:59.559Z",
+  "model": "Xmodel-LLM-coder1.0",
+  "updatedAt": "2026-11-23T03:52:05.804Z",
+  "usageReport": {
+    "modelCalls": [
+      {
+        "stage": "ugc_plan",
+        "model": "Xmodel-LLM-coder1.0",
+        "startedAt": "2026-11-23T03:50:01.506Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 490,
+          "completion_tokens_details": {
+            "reasoning_tokens": 214
+          },
+          "prompt_tokens": 4253,
+          "prompt_tokens_details": {
+            "cached_tokens": 4224,
+            "image_tokens": 3072
+          },
+          "reasoning_tokens": 214,
+          "total_tokens": 4743
+        }
+      },
+      {
+        "stage": "ugc_plan",
+        "model": "Xmodel-LLM-coder1.0",
+        "startedAt": "2026-11-23T03:50:30.785Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 600,
+          "completion_tokens_details": {
+            "reasoning_tokens": 309
+          },
+          "prompt_tokens": 4253,
+          "prompt_tokens_details": {
+            "cached_tokens": 4224,
+            "image_tokens": 3072
+          },
+          "reasoning_tokens": 309,
+          "total_tokens": 4853
+        }
+      },
+      {
+        "stage": "ugc_plan",
+        "model": "Xmodel-LLM-coder1.0",
+        "startedAt": "2026-11-23T03:50:33.478Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 724,
+          "completion_tokens_details": {
+            "reasoning_tokens": 339
+          },
+          "prompt_tokens": 3741,
+          "prompt_tokens_details": {
+            "cached_tokens": 3723,
+            "image_tokens": 2560
+          },
+          "reasoning_tokens": 339,
+          "total_tokens": 4465
+        }
+      },
+      {
+        "stage": "ugc_plan",
+        "model": "Xmodel-LLM-coder1.0",
+        "startedAt": "2026-11-23T03:50:38.019Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 6898,
+          "completion_tokens_details": {
+            "reasoning_tokens": 5353
+          },
+          "prompt_tokens": 5334,
+          "prompt_tokens_details": {
+            "cached_tokens": 3904
+          },
+          "reasoning_tokens": 5353,
+          "total_tokens": 12232
+        }
+      },
+      {
+        "stage": "ugc_plan",
+        "model": "Xmodel-LLM-coder1.0",
+        "startedAt": "2026-11-23T03:51:13.561Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 10050,
+          "completion_tokens_details": {
+            "reasoning_tokens": 8296
+          },
+          "prompt_tokens": 6569,
+          "prompt_tokens_details": {
+            "cached_tokens": 5312
+          },
+          "reasoning_tokens": 8296,
+          "total_tokens": 16619
+        }
+      }
+    ],
+    "imageSubmissions": [],
+    "operations": [
+      {
+        "stage": "ingest",
+        "startedAt": "2026-11-23T03:49:59.561Z",
+        "status": "completed",
+        "finishedAt": "2026-11-23T03:50:01.407Z"
+      },
+      {
+        "stage": "ugc_plan",
+        "startedAt": "2026-11-23T03:50:01.408Z",
+        "status": "completed",
+        "finishedAt": "2026-11-23T03:52:05.804Z"
+      }
+    ],
+    "cost": null,
+    "costStatus": "供应商未提供可核实账单；提交失败也可能计费，请按回执核对。"
+  },
+  "operations": [
+    {
+      "stage": "ingest",
+      "startedAt": "2026-11-23T03:49:59.561Z",
+      "status": "completed",
+      "finishedAt": "2026-11-23T03:50:01.407Z"
+    },
+    {
+      "stage": "ugc_plan",
+      "startedAt": "2026-11-23T03:50:01.408Z",
+      "status": "completed",
+      "finishedAt": "2026-11-23T03:52:05.804Z"
+    }
+  ],
+  "product": {
+    "title": "波点连衣裙",
+    "description": "圆领短袖波点连衣裙，收腰A字裙摆，多色可选：棕、黑、奶黄、酒红、白"
+  },
+  "images": [
+    {
+      "id": 1,
+      "path": "/root/video-make/test6/jobs/test6-showcase-pkg080/product-1.png"
+    },
+    {
+      "id": 2,
+      "path": "/root/video-make/test6/jobs/test6-showcase-pkg080/product-2.png"
+    },
+    {
+      "id": 3,
+      "path": "/root/video-make/test6/jobs/test6-showcase-pkg080/product-3.png"
+    },
+    {
+      "id": 4,
+      "path": "/root/video-make/test6/jobs/test6-showcase-pkg080/product-4.png"
+    },
+    {
+      "id": 5,
+      "path": "/root/video-make/test6/jobs/test6-showcase-pkg080/product-5.png"
+    },
+    {
+      "id": 6,
+      "path": "/root/video-make/test6/jobs/test6-showcase-pkg080/product-6.png"
+    },
+    {
+      "id": 7,
+      "path": "/root/video-make/test6/jobs/test6-showcase-pkg080/product-7.png"
+    },
+    {
+      "id": 8,
+      "path": "/root/video-make/test6/jobs/test6-showcase-pkg080/product-8.png"
+    },
+    {
+      "id": 9,
+      "path": "/root/video-make/test6/jobs/test6-showcase-pkg080/product-9.png"
+    }
+  ],
+  "modelCalls": [
+    {
+      "stage": "ugc_plan",
+      "model": "Xmodel-LLM-coder1.0",
+      "startedAt": "2026-11-23T03:50:01.506Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 490,
+        "completion_tokens_details": {
+          "reasoning_tokens": 214
+        },
+        "prompt_tokens": 4253,
+        "prompt_tokens_details": {
+          "cached_tokens": 4224,
+          "image_tokens": 3072
+        },
+        "reasoning_tokens": 214,
+        "total_tokens": 4743
+      }
+    },
+    {
+      "stage": "ugc_plan",
+      "model": "Xmodel-LLM-coder1.0",
+      "startedAt": "2026-11-23T03:50:30.785Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 600,
+        "completion_tokens_details": {
+          "reasoning_tokens": 309
+        },
+        "prompt_tokens": 4253,
+        "prompt_tokens_details": {
+          "cached_tokens": 4224,
+          "image_tokens": 3072
+        },
+        "reasoning_tokens": 309,
+        "total_tokens": 4853
+      }
+    },
+    {
+      "stage": "ugc_plan",
+      "model": "Xmodel-LLM-coder1.0",
+      "startedAt": "2026-11-23T03:50:33.478Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 724,
+        "completion_tokens_details": {
+          "reasoning_tokens": 339
+        },
+        "prompt_tokens": 3741,
+        "prompt_tokens_details": {
+          "cached_tokens": 3723,
+          "image_tokens": 2560
+        },
+        "reasoning_tokens": 339,
+        "total_tokens": 4465
+      }
+    },
+    {
+      "stage": "ugc_plan",
+      "model": "Xmodel-LLM-coder1.0",
+      "startedAt": "2026-11-23T03:50:38.019Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 6898,
+        "completion_tokens_details": {
+          "reasoning_tokens": 5353
+        },
+        "prompt_tokens": 5334,
+        "prompt_tokens_details": {
+          "cached_tokens": 3904
+        },
+        "reasoning_tokens": 5353,
+        "total_tokens": 12232
+      }
+    },
+    {
+      "stage": "ugc_plan",
+      "model": "Xmodel-LLM-coder1.0",
+      "startedAt": "2026-11-23T03:51:13.561Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 10050,
+        "completion_tokens_details": {
+          "reasoning_tokens": 8296
+        },
+        "prompt_tokens": 6569,
+        "prompt_tokens_details": {
+          "cached_tokens": 5312
+        },
+        "reasoning_tokens": 8296,
+        "total_tokens": 16619
+      }
+    }
+  ],
+  "plan": {
+    "presenter": "模特A：黑长直发、浅肤色、纤细体态，穿白底黑波点细吊带裙，持黑色手包，红指甲；模特B：棕色直发、中等肤色、直立体态，穿奶黄底深棕波点细吊带裙，戴粗手镯；模特C：浅棕卷发、暖肤色、柔和体态，穿棕底白波点细吊带裙，挽棕色单肩包。",
+    "voice": "No dialogue",
+    "environment": "indoor living room, outdoor white wall, brown sofa room",
+    "overview": "多变体轮换展示以快切视角推进，三位女性穿白、奶黄、棕波点裙，在家居、白墙和沙发场景轻快切换，无对白。",
+    "referenceBindings": [
+      "Image 1只锁定模特A、白底黑波点细吊带裙、黑色手包与室内沙发场景，不带入广告字或拼版。",
+      "Image 9只锁定模特A、黑长直发、红指甲与室内家居身份，不带入手机自拍构图或广告字。",
+      "Image 2只锁定模特B、奶黄底深棕波点细吊带裙、棕色发与白墙水泥地场景，不带入拼版。",
+      "Image 3只锁定模特C、棕底白波点细吊带裙、棕色单肩包与棕色沙发场景，不带入广告字。",
+      "Image 8只锁定模特C、棕底白波点细吊带裙、棕色卷发与棕色手提包关系，不带入嘟嘴表情或拼版。"
+    ],
+    "sounds": "纯环境纪实音轨：木地板脚步、包扣轻响、裙摆摩擦、头发梳动、白墙风声、混凝土点地、沙发摩擦、包带滑动，无音乐、无对白。",
+    "style": "street-cut fashion edit, warm neutral palette, brisk playful mood",
+    "negatives": [
+      "hands clipping through bag",
+      "dress pattern melting or recoloring",
+      "unverified logo text"
+    ],
+    "productLocks": [
+      "white black polka-dot slip dress, twist-front neckline, fitted waist, A-line long skirt",
+      "cream deep-brown polka-dot slip dress, twist-front neckline, fitted waist, A-line long skirt",
+      "brown white polka-dot slip dress, twist-front neckline, fitted waist, A-line long skirt"
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 1.8,
+        "framing": "vertical 9:16 full body, slow push in",
+        "action": "Model A lifts black handbag with left hand, turns right, white polka-dot skirt swings, stops facing camera.",
+        "anchors": [
+          "Model A black straight hair, red nails",
+          "white black polka-dot slip dress, black handbag"
+        ],
+        "sounds": "wooden floor step, bag clasp click, skirt fabric swish, soft indoor room tone",
+        "delivery": "on_camera",
+        "aesthetic": "35mm shallow depth, soft window side light, slow push in",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          9
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 1.8,
+        "end": 3.6,
+        "framing": "medium full body, static, hard cut",
+        "action": "Model B slides fingers through brown hair, lowers hand, lifts chin, settles weight.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "A finishes turn, handbag at waist, white dress fills right side.",
+          "incoming": "B begins at shoulder, hand rises to hair, cream dress left of frame."
+        },
+        "anchors": [
+          "Model B brown straight hair, thick bracelet",
+          "cream deep-brown polka-dot slip dress"
+        ],
+        "sounds": "hair brushing sound, light breeze, quiet street hum, dress swish",
+        "delivery": "on_camera",
+        "aesthetic": "50mm medium depth, daylight from left, static",
+        "dialogue": "",
+        "referenceIds": [
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 3.6,
+        "end": 5.4,
+        "framing": "full body side view, slight dolly left, hard cut",
+        "action": "Model C adjusts brown shoulder-bag strap, tilts head, small nod, hands settle at waist.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "B lowers hand from hair, looks toward camera, white wall behind.",
+          "incoming": "C starts adjusting strap, brown dress against brown sofa."
+        },
+        "anchors": [
+          "Model C light brown curls, brown shoulder bag",
+          "brown white polka-dot slip dress"
+        ],
+        "sounds": "sofa fabric rustle, leather strap slide, small bag handle creak, room tone",
+        "delivery": "on_camera",
+        "aesthetic": "35mm side light, brown sofa shadow, slow dolly left",
+        "dialogue": "",
+        "referenceIds": [
+          3,
+          8
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 5.4,
+        "end": 7.2,
+        "framing": "full body low angle, static, hard cut",
+        "action": "Model B lowers gaze, taps toe on concrete, lifts chin, hands rest at sides.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "C releases strap, bag rests at hip, brown dress centered.",
+          "incoming": "B bends slightly, toe taps concrete, cream dress in white wall."
+        },
+        "anchors": [
+          "Model B brown straight hair, thick bracelet",
+          "cream deep-brown polka-dot slip dress"
+        ],
+        "sounds": "concrete toe tap, faint wind, dress swish, quiet ambient hum",
+        "delivery": "on_camera",
+        "aesthetic": "50mm low angle, hard daylight, static",
+        "dialogue": "",
+        "referenceIds": [
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 7.2,
+        "end": 9,
+        "framing": "full body rear profile, slow pull back, hard cut",
+        "action": "Model A turns to profile, skirt settles, handbag held low, final calm hold.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "B straightens, looks up, hand leaves concrete, white wall clear.",
+          "incoming": "A turns back, skirt swish settles, white dress fills frame."
+        },
+        "anchors": [
+          "Model A black straight hair, red nails",
+          "white black polka-dot slip dress, black handbag"
+        ],
+        "sounds": "final skirt swish, bag handle creak, soft indoor room tone",
+        "delivery": "on_camera",
+        "aesthetic": "35mm rear profile, soft top light, slow pull back",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          9
+        ],
+        "presenterVisible": true,
+        "mouthVisible": false
+      }
+    ]
+  },
+  "nativePrompt": "多变体轮换展示以快切视角推进，三位女性穿白、奶黄、棕波点裙，在家居、白墙和沙发场景轻快切换，无对白. 9 seconds, 9:16. Rhythmic editorial shots. Presenter: 模特A：黑长直发、浅肤色、纤细体态，穿白底黑波点细吊带裙，持黑色手包，红指甲；模特B：棕色直发、中等肤色、直立体态，穿奶黄底深棕波点细吊带裙，戴粗手镯；模特C：浅棕卷发、暖肤色、柔和体态，穿棕底白波点细吊带裙，挽棕色单肩包。. Setting: indoor living room, outdoor white wall, brown sofa room. Image 1只锁定模特A、白底黑波点细吊带裙、黑色手包与室内沙发场景，不带入广告字或拼版. Image 9只锁定模特A、黑长直发、红指甲与室内家居身份，不带入手机自拍构图或广告字. Image 2只锁定模特B、奶黄底深棕波点细吊带裙、棕色发与白墙水泥地场景，不带入拼版. Image 3只锁定模特C、棕底白波点细吊带裙、棕色单肩包与棕色沙发场景，不带入广告字. Image 8只锁定模特C、棕底白波点细吊带裙、棕色卷发与棕色手提包关系，不带入嘟嘴表情或拼版. Product: white black polka-dot slip dress, twist-front neckline, fitted waist, A-line long skirt; cream deep-brown polka-dot slip dress, twist-front neckline, fitted waist, A-line long skirt; brown white polka-dot slip dress, twist-front neckline, fitted waist, A-line long skirt. No dialogue or voiceover.\n\nShot 1 (00:00-00:01.800): vertical 9:16 full body, slow push in. Model A lifts black handbag with left hand, turns right, white polka-dot skirt swings, stops facing camera. 35mm shallow depth, soft window side light, slow push in. Model A black straight hair, red nails. white black polka-dot slip dress, black handbag. Sound: wooden floor step, bag clasp click, skirt fabric swish, soft indoor room tone. End cue: A finishes turn, handbag at waist, white dress fills right side.\n\nShot 2 (00:01.800-00:03.600): medium full body, static, hard cut. Opening (motivated_cut): B begins at shoulder, hand rises to hair, cream dress left of frame. Model B slides fingers through brown hair, lowers hand, lifts chin, settles weight. 50mm medium depth, daylight from left, static. Model B brown straight hair, thick bracelet. cream deep-brown polka-dot slip dress. Sound: hair brushing sound, light breeze, quiet street hum, dress swish. End cue: B lowers hand from hair, looks toward camera, white wall behind.\n\nShot 3 (00:03.600-00:05.400): full body side view, slight dolly left, hard cut. Opening (motivated_cut): C starts adjusting strap, brown dress against brown sofa. Model C adjusts brown shoulder-bag strap, tilts head, small nod, hands settle at waist. 35mm side light, brown sofa shadow, slow dolly left. Model C light brown curls, brown shoulder bag. brown white polka-dot slip dress. Sound: sofa fabric rustle, leather strap slide, small bag handle creak, room tone. End cue: C releases strap, bag rests at hip, brown dress centered.\n\nShot 4 (00:05.400-00:07.200): full body low angle, static, hard cut. Opening (motivated_cut): B bends slightly, toe taps concrete, cream dress in white wall. Model B lowers gaze, taps toe on concrete, lifts chin, hands rest at sides. 50mm low angle, hard daylight, static. Model B brown straight hair, thick bracelet. cream deep-brown polka-dot slip dress. Sound: concrete toe tap, faint wind, dress swish, quiet ambient hum. End cue: B straightens, looks up, hand leaves concrete, white wall clear.\n\nShot 5 (00:07.200-00:09): full body rear profile, slow pull back, hard cut. Opening (motivated_cut): A turns back, skirt swish settles, white dress fills frame. Model A turns to profile, skirt settles, handbag held low, final calm hold. 35mm rear profile, soft top light, slow pull back. Model A black straight hair, red nails. white black polka-dot slip dress, black handbag. Sound: final skirt swish, bag handle creak, soft indoor room tone.\n\nStyle and mood: street-cut fashion edit, warm neutral palette, brisk playful mood. 纯环境纪实音轨：木地板脚步、包扣轻响、裙摆摩擦、头发梳动、白墙风声、混凝土点地、沙发摩擦、包带滑动，无音乐、无对白.\n\nNegative prompt list: No subtitles or advertising overlays, no watermarks, hands clipping through bag, dress pattern melting or recoloring, unverified logo text.",
+  "imageReferences": [
+    {
+      "id": 1,
+      "description": "室内场景中一名黑长发女性，身穿白底黑色波点细吊带连衣裙，胸前有扭结设计，腰部有横向拼接，裙摆为细密波点褶皱长裙；她左手持黑色翻盖手包，手腕戴金色手链，指甲涂红色；背景为浅色沙发、条纹地毯与木地板。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-showcase-pkg080/product-1.png",
+      "url": "file:///root/video-make/test6/jobs/test6-showcase-pkg080/product-1.png"
+    },
+    {
+      "id": 2,
+      "description": "室外白墙与水泥地面旁一名棕发女性，身穿奶黄色底深棕色波点细吊带连衣裙，胸前扭结、腰部横向拼接，裙摆为细密波点；她双手自然下垂置于身侧，左手腕戴粗质手镯与戒指，指甲涂浅色；无可见文字或包装。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-showcase-pkg080/product-2.png",
+      "url": "file:///root/video-make/test6/jobs/test6-showcase-pkg080/product-2.png"
+    },
+    {
+      "id": 3,
+      "description": "棕色绒面沙发前一名浅棕色卷发女性，身穿棕色底白色波点细吊带连衣裙，胸前扭结、腰部拼接、裙摆细密白波点；她一手抬起，另一手挽棕色皮质单肩包，手腕戴浅色宽手镯；背景为白色墙面与棕色沙发，无可见文字或包装。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-showcase-pkg080/product-3.png",
+      "url": "file:///root/video-make/test6/jobs/test6-showcase-pkg080/product-3.png"
+    },
+    {
+      "id": 4,
+      "description": "模特身穿酒红色底黑色波点吊带连衣裙，胸前交叉褶皱设计，上身大波点、腰腹及裙摆为细密小波点，收腰，A字裙摆垂至地面。模特右手腕戴宽版木质/骨质手镯，左手戴戒指，长卷发，背景为白色墙面与水泥地面，属商品实拍图。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-showcase-pkg080/product-4.png",
+      "url": "file:///root/video-make/test6/jobs/test6-showcase-pkg080/product-4.png"
+    },
+    {
+      "id": 5,
+      "description": "模特身穿黑色底白色波点吊带连衣裙，细肩带，胸前交叉褶皱设计，上身大波点、下摆细密小波点，收腰。模特长直发，双手腕戴金色细手镯，左手戴戒指，背景为户外树木、碎石地面与白色建筑立柱，属商品实拍图。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-showcase-pkg080/product-5.png",
+      "url": "file:///root/video-make/test6/jobs/test6-showcase-pkg080/product-5.png"
+    },
+    {
+      "id": 6,
+      "description": "模特身穿白色底黑色波点吊带连衣裙，细肩带，胸前交叉褶皱设计，上身大波点、腰腹及裙摆细密小波点，收腰，裙摆一侧被手提起。模特长卷发，右手腕戴银色宽手镯，手指戴戒指，站在深色木门与白色门框之间，属商品实拍图。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-showcase-pkg080/product-6.png",
+      "url": "file:///root/video-make/test6/jobs/test6-showcase-pkg080/product-6.png"
+    },
+    {
+      "id": 7,
+      "description": "一位长卷发女性，画面仅露出下巴与嘴部，佩戴金色圈形耳环。身穿米黄/奶白色底、黑色波点的细肩带吊带连衣裙，胸口为心形褶皱设计，收腰，下摆为长款A字裙。双手置于腰侧。背景为白色墙面，左上角可见绿色植物枝叶。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-showcase-pkg080/product-7.png",
+      "url": "file:///root/video-make/test6/jobs/test6-showcase-pkg080/product-7.png"
+    },
+    {
+      "id": 8,
+      "description": "一位棕色长卷发女性，佩戴金色耳环，做嘟嘴表情，一手抬起置于头后。身穿棕色底、白色波点的细肩带吊带连衣裙，胸口褶皱设计，收腰，长款A字裙摆。另一手垂下，手腕戴白色宽手镯，手持棕色手提包，脚穿浅色鞋。背景为棕色绒面沙发与白色墙面。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-showcase-pkg080/product-8.png",
+      "url": "file:///root/video-make/test6/jobs/test6-showcase-pkg080/product-8.png"
+    },
+    {
+      "id": 9,
+      "description": "一位黑色长直发女性，戴唇钉，红色指甲，举白色手机自拍遮挡面部。身穿白色底、黑色波点的细肩带吊带连衣裙，胸口心形褶皱设计，收腰，长款裙摆。另一手持黑色手拿包，手腕戴细手链。背景为室内家居环境，可见米色沙发、条纹地毯、挂画与置物架。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-showcase-pkg080/product-9.png",
+      "url": "file:///root/video-make/test6/jobs/test6-showcase-pkg080/product-9.png"
+    }
+  ],
+  "planPath": "/root/video-make/test6/jobs/test6-showcase-pkg080/plan.json",
+  "promptPath": "/root/video-make/test6/jobs/test6-showcase-pkg080/prompt.txt",
+  "next": "脚本已保存，确认后启用视频调用并使用 resume 生成"
+}

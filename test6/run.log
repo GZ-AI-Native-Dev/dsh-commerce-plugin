@@ -1,0 +1,36 @@
+config ok: {
+  llm: 'Xmodel-LLM-coder1.0',
+  video: 'wan3.0-video-prime',
+  refinement: false,
+  translation: false,
+  refSet: 'off',
+  videoGen: true
+}
+start: {"jobId":"test6-fashion-001","status":"running","stage":"queued","next":"使用 clipforge_commerce_status 查询进度"}
+status: running queued 
+status: running ugc_plan 
+status: running ugc_plan 
+status: running ugc_plan 
+status: running ugc_plan 
+status: running ugc_plan 
+status: running ugc_plan 
+status: running ugc_plan 
+status: running ugc_plan 
+status: running ugc_plan 
+status: running ugc_plan 
+status: running ugc_plan 
+status: running native_ugc_video_poll 
+status: running native_ugc_video_poll 
+status: running native_ugc_video_poll 
+status: running native_ugc_video_poll 
+status: running native_ugc_video_poll 
+status: running native_ugc_video_poll 
+status: running native_ugc_video_poll 
+status: done finished 
+final: {
+ "status": "done",
+ "stage": "finished",
+ "videoPath": "/root/video-make/test6/jobs/test6-fashion-001/native.mp4",
+ "nativeVideoPath": "/root/video-make/test6/jobs/test6-fashion-001/native.mp4",
+ "plan": 4
+}
