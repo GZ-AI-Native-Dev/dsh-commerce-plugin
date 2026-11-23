@@ -1,0 +1,54 @@
+0000000000000000000000000000000000000000 1aab133dd75f4db57c3f62e6da2fdd121c5d509b heitong <yrq991121@gmail.com> 1794894376 +0800	clone: from https://github.com/xixihhhh/clipforge.git
+1aab133dd75f4db57c3f62e6da2fdd121c5d509b 80479f5e77b442cdde05114771ee83e4dace23bb Mathew <yrq991121@gmail.com> 1794983157 +0800	commit: feat: 阿里云 Wan 3.0 视频生成（首尾帧/参考素材/分辨率画幅/参数校验），DashScope 请求附绿网关闭头
+80479f5e77b442cdde05114771ee83e4dace23bb e3cab0f259fe83c836b44805e62ab1ab904777f3 Mathew <yrq991121@gmail.com> 1794983157 +0800	commit: feat: LLM 请求可靠性——DashScope 绿网审核关闭与 Xcoder 推理预算兜底（xcoderFetch）
+e3cab0f259fe83c836b44805e62ab1ab904777f3 60181d91c03912eaceb3cdbed61a10bff3a9577a Mathew <yrq991121@gmail.com> 1794983157 +0800	commit: feat: TikTok 商品页抓取当前商品图库，商品图上限放宽至 9 张（视觉分析仍只送前 3 张）
+60181d91c03912eaceb3cdbed61a10bff3a9577a 738e57b7dc91fc79420b1f2240c7d1f1f6420a36 Mathew <yrq991121@gmail.com> 1794983158 +0800	commit: feat: 泰语口播支持——判官锁定泰语、drawtext 自动切泰文字体、超长无标点句按词边界分句
+738e57b7dc91fc79420b1f2240c7d1f1f6420a36 53360921292ab9d7e4c3dd843c0fa6d28a542d9d Mathew <yrq991121@gmail.com> 1794983158 +0800	commit: feat: 素材质检增强——视频连拍图增至 16 帧，新增物理规律与相邻帧一致性判据
+53360921292ab9d7e4c3dd843c0fa6d28a542d9d 5dfa4eac6fa1d0910d53609a8a0f84a4df638768 Mathew <yrq991121@gmail.com> 1794983158 +0800	commit: feat: 原生 UGC 口播链路——ugc-plan 接口、带货分镜归一化、yellow 字幕预设、合成支持目标时长/原声校验/字幕与贴片开关
+5dfa4eac6fa1d0910d53609a8a0f84a4df638768 89162c99102cbacf0732e26cb9e4f6a1b51312af Mathew <yrq991121@gmail.com> 1794983158 +0800	commit: feat: 集成 DeepSeek Harness 口播插件（dsh-clipforge-commerce 0.2.0），忽略嵌套 node_modules
+89162c99102cbacf0732e26cb9e4f6a1b51312af c1b3432c31cfa1188c0a7ec645be4d2efbf27354 Mathew <yrq991121@gmail.com> 1794983929 +0800	commit: feat: 用户语音类型全链路透传——create 暴露 voice 参数，注入 ugc-plan 指令硬要求并锁进提示词声音硬锁行
+c1b3432c31cfa1188c0a7ec645be4d2efbf27354 50a5edaed8bbe72c02d0f5c2cc8bb386bc4bb2f0 Mathew <yrq991121@gmail.com> 1794983929 +0800	commit: fix: yellow 字幕预设类型同步（ComposeConfig 联合类型与标签表），vitest 排除 node:test 插件测试
+50a5edaed8bbe72c02d0f5c2cc8bb386bc4bb2f0 379b67d7c7593d7eac921a82f1099dec7a09d320 Mathew <yrq991121@gmail.com> 1794993578 +0800	commit: feat(ingest): 商品抓取穿透 TikTok Security Check 反爬
+379b67d7c7593d7eac921a82f1099dec7a09d320 e3f10febeec6e72f9c442b2ba3b58dfb6005f094 Mathew <yrq991121@gmail.com> 1794993585 +0800	commit: feat(ugc-plan): 提示词范式固化物理/自然规律 + 单一近景硬校验 + 脸锁
+e3f10febeec6e72f9c442b2ba3b58dfb6005f094 3412600ed34069202a52dffee8d1d901642110ea Mathew <yrq991121@gmail.com> 1794993603 +0800	commit: feat(quality): 密集质检增加物理判据 + 48帧密集抽帧
+3412600ed34069202a52dffee8d1d901642110ea 3fffda4d5d2b3ab6ca1820157148b7aac914bed8 Mathew <yrq991121@gmail.com> 1794993609 +0800	commit: feat(plugin): dsh-clipforge-commerce 0.5.0 自包含内置后端 + 默认字幕
+3fffda4d5d2b3ab6ca1820157148b7aac914bed8 ecc8faf871014f4d1ad0a0a6fc00745cf652cdd6 Mathew <yrq991121@gmail.com> 1794993646 +0800	commit: chore: gitignore 插件构建产物（backend/ 内置后端暂存 + *.tgz 打包，均可 next build 再生）
+ecc8faf871014f4d1ad0a0a6fc00745cf652cdd6 fcf2ae41f59ca8d4946f90e26f9020f2e7d490f0 Mathew <Mathew123@gmail.com> 1794993646 +0800	filter-branch: rewrite
+fcf2ae41f59ca8d4946f90e26f9020f2e7d490f0 1489dc6ad76a1643c95186e79ed5393936997ff5 Mathew <Mathew123@gmail.com> 1795074193 +0800	commit: feat(ugc-plan): 口播语言开放 56 语种并放宽硬校验
+1489dc6ad76a1643c95186e79ed5393936997ff5 7267ca66804522715295946bab247f72df46248a Mathew <Mathew123@gmail.com> 1795074197 +0800	commit: feat(translation): 商品图文字翻译链路（qwen-mt-image-2.0）
+7267ca66804522715295946bab247f72df46248a 225b239801f18d0c40240d17824917836a2c57b7 Mathew <Mathew123@gmail.com> 1795074200 +0800	commit: feat(ingest): 商品图片批量直传入库
+225b239801f18d0c40240d17824917836a2c57b7 7d19968c57c1282ad5748c4adef0f698cee7e0f3 Mathew <Mathew123@gmail.com> 1795074204 +0800	commit: feat(plugin): dsh-clipforge-commerce 0.7.0 通用包分发与模块化重构
+7d19968c57c1282ad5748c4adef0f698cee7e0f3 92268de8487c79849f719490d0fd6f7269df083c Mathew <Mathew123@gmail.com> 1795074207 +0800	commit: 文档: 新增 dsh-platform-plugin-release 插件发布流程 skill
+92268de8487c79849f719490d0fd6f7269df083c ebcef5dfd7c6f496a2902a9492b406b16e020129 Mathew <Mathew123@gmail.com> 1795141758 +0800	commit: 功能：保存通用浏览器商品抓取及站点图片提取改动
+ebcef5dfd7c6f496a2902a9492b406b16e020129 b053562a0a355b8a1f906132ef442e802701f3a1 Mathew <Mathew123@gmail.com> 1795141758 +0800	commit: 维护：保存官方分镜规范与零点七点一原生插件基线
+b053562a0a355b8a1f906132ef442e802701f3a1 f2724f97205d9621334a9229bd3eadd4ac646f6d Mathew <Mathew123@gmail.com> 1795152902 +0800	commit: 功能：原生插件新增时尚广告模式并精简官方分镜提示词
+f2724f97205d9621334a9229bd3eadd4ac646f6d a5a94f0163dcea84ba7b942fb1b9b399d3fe6796 Mathew <Mathew123@gmail.com> 1795153361 +0800	commit: 功能：落实万相五条优化原则与逐镜正向锚定
+a5a94f0163dcea84ba7b942fb1b9b399d3fe6796 d0be87dffebbcaa27505e3e19864b9cb2ad82b94 Mathew <Mathew123@gmail.com> 1795153416 +0800	commit: 发布：集成通用浏览器抓图并打包零点七点二原生插件
+d0be87dffebbcaa27505e3e19864b9cb2ad82b94 883a46ed0a6a198bd4d133f3e14f322ee1d45138 Mathew <Mathew123@gmail.com> 1795153479 +0800	commit: 测试：兼容全新宿主配置的首次启动引导弹窗
+883a46ed0a6a198bd4d133f3e14f322ee1d45138 9580a6e5cc5b59c42d888e4c3ebce50c0675db9a Mathew <Mathew123@gmail.com> 1795155819 +0800	commit: 配置：移除固定模型并确保面板语言性别及模型设置生效
+9580a6e5cc5b59c42d888e4c3ebce50c0675db9a 3606cb9e02095bef59a2d0b6b910bea4b593d305 Mathew <Mathew123@gmail.com> 1795155852 +0800	commit: 功能：新增高清参考图精修与一致性审核并升级零点七点三
+3606cb9e02095bef59a2d0b6b910bea4b593d305 c2dd23286a7cacf4286c6ba990995f7a533898d3 Mathew <Mathew123@gmail.com> 1795155996 +0800	commit: 修复：配置化脚本输出额度并阻止截断结果进入视频生成
+c2dd23286a7cacf4286c6ba990995f7a533898d3 40d904b834bb415e3b79dcd968aa5b043b868d49 Mathew <Mathew123@gmail.com> 1795157800 +0800	commit: 功能：区分模特双视图参考与商品棚拍精修并升级零点七点四
+40d904b834bb415e3b79dcd968aa5b043b868d49 7231bf5536d7b200f03b70f000d7a8d1cade5301 Mathew <Mathew123@gmail.com> 1795157871 +0800	commit: 构建：同步模特双参考图原生运行时
+7231bf5536d7b200f03b70f000d7a8d1cade5301 cb4c8325fb86955d4edf9b23e8a2da0b204744e7 Mathew <Mathew123@gmail.com> 1795158266 +0800	commit: 修复：按模特与商品用途读取可配置的高清输出参数
+cb4c8325fb86955d4edf9b23e8a2da0b204744e7 db6a33c141060faad1c9f68fb11eb617cc487939 Mathew <Mathew123@gmail.com> 1795159586 +0800	commit: 功能：按用途复用合格原图并审核四张参考素材后生成视频
+db6a33c141060faad1c9f68fb11eb617cc487939 e2f74d7820350a246d33d9acbac7c96fe87ba4e5 Mathew <Mathew123@gmail.com> 1795159883 +0800	commit: 功能：新增按商品功能审核的真实使用场景参考图
+e2f74d7820350a246d33d9acbac7c96fe87ba4e5 00ed819053d69e85201d54f96bf055013c32c828 Mathew <Mathew123@gmail.com> 1795160224 +0800	commit: 修复：独立脚本读取面板配置并发布五图素材插件0.7.5
+00ed819053d69e85201d54f96bf055013c32c828 e541f07b0e9c00789e86d6eaa3293f0480df1476 Mathew <Mathew123@gmail.com> 1795160307 +0800	commit: 校验：视频提交仅接受完整五图并核对原始高清文件
+e541f07b0e9c00789e86d6eaa3293f0480df1476 659c85d144526c92d318f84b88c9113f34748f30 Mathew <Mathew123@gmail.com> 1795162461 +0800	commit: 修复：按商品需要选择参考图数量并动态绑定人物素材
+659c85d144526c92d318f84b88c9113f34748f30 a908156275e8e061f02cbe1adcf76ed5440aa451 Mathew <Mathew123@gmail.com> 1795162531 +0800	commit: 测试：验证两张素材完整流程及超过五张的按需规划
+a908156275e8e061f02cbe1adcf76ed5440aa451 91d435131782da26778f8d7d91ad7f30538bf80f Mathew <Mathew123@gmail.com> 1795163034 +0800	commit: 修复：移除模型请求固定五分钟限制并统一可配置运行时限
+91d435131782da26778f8d7d91ad7f30538bf80f da9445240c7e3118f6342e70f9b787c4c7e0d369 Mathew <Mathew123@gmail.com> 1795163068 +0800	commit: 测试：验证超过五分钟的图片请求及运行参数保存生效
+da9445240c7e3118f6342e70f9b787c4c7e0d369 284c704e0b11e91059d439a7f2e5537dd7036896 Mathew <Mathew123@gmail.com> 1795163522 +0800	commit: 修改：生成视频后直接下载交付原片，移除自动质检与合成
+284c704e0b11e91059d439a7f2e5537dd7036896 f697b11d8fab6705f5410402e126bd0c0b0276d6 Mathew <Mathew123@gmail.com> 1795164479 +0800	commit: 优化：按相邻镜头动作与构图规划转场并逐对审核衔接
+f697b11d8fab6705f5410402e126bd0c0b0276d6 b6451bf84f28aba7d6578869ef388e234c296e33 Mathew <Mathew123@gmail.com> 1795165049 +0800	commit: 优化：精修可关闭，单图失败降级并保留调用记录与已有成果
+b6451bf84f28aba7d6578869ef388e234c296e33 63ae8721b96a509a4d1aedbe6638f4b427fe3c1a Mathew <Mathew123@gmail.com> 1795165049 +0800	commit: 测试：覆盖精修开关、失败恢复、取消保护及灵活分镜配置
+63ae8721b96a509a4d1aedbe6638f4b427fe3c1a 7b6bb34af6fd4110ed8deff7a1e9c616c6848fdc Mathew <Mathew123@gmail.com> 1795165241 +0800	commit: 优化：优先单次生成模特定妆照，保留商品关系并强化镜头连续性
+7b6bb34af6fd4110ed8deff7a1e9c616c6848fdc d4dcccbdc5b98c2592bf639752ca7f1183acafee Mathew <Mathew123@gmail.com> 1795165478 +0800	commit: 发布：升级零点七点七并验证离线安装、精修开关和原片交付
+d4dcccbdc5b98c2592bf639752ca7f1183acafee d83c126452c231bdb4a8167754078ef4741f5528 Mathew <Mathew123@gmail.com> 1795168881 +0800	commit: 发布：零点七点八精修开启必经模型，审核不合格携带反馈定向返修
+d83c126452c231bdb4a8167754078ef4741f5528 6747fd6b9872c6da2d84f1c312374b0dba8e2c8d Mathew <Mathew123@gmail.com> 1795169989 +0800	commit: 优化：时尚广告导演技能接入分镜创作与审核并发布零点七点九
+6747fd6b9872c6da2d84f1c312374b0dba8e2c8d 7cae363b76285bf5fff6a3f44b55bbdf154f1f4b Mathew <Mathew123@gmail.com> 1795411882 +0800	commit: 新增 showcase 多变体展示广告并修复原生运行时 doctor 报错
+7cae363b76285bf5fff6a3f44b55bbdf154f1f4b 7dcf89742df05948685ba0e1ce11a11f954833f0 Mathew <Mathew123@gmail.com> 1795412299 +0800	commit: 修复: 关闭 Turbopack dev 文件系统缓存并给 dev/build 加 cgroup 内存硬顶
+7dcf89742df05948685ba0e1ce11a11f954833f0 2364143035103320d665d769813351219f53b8ee Mathew <Mathew123@gmail.com> 1795413907 +0800	commit: 接入 wan3-pe 提示词优化：Wan3 视频生成前将编译提示词重排为五段式
+2364143035103320d665d769813351219f53b8ee 167dfce00a1b97b05a412e1c501284570eb5e344 Mathew <Mathew123@gmail.com> 1795428047 +0800	commit: 修复：wan3-pe 优化指令补参数分离约束（画幅/总时长不进正文）并升级版本 0.8.2
+167dfce00a1b97b05a412e1c501284570eb5e344 cf8994c60ef3cb0b5ebcde496202344f49d0bcfe Mathew <Mathew123@gmail.com> 1795428051 +0800	commit: 功能：新增复制爆款视频模式——OpenMotion MCP 编排（模板库爆款/视频链接/本机文件→原生 HTML 重建→本机渲染 MP4），面板增加模式与模板选择弹窗，时长放宽至 120 秒，4 项管线单测

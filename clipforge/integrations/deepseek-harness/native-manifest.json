@@ -1,0 +1,633 @@
+{
+  "version": "0.7.9",
+  "hosting": "harness",
+  "targets": {
+    "win32-x64": {
+      "platform": "win32",
+      "arch": "x64",
+      "files": [
+        {
+          "path": "media/ffmpeg.exe",
+          "sha256": "04e1307997530f9cf2fe35cba2ca7e8875ca91da02f89d6c7243df819c94ad00",
+          "native": true,
+          "executable": true
+        },
+        {
+          "path": "media/ffprobe.exe",
+          "sha256": "3a7e2dc003dc2cd1472827e4c7c4f056ae1ae0ae7c5bbc580c99b49827351ba4",
+          "native": true,
+          "executable": true
+        },
+        {
+          "path": "media/FFMPEG-LICENSE",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "media/FFMPEG-README",
+          "sha256": "a636a7183c58006351acbaf35303c0ed85c6e1320fd4e80de453ba6157de6311",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-win32-x64/LICENSE",
+          "sha256": "dc1f5d2d43c5531dfe0acaf4e950ea5dbe3e61e1850cf0e983bda7efc10d6693",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-win32-x64/README.md",
+          "sha256": "c416cd0af88256407c36a0613f189ac4257221c7206d0324f7ef5563c66f1125",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-win32-x64/lib/libvips-42.dll",
+          "sha256": "f8d356def73941668252347b825055310e99023ff77c7d3036e592d0771e1529",
+          "native": true,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-win32-x64/lib/libvips-cpp-8.17.3.dll",
+          "sha256": "f1b3c3eeea1b6a8292a69d78dd2cd1debacb9951cabdd9217a57e34137570cd1",
+          "native": true,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-win32-x64/lib/sharp-win32-x64.node",
+          "sha256": "afc813593f255968ddae8f1d66557e0f96484bb374606e4eb2267a7dbc7cb25a",
+          "native": true,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-win32-x64/package.json",
+          "sha256": "3421485756b0a25573ee62e147a62908608e3014a2bfed64381473a22e9351d2",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-win32-x64/versions.json",
+          "sha256": "e823074bfa33ed7b1861b797dd3c60d7ef8c34cd2faa9a7d22ec32dd6d6ad8ad",
+          "native": false,
+          "executable": false
+        }
+      ]
+    },
+    "darwin-x64": {
+      "platform": "darwin",
+      "arch": "x64",
+      "files": [
+        {
+          "path": "media/FFMPEG-LICENSE",
+          "sha256": "2e1d16c72fd74e12063776371da757322f8b77589386532f4fd8634bde7de1af",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "media/FFMPEG-README",
+          "sha256": "e88a0325f8e5b75210355e37341824f074d3cd82def2125be54c914b62848a36",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "media/ffmpeg",
+          "sha256": "ebdddc936f61e14049a2d4b549a412b8a40deeff6540e58a9f2a2da9e6b18894",
+          "native": true,
+          "executable": true
+        },
+        {
+          "path": "media/ffprobe",
+          "sha256": "fa3add0ce901f7241abe0dfc0155d958fc834aca3f8ce61f87cc712ae669c1e0",
+          "native": true,
+          "executable": true
+        },
+        {
+          "path": "node_modules/@img/sharp-darwin-x64/LICENSE",
+          "sha256": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-darwin-x64/README.md",
+          "sha256": "1b3dbcb9a61421084e5cadfdf2838a393d5488f53461cbc83cab62b351076c36",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-darwin-x64/lib/sharp-darwin-x64.node",
+          "sha256": "ca26a565500628eaf30e8ca8ee0b03633c5d6c471b74d02e12a9dec8de35dc67",
+          "native": true,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-darwin-x64/package.json",
+          "sha256": "370a918f10b552256d9f367007053540fb4579a30797f0747cff2a0d3849b167",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-darwin-x64/README.md",
+          "sha256": "52285e4c80313e1908d0e06242e5a92b41d1c41da4265839fa9504e094aa754a",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-darwin-x64/lib/glib-2.0/include/glibconfig.h",
+          "sha256": "bed223287390cd863df66813bd8e1a344e24594d0b8b0cddc14343c76f92aa9c",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-darwin-x64/lib/index.js",
+          "sha256": "516a08c06660cddb50d5f30ccac29a0514b05724956a11e8a7e6b799f2e1ab72",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-darwin-x64/lib/libvips-cpp.8.17.3.dylib",
+          "sha256": "8779ab8099a017599b6880e657dc967523cbfbadd19650625aed2850c265ca7d",
+          "native": true,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-darwin-x64/package.json",
+          "sha256": "691aea0e6739dbe349f8555757c1db28f991043fea9eafcf74359edd607c5649",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-darwin-x64/versions.json",
+          "sha256": "e823074bfa33ed7b1861b797dd3c60d7ef8c34cd2faa9a7d22ec32dd6d6ad8ad",
+          "native": false,
+          "executable": false
+        }
+      ]
+    },
+    "darwin-arm64": {
+      "platform": "darwin",
+      "arch": "arm64",
+      "files": [
+        {
+          "path": "media/FFMPEG-LICENSE",
+          "sha256": "cb48bf09a11f5fb576cddb0431c8f5ed0a60157a9ec942adffc13907cbe083f2",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "media/FFMPEG-README",
+          "sha256": "05ba4b92c96605434b1aaae3eedf5a2c280c9607bf78ffca9a5b536d9af2dc6a",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "media/ffmpeg",
+          "sha256": "a90e3db6a3fd35f6074b013f948b1aa45b31c6375489d39e572bea3f18336584",
+          "native": true,
+          "executable": true
+        },
+        {
+          "path": "media/ffprobe",
+          "sha256": "bb2db6f5d8cef919da12fbf592119a987202a8c060a886f3cab091f9cab90b64",
+          "native": true,
+          "executable": true
+        },
+        {
+          "path": "node_modules/@img/sharp-darwin-arm64/LICENSE",
+          "sha256": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-darwin-arm64/README.md",
+          "sha256": "ef448bf7ac130f0c6b51dbfbadc617b046a200d082de8648ab090784c5db0c3d",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-darwin-arm64/lib/sharp-darwin-arm64.node",
+          "sha256": "05dba5ee40609b0ac94e14e591c515b3d9bd813ff5939625ff9a4bb78eb7c628",
+          "native": true,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-darwin-arm64/package.json",
+          "sha256": "58155bcbf12d3937751d3003794b6a54a64c973949be71ae036c9e2cfd993392",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-darwin-arm64/README.md",
+          "sha256": "47c37432ea30fcf5767611bca7c054d141f7584479ce8b58b5de6b88f9008d1d",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-darwin-arm64/lib/glib-2.0/include/glibconfig.h",
+          "sha256": "6e6b30ab9b5f9142a926126e31807f5c0e8ed2f435a86587831f92cd30fe028c",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-darwin-arm64/lib/index.js",
+          "sha256": "516a08c06660cddb50d5f30ccac29a0514b05724956a11e8a7e6b799f2e1ab72",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-darwin-arm64/lib/libvips-cpp.8.17.3.dylib",
+          "sha256": "ad39fe2d407fca7532326eb819af010725a1df9187ef26a6d4aba629b71f173d",
+          "native": true,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-darwin-arm64/package.json",
+          "sha256": "36961cede2dd16bfac3ba20dbd340162e5f06ff0a4c766fb640a3aad2241940b",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-darwin-arm64/versions.json",
+          "sha256": "e823074bfa33ed7b1861b797dd3c60d7ef8c34cd2faa9a7d22ec32dd6d6ad8ad",
+          "native": false,
+          "executable": false
+        }
+      ]
+    },
+    "linux-x64": {
+      "platform": "linux",
+      "arch": "x64",
+      "files": [
+        {
+          "path": "media/ffmpeg",
+          "sha256": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99",
+          "native": true,
+          "executable": true
+        },
+        {
+          "path": "media/ffprobe",
+          "sha256": "4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d",
+          "native": true,
+          "executable": true
+        },
+        {
+          "path": "media/FFMPEG-LICENSE",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "media/FFMPEG-README",
+          "sha256": "72f4b1b06d419d22ace6e7cc75f06826f90737345aa0b1736158929f4aacc537",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-linux-x64/LICENSE",
+          "sha256": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-linux-x64/README.md",
+          "sha256": "8f8f907a15368c3ab82e675dde406263c321e1d14533285f6827da72b2bb7f55",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-linux-x64/lib/sharp-linux-x64.node",
+          "sha256": "fdbcd90b39941fb7a4bc1b70f1c3e98d4b56b4d1150d4b4dbd0dc62945aeedd5",
+          "native": true,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-linux-x64/package.json",
+          "sha256": "049911809cbabb4496f28fbf6e6b4d854fff7b8699a225dcec779d81a72e9781",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-linux-x64/README.md",
+          "sha256": "cabdbb8c9c67431d964dabd29630f07813cd58a0e090f280a88a58887757821d",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-linux-x64/lib/glib-2.0/include/glibconfig.h",
+          "sha256": "81abd6311adc3c0c8437a424ae2a0040e75fa44ac75d9ab343be7f31d11d1e1f",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-linux-x64/lib/index.js",
+          "sha256": "516a08c06660cddb50d5f30ccac29a0514b05724956a11e8a7e6b799f2e1ab72",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-linux-x64/lib/libvips-cpp.so.8.17.3",
+          "sha256": "9a2a2cf2b53ec123b3ee293bf66c234f8306681a5edfb058815b6bf66b9df8e9",
+          "native": true,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-linux-x64/package.json",
+          "sha256": "d45b80cb79391bbfe21e935e599d30c545b62f5c255d96fee2cb7b6f0b171f5a",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-linux-x64/versions.json",
+          "sha256": "e823074bfa33ed7b1861b797dd3c60d7ef8c34cd2faa9a7d22ec32dd6d6ad8ad",
+          "native": false,
+          "executable": false
+        }
+      ]
+    },
+    "linux-arm64": {
+      "platform": "linux",
+      "arch": "arm64",
+      "files": [
+        {
+          "path": "media/ffmpeg",
+          "sha256": "6bb182d0d75d23028db82e9e4f723ca69b853d055698486e6984ddb2c06fb8ce",
+          "native": true,
+          "executable": true
+        },
+        {
+          "path": "media/ffprobe",
+          "sha256": "d17ae9b4c297d48e2521ba14e417bb0537c6ff77c584cdbcd6bb0d8d0307a2e8",
+          "native": true,
+          "executable": true
+        },
+        {
+          "path": "media/FFMPEG-LICENSE",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "media/FFMPEG-README",
+          "sha256": "d6777d2fd276b23f0ac6666fa619e88ffe4826521881c7ff83836e30cb4acec2",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-linux-arm64/LICENSE",
+          "sha256": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-linux-arm64/README.md",
+          "sha256": "ccc883ec303dac4dbe86e7e255d86c62263323aec600978761e57353c55cd63e",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-linux-arm64/lib/sharp-linux-arm64.node",
+          "sha256": "95406e4cc71bf1d9f5b6f13c3e6db7bab5b7e71a7f003ccce27efc7a2780ff0b",
+          "native": true,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-linux-arm64/package.json",
+          "sha256": "4a360ebe68ad386feba74fe73f17f15be11ab80752fa1343351e16e8f7dfb997",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-linux-arm64/README.md",
+          "sha256": "de09df342530281cba5657f97d8cbf1b356a8e83c09407595b7843ff8aab014f",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-linux-arm64/lib/glib-2.0/include/glibconfig.h",
+          "sha256": "7b245fba12d31f1bd0cb00425d158a000bfe88b1d83da13750035e721b5fcf4e",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-linux-arm64/lib/index.js",
+          "sha256": "516a08c06660cddb50d5f30ccac29a0514b05724956a11e8a7e6b799f2e1ab72",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-linux-arm64/lib/libvips-cpp.so.8.17.3",
+          "sha256": "80956073a5e1bb929bf0a999c307d80a06f9d8fccb3388dd53bf56240b76aec6",
+          "native": true,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-linux-arm64/package.json",
+          "sha256": "f0383b3d469797a6253f5327c773bf03eaf1a809535e8905b0e4f063312220ff",
+          "native": false,
+          "executable": false
+        },
+        {
+          "path": "node_modules/@img/sharp-libvips-linux-arm64/versions.json",
+          "sha256": "e823074bfa33ed7b1861b797dd3c60d7ef8c34cd2faa9a7d22ec32dd6d6ad8ad",
+          "native": false,
+          "executable": false
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "name": "darwin-arm64.LICENSE",
+      "target": "darwin-arm64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/darwin-arm64.LICENSE",
+      "sha256": "cb48bf09a11f5fb576cddb0431c8f5ed0a60157a9ec942adffc13907cbe083f2"
+    },
+    {
+      "name": "darwin-arm64.README",
+      "target": "darwin-arm64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/darwin-arm64.README",
+      "sha256": "05ba4b92c96605434b1aaae3eedf5a2c280c9607bf78ffca9a5b536d9af2dc6a"
+    },
+    {
+      "name": "darwin-x64.LICENSE",
+      "target": "darwin-x64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/darwin-x64.LICENSE",
+      "sha256": "2e1d16c72fd74e12063776371da757322f8b77589386532f4fd8634bde7de1af"
+    },
+    {
+      "name": "darwin-x64.README",
+      "target": "darwin-x64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/darwin-x64.README",
+      "sha256": "e88a0325f8e5b75210355e37341824f074d3cd82def2125be54c914b62848a36"
+    },
+    {
+      "name": "ffmpeg-darwin-arm64.gz",
+      "target": "darwin-arm64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-darwin-arm64.gz",
+      "sha256": "8923876afa8db5585022d7860ec7e589af192f441c56793971276d450ed3bbfa"
+    },
+    {
+      "name": "ffmpeg-darwin-x64.gz",
+      "target": "darwin-x64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-darwin-x64.gz",
+      "sha256": "929b375c1182d956c51f7ac25e0b2b0411fb01f6f407aa15c9758efeb4242106"
+    },
+    {
+      "name": "ffmpeg-linux-arm64.gz",
+      "target": "linux-arm64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-linux-arm64.gz",
+      "sha256": "754a678672298bc68156adff58aa7385a592c2b30b1d0ae8750c45c915c4bac0"
+    },
+    {
+      "name": "ffmpeg-linux-x64.gz",
+      "target": "linux-x64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-linux-x64.gz",
+      "sha256": "bfe8a8fc511530457b528c48d77b5737527b504a3797a9bc4866aeca69c2dffa"
+    },
+    {
+      "name": "ffmpeg-win32-x64.gz",
+      "target": "win32-x64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-win32-x64.gz",
+      "sha256": "8883a3dffbd0a16cf4ef95206ea05283f78908dbfb118f73c83f4951dcc06d77"
+    },
+    {
+      "name": "ffprobe-darwin-arm64.gz",
+      "target": "darwin-arm64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-darwin-arm64.gz",
+      "sha256": "d986a8ec7b030899fe66a8a288ed809a3543338705a3ce178cfb85869c5d80be"
+    },
+    {
+      "name": "ffprobe-darwin-x64.gz",
+      "target": "darwin-x64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-darwin-x64.gz",
+      "sha256": "d4da574d6e2e197bd259b47d69cf262df9e312af24ad960444f6d806d3d4c186"
+    },
+    {
+      "name": "ffprobe-linux-arm64.gz",
+      "target": "linux-arm64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-linux-arm64.gz",
+      "sha256": "2ab6aba60ee84412dff9188720703376cb4e7aaf7e0b5e43aa8249f2acae5bf8"
+    },
+    {
+      "name": "ffprobe-linux-x64.gz",
+      "target": "linux-x64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-linux-x64.gz",
+      "sha256": "25d9b6ccb05e3d9de9e04e31e2506d8dd7f9f0418981965ac6df12e8d3afd067"
+    },
+    {
+      "name": "ffprobe-win32-x64.gz",
+      "target": "win32-x64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-win32-x64.gz",
+      "sha256": "f309e6223ad89d2fe54bccd420a7709b66fd27540674e92309578ed491a43c8d"
+    },
+    {
+      "name": "linux-arm64.LICENSE",
+      "target": "linux-arm64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/linux-arm64.LICENSE",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "name": "linux-arm64.README",
+      "target": "linux-arm64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/linux-arm64.README",
+      "sha256": "d6777d2fd276b23f0ac6666fa619e88ffe4826521881c7ff83836e30cb4acec2"
+    },
+    {
+      "name": "linux-x64.LICENSE",
+      "target": "linux-x64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/linux-x64.LICENSE",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "name": "linux-x64.README",
+      "target": "linux-x64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/linux-x64.README",
+      "sha256": "72f4b1b06d419d22ace6e7cc75f06826f90737345aa0b1736158929f4aacc537"
+    },
+    {
+      "name": "win32-x64.LICENSE",
+      "target": "win32-x64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/win32-x64.LICENSE",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "name": "win32-x64.README",
+      "target": "win32-x64",
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/win32-x64.README",
+      "sha256": "a636a7183c58006351acbaf35303c0ed85c6e1320fd4e80de453ba6157de6311"
+    },
+    {
+      "name": "sharp-win32-x64-0.34.5.tgz",
+      "target": "win32-x64",
+      "url": "https://registry.npmjs.org/@img/sharp-win32-x64/-/sharp-win32-x64-0.34.5.tgz",
+      "integrity": "sha512-+29YMsqY2/9eFEiW93eqWnuLcWcufowXewwSNIT6UwZdUUCrM3oFjMWH/Z6/TMmb4hlFenmfAVbpWeup2jryCw==",
+      "package": "@img/sharp-win32-x64",
+      "sha256": "e6c77a8f898da7c3fc17bc637e0b7af2bb99e50d61607996967930d97081c388"
+    },
+    {
+      "name": "sharp-darwin-x64-0.34.5.tgz",
+      "target": "darwin-x64",
+      "url": "https://registry.npmjs.org/@img/sharp-darwin-x64/-/sharp-darwin-x64-0.34.5.tgz",
+      "integrity": "sha512-YNEFAF/4KQ/PeW0N+r+aVVsoIY0/qxxikF2SWdp+NRkmMB7y9LBZAVqQ4yhGCm/H3H270OSykqmQMKLBhBJDEw==",
+      "package": "@img/sharp-darwin-x64",
+      "sha256": "f9d90067c4e53c2d7947c8040e842c376257644491607cc0643809f44f03b23c"
+    },
+    {
+      "name": "sharp-libvips-darwin-x64-1.2.4.tgz",
+      "target": "darwin-x64",
+      "url": "https://registry.npmjs.org/@img/sharp-libvips-darwin-x64/-/sharp-libvips-darwin-x64-1.2.4.tgz",
+      "integrity": "sha512-1IOd5xfVhlGwX+zXv2N93k0yMONvUlANylbJw1eTah8K/Jtpi15KC+WSiaX/nBmbm2HxRM1gZ0nSdjSsrZbGKg==",
+      "package": "@img/sharp-libvips-darwin-x64",
+      "sha256": "82994201ae8df58db02c35010548df2ebbb8cf39f9d21ba1bdf29b7102fb6ca4"
+    },
+    {
+      "name": "sharp-darwin-arm64-0.34.5.tgz",
+      "target": "darwin-arm64",
+      "url": "https://registry.npmjs.org/@img/sharp-darwin-arm64/-/sharp-darwin-arm64-0.34.5.tgz",
+      "integrity": "sha512-imtQ3WMJXbMY4fxb/Ndp6HBTNVtWCUI0WdobyheGf5+ad6xX8VIDO8u2xE4qc/fr08CKG/7dDseFtn6M6g/r3w==",
+      "package": "@img/sharp-darwin-arm64",
+      "sha256": "553ed774fa3be2290f1e55eadbd7f8350c06001939107a15810d9d6488bf2fc2"
+    },
+    {
+      "name": "sharp-libvips-darwin-arm64-1.2.4.tgz",
+      "target": "darwin-arm64",
+      "url": "https://registry.npmjs.org/@img/sharp-libvips-darwin-arm64/-/sharp-libvips-darwin-arm64-1.2.4.tgz",
+      "integrity": "sha512-zqjjo7RatFfFoP0MkQ51jfuFZBnVE2pRiaydKJ1G/rHZvnsrHAOcQALIi9sA5co5xenQdTugCvtb1cuf78Vf4g==",
+      "package": "@img/sharp-libvips-darwin-arm64",
+      "sha256": "2b7a106979fc6c3e9ba27a7b9e305c610a0c11c2d10aac3b3d317d706cf302f7"
+    },
+    {
+      "name": "sharp-linux-x64-0.34.5.tgz",
+      "target": "linux-x64",
+      "url": "https://registry.npmjs.org/@img/sharp-linux-x64/-/sharp-linux-x64-0.34.5.tgz",
+      "integrity": "sha512-MEzd8HPKxVxVenwAa+JRPwEC7QFjoPWuS5NZnBt6B3pu7EG2Ge0id1oLHZpPJdn3OQK+BQDiw9zStiHBTJQQQQ==",
+      "package": "@img/sharp-linux-x64",
+      "sha256": "fe13679b222907d9584214bf837d5d92c9456ba0880fc24625dd118ab7918ef9"
+    },
+    {
+      "name": "sharp-libvips-linux-x64-1.2.4.tgz",
+      "target": "linux-x64",
+      "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.2.4.tgz",
+      "integrity": "sha512-tJxiiLsmHc9Ax1bz3oaOYBURTXGIRDODBqhveVHonrHJ9/+k89qbLl0bcJns+e4t4rvaNBxaEZsFtSfAdquPrw==",
+      "package": "@img/sharp-libvips-linux-x64",
+      "sha256": "43c132f5a31dc0d38aff8376fdce66b4761118a451e41dfa36f9829d9607c07c"
+    },
+    {
+      "name": "sharp-linux-arm64-0.34.5.tgz",
+      "target": "linux-arm64",
+      "url": "https://registry.npmjs.org/@img/sharp-linux-arm64/-/sharp-linux-arm64-0.34.5.tgz",
+      "integrity": "sha512-bKQzaJRY/bkPOXyKx5EVup7qkaojECG6NLYswgktOZjaXecSAeCWiZwwiFf3/Y+O1HrauiE3FVsGxFg8c24rZg==",
+      "package": "@img/sharp-linux-arm64",
+      "sha256": "a1b6abb82159f8e9700f337ea9fc977892ddf41fbcbcfe168ae047a5cddc70be"
+    },
+    {
+      "name": "sharp-libvips-linux-arm64-1.2.4.tgz",
+      "target": "linux-arm64",
+      "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm64/-/sharp-libvips-linux-arm64-1.2.4.tgz",
+      "integrity": "sha512-excjX8DfsIcJ10x1Kzr4RcWe1edC9PquDRRPx3YVCvQv+U5p7Yin2s32ftzikXojb1PIFc/9Mt28/y+iRklkrw==",
+      "package": "@img/sharp-libvips-linux-arm64",
+      "sha256": "bbbac2ec3c5e3ba8e8051d92a23887ae40ca30ed37555da5ffe356e58781a56d"
+    }
+  ],
+  "sharedHash": "87b46756b93ddaf86df4f3b72f031db8d67393afd5db319f6bd176bec161cf96"
+}

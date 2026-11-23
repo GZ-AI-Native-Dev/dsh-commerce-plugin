@@ -1,0 +1,210 @@
+export type AdMode = "commerce" | "fashion" | "showcase";
+
+/** The model sees all product references together, never a product-only first frame. */
+export interface UgcImage {
+  id: number; url: string; description: string;
+  packagingText: string[]; advertisingText: string[]; uncertainText: string[];
+}
+export interface ShotTransition {
+  type: "continuous" | "action" | "graphic" | "eyeline" | "occlusion" | "whip" | "motivated_cut";
+  outgoing: string; incoming: string;
+}
+export interface UgcScene {
+  /** Incoming boundary: previous shot end and this shot opening, not extra footage. */
+  transition?: ShotTransition;
+  start: number; end: number; framing: string; action: string; dialogue: string;
+  referenceIds: number[]; presenterVisible: boolean; mouthVisible: boolean;
+  /** Aesthetic control for this shot: focal length / depth of field, light direction, camera-motion speed. */
+  aesthetic?: string;
+  anchors?: string[];
+  sounds?: string;
+  delivery?: "on_camera" | "voiceover" | "inner_monologue";
+}
+export interface UgcPlan {
+  presenter: string; voice: string; environment: string;
+  productLocks: string[]; scenes: UgcScene[];
+  /** 总述: one sentence stating theme, perspective, narrative style and overall mood. */
+  overview?: string;
+  /** 参考素材引用: declarative bindings of what each Image N controls (identity / appearance / motion / scene). */
+  referenceBindings?: string[];
+  /** 音效/BGM: concrete ambient-sound design for this film. */
+  sounds?: string;
+  /** 风格/情绪: art style + color tone + mood. */
+  style?: string;
+  /** 负向提示词清单: film-specific artifacts to avoid, on top of the fixed UGC safety net. */
+  negatives?: string[];
+}
+export const WAN_OPTIMIZATION_RULES = `五条优化原则（生成与审核都执行）：
+1. 正向锚定优先：将无BGM定义为纯物理环境声纪实音轨，只含具体环境/动作声与人声；音色写明确音高、质感、语速。沉默或内心OS用眼神、呼吸、下颌张力承载情绪。
+2. 消除歧义：动作、音轨、人物设定与参考绑定互相一致；dialogue为实际台词，delivery区分on_camera / voiceover / inner_monologue，后两者不用开口说话或口型同步。用户刻意的外貌/音色反差必须保留，不擅改身份或生理设定；只修复非刻意冲突。
+3. 抽象词转具体：高级感落实为材质、定向光与构图，速度落实为运动方向、惯性、镜头跟随与物理反馈；商品/服饰用颜色、版型、材质逐一绑定。确认的包装字描述为物体表面的印刷纹理、正对镜头、平整低反光；不把字幕当包装字。方言按明确要求给出短声韵/词汇锚点，不臆造语言规则。
+4. 每镜重申必要约束：每镜anchors含1–2个当前可见商品或人物的具体短锚点，每项不超过12词，重复关键颜色/款式/身份而非整段全局规则；sounds不超过25词，写本镜环境/动作声、人声及音乐的实际声源。无配乐逐镜限定为环境/动作声与人声；需要音乐则逐镜指定节奏或乐器。无对白镜头用表情动作保持情绪；有对白镜头锚定声音归属与音色，VO/内心OS保持嘴唇自然闭合。
+5. 负向只兜底：negatives最多3项场景最高风险（如手部穿模、商品变形或VO说话口型），不堆砌无关禁令，不代替正向描述，不复制全局清单到每镜。
+保持官方总述→真实参考引用→连续时间码分镜→声音/风格情绪→简短负向的结构。每镜一个动作，关键约束短句重复，其他信息只写一次。`;
+
+export const TRANSITION_RULES = `相邻镜头连续性（按当前商品和素材规划，不能只写smooth/cinematic）：
+先确定每个边界的具体连接依据，再写两镜动作。除第一镜外，每镜transition记录type、outgoing（上一镜结束时可见的连接状态）、incoming（本镜开头接续的状态），两句各不超过20个英文词；不重复整段动作或规则。时间段只是叙事节拍，不强制切镜，电商连续自拍优先continuous。
+类型选择：continuous延续同一机位与动作；action保持同一只手、轨迹、方向和动作阶段，B从A已完成的阶段继续，不重新起手；graphic对应明确轮廓的位置、占比、视角，保留各自材质；eyeline先交代观看目标的方向高度，下一镜视角符合空间轴线；motivated_cut在观众认出动作或细节后清晰切换，给新画面可读的落点。
+occlusion仅在已有不透明前景能完整遮满画面时使用，交代遮入、全覆盖、同向退出；whip明确摄像机方向及下一镜同向减速落稳，不能把主体移动当甩镜。不能凭空添加遮挡或默认每个切点都有模糊。不用长叠化掩盖姿态、景别或身份不匹配。
+每镜一个主要动作，不同时安排换景、换装、旋转和复杂肢体运动。全身接细节时先以视线、手势或镜头接近明确观众注意的具体部位，再接同一部位；正面接背面优先让同一人沿同方向转身，下一镜继续已有肩部朝向，不重置姿态。若用户要求清晰匹配切换，按轮廓和位置对齐而非强加转身。匹配困难时优先减少同时变化的因素，保留用户明确创意；未授权换款时保持商品款式颜色，人物身份始终一致。光照、位置、尺度、运动方向按连接目的连续；刻意场景反差可保留。全身到细节要明确对应部位与动作落点，不把所有景别强制相同。不为了柔和而叠化两个不匹配的人物或服装；选择清晰的有动机切点或可执行的连续运动。不要把所有切换都写成禁止硬切、甩镜或模糊。
+声音需要跨切点时在已有sounds字段写出具体声源与延续关系，遵循所选音轨设置，不凭空添加音乐。禁止凭静帧声称声音或动态已验证。
+当前插件单次提交整片并直接下载：以上是生成前的转场目标，不是已验证剪辑。不追加后期、桥接模型调用或付费重试，不声称多张外观参考图能锁定首尾帧。参考图只承担已声明的身份、商品或场景用途。审核逐对核对outgoing与incoming，并同步修正相邻action/framing，保留合格部分。`;
+
+export const UGC_DIRECTION = `根据当前商品创作真人第一人称带货口播，主播面对手机亲口说话并自然演示实物。只使用已证实的外观与用途，不编造经历、价格、优惠或功效。
+按 Wan 3.0 官方示例写精简提示词：总述与必要参考引用 → 带时间码的分镜（主体、场景、动作、摄影与对白）→ 风格情绪 → 简短负面清单。借用结构，不套用仙侠题材。
+视觉描述字段用简洁英文；dialogue 严格使用目标语言，用户提供的对白逐字保留。每个字段只写它负责的信息，不复制规则、分析过程或整份图片清单。
+overview 最多两句、40个英文词；presenter、voice、environment 各一句、20词以内；productLocks 最多3项；referenceBindings 只写必要的 Image N 与用途，每项一句，最多3项，不虚构 Audio/Video 引用。
+每段 framing 与 aesthetic 各不超过15词，action 一至两句、不超过40词，只安排一个清晰可执行动作。sounds、style 各一句、不超过25词；negatives 最多3项商品特有的风险，每项不超过8词，不重复通用禁令。
+9:16真实手机UGC，同一成年主播、服装、商品款式与环境保持一致。全片连续自拍近景或中近景，脸与商品同框，握持稳定，动作自然，时间段无缝衔接。首尾嘴部可见、口型同步。声音遵循用户要求，音轨以现场人声与具体物理环境/动作声构成。
+指定主播图时以该图的脸、发型、肤色、服装为准；商品颜色、花纹、形状以指定商品图为准。未指定人设时用成年女性、棕色长卷发、白色家居上衣、自然妆容。
+包装仅保留清晰可确认原字，不把广告图文案印到商品上。不要字幕、广告叠字、水印、额外人物或商品变形。
+按需求时长安排4–8段，每段2–5秒，开头不超过3秒：痛点钩子、商品展示与演示、收束CTA。逐镜用短锚点复述必要商品特征与声源，不复制全局规则。
+${WAN_OPTIMIZATION_RULES}
+${TRANSITION_RULES}`;
+
+/** Visual direction derived from the user's local fashion references, not uploaded model assets. */
+export const FASHION_DIRECTION = `为当前商品创作时尚、趣味、高级的 editorial fashion film，以视觉创意和商品质感驱动，不写电商痛点口播或催单CTA。
+参考风格：街头门廊、石墙、台阶的真实肌理；自然光、克制色彩与时装杂志构图；同一模特以清楚的动作起点、变化和回应展示商品，让身体重心与衣料惯性形成灵动感。用同构图匹配剪辑切换背景或搭配，或用前景手势配合推镜、遮挡转场制造轻巧的视觉趣味。每片选择一个清楚的创意，不堆砌转场。
+根据商品重新设计动作和趣味点：服装突出廓形与面料，包袋突出携带姿态和材质，其他商品转化为合理的时尚场景。保持当前商品颜色、版型、logo一致；只有真实提供多款且用户明确要求时才换款，不照搬参考视频的衣服或品牌。
+允许全身、中景、细节特写与有动机的硬切/匹配剪辑；每镜一个可执行动作，写清景别、运镜与转场。人物身份保持一致，搭配和场景按镜头安排，未指定人物时按商品选择成年模特或无人商品场景，不使用默认白衣居家主播。
+9:16竖屏，节奏从有动作的亮相到趣味变化，再以简洁的视觉落点收束，避免长时间静物定格填时长。默认无对白、无旁白，dialogue 为 ""，voice 为 "No dialogue"；可设计简洁节奏配乐和动作音效。用户明确提供台词时保留原文与目标语言，露脸说话时口型同步。无字幕、广告叠字、水印。
+严格按 Wan 3.0 官方结构生成：精简总述和真实素材 Image N 引用、连续时间码的 Shot 分镜、Style and mood、Negative prompt list。参考视频仅用于上述风格提炼，未上传视频，不编造 Video N 或 Audio N 引用。
+视觉字段用英文：overview 最多40词，presenter/voice/environment 各20词以内；framing/aesthetic 各15词以内；每镜 action 最多40词；sounds/style 各25词以内；productLocks/referenceBindings/negatives 各最多3项短句。除每镜必要的短锚点外每项只写一次，不输出分析或规则清单。
+每段2–5秒，时间首尾相接覆盖完整时长。6–10秒用2–4镜，15秒通常4镜，30秒6–8镜；不超过8镜。包装原字只采用已证实文字，不能编造卖点。
+${WAN_OPTIMIZATION_RULES}
+${TRANSITION_RULES}`;
+
+/** 多变体展示：从素材中自动挑选不同模特、不同颜色变体、不同使用场景，轮换出演一条广告。 */
+export const SHOWCASE_DIRECTION = `为当前商品创作多变体展示广告（showcase）：商品图中存在多个不同颜色变体和/或不同模特上身时，按“不同模特 × 不同颜色变体 × 不同使用场景”轮换出镜，做成一条有变化的展示短片，而不是单一模特单一颜色的固定叙事。
+选角与变体绑定：从素材中挑选2–3位彼此不同的成年模特，每人锁定一个真实存在的颜色变体；没有足够不同模特素材时，用不同颜色变体加不同场景补足变化。presenter 写成演员表：逐人描述身份（发型、肤色、体态、服装搭配）与所穿颜色变体，不虚构素材中不存在的颜色或款式。
+每镜锁定：每镜anchors必须写明本镜模特的身份锚点和该镜颜色变体的具体锚点（颜色、版型、关键细节）；referenceBindings逐图声明 Image N 锁定哪位模特/哪个变体/哪种场景。不同模特与变体之间用同一母题串联（如相同的迈步、转身、抽绳整理动作或同构图位置匹配），用有动机的转场切变体，不靠叠化掩盖身份或颜色跳变。
+姿势、表情与动作多样化：每镜模特的坐姿/站姿、镜头方向（正脸/侧脸/低头/抬眼）、面部状态（素面/配饰/微表情）与手部动作必须彼此不同，参考街头快切片：同一位模特坐木质门廊台阶、另一位戴方框眼镜坐红砖墙前、另一位戴窄墨镜盘腿坐绿色卷帘门前——每人一个可执行的小动作（扶包、拢头发、调整抽绳、点地），镜头按镜快切，每镜动作有起幅和落幅，不重复上一镜的构图与姿势。
+场景多样化：不同模特/变体分配不同使用场景（街头、球场边、室内窗边等真实环境），同一商品在不同环境中的真实使用与展示，不套用单一棚拍模板。
+一致性纪律：同一条镜头内身份与颜色变体不变；同一模特跨镜身份一致；同一变体跨镜颜色一致。未出现的变体不得凭空出现，不复制素材里的广告叠字、拼版或色卡缩略图。
+其余遵循时尚片工艺：9:16竖屏，默认无对白无旁白，dialogue为""、voice为"No dialogue"；每镜一个可执行动作；包装原字只采用已证实文字。
+${WAN_OPTIMIZATION_RULES}
+${TRANSITION_RULES}`;
+
+export interface PlanningLimits {minSceneSec:number;maxSceneSec:number;minScenes:number;maxScenes:number;firstSceneMaxSec:number;requireTransitions:boolean;}
+/** Repair only timing, preserving shot order, actions, references and literal dialogue. */
+export function normalizePlanTiming(plan: UgcPlan, duration: number): UgcPlan {
+  if (!Array.isArray(plan?.scenes) || !plan.scenes.length) return plan;
+  const result = structuredClone(plan);
+  const weights = result.scenes.map(s => Number.isFinite(s.end-s.start) && s.end>s.start ? s.end-s.start : 1);
+  const total = weights.reduce((a,b)=>a+b,0);let elapsed=0;
+  result.scenes.forEach((s,i)=>{s.start=elapsed;elapsed=i===weights.length-1?duration:Math.round((elapsed+duration*weights[i]/total)*1000)/1000;s.end=elapsed;});
+  return result;
+}
+
+export function validateUgcPlan(value: unknown, images: UgcImage[], duration: number, language: string, literalDialogue: string[] = [], adMode: AdMode = "commerce", requireTransitions = false, limits?: PlanningLimits): UgcPlan {
+  const fashion = adMode === "fashion" || adMode === "showcase";
+  if (!value || typeof value !== 'object') throw new Error('UGC plan missing');
+  const p = value as UgcPlan;
+  for (const key of ['presenter', 'voice', 'environment'] as const) if (typeof p[key] !== 'string' || !p[key].trim()) throw new Error(`Missing ${key}`);
+  if (!Array.isArray(p.productLocks) || !p.productLocks.length || p.productLocks.some(x => typeof x !== 'string' || !x.trim())) throw new Error('Missing product locks');
+  // Official Wan 3.0 formula sections: every one is optional in the plan so the compiler
+  // can back-fill a safe default, but a present value must be real text (empty strings
+  // would silently produce blank sections in the compiled prompt).
+  if (p.overview !== undefined && (typeof p.overview !== 'string' || !p.overview.trim())) throw new Error('Invalid overview');
+  if (p.referenceBindings !== undefined && (!Array.isArray(p.referenceBindings) || p.referenceBindings.some(x => typeof x !== 'string' || !x.trim()))) throw new Error('Invalid reference bindings');
+  if (p.sounds !== undefined && (typeof p.sounds !== 'string' || !p.sounds.trim())) throw new Error('Invalid sounds');
+  if (p.style !== undefined && (typeof p.style !== 'string' || !p.style.trim())) throw new Error('Invalid style');
+  if (p.negatives !== undefined && (!Array.isArray(p.negatives) || p.negatives.some(x => typeof x !== 'string' || !x.trim()))) throw new Error('Invalid negatives');
+  if (!Array.isArray(p.scenes) || p.scenes.length < (limits?.minScenes ?? (fashion ? 2 : 4)) || (limits ? limits.maxScenes>0 && p.scenes.length>limits.maxScenes : p.scenes.length>8)) throw new Error(fashion ? 'Fashion requires 2–8 timed scenes' : 'UGC requires 4–8 timed scenes');
+  for (const [index, scene] of p.scenes.entries()) {
+    const t = scene.transition;
+    if (index === 0 && t !== undefined) throw new Error('Opening shot cannot have an incoming transition');
+    if (index > 0 && requireTransitions && !t) throw new Error(`Missing transition into shot ${index + 1}`);
+    if (t !== undefined) {
+      if (!t || !['continuous','action','graphic','eyeline','occlusion','whip','motivated_cut'].includes(t.type)) throw new Error('Invalid transition type');
+      for (const key of ['outgoing','incoming'] as const) {
+        if (typeof t[key] !== 'string' || !t[key].trim() || t[key].trim().split(/\s+/).length > 20 || t[key].length > 240) throw new Error(`Invalid transition ${key}`);
+      }
+    }
+  }
+  let end = 0;
+  for (const s of p.scenes) {
+    if (!Number.isFinite(s.start) || !Number.isFinite(s.end) || s.start !== end || s.end <= s.start) throw new Error('UGC timeline must be contiguous');
+    for (const key of ['framing','action'] as const) if (typeof s[key] !== 'string' || !s[key].trim()) throw new Error(`Missing scene ${key}`);
+    if (s.delivery !== undefined && !['on_camera','voiceover','inner_monologue'].includes(s.delivery)) throw new Error('Invalid dialogue delivery');
+    if (s.anchors !== undefined && (!Array.isArray(s.anchors) || s.anchors.length > 2 || s.anchors.some(a => typeof a !== 'string' || !a.trim()))) throw new Error('Invalid scene anchors');
+    if (s.sounds !== undefined && (typeof s.sounds !== 'string' || !s.sounds.trim())) throw new Error('Invalid scene sounds');
+    if (typeof s.dialogue !== 'string' || (!fashion && !s.dialogue.trim())) throw new Error('Missing scene dialogue');
+    if (s.aesthetic !== undefined && (typeof s.aesthetic !== 'string' || !s.aesthetic.trim())) throw new Error(`Invalid scene aesthetic at ${s.start}s`);
+    if (typeof s.presenterVisible !== 'boolean' || typeof s.mouthVisible !== 'boolean') throw new Error('Missing on-camera flags');
+    if (!Array.isArray(s.referenceIds) || !s.referenceIds.length || s.referenceIds.some(id => !images.some(i => i.id === id))) throw new Error('Unknown image reference');
+    // Official Wan 3.0 shot pacing: every segment runs 2–5 seconds. Long beats are the
+    // documented cause of temporal drift, and the guide's timecode spec is explicit.
+    if (limits ? (s.end-s.start<limits.minSceneSec || limits.maxSceneSec>0 && s.end-s.start>limits.maxSceneSec) : (s.end - s.start < 2 || s.end - s.start > 5)) throw new Error(`Scene ${s.start}s must run 2–5 seconds, got ${s.end - s.start}s`);
+    // Dialogue language is reviewed by the configured model for all supported locales.
+    // Single-framing guarantee: the camera must stay a close-up on the face + hand-held product.
+    // Require an explicit face/close-up marker in the framing. A body / medium / full-body shot
+    // has none — that reframe is what collapsed Wan's temporal consistency into the roll2
+    // identity drift. A positive check avoids false-flagging good framings that merely say
+    // "不切身体/包装特写" or "不拉远到全身".
+    if (!limits && !fashion && !/近景|中近景|自拍|只拍脸|面部特写|脸部特写|面部近景|close[- ]up|selfie/i.test(s.framing)) throw new Error(`Scene ${s.start}s framing is not a face close-up: ${s.framing}`);
+    end = s.end;
+  }
+  if (end !== duration) throw new Error('UGC timeline does not match requested runtime');
+  const first = p.scenes[0], last = p.scenes.at(-1)!;
+  if (!limits && !fashion && (first.end > 3 || !first.presenterVisible || ((!first.delivery || first.delivery === 'on_camera') && !first.mouthVisible) || !last.presenterVisible || ((!last.delivery || last.delivery === 'on_camera') && !last.mouthVisible) || p.scenes.filter(s => s.presenterVisible).length < 3)) throw new Error('UGC requires visible speaking presenter at opening, demonstration and close');
+  if (limits?.firstSceneMaxSec && first.end>limits.firstSceneMaxSec) throw new Error('Opening exceeds configured limit');
+  if (literalDialogue.length && (literalDialogue.length !== p.scenes.length || literalDialogue.some((line,i) => line !== p.scenes[i].dialogue))) throw new Error('User-supplied dialogue was changed');
+  return p;
+}
+
+/** Compile only film direction, keeping the analysis inventory in the downloadable plan. */
+export function compileUgcPrompt(plan: UgcPlan, images: UgcImage[], duration: number, language: string, packagingLock = '', userVoice = '', presenterReferenceId?: number, productReferenceId?: number, adMode: AdMode = "commerce"): string {
+  const fashion = adMode === "fashion" || adMode === "showcase";
+  const hasDialogue = plan.scenes.some(scene => scene.dialogue.trim());
+  const sentence = (text: string) => text.trim().replace(/[。.!;；]+$/, '') + '.';
+  const unique = (items: string[]) => [...new Set(items.map(x => x.trim()).filter(Boolean))];
+  const time = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${(seconds % 60).toFixed(Number.isInteger(seconds)?0:3).padStart(Number.isInteger(seconds)?2:6, '0')}`;
+  const bindings = [
+    presenterReferenceId ? `Presenter appearance references Image ${presenterReferenceId}` : '',
+    productReferenceId ? `Product appearance references Image ${productReferenceId}` : '',
+    ...(plan.referenceBindings ?? []).filter(binding => {
+      const refs = [...binding.matchAll(/Image\s+(\d+)/gi)].map(m => Number(m[1]));
+      return refs.length > 0 && refs.every(id => images.some(image => image.id === id))
+        && !/\b(?:Audio|Video)\s+\d+/i.test(binding)
+        && !refs.some(id => id === presenterReferenceId || id === productReferenceId);
+    }),
+  ];
+  const packaging = packagingLock || unique(images
+    .filter(image => image.id === productReferenceId)
+    .flatMap(image => image.packagingText)).join(', ');
+  const intro = [
+    plan.overview || (fashion ? 'Playful editorial fashion film, a poised reveal, a visual surprise, and a clean product finish' : 'First-person product demonstration, from an engaging opening to a confident call to action'),
+    `${duration} seconds, 9:16. ${fashion ? "Rhythmic editorial shots" : "One continuous selfie take with seamless timed beats"}`,
+    `Presenter: ${plan.presenter}. Setting: ${plan.environment}`,
+    ...bindings,
+    `Product: ${unique(plan.productLocks).join('; ')}`,
+    packaging ? `Exact product lettering: ${packaging}` : '',
+    hasDialogue ? `Dialogue language: ${language}. Voice: ${userVoice || plan.voice}` : "No dialogue or voiceover",
+  ].filter(Boolean).map(sentence).join(' ');
+  const negatives = unique([
+    'No subtitles or advertising overlays', 'no watermarks',
+    ...(plan.negatives ?? []),
+  ]);
+  return [
+    intro,
+    ...plan.scenes.map((scene, i) => {
+      const incoming = scene.transition ? `Opening (${scene.transition.type}): ${scene.transition.incoming}` : '';
+      const next = plan.scenes[i + 1]?.transition;
+      const outgoing = next ? `End cue: ${next.outgoing}` : '';
+      const spoken = Boolean(scene.dialogue.trim());
+      const offscreen = scene.delivery === 'voiceover' || scene.delivery === 'inner_monologue';
+      const anchors = scene.anchors?.length ? scene.anchors : plan.productLocks.slice(0, 1);
+      const audio = scene.sounds || (fashion ? plan.sounds || 'Footsteps and fabric rustle' : 'Physical location sound: soft room tone and product handling');
+      const voice = spoken ? `Voice: ${userVoice || plan.voice}` : '';
+      const performance = offscreen && scene.presenterVisible ? 'Lips gently closed; emotion through gaze and breathing' : '';
+      const sound = `Sound: ${audio}${!fashion ? '; only these physical sounds' + (spoken ? ' and the specified voice' : '') : ''}`;
+      const dialogue = spoken ? (offscreen
+        ? ` ${scene.delivery === 'inner_monologue' ? 'Inner thought' : 'Voiceover'}: "${scene.dialogue}"`
+        : ` The presenter says: "${scene.dialogue}" (lip sync).`) : '';
+      return `Shot ${i + 1} (${time(scene.start)}-${time(scene.end)}): ${[scene.framing, incoming, scene.action, scene.aesthetic, ...anchors, performance, voice, sound, outgoing].filter((x): x is string => Boolean(x)).map(sentence).join(' ')}${dialogue}`;
+    }),
+    `Style and mood: ${sentence(plan.style || (fashion ? 'Editorial fashion photography, natural light, restrained color, playful confidence' : 'Authentic smartphone UGC, warm natural light, relaxed and engaging'))} ${sentence(plan.sounds || 'Soft ambient and handling sounds')}`,
+    `Negative prompt list: ${sentence(negatives.join(', '))}`,
+  ].join('\n\n');
+}

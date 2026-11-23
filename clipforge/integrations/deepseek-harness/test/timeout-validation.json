@@ -1,0 +1,22 @@
+{
+  "sourceCommit": "91d4351",
+  "newPluginArchiveCreated": false,
+  "unitTestsPassed": 69,
+  "longImageRequest": {
+    "passed": true,
+    "elapsedMs": 310027,
+    "paidCall": false
+  },
+  "transport": "Local delayed HTTP response through the real image-edit request path, no paid model calls",
+  "developmentHost": {
+    "runtimeFieldsSaveRefreshRestart": true,
+    "savedRuntimeAppliedToNewJob": true
+  },
+  "nativeMediaSmoke": "Passed with real Sharp/FFmpeg/FFprobe and mocked cloud endpoints; development source over isolated prior runtime assets, not a newly packaged archive",
+  "historicalSample": {
+    "image": "dist/test2-reference-check/final/04-presenter-holding-product.png",
+    "generationAndSaveSeconds": 156.633,
+    "includingReviewSeconds": 166.805,
+    "mode": "multi-reference image edit, not from-scratch generation"
+  }
+}

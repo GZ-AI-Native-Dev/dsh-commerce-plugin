@@ -1,0 +1,45 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,readFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {NativeEngine} from '../engine.mjs';
+for(const valid of [true,false])test(`bundled planning checks transition boundaries: valid=${valid}`,async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'transition-plan-'));const engine=new NativeEngine();
+ engine.directory=()=>dir;engine.visionImage=async()=> 'data:image/jpeg;base64,fixture';
+ const plan={presenter:'Adult model',voice:'No dialogue',environment:'Studio',productLocks:['White dress'],scenes:[0,4].map((start,i)=>({start,end:start+4,framing:'Medium shot',action:i?'Continue turning right':'Turn slowly right',dialogue:'',referenceIds:[1],presenterVisible:true,mouthVisible:false,...(i&&valid?{transition:{type:'action',outgoing:'Shoulders turn halfway right',incoming:'Continue the right turn from halfway'}}:{})}))};
+ const calls=[];engine.ask=async(c,content)=>{calls.push({c,text:content[0].text});return calls.length===1?{images:[{id:1,description:'White dress',packagingText:[],advertisingText:[],uncertainText:[]}]}:structuredClone(plan);};
+ const c={llm:{model:'configured-writer'},review:{model:'configured-reviewer'}};
+ const job={images:[{id:1,path:'/fixture.png'}],product:{title:'Dress'},input:{adMode:'fashion',durationSec:8,language:'en-US',requirements:'',presenter:'Adult model',voice:'No dialogue'}};
+ if(valid){const result=await engine.plan(c,job,new AbortController().signal);const text=await readFile(result.promptPath,'utf8');assert.match(text,/End cue: Shoulders turn halfway right/);assert.match(text,/Opening \(action\): Continue the right turn from halfway/);assert.equal(result.plan.scenes.length,2);}
+ else await assert.rejects(engine.plan(c,job,new AbortController().signal),/Missing transition/);
+ assert.equal(calls.length,3);assert.equal(calls[2].c.llm.model,'configured-reviewer');assert.match(calls[1].text,/相邻镜头连续性/);assert.match(calls[2].text,/逐对检查相邻镜头/);
+});
+
+test('review outage uses valid draft and configurable timing instead of discarding work',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'plan-fallback-'));const engine=new NativeEngine();engine.directory=()=>dir;engine.visionImage=async()=>'';
+ let calls=0;const draft={presenter:'Adult',voice:'No dialogue',environment:'Studio',productLocks:['White dress'],scenes:[{start:2,end:12,framing:'Full body',action:'Turn right',dialogue:'',referenceIds:[1],presenterVisible:true,mouthVisible:false}]};
+ engine.ask=async()=>{calls++;if(calls===1)return {images:[{id:1,description:'Dress',packagingText:[],advertisingText:[],uncertainText:[]}]};if(calls===2)return draft;throw new Error('review unavailable');};
+ const job={images:[{id:1,path:'/original.png'}],product:{title:'Dress'},input:{adMode:'fashion',durationSec:15,language:'en-US',requirements:''}};
+ const result=await engine.plan({referenceFailurePolicy:'fallback',planning:{minSceneSec:0,maxSceneSec:0,minScenes:1,maxScenes:0,firstSceneMaxSec:0,requireTransitions:false}},job,new AbortController().signal);
+ assert.equal(result.plan.scenes[0].start,0);assert.equal(result.plan.scenes[0].end,15);assert.equal(result.plan.scenes[0].action,'Turn right');assert.equal(calls,3);assert.ok(job.warnings.some(x=>x.stage==='script_review'));
+});
+test('off submits original bytes without requiring qualityVerified',async()=>{
+ const engine=new NativeEngine();engine.dataImage=async path=>'data:image/png;base64,'+path;let payload;
+ engine.fetch=async(_url,init)=>{payload=JSON.parse(init.body);return {ok:true,json:async()=>({output:{task_id:'existing-task'}})};};
+ const task=await engine.submit({referenceSetMode:'off',video:{model:'configured-video',baseUrl:'https://example.com',options:{}}},{images:[{id:1,path:'original'}],nativePrompt:'Product film',input:{durationSec:15}},new AbortController().signal);
+ assert.equal(task,'existing-task');assert.equal(payload.input.media[0].url,'data:image/png;base64,original');
+});
+
+test('fashion skill reaches both configured models, stays out of commerce and final video prompt',async()=>{
+ const skill=(await readFile(new URL('../skills/clipforge-fashion-direction/SKILL.md',import.meta.url),'utf8')).replace(/^---[\s\S]*?---\s*/, '');
+ for(const mode of ['fashion','commerce']){
+ const dir=await mkdtemp(join(tmpdir(),'fashion-skill-'));const engine=new NativeEngine();engine.directory=()=>dir;engine.visionImage=async()=>'';const calls=[];
+ const plan={presenter:'Adult model',voice:'Natural voice',environment:'Studio',productLocks:['White dress'],scenes:[{start:0,end:15,framing:'Medium shot',action:'Step right; the hem swings and settles',dialogue:mode==='commerce'?'Notice the fabric.':'',referenceIds:[1],presenterVisible:true,mouthVisible:true}]};
+ engine.ask=async(c,content)=>{calls.push({model:c.llm.model,text:content[0].text});return calls.length===1?{images:[{id:1,description:'Dress',packagingText:[],advertisingText:[],uncertainText:[]}]}:structuredClone(plan);};
+ const result=await engine.plan({llm:{model:'custom-writer'},review:{model:'custom-review'},planning:{minSceneSec:0,maxSceneSec:0,minScenes:1,maxScenes:0,firstSceneMaxSec:0,requireTransitions:false}},{images:[{id:1,path:'/original.png'}],product:{title:'Dress'},input:{adMode:mode,durationSec:15,language:'en-US',requirements:''}},new AbortController().signal);
+ assert.equal(calls.length,3);assert.equal(calls[1].model,'custom-writer');assert.equal(calls[2].model,'custom-review');
+ for(const call of calls.slice(1))assert.equal(call.text.includes(skill),mode==='fashion');
+ assert.ok(!result.prompt.includes(skill));assert.match(result.prompt,/Step right; the hem swings and settles/);
+ }
+});

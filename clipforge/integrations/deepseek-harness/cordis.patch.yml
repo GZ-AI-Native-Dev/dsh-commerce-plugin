@@ -1,0 +1,7 @@
+- insert:
+    - id: clipforge-commerce
+      name: dsh-clipforge-commerce
+      inject:
+        - tools
+      config:
+        videoGenerationEnabled: false
