@@ -1,0 +1,165 @@
+{
+  "plan": {
+    "presenter": "Adult woman, dark high ponytail, athletic casual styling, consistent identity.",
+    "voice": "No dialogue",
+    "environment": "Sunlit urban stoop with stone steps, textured wall, and open street air.",
+    "overview": "A vertical 9:16 green drawstring wide-leg pant is shown through a sunny street descent, a waist-cord pull, an inertial turn, and a calm fabric settle; playful motion becomes a grounded close.",
+    "referenceBindings": [
+      "Image 1 only references daylight and dark high-ponytail identity, not its gray-blue pants or pink court.",
+      "Image 3 only references green drawstring waist and iron-mesh texture, not its face, racket, or bag.",
+      "Image 4 only references green wide-leg drape, not its face, hair, tote, or phone."
+    ],
+    "sounds": "Stone-step footsteps, drawstring friction, soft fabric swish, distant city birds; no music.",
+    "style": "Sunlit street editorial; warm neutral tones; playful controlled motion with crisp fabric texture.",
+    "negatives": [
+      "hand clipping through fabric",
+      "pants color or drawstring silhouette changing",
+      "extra people, captions, watermark"
+    ],
+    "productLocks": [
+      "green drawstring wide-leg pants",
+      "visible waist cords and knot",
+      "lightweight loose hem drape"
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 4,
+        "framing": "Full body, low tracking down the steps; no cut yet.",
+        "action": "She steps down, weight shifting forward, one hand drifting toward the waist cord; the green wide-leg pants sway.",
+        "anchors": [
+          "green drawstring wide-leg pants",
+          "dark high ponytail woman"
+        ],
+        "sounds": "stone step footstep, light fabric swish, distant birds; no music",
+        "delivery": "on_camera",
+        "aesthetic": "natural side light, shallow depth, slow tracking",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          3
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 4,
+        "end": 8,
+        "framing": "Medium close waist, slow push to drawstring; motivated cut.",
+        "action": "She pauses, one hand grips the exposed drawstring, pulls it gently, then releases it; the waist tightens and the leg drops.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Her step settles, hand reaches the waist cord.",
+          "incoming": "Close view follows fingers gripping the drawstring."
+        },
+        "anchors": [
+          "green drawstring waist knot",
+          "loose wide-leg hem"
+        ],
+        "sounds": "soft footstep continues, drawstring pull, fabric friction; no music",
+        "delivery": "on_camera",
+        "aesthetic": "side light on fabric, tight focus, controlled push",
+        "dialogue": "",
+        "referenceIds": [
+          3
+        ],
+        "presenterVisible": true,
+        "mouthVisible": false
+      },
+      {
+        "start": 8,
+        "end": 12,
+        "framing": "Medium full, semi circular follow around the turn; motivated cut.",
+        "action": "From the tightened waist she rotates her hips, completing a turn; the wide hems flare outward from inertia, then settle.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Her hand releases the drawstring, waist is tightened.",
+          "incoming": "She begins rotating from the tightened waist, hems start to flare."
+        },
+        "anchors": [
+          "green wide-leg silhouette",
+          "dark high ponytail woman"
+        ],
+        "sounds": "soft pivot, wide-leg fabric whoosh, settling cloth; no music",
+        "delivery": "on_camera",
+        "aesthetic": "bright daylight, follow motion, open street depth",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          4
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 12,
+        "end": 15,
+        "framing": "Close detail, settle on hem and waist; motivated cut.",
+        "action": "She lightly smooths the green fabric; the hem settles into a relaxed, breathable drape as the frame rests.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "The turn finishes, weight lands, fabric settles.",
+          "incoming": "The lens settles on relaxed hem and waist detail."
+        },
+        "anchors": [
+          "green drawstring pants",
+          "soft fabric drape"
+        ],
+        "sounds": "final cloth settle, quiet street ambience; no music",
+        "delivery": "on_camera",
+        "aesthetic": "soft contact shadow, crisp texture, stable close view",
+        "dialogue": "",
+        "referenceIds": [
+          4
+        ],
+        "presenterVisible": true,
+        "mouthVisible": false
+      }
+    ]
+  },
+  "images": [
+    {
+      "id": 1,
+      "description": "拼贴图。主体为一名深色头发扎高马尾的女性，穿白色短款无袖背心与灰蓝色抽绳束腰宽腿裤，裤腰两侧有系带和星形小刺绣，脚穿浅色运动鞋，一手持蓝白色网球拍，一手提白色黑带运动包，站立于粉色网球场地面。右上方小图为同一人侧身站立提包，右下方小图为该裤侧面腰部抽绳细节。背景为木质建筑与绿色围网。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [
+        "背景绿色围挡上的白色大字母，仅可辨部分片段如“OOK”“KHO”，不完整，无法确认完整词义"
+      ],
+      "path": "/root/video-make/test6/jobs/test6-dryrun-081/product-1.png",
+      "url": "file:///root/video-make/test6/jobs/test6-dryrun-081/product-1.png"
+    },
+    {
+      "id": 2,
+      "description": "拼贴图。主体为同一名扎高马尾女性，穿白色短款无袖背心与卡其/米色抽绳束腰宽腿裤，裤腰两侧有系带和星形小刺绣，脚穿浅色运动鞋，一手持蓝白色网球拍，一手提白色黑带运动包，站立于粉色网球场。右上方小图为侧身提包全身照，右下方小图为该裤侧面腰部抽绳细节。背景为木质建筑与绿色围网。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [
+        "背景绿色围挡上的白色大字母，仅可辨部分片段如“OOK”“KHO”，不完整，无法确认完整词义"
+      ],
+      "path": "/root/video-make/test6/jobs/test6-dryrun-081/product-2.png",
+      "url": "file:///root/video-make/test6/jobs/test6-dryrun-081/product-2.png"
+    },
+    {
+      "id": 3,
+      "description": "拼贴图。主体为一名女性腰部以下特写，穿酒红色短款背心与绿色抽绳束腰宽腿裤，裤腰两侧有系带，手持木质网球拍，脚穿浅色运动鞋，立于网球场边铁丝网前。右上方小图为该人侧身持拍行走，右下方小图为背面照，持木质球拍并提米色编织包。背景为网球场铁丝网与场地。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-dryrun-081/product-3.png",
+      "url": "file:///root/video-make/test6/jobs/test6-dryrun-081/product-3.png"
+    },
+    {
+      "id": 4,
+      "description": "主体为一名女性模特，金色长发呈湿发造型，身穿深紫红色无袖露脐背心，下着绿色抽绳宽腿裤（腰部有外露抽绳与打结，侧边设口袋，裤腿宽松垂坠），脚穿浅色运动鞋；左肩挎格纹布质托特包，右手持白色外壳手机对镜自拍，左手握棕色瓶身白盖瓶子及一件板状物，呈行走姿态。右侧并列八张小图，为同款裤子的多色展示，颜色依次为黑、绿、灰、米色、粉、蓝、深灰、青绿，小图模特姿势与主图一致。",
+      "packagingText": [],
+      "advertisingText": [
+        "Yeokou"
+      ],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-dryrun-081/product-4.png",
+      "url": "file:///root/video-make/test6/jobs/test6-dryrun-081/product-4.png"
+    }
+  ],
+  "prompt": "A vertical 9:16 green drawstring wide-leg pant is shown through a sunny street descent, a waist-cord pull, an inertial turn, and a calm fabric settle; playful motion becomes a grounded close. 15 seconds, 9:16. Rhythmic editorial shots. Presenter: Adult woman, dark high ponytail, athletic casual styling, consistent identity.. Setting: Sunlit urban stoop with stone steps, textured wall, and open street air. Image 1 only references daylight and dark high-ponytail identity, not its gray-blue pants or pink court. Image 3 only references green drawstring waist and iron-mesh texture, not its face, racket, or bag. Image 4 only references green wide-leg drape, not its face, hair, tote, or phone. Product: green drawstring wide-leg pants; visible waist cords and knot; lightweight loose hem drape. No dialogue or voiceover.\n\nShot 1 (00:00-00:04): Full body, low tracking down the steps; no cut yet. She steps down, weight shifting forward, one hand drifting toward the waist cord; the green wide-leg pants sway. natural side light, shallow depth, slow tracking. green drawstring wide-leg pants. dark high ponytail woman. Sound: stone step footstep, light fabric swish, distant birds; no music. End cue: Her step settles, hand reaches the waist cord.\n\nShot 2 (00:04-00:08): Medium close waist, slow push to drawstring; motivated cut. Opening (motivated_cut): Close view follows fingers gripping the drawstring. She pauses, one hand grips the exposed drawstring, pulls it gently, then releases it; the waist tightens and the leg drops. side light on fabric, tight focus, controlled push. green drawstring waist knot. loose wide-leg hem. Sound: soft footstep continues, drawstring pull, fabric friction; no music. End cue: Her hand releases the drawstring, waist is tightened.\n\nShot 3 (00:08-00:12): Medium full, semi circular follow around the turn; motivated cut. Opening (motivated_cut): She begins rotating from the tightened waist, hems start to flare. From the tightened waist she rotates her hips, completing a turn; the wide hems flare outward from inertia, then settle. bright daylight, follow motion, open street depth. green wide-leg silhouette. dark high ponytail woman. Sound: soft pivot, wide-leg fabric whoosh, settling cloth; no music. End cue: The turn finishes, weight lands, fabric settles.\n\nShot 4 (00:12-00:15): Close detail, settle on hem and waist; motivated cut. Opening (motivated_cut): The lens settles on relaxed hem and waist detail. She lightly smooths the green fabric; the hem settles into a relaxed, breathable drape as the frame rests. soft contact shadow, crisp texture, stable close view. green drawstring pants. soft fabric drape. Sound: final cloth settle, quiet street ambience; no music.\n\nStyle and mood: Sunlit street editorial; warm neutral tones; playful controlled motion with crisp fabric texture. Stone-step footsteps, drawstring friction, soft fabric swish, distant city birds; no music.\n\nNegative prompt list: No subtitles or advertising overlays, no watermarks, hand clipping through fabric, pants color or drawstring silhouette changing, extra people, captions, watermark."
+}

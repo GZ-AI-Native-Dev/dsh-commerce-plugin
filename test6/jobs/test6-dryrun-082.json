@@ -1,0 +1,455 @@
+{
+  "jobId": "test6-dryrun-082",
+  "engine": "harness-native-v1",
+  "configurationSource": {
+    "kind": "host-profile",
+    "path": "/root/video-make/test6/clipforge.profile.yml",
+    "entryId": "clipforge-commerce"
+  },
+  "input": {
+    "adMode": "fashion",
+    "images": [
+      "/root/video-make/test6/2fa54fa0379e430cba5cd2e92eaa0d86~tplv-fhlh96nyum-resize-webp_800_800.webp",
+      "/root/video-make/test6/910fe58114e54028bb8c9d2c68667d60~tplv-fhlh96nyum-resize-webp_800_800.webp",
+      "/root/video-make/test6/970a6c5488294d0b8537f7fd08029b91~tplv-fhlh96nyum-resize-webp_800_800.webp",
+      "/root/video-make/test6/7091b7f5156a4e1ab5ae2f3752779fc8~tplv-fhlh96nyum-crop-webp_800_800.webp"
+    ],
+    "productName": "女士运动抽绳宽腿裤",
+    "productDescription": "轻薄透气抽绳束腰阔腿裤，运动休闲两用，多色可选",
+    "durationSec": 15,
+    "language": "zh-CN",
+    "presenterGender": "female",
+    "presenter": "成年女性主播。",
+    "voice": "",
+    "requirements": "街头感、阳光、趣味：城市街头真实光线下，模特轻松活泼地穿这条阔腿裤，动作有因果、镜头有变化。",
+    "packagingLock": "",
+    "subtitles": false,
+    "aspectRatio": "9:16",
+    "dryRun": true
+  },
+  "status": "prepared",
+  "stage": "ready_for_video",
+  "createdAt": "2026-11-23T09:07:10.382Z",
+  "model": "Xmodel-LLM-coder1.0",
+  "updatedAt": "2026-11-23T09:09:57.626Z",
+  "usageReport": {
+    "modelCalls": [
+      {
+        "stage": "ugc_plan",
+        "model": "Xmodel-LLM-coder1.0",
+        "startedAt": "2026-11-23T09:07:11.492Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 507,
+          "completion_tokens_details": {
+            "reasoning_tokens": 139
+          },
+          "prompt_tokens": 3048,
+          "prompt_tokens_details": {
+            "cached_tokens": 3008,
+            "image_tokens": 1875
+          },
+          "reasoning_tokens": 139,
+          "total_tokens": 3555
+        }
+      },
+      {
+        "stage": "ugc_plan",
+        "model": "Xmodel-LLM-coder1.0",
+        "startedAt": "2026-11-23T09:07:41.360Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 203,
+          "completion_tokens_details": {
+            "reasoning_tokens": 95
+          },
+          "prompt_tokens": 1784,
+          "prompt_tokens_details": {
+            "cached_tokens": 1088,
+            "image_tokens": 625
+          },
+          "reasoning_tokens": 95,
+          "total_tokens": 1987
+        }
+      },
+      {
+        "stage": "ugc_plan",
+        "model": "Xmodel-LLM-coder1.0",
+        "startedAt": "2026-11-23T09:07:53.484Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 6416,
+          "completion_tokens_details": {
+            "reasoning_tokens": 5259
+          },
+          "prompt_tokens": 4859,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024
+          },
+          "reasoning_tokens": 5259,
+          "total_tokens": 11275
+        }
+      },
+      {
+        "stage": "ugc_plan",
+        "model": "Xmodel-LLM-coder1.0",
+        "startedAt": "2026-11-23T09:08:27.608Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 7668,
+          "completion_tokens_details": {
+            "reasoning_tokens": 6454
+          },
+          "prompt_tokens": 5770,
+          "prompt_tokens_details": {
+            "cached_tokens": 3904
+          },
+          "reasoning_tokens": 6454,
+          "total_tokens": 13438
+        }
+      },
+      {
+        "stage": "wan3_pe_optimize",
+        "model": "Xmodel-LLM-coder1.0",
+        "startedAt": "2026-11-23T09:09:17.952Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 4810,
+          "completion_tokens_details": {
+            "reasoning_tokens": 3942
+          },
+          "prompt_tokens": 8357,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024
+          },
+          "reasoning_tokens": 3942,
+          "total_tokens": 13167
+        }
+      }
+    ],
+    "imageSubmissions": [],
+    "operations": [
+      {
+        "stage": "ingest",
+        "startedAt": "2026-11-23T09:07:10.385Z",
+        "status": "completed",
+        "finishedAt": "2026-11-23T09:07:11.444Z"
+      },
+      {
+        "stage": "ugc_plan",
+        "startedAt": "2026-11-23T09:07:11.445Z",
+        "status": "completed",
+        "finishedAt": "2026-11-23T09:09:17.951Z"
+      },
+      {
+        "stage": "wan3_pe_optimize",
+        "startedAt": "2026-11-23T09:09:17.952Z",
+        "status": "completed",
+        "finishedAt": "2026-11-23T09:09:57.624Z"
+      }
+    ],
+    "cost": null,
+    "costStatus": "供应商未提供可核实账单；提交失败也可能计费，请按回执核对。"
+  },
+  "operations": [
+    {
+      "stage": "ingest",
+      "startedAt": "2026-11-23T09:07:10.385Z",
+      "status": "completed",
+      "finishedAt": "2026-11-23T09:07:11.444Z"
+    },
+    {
+      "stage": "ugc_plan",
+      "startedAt": "2026-11-23T09:07:11.445Z",
+      "status": "completed",
+      "finishedAt": "2026-11-23T09:09:17.951Z"
+    },
+    {
+      "stage": "wan3_pe_optimize",
+      "startedAt": "2026-11-23T09:09:17.952Z",
+      "status": "completed",
+      "finishedAt": "2026-11-23T09:09:57.624Z"
+    }
+  ],
+  "product": {
+    "title": "女士运动抽绳宽腿裤",
+    "description": "轻薄透气抽绳束腰阔腿裤，运动休闲两用，多色可选"
+  },
+  "images": [
+    {
+      "id": 1,
+      "path": "/root/video-make/test6/jobs/test6-dryrun-082/product-1.png"
+    },
+    {
+      "id": 2,
+      "path": "/root/video-make/test6/jobs/test6-dryrun-082/product-2.png"
+    },
+    {
+      "id": 3,
+      "path": "/root/video-make/test6/jobs/test6-dryrun-082/product-3.png"
+    },
+    {
+      "id": 4,
+      "path": "/root/video-make/test6/jobs/test6-dryrun-082/product-4.png"
+    }
+  ],
+  "modelCalls": [
+    {
+      "stage": "ugc_plan",
+      "model": "Xmodel-LLM-coder1.0",
+      "startedAt": "2026-11-23T09:07:11.492Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 507,
+        "completion_tokens_details": {
+          "reasoning_tokens": 139
+        },
+        "prompt_tokens": 3048,
+        "prompt_tokens_details": {
+          "cached_tokens": 3008,
+          "image_tokens": 1875
+        },
+        "reasoning_tokens": 139,
+        "total_tokens": 3555
+      }
+    },
+    {
+      "stage": "ugc_plan",
+      "model": "Xmodel-LLM-coder1.0",
+      "startedAt": "2026-11-23T09:07:41.360Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 203,
+        "completion_tokens_details": {
+          "reasoning_tokens": 95
+        },
+        "prompt_tokens": 1784,
+        "prompt_tokens_details": {
+          "cached_tokens": 1088,
+          "image_tokens": 625
+        },
+        "reasoning_tokens": 95,
+        "total_tokens": 1987
+      }
+    },
+    {
+      "stage": "ugc_plan",
+      "model": "Xmodel-LLM-coder1.0",
+      "startedAt": "2026-11-23T09:07:53.484Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 6416,
+        "completion_tokens_details": {
+          "reasoning_tokens": 5259
+        },
+        "prompt_tokens": 4859,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "reasoning_tokens": 5259,
+        "total_tokens": 11275
+      }
+    },
+    {
+      "stage": "ugc_plan",
+      "model": "Xmodel-LLM-coder1.0",
+      "startedAt": "2026-11-23T09:08:27.608Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 7668,
+        "completion_tokens_details": {
+          "reasoning_tokens": 6454
+        },
+        "prompt_tokens": 5770,
+        "prompt_tokens_details": {
+          "cached_tokens": 3904
+        },
+        "reasoning_tokens": 6454,
+        "total_tokens": 13438
+      }
+    },
+    {
+      "stage": "wan3_pe_optimize",
+      "model": "Xmodel-LLM-coder1.0",
+      "startedAt": "2026-11-23T09:09:17.952Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 4810,
+        "completion_tokens_details": {
+          "reasoning_tokens": 3942
+        },
+        "prompt_tokens": 8357,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "reasoning_tokens": 3942,
+        "total_tokens": 13167
+      }
+    }
+  ],
+  "plan": {
+    "presenter": "Adult female presenter in dark purple tank and olive-green drawstring wide-leg pants",
+    "voice": "No dialogue",
+    "environment": "Sunlit urban corner with stone walls, steps, and natural light",
+    "overview": "One street editorial idea follows a presenter in olive-green drawstring wide-leg pants. She adjusts the drawstring, steps, turns, and lets fabric settle. Sunlit stone texture, playful motion, no spoken selling.",
+    "referenceBindings": [
+      "Image 4 locks presenter identity, dark purple tank, olive-green drawstring pants; ignore surfboard, phone, pink bag, white panels, and logo text."
+    ],
+    "sounds": "Crisp stone footsteps, soft drawstring creak, fabric rustle, low urban ambient hum, no music or voice.",
+    "style": "Street editorial fashion film, restrained natural color, soft side light revealing fabric texture and motion.",
+    "negatives": [
+      "no duplicated limbs, hand clipping, or product deformation",
+      "no drawstring break, color swap, or logo text",
+      "no subtitles, watermarks, or sales copy"
+    ],
+    "productLocks": [
+      "olive-green drawstring wide-leg pants",
+      "light breathable sportswear fabric",
+      "relaxed wide hem with waist drawstring"
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 4,
+        "framing": "Full body, eye level, slow push toward stone step.",
+        "action": "She stands on a stone step, one hand lightly pulls the waist drawstring, then shifts her weight forward and lifts one foot.",
+        "anchors": [
+          "olive-green drawstring wide-leg pants",
+          "adult female presenter"
+        ],
+        "sounds": "Soft drawstring creak, light footstep on stone, ambient street hum.",
+        "delivery": "on_camera",
+        "aesthetic": "Natural side light, shallow depth on stone texture, stable slow move.",
+        "dialogue": "",
+        "referenceIds": [
+          4
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 4,
+        "end": 7,
+        "framing": "Medium shot, following hip, pant leg, then hand to waist.",
+        "action": "She steps down and continues walking, the wide hem swings and settles; her hand leaves the pant leg and moves to the waist drawstring.",
+        "transition": {
+          "type": "action",
+          "outgoing": "Her lifted foot moves toward the lower step, drawstring hand released.",
+          "incoming": "Foot lands, pant leg swings with step momentum."
+        },
+        "anchors": [
+          "olive-green wide-leg pant swing",
+          "dark purple tank top"
+        ],
+        "sounds": "Two crisp footstep taps, soft fabric swish, distant urban hum.",
+        "delivery": "on_camera",
+        "aesthetic": "Handheld follow at waist height, controlled rhythm, natural daylight.",
+        "dialogue": "",
+        "referenceIds": [
+          4
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 7,
+        "end": 11,
+        "framing": "Detail close-up on waist drawstring and fabric texture, slow pull back.",
+        "action": "She gently loosens and re-tightens the drawstring, showing the waist contour; at the end her hand slides down the pant leg.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Her hand leaves the pant leg and moves to the waist drawstring.",
+          "incoming": "Close-up begins on the same drawstring knot and olive-green fabric folds."
+        },
+        "anchors": [
+          "olive-green drawstring waist",
+          "light breathable fabric"
+        ],
+        "sounds": "Tiny drawstring creak, fabric rustle, low street ambient.",
+        "delivery": "on_camera",
+        "aesthetic": "Tight focal length, shallow depth, side light on weave.",
+        "dialogue": "",
+        "referenceIds": [
+          4
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 11,
+        "end": 15,
+        "framing": "Full body to medium, stop on stone wall edge.",
+        "action": "She turns slightly, lets the hem settle, then lightly taps the pant leg; the street light catches the fabric.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Her hand exits downward past the pant hem.",
+          "incoming": "Full frame shows her by the stone wall, hem still settling."
+        },
+        "anchors": [
+          "olive-green wide-leg hem",
+          "adult female presenter"
+        ],
+        "sounds": "Soft fabric tap, one footstep pause, ambient city hum fades.",
+        "delivery": "on_camera",
+        "aesthetic": "Editorial magazine composition, controlled negative space, natural sunlight.",
+        "dialogue": "",
+        "referenceIds": [
+          4
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      }
+    ]
+  },
+  "nativePrompt": "One street editorial idea follows a presenter in olive-green drawstring wide-leg pants. She adjusts the drawstring, steps, turns, and lets fabric settle. Sunlit stone texture, playful motion, no spoken selling. 15 seconds, 9:16. Rhythmic editorial shots. Presenter: Adult female presenter in dark purple tank and olive-green drawstring wide-leg pants. Setting: Sunlit urban corner with stone walls, steps, and natural light. Image 4 locks presenter identity, dark purple tank, olive-green drawstring pants; ignore surfboard, phone, pink bag, white panels, and logo text. Product: olive-green drawstring wide-leg pants; light breathable sportswear fabric; relaxed wide hem with waist drawstring. No dialogue or voiceover.\n\nShot 1 (00:00-00:04): Full body, eye level, slow push toward stone step. She stands on a stone step, one hand lightly pulls the waist drawstring, then shifts her weight forward and lifts one foot. Natural side light, shallow depth on stone texture, stable slow move. olive-green drawstring wide-leg pants. adult female presenter. Sound: Soft drawstring creak, light footstep on stone, ambient street hum. End cue: Her lifted foot moves toward the lower step, drawstring hand released.\n\nShot 2 (00:04-00:07): Medium shot, following hip, pant leg, then hand to waist. Opening (action): Foot lands, pant leg swings with step momentum. She steps down and continues walking, the wide hem swings and settles; her hand leaves the pant leg and moves to the waist drawstring. Handheld follow at waist height, controlled rhythm, natural daylight. olive-green wide-leg pant swing. dark purple tank top. Sound: Two crisp footstep taps, soft fabric swish, distant urban hum. End cue: Her hand leaves the pant leg and moves to the waist drawstring.\n\nShot 3 (00:07-00:11): Detail close-up on waist drawstring and fabric texture, slow pull back. Opening (motivated_cut): Close-up begins on the same drawstring knot and olive-green fabric folds. She gently loosens and re-tightens the drawstring, showing the waist contour; at the end her hand slides down the pant leg. Tight focal length, shallow depth, side light on weave. olive-green drawstring waist. light breathable fabric. Sound: Tiny drawstring creak, fabric rustle, low street ambient. End cue: Her hand exits downward past the pant hem.\n\nShot 4 (00:11-00:15): Full body to medium, stop on stone wall edge. Opening (motivated_cut): Full frame shows her by the stone wall, hem still settling. She turns slightly, lets the hem settle, then lightly taps the pant leg; the street light catches the fabric. Editorial magazine composition, controlled negative space, natural sunlight. olive-green wide-leg hem. adult female presenter. Sound: Soft fabric tap, one footstep pause, ambient city hum fades.\n\nStyle and mood: Street editorial fashion film, restrained natural color, soft side light revealing fabric texture and motion. Crisp stone footsteps, soft drawstring creak, fabric rustle, low urban ambient hum, no music or voice.\n\nNegative prompt list: No subtitles or advertising overlays, no watermarks, no duplicated limbs, hand clipping, or product deformation, no drawstring break, color swap, or logo text, no subtitles, watermarks, or sales copy.",
+  "imageReferences": [
+    {
+      "id": 1,
+      "description": "拼图。左侧大图：模特穿着白色无袖背心和灰蓝色抽绳宽腿裤，脚穿白色运动鞋，手持网球拍和白色运动包，站在粉色网球场上。右上小图：同一模特正面站立，手持白色运动包。右下小图：同一模特侧面行走。背景可见部分招牌文字。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [
+        "KHO",
+        "OOKH"
+      ],
+      "path": "/root/video-make/test6/jobs/test6-dryrun-082/product-1.png",
+      "url": "file:///root/video-make/test6/jobs/test6-dryrun-082/product-1.png"
+    },
+    {
+      "id": 2,
+      "description": "拼图。左侧大图：模特穿着白色无袖背心和卡其色抽绳宽腿裤，脚穿白色运动鞋，手持网球拍和白色运动包，站在粉色网球场上。右上小图：同一模特正面站立，手持白色运动包。右下小图：同一模特侧面行走。背景可见部分招牌文字。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [
+        "KHO",
+        "OOKI"
+      ],
+      "path": "/root/video-make/test6/jobs/test6-dryrun-082/product-2.png",
+      "url": "file:///root/video-make/test6/jobs/test6-dryrun-082/product-2.png"
+    },
+    {
+      "id": 3,
+      "description": "拼图。左侧大图：模特穿着紫红色无袖背心和绿色抽绳宽腿裤，脚穿运动鞋，手持木质网球拍，站在蓝色网球场的铁丝网前。右上小图：模特背影，手持木质网球拍。右下小图：模特背影，手持木质网球拍和藤编包。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-dryrun-082/product-3.png",
+      "url": "file:///root/video-make/test6/jobs/test6-dryrun-082/product-3.png"
+    },
+    {
+      "id": 4,
+      "description": "一名女性穿着深紫色无袖运动背心和军绿色抽绳束腰宽腿裤，手持手机，肩背粉色编织包，手拿一块冲浪板。右侧排列多张小图，展示同款裤子的不同配色，包括黑色、墨绿、灰蓝、米色、粉色、蓝色、深灰等。背景为纯白色。",
+      "packagingText": [],
+      "advertisingText": [
+        "Yeokou"
+      ],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/test6-dryrun-082/product-4.png",
+      "url": "file:///root/video-make/test6/jobs/test6-dryrun-082/product-4.png"
+    }
+  ],
+  "planPath": "/root/video-make/test6/jobs/test6-dryrun-082/plan.json",
+  "promptPath": "/root/video-make/test6/jobs/test6-dryrun-082/prompt.txt",
+  "wan3Prompt": "[Core Task]\nGenerate a street editorial fashion film of an adult female presenter in olive-green drawstring wide-leg pants, referencing the presenter's identity, dark purple tank, and olive-green drawstring wide-leg pants in Image 4. The presenter corresponds to Image 4, adopting identity, dark purple tank, and olive-green drawstring wide-leg pants as clothing. The product corresponds to Image 4, adopting the olive-green drawstring wide-leg pants' light breathable sportswear fabric, waist drawstring, and relaxed wide hem. The scene is a sunlit urban corner with stone walls, steps, and natural light, with no material reference. Surfboard, phone, pink bag, white panels, and logo text are ignored. The whole film adopts a street editorial fashion tone with restrained natural color, soft side light revealing fabric texture and motion, playful motion, and no spoken selling.\n\n[Plot Summary]\n1. Shot 1 00:00-00:04: Full body, eye level, slow push toward stone step. The adult female presenter stands on a stone step in dark purple tank and olive-green drawstring wide-leg pants; one hand lightly pulls the waist drawstring, then she shifts weight forward and lifts one foot. Natural side light, shallow depth on stone texture, stable slow move. Sound: soft drawstring creak, light footstep on stone, ambient street hum. End cue: her lifted foot moves toward the lower step, drawstring hand released.\n2. Shot 2 00:04-00:07: Medium shot, following hip, pant leg, then hand to waist. Opening action: foot lands, pant leg swings with step momentum. She steps down and continues walking; the wide hem swings and settles; her hand leaves the pant leg and moves to the waist drawstring. Handheld follow at waist height, controlled rhythm, natural daylight. Sound: two crisp footstep taps, soft fabric swish, distant urban hum. End cue: her hand leaves the pant leg and moves to the waist drawstring.\n3. Shot 3 00:07-00:11: Detail close-up on waist drawstring and fabric texture, slow pull back. Opening motivated cut: close-up begins on the same drawstring knot and olive-green fabric folds. She gently loosens and re-tightens the drawstring, showing the waist contour; at the end her hand slides down the pant leg. Tight focal length, shallow depth, side light on weave. Sound: tiny drawstring creak, fabric rustle, low street ambient. End cue: her hand exits downward past the pant hem.\n4. Shot 4 00:11-00:15: Full body to medium, stop on stone wall edge. Opening motivated cut: full frame shows her by the stone wall, hem still settling. She turns slightly, lets the hem settle, then lightly taps the pant leg; the street light catches the fabric. Editorial magazine composition, controlled negative space, natural sunlight. Sound: soft fabric tap, one footstep pause, ambient city hum fades. End cue: the hem settles at the stone wall edge.\n\n[Audio Style]\nNo dialogue, voiceover, music, or selling voice. Keep live street sounds: soft drawstring creaks, crisp stone footsteps, fabric swish and rustle, low urban ambient hum, fading at the end.\n\n[Camera & Core Constraints]\nRhythmic editorial shots: stable slow push, handheld follow at waist height, tight detail close-up with slow pull back, editorial magazine composition with controlled negative space. Natural daylight and side light reveal stone texture and fabric motion. The presenter's identity, dark purple tank, and olive-green drawstring wide-leg pants remain consistent; surfboard, phone, pink bag, white panels, and logo text are ignored. No spoken selling, no dialogue, no voiceover, no music.\n\n[Negative Prompts]\nno subtitles, no advertising overlays, no watermarks, no duplicated limbs, no hand clipping, no product deformation, no drawstring break, no color swap, no logo text, no sales copy",
+  "next": "脚本已保存，确认后启用视频调用并使用 resume 生成"
+}
