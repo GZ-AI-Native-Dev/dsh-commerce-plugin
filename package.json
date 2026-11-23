@@ -11,8 +11,8 @@
     "pnpm": ">=10"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "bash scripts/guarded-run.sh dev",
+    "build": "bash scripts/guarded-run.sh build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
