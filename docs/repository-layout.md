@@ -24,3 +24,7 @@ The consolidation preserved both nested repositories in ignored local `.reposito
 For history inspection, extract a selected archive into a separate temporary directory outside this checkout and use `git --git-dir=<temporary-directory>/.git log`. Do not restore nested `.git` directories into the modules during normal development.
 
 The accidental tracked `clipforge/.git.moved/` files are removed from the current index; old commits remain unchanged. This cleanup does not rewrite shared history or publish changes.
+
+## Module issue tracking
+
+Track unresolved ClipForge and OpenMotion work, verification criteria and resolution evidence in [the module issue tracker](module-issues.md).
