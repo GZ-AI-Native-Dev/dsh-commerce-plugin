@@ -76,7 +76,7 @@ _wetwipe_dedup_backup/
 # 构建产物
 dist/
 
-# 嵌套的独立仓库（有自己的 .git，单独管理，避免被当成 gitlink）
+# 内部模块源码由 Video Make 主仓库统一管理
 # clipforge 插件源码纳入仓库跟踪；依赖、构建产物与运行时数据不跟踪
 !clipforge/
 clipforge/node_modules/
@@ -174,3 +174,8 @@ openmotion/library/templates/presenter-tech/presenter-tech.motion
 openmotion/library/templates/presenter-tech/preview.mp4
 openmotion/.git/
 openmotion/.git.moved/
+
+# Local repository-history backups and accidental Git metadata copies
+/.repository-backups/
+**/.git.moved/
+**/.git.backup/
