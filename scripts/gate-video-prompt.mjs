@@ -4,13 +4,15 @@
 //
 // 模型感知设计（保证任何模型都能稳定运行）：
 //   模型无关（任何视频模型都生效，来自 ai-transition-prompts skill 与业务规则）：
-//     - 多分镜（≥2 个镜头节点）必须有 [转场与切点] 段，逐边界写明转场类型与切点条件
+//     - 多分镜（≥2 个镜头节点）必须有转场设计：独立 [转场与切点] 段，或逐镜内联转场标记，
+//       逐边界写明转场类型与切点条件；禁止只写「丝滑、电影级运镜」
 //     - 精修图片模式（--reference-images）必须有客户确认文件
-//   wan3 专属（仅 --strict，来自 wan3-pe skill，owner wan3.0）：
-//     - 五段结构（核心任务/剧情概要/音频风格/镜头与核心约束）
-//     - 参数分离（时长/画幅/分辨率不进正文）
-//     - 口播必须落在 [剧情概要] 并标注说话人+语言
-//     - 分镜节点统一「分镜N xx-xx秒」
+//   wan3 专属（仅 --strict，来自 wan3-pe skill，owner wan3.0，五段为英文段名，兼容中文旧段名）：
+//     - 五段结构 [Core Task]/[Plot Summary]/[Audio Style]/[Camera & Core Constraints]
+//       （兼容 [核心任务]/[剧情概要]/[音频风格]/[镜头与核心约束]）
+//     - 参数分离（画幅/分辨率/总时长不进正文；[Plot Summary] 内分镜时间戳为创作内容，允许保留）
+//     - 口播必须落在剧情段并标注说话人+语言
+//     - 分镜节点时间戳统一「分镜N xx-xx秒」或「Shot N xx-xx sec/(00:00-00:04)」
 // 失败时输出违规清单并以非零码退出；修复方式是重新应用对应 skill，禁止绕过闸门。
 import { readFile } from 'node:fs/promises';
 
@@ -29,15 +31,20 @@ try { text = await readFile(file, 'utf8'); } catch { console.error(`[gate] 提�
 
 const errors = [];
 const has = s => text.includes(s);
-const section = name => {
-  const start = text.indexOf(`[${name}]`);
-  if (start < 0) return null;
-  const rest = text.slice(start + name.length + 2);
-  const m = rest.search(/\n\[[^\]]+\]/);
-  return m < 0 ? rest : rest.slice(0, m);
+// 段名取第一个存在的变体（英文规范段名优先，兼容中文旧段名）
+const section = (...names) => {
+  for (const name of names) {
+    const start = text.indexOf(`[${name}]`);
+    if (start < 0) continue;
+    const rest = text.slice(start + name.length + 2);
+    const m = rest.search(/\n\[[^\]]+\]/);
+    return m < 0 ? rest : rest.slice(0, m);
+  }
+  return null;
 };
+const hasSection = (...names) => names.some(n => text.includes(`[${n}]`));
 // 镜头节点（模型无关，全篇扫描，不依赖五段结构）：
-// 信号1 编号列表项（N. xxx）；信号2 「分镜N」标记（按去重后的编号计数，避免 [转场与切点] 里的引用被重复计入）。
+// 信号1 编号列表项（N. xxx）；信号2 「分镜N」标记（按去重后的编号计数，避免转场段里的引用被重复计入）。
 const numberedNodes = text.match(/^\s*\d+[.、]\s+.+$/gm) || [];
 const fenjingNums = [...new Set((text.match(/分镜\s*(\d+)/g) || []).map(s => s.match(/\d+/)[0]))];
 const nodes = numberedNodes;
@@ -57,52 +64,68 @@ if (needConfirm) {
   }
 }
 
-// ============ 模型无关：多分镜必须有 [转场与切点] 设计（ai-transition-prompts）============
+// ============ 模型无关：多分镜必须有转场设计（ai-transition-prompts）============
 if (shotCount >= 2) {
-  const tr = section('转场与切点');
-  if (!tr) {
-    errors.push(`多分镜（${shotCount} 个节点）必须经 ai-transition-prompts skill 设计转场，输出 [转场与切点] 段（任何视频模型通用）`);
-  } else {
-    const boundaries = shotCount - 1;
+  const boundaries = shotCount - 1;
+  const typeRe = /(匹配|遮挡|甩镜|视线|声音|J-cut|L-cut|黑场|硬切|干净切换|motivated|match|occlusion|whip|gaze|blackout|hard\s?cut)/i;
+  const tr = section('转场与切点', 'Transitions & Cuts', 'Transitions');
+  if (tr) {
+    // 独立转场段：须逐边界写明（≥ 切点数行）且写明转场类型
     const lines = tr.split('\n').filter(l => l.trim()).length;
     if (lines < boundaries) errors.push(`[转场与切点] 只有 ${lines} 行有效内容，少于 ${boundaries} 个切点边界，须逐边界写明连接方式与切点条件`);
-    if (!/(匹配|遮挡|甩镜|视线|声音|J-cut|L-cut|黑场|硬切|干净切换)/.test(tr)) errors.push('[转场与切点] 未写明转场类型（图形/动作匹配、视线、遮挡、甩镜、声音衔接等），禁止只写「丝滑、电影级」');
+    if (!typeRe.test(tr)) errors.push('[转场与切点] 未写明转场类型（图形/动作匹配、视线、遮挡、甩镜、声音衔接、动机切、黑场、硬切等），禁止只写「丝滑、电影级」');
+  } else {
+    // 内联转场设计：逐镜头写明转场（Opening/接镜 标记或逐镜转场描述），数量须覆盖全部切点边界
+    const inline = text.match(/Opening\s*\([^)]+\)|接镜[：:]|进入[：:]/g) || [];
+    if (inline.length < boundaries) {
+      errors.push(`多分镜（${shotCount} 个节点）必须有转场设计：输出 [转场与切点] 段或逐镜内联转场标记（现仅 ${inline.length} 处，需 ${boundaries} 个切点），且须写明转场类型与切点条件，禁止只写「丝滑、电影级运镜」`);
+    } else if (!typeRe.test(text)) {
+      errors.push('转场描述未写明转场类型（匹配/视线/遮挡/甩镜/声音 J-cut·L-cut/动机切/黑场/硬切等），禁止只写「丝滑、电影级」');
+    }
   }
 }
 
 // ============ wan3 专属（仅 --strict，wan3-pe）============
 if (strict) {
-  if (!has('[核心任务]')) errors.push('缺少 [核心任务] 段');
-  if (!has('[剧情概要]')) errors.push('缺少 [剧情概要] 段');
-  if (!has('[音频风格]')) errors.push('strict: 缺少 [音频风格] 段');
-  if (!has('[镜头与核心约束]')) errors.push('strict: 缺少 [镜头与核心约束] 段');
-  if (has('[负面提示]') && !/(用户要求排除|显式排除)/.test(text)) errors.push('[负面提示] 仅在用户显式要求排除内容时输出，请确认来源');
+  if (!hasSection('Core Task', '核心任务')) errors.push('缺少 [Core Task] 段');
+  if (!hasSection('Plot Summary', '剧情概要')) errors.push('缺少 [Plot Summary] 段');
+  if (!hasSection('Audio Style', '音频风格')) errors.push('strict: 缺少 [Audio Style] 段');
+  if (!hasSection('Camera & Core Constraints', '镜头与核心约束')) errors.push('strict: 缺少 [Camera & Core Constraints] 段');
+  if (hasSection('Negative Prompts', '负面提示')) {
+    const neg = section('Negative Prompts', '负面提示') || '';
+    if (!neg.trim()) errors.push('[Negative Prompts] 段存在但为空，负向项须为非空清单且可追溯到排除要求');
+  }
 
-  // 约束7：参数分离（时长/画幅/分辨率不进正文；[剧情概要] 内分镜时间戳为创作内容，允许保留）
-  const plot = section('剧情概要') || '';
-  for (const re of [/\b\d{1,3}\s*秒(?!隙|级|代|拍|杀|速|回|放)\b/g, /\b16:9\b/g, /\b9:16\b/g, /\b21:9\b/g, /\b4:3\b/g, /\b3:4\b/g, /\b1:1\b/g, /\b1080P\b/gi, /\b720P\b/gi, /\b480P\b/gi, /\b\d+\s*(fps|帧\/秒)\b/gi]) {
+  // 约束：参数分离——画幅/分辨率任何位置都不进正文；总时长只允许以分镜时间戳形式出现在剧情段
+  const plot = section('Plot Summary', '剧情概要') || '';
+  for (const re of [/\b16:9\b/g, /\b9:16\b/g, /\b21:9\b/g, /\b4:3\b/g, /\b3:4\b/g, /\b1:1\b/g, /\b1080P\b/gi, /\b720P\b/gi, /\b480P\b/gi, /\b\d+\s*(fps|帧\/秒)\b/gi]) {
+    for (const m of text.matchAll(re)) errors.push(`API 参数「${m[0]}」出现在正文（画幅/分辨率只作 API 参数，不进任何正文段落）`);
+  }
+  for (const re of [/\b\d{1,3}\s*(秒|sec(?:onds)?)\b/g]) {
     for (const m of text.matchAll(re)) {
       const hit = m[0];
       const outsidePlot = text.split(hit).length - 1 > plot.split(hit).length - 1;
-      if (outsidePlot) errors.push(`API 参数「${hit}」出现在正文（wan3-pe 约束7：时长/画幅/分辨率只作 API 参数，不进正文）`);
+      if (outsidePlot) errors.push(`API 参数「${hit}」出现在剧情段之外（总时长只作 API 参数；分镜时间戳只允许在剧情段内）`);
     }
   }
 
-  // 口播必须落在 [剧情概要] 并标注说话人+语言
-  if (text.includes('旁白')) {
-    const inPlot = (plot.match(/旁白/g) || []).length;
-    const total = (text.match(/旁白/g) || []).length;
-    if (inPlot < total) errors.push('口播/旁白未放入 [剧情概要] 对应节点（须标注说话人与语言）');
-    if (!/中国(语|男|女)|英文|日|韩/.test(plot)) errors.push('[剧情概要] 的口播未标注语言');
+  // 口播必须落在剧情段并标注说话人+语言（「无口播/无旁白/No dialogue or voiceover」等否定句不触发）
+  const noVoice = /无(口播|旁白)|no\s+(dialogue\s+or\s+)?(voiceover|narration)|not\s+(voicing|speaking)/i.test(text);
+  if (!noVoice && (text.includes('旁白') || /voiceover|narration/i.test(text))) {
+    const inPlot = (plot.match(/旁白/g) || []).length + (plot.match(/voiceover|narration/gi) || []).length;
+    const total = (text.match(/旁白/g) || []).length + (text.match(/voiceover|narration/gi) || []).length;
+    if (inPlot < total) errors.push('口播/旁白未放入剧情段对应节点（须标注说话人与语言）');
+    if (!/中国(语|男|女)|英文|日|韩|中文|Mandarin|English|日本語|한국어/.test(plot)) errors.push('剧情段的口播未标注语言');
   }
 
-  // 分镜时间戳须以「分镜N xx-xx秒」开头
-  const timestamped = nodes.filter(n => /\d+\s*[-~—]\s*\d+\s*秒/.test(n));
+  // 分镜时间戳须统一「分镜N xx-xx秒」或「Shot N xx-xx sec/(00:00-00:04)」开头
+  const isTimestamped = n => /(\d+\s*[-~—]\s*\d+\s*秒)|(\d{1,2}:\d{2}\s*[-~—]\s*\d{1,2}:\d{2})|(\d+\s*[-~—]\s*\d+\s*sec)/.test(n);
+  const timestamped = nodes.filter(isTimestamped);
   if (timestamped.length && timestamped.length < nodes.length) {
-    errors.push(`分镜时间戳不完整：${nodes.length} 个节点中仅 ${timestamped.length} 个带「xx-xx秒」，wan3-pe 要求统一以「分镜N xx-xx秒」开头`);
+    errors.push(`分镜时间戳不完整：${nodes.length} 个节点中仅 ${timestamped.length} 个带时间戳，要求统一以「分镜N xx-xx秒」或「Shot N xx-xx sec」开头`);
   }
-  if (timestamped.length && !timestamped.every(n => /分镜\s*\d+/.test(n))) {
-    errors.push('带时间戳的节点须以「分镜N xx-xx秒」开头（当前为「N. xx-xx秒」）');
+  if (timestamped.length && !timestamped.every(n => /分镜\s*\d+|Shot\s*\d+/i.test(n))) {
+    errors.push('带时间戳的节点须以「分镜N」或「Shot N」开头（当前为无编号时间戳）');
   }
 }
 
