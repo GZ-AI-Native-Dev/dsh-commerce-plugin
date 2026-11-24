@@ -19,4 +19,5 @@ This version has breaking changes — APIs, conventions, and file structure may 
    - **引擎 `engine.mjs`**：已有 `dataImage`（base64 参考图）、`replicateFidelity`、`sanitizeAuthoredFiles`、切点/冲击/色板实测等，优先复用而非另写。
    - **`scripts/` 既有脚本**：`gate-video-prompt.mjs`、`clone-ugc-mode.mjs` 等，能调用/扩展就不新造。
    现有能力确有缺口（缺参数/缺语义/无法覆盖）时才写自定义实现，且须注明「现有 X 不足因为 Y」。禁止在已有等价能力的情况下重写并行实现（2026-11-24 教训：自写 flipdetect.py 帧差脚本，而 `measure events` 已原生覆盖）。
+7. **连贯成片 + 口播 + BGM + 无字幕（永久，适用于之后所有「复制爆款视频/复刻」任务）**：交付成片必须像 `krea2-edit/clone-unbox-necklace.mp4` 一样连贯——不频繁闪烁、不切换到其他场景；必须包含角色对产品的口播介绍（无声视频混入参考原声满足口播 + BGM）；必须有 BGM；不要任何字幕。成片须整片只出现用户指定的目标人物；防闪烁双防线必须执行：提示词层单一稳定状态 + 裁剪层 `measure events` 翻面检测（各段在其内部翻面前截断，接缝选内容状态最接近的帧对，保持干净硬切）。
 <!-- END:video-generation-rules -->
