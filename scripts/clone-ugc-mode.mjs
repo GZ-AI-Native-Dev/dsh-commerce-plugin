@@ -74,6 +74,16 @@ console.log(`[clone] 输出画幅=${AR} ${W}x${H}（对齐参考 ${refW}x${refH}
 sh(`cd /root/video-make/openmotion && node node_modules/hyperframes/bin/hyperframes.mjs measure frames "${REF}" --every=0.5 --out "${join(WORK, 'frames')}"`);
 console.log('[clone] 分析概览图:', join(WORK, 'frames'));
 
+// ===== 3.5) 参考内容核验闸门（2026-11-24 教训：把马克笔分屏广告误当餐盒参考，环境/构图/口播内容全错）=====
+// 抽 3 帧必须目检确认：内容是否本任务商品？构图（分屏/整幅）？环境（家居/棚拍）？光线冷暖？原声口播讲的是哪个商品？
+// 确认后才可写镜头表与提示词；镜头表的场景/光线/构图须来自这些帧的目检，禁止仅凭 look 数值猜冷暖（warmth>15 即暖光）。
+sh(`mkdir -p "${join(WORK, 'ref-check')}"`);
+for (const f of [0.1, 0.5, 0.9]) {
+  const t = (dur * f).toFixed(2);
+  sh(`ffmpeg -v error -y -ss ${t} -i "${REF}" -frames:v 1 "${join(WORK, 'ref-check', `at-${f}.png`)}"`);
+}
+console.log(`[clone] 参考内容核验闸门: 先目检 ${join(WORK, 'ref-check')} 三帧（商品/构图/环境/光线/口播内容）与本任务一致再写镜头表；warmth=${look.warmth}（>15 为暖光，禁止写偏冷）`);
+
 // ===== 4) 逐镜头分类：OpenMotion measure face 逐镜头内部检测（优化采样：避开切点边界 0.15s 串扰 + 自适应采样数）。
 //      face 检测有假阳性（手部/盒子误检为脸）与假阴性（低头漏检），故作顾问信息 + 正脸 likeness 评分，不用于自动分类；
 //      分类用质量保底默认（角色镜），--product-shots 显式标商品特写，避免丢角色或误注入角色。 =====
