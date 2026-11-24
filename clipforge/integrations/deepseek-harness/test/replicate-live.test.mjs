@@ -50,3 +50,18 @@ test('composeReplicateIndex 含 data-no-timeline 与切点时间线', () => {
   assert.ok(html.includes('data-start="1.000"') && html.includes('data-start="4.667"') && html.includes('data-start="8.000"'));
   assert.ok(html.includes('data-track-kind="audio"'));
 });
+
+test('fitShotWindow 台词完整性扩窗（口型安全，禁变速）', async () => {
+  const { fitShotWindow, speechSpanFromSilence } = await import('../replicate-live.mjs');
+  assert.deepEqual(fitShotWindow(1.0, 0.61, 1.22, 0, 2), { start: 0.46, need: 1.0, drift: 0 });
+  assert.deepEqual(fitShotWindow(3.667, 0, 4.0, 0, 4), { start: 0, need: 4.0, drift: 0.333 });
+  assert.deepEqual(fitShotWindow(2.067, 0.344, 2.12, 0, 3), { start: 0.194, need: 2.067, drift: 0 });
+  assert.ok(fitShotWindow(2, 0, 4.5, 0, 4).error);
+  assert.deepEqual(fitShotWindow(1.0, 0.61, 1.22, 0.5, 2), { start: 0.5, need: 1.0, drift: 0 });
+});
+
+test('speechSpanFromSilence 静音补集=语音跨度', async () => {
+  const { speechSpanFromSilence } = await import('../replicate-live.mjs');
+  assert.deepEqual(speechSpanFromSilence([{ start: 0, end: 0.61 }, { start: 1.216, end: 1.535 }], 2), { start: 0.61, end: 2 });
+  assert.deepEqual(speechSpanFromSilence([], 4), { start: 0, end: 4 });
+});
