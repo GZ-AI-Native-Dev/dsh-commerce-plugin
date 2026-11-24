@@ -19,6 +19,7 @@ import { readFile } from 'node:fs/promises';
 const args = process.argv.slice(2);
 const strict = args.includes('--strict');
 const singlePerson = args.includes('--single-person');
+const lipsync = args.includes('--lipsync');
 const needConfirm = args.includes('--reference-images');
 let confirmFile = null;
 {
@@ -131,6 +132,36 @@ if (strict) {
   }
   if (timestamped.length && !timestamped.every(n => /分镜\s*\d+|Shot\s*\d+/i.test(n))) {
     errors.push('带时间戳的节点须以「分镜N」或「Shot N」开头（当前为无编号时间戳）');
+  }
+}
+
+// 口型硬断言（2026-11-24 教训：静音生成+后期混 TTS 口播，口型必然对不上）
+if (lipsync) {
+  if (/generate silent|model stays silent|post-production voiceover|生成静音|混参考原声|后期混.*口播|later mixes/i.test(text)) {
+    errors.push('--lipsync: 出镜口播必须模型 audio:true 原生生成对口型对白（剧情段逐字台词绑定说话人）；禁止静音生成+后期混 TTS/参考原声');
+  }
+  const plotL = section('Plot Summary', '剧情概要') || '';
+  if (!/(says?|speaks?)\s*[:：]\s*["“]|说\s*[:：]\s*["“]|道\s*[:：]\s*["“]/.test(plotL)) {
+    errors.push('--lipsync: 剧情段须有绑定说话人的逐字台词（says: "…" / 说："…"）');
+  }
+}
+// 口播密度 vs 镜头时长（节奏偏快教训）：中文≤5字/s、英文≤2.8词/s，容差1.15
+{
+  const plotP = section('Plot Summary', '剧情概要') || '';
+  for (const n of plotP.split(/\n(?=\d+\.\s)/)) {
+    const tm = n.match(/Shot\s*\d+\s*(\d+(?:\.\d+)?)\s*[-~—]\s*(\d+(?:\.\d+)?)\s*sec|分镜\s*\d+\s*(\d+(?:\.\d+)?)\s*[-~—]\s*(\d+(?:\.\d+)?)\s*秒/);
+    if (!tm) continue;
+    const a = Number(tm[1] ?? tm[3]), b = Number(tm[2] ?? tm[4]); const ds = b - a;
+    if (ds <= 0) continue;
+    const quotes = [...n.matchAll(/["“]([^"”]+)["”]/g)].map(m => m[1]).join('');
+    if (!quotes) continue;
+    const zh = (quotes.match(/[一-鿿]/g) || []).length;
+    if (zh > quotes.length * 0.3) {
+      if (zh > ds * 5 * 1.15) errors.push(`节奏偏快：镜头 ${a}-${b}s 口播 ${zh} 字 > ${ds}s×5字/s×1.15，须加长镜头或拆句`);
+    } else {
+      const w = quotes.split(/\s+/).filter(Boolean).length;
+      if (w > ds * 2.8 * 1.15) errors.push(`节奏偏快：镜头 ${a}-${b}s 口播 ${w} 词 > ${ds}s×2.8词/s×1.15，须加长镜头或拆句`);
+    }
   }
 }
 
