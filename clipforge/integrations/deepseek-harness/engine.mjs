@@ -8,7 +8,7 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
-// integrations/deepseek-harness/openmotion.mjs
+// openmotion.mjs
 var openmotion_exports = {};
 __export(openmotion_exports, {
   OpenMotionClient: () => OpenMotionClient
@@ -18,7 +18,7 @@ import { existsSync as existsSync2 } from "node:fs";
 import { join as join4 } from "node:path";
 var sleep, OpenMotionClient;
 var init_openmotion = __esm({
-  "integrations/deepseek-harness/openmotion.mjs"() {
+  "openmotion.mjs"() {
     "use strict";
     sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     OpenMotionClient = class {
@@ -162,24 +162,24 @@ var init_openmotion = __esm({
   }
 });
 
-// integrations/deepseek-harness/native-engine.mjs
+// native-engine.mjs
 import { requestOptions as requestOptions2, resolveRuntimeOptions as resolveRuntimeOptions2, timedSignal as timedSignal2 } from "./runtime-options.mjs";
 
-// integrations/deepseek-harness/reference-set.mjs
+// reference-set.mjs
 import { readFile as readFile2, writeFile as writeFile2 } from "node:fs/promises";
 import { join as join2 } from "node:path";
 
-// integrations/deepseek-harness/reference-images.mjs
+// reference-images.mjs
 import { requestOptions } from "./runtime-options.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-// integrations/deepseek-harness/model-config-check.mjs
+// model-config-check.mjs
 function requireConnection(c, label) {
   for (const key of ["model", "baseUrl", "apiKey"]) if (!c?.[key]) throw new Error(`${label}\u7F3A\u5C11\u914D\u7F6E\uFF1A${key}`);
 }
 
-// integrations/deepseek-harness/reference-images.mjs
+// reference-images.mjs
 var MB = 1024 * 1024;
 async function editReference(engine, connection, sourcePath, prompt, signal) {
   requireConnection(connection, "\u56FE\u50CF\u7F16\u8F91\u6A21\u578B");
@@ -274,7 +274,7 @@ async function refineReference(engine, c, job, image, signal) {
   return { ...results[0], ...results.length > 1 ? { additionalReferences: results.slice(1) } : {} };
 }
 
-// integrations/deepseek-harness/reference-set.mjs
+// reference-set.mjs
 var roles = ["product-views", "product-detail", "product-kit", "presenter-product", "usage-scene"];
 function recordDegradation(c, job, stage, error) {
   let reason = String(error?.message || error).slice(0, 600);
@@ -441,8 +441,8 @@ async function prepareReferenceSet(engine, c, job, signal, persist = async () =>
   return [...job.referenceOutputs].sort((a, b) => a.id - b.id);
 }
 
-// integrations/deepseek-harness/native-engine.mjs
-import { mkdir as mkdir2, readFile as readFile3, writeFile as writeFile4, rename, stat, rm as rm2, readdir, copyFile } from "node:fs/promises";
+// native-engine.mjs
+import { mkdir as mkdir2, readFile as readFile3, writeFile as writeFile4, rename, stat, rm as rm2, readdir, copyFile, chmod } from "node:fs/promises";
 import { createWriteStream, readFileSync, existsSync as existsSync3 } from "node:fs";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -453,7 +453,7 @@ import { spawn as spawn2 } from "node:child_process";
 import { setTimeout as delay2 } from "node:timers/promises";
 import { prepareNativeRuntime } from "./native-runtime.mjs";
 
-// integrations/deepseek-harness/agent-browser.mjs
+// agent-browser.mjs
 import { resolveRuntimeOptions, timedSignal } from "./runtime-options.mjs";
 import { chromium } from "playwright";
 import { existsSync } from "node:fs";
@@ -464,7 +464,7 @@ import { createRequire } from "node:module";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
-// src/lib/ssrf-guard.ts
+// ../../src/lib/ssrf-guard.ts
 import { lookup } from "dns/promises";
 import net from "net";
 function isBlockedIp(ip) {
@@ -529,7 +529,7 @@ async function safeFetch(url, init = {}, maxRedirects = 4) {
   throw new Error("\u91CD\u5B9A\u5411\u6B21\u6570\u8FC7\u591A");
 }
 
-// src/lib/tiktok-agent-browser.ts
+// ../../src/lib/tiktok-agent-browser.ts
 var TIKTOK_EXTRACT_JS = `(() => {
   const out = { ok: false, challenged: false, productId: '', title: '', priceText: null, description: null, gallery: [], detail: [], sku: [] };
   out.productId = (location.pathname.match(/\\/(\\d+)\\/?$/) || [])[1] || '';
@@ -787,7 +787,7 @@ var ALI1688_EXTRACT_JS = `(() => {
 `;
 var scrapeQueue = Promise.resolve();
 
-// src/lib/agent-browser-scrape.ts
+// ../../src/lib/agent-browser-scrape.ts
 var REAL_CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
 var MAX_BROWSER_IMAGES = 60;
 var KNOWN_CDN_SUFFIXES = [
@@ -946,7 +946,7 @@ var UNIVERSAL_EXTRACT_JS = `(() => {
   return JSON.stringify(out);
 })()`;
 
-// integrations/deepseek-harness/agent-browser.mjs
+// agent-browser.mjs
 var run = promisify(execFile);
 var installation;
 async function launch(runtime = resolveRuntimeOptions()) {
@@ -1051,7 +1051,7 @@ async function scrapeProductViaAgentBrowser(url, { signal, timeoutMs, runtime, m
   }
 }
 
-// integrations/deepseek-harness/languages.json with { type: 'json' }
+// languages.json with { type: 'json' }
 var languages_default = [
   {
     locale: "zh-CN",
@@ -1335,7 +1335,7 @@ var languages_default = [
   }
 ];
 
-// src/lib/image-translation.ts
+// ../../src/lib/image-translation.ts
 import { createHash } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 var IMAGE_TRANSLATION_MAX_RPM = 60;
@@ -1363,7 +1363,7 @@ async function queuedTranslation(key, region, signal, operation) {
   return result;
 }
 
-// src/lib/dashscope-upload.ts
+// ../../src/lib/dashscope-upload.ts
 import { randomUUID } from "node:crypto";
 async function uploadTranslationImage(bytes, apiKey, region, model, signal, fetchImpl = fetch, baseUrl) {
   const host = region === "intl" ? "dashscope-intl" : "dashscope";
@@ -1388,7 +1388,7 @@ async function uploadTranslationImage(bytes, apiKey, region, model, signal, fetc
   return `oss://${key}`;
 }
 
-// src/lib/ugc-plan.ts
+// ../../src/lib/ugc-plan.ts
 var WAN_OPTIMIZATION_RULES = `\u4E94\u6761\u4F18\u5316\u539F\u5219\uFF08\u751F\u6210\u4E0E\u5BA1\u6838\u90FD\u6267\u884C\uFF09\uFF1A
 1. \u6B63\u5411\u951A\u5B9A\u4F18\u5148\uFF1A\u5C06\u65E0BGM\u5B9A\u4E49\u4E3A\u7EAF\u7269\u7406\u73AF\u5883\u58F0\u7EAA\u5B9E\u97F3\u8F68\uFF0C\u53EA\u542B\u5177\u4F53\u73AF\u5883/\u52A8\u4F5C\u58F0\u4E0E\u4EBA\u58F0\uFF1B\u97F3\u8272\u5199\u660E\u786E\u97F3\u9AD8\u3001\u8D28\u611F\u3001\u8BED\u901F\u3002\u6C89\u9ED8\u6216\u5185\u5FC3OS\u7528\u773C\u795E\u3001\u547C\u5438\u3001\u4E0B\u988C\u5F20\u529B\u627F\u8F7D\u60C5\u7EEA\u3002
 2. \u6D88\u9664\u6B67\u4E49\uFF1A\u52A8\u4F5C\u3001\u97F3\u8F68\u3001\u4EBA\u7269\u8BBE\u5B9A\u4E0E\u53C2\u8003\u7ED1\u5B9A\u4E92\u76F8\u4E00\u81F4\uFF1Bdialogue\u4E3A\u5B9E\u9645\u53F0\u8BCD\uFF0Cdelivery\u533A\u5206on_camera / voiceover / inner_monologue\uFF0C\u540E\u4E24\u8005\u4E0D\u7528\u5F00\u53E3\u8BF4\u8BDD\u6216\u53E3\u578B\u540C\u6B65\u3002\u7528\u6237\u523B\u610F\u7684\u5916\u8C8C/\u97F3\u8272\u53CD\u5DEE\u5FC5\u987B\u4FDD\u7559\uFF0C\u4E0D\u64C5\u6539\u8EAB\u4EFD\u6216\u751F\u7406\u8BBE\u5B9A\uFF1B\u53EA\u4FEE\u590D\u975E\u523B\u610F\u51B2\u7A81\u3002
@@ -1541,7 +1541,7 @@ function compileUgcPrompt(plan, images, duration, language, packagingLock = "", 
   ].join("\n\n");
 }
 
-// integrations/deepseek-harness/product-images.mjs
+// product-images.mjs
 import { open } from "node:fs/promises";
 import { isAbsolute } from "node:path";
 var MAX_IMAGE_BYTES = 20 * 1024 * 1024;
@@ -1602,7 +1602,7 @@ async function prepareImageInputs(images, readImage = readLocalImage, signal) {
   return result;
 }
 
-// integrations/deepseek-harness/native-engine.mjs
+// native-engine.mjs
 var fashionSkill = readFileSync(new URL("./skills/clipforge-fashion-direction/SKILL.md", import.meta.url), "utf8").replace(/^---[\s\S]*?---\s*/, "");
 var wan3PeSkill = readFileSync(new URL("./skills/wan3-pe/SKILL.md", import.meta.url), "utf8").replace(/^---[\s\S]*?---\s*/, "");
 var MB2 = 1024 * 1024;
@@ -1922,7 +1922,7 @@ ${prompt}` }];
       if (!referenceUrl) throw new Error("\u590D\u5236\u7206\u6B3E\u89C6\u9891\u6A21\u5F0F\u9700\u8981\u6A21\u677F\u9009\u62E9\u6216\u7206\u6B3E\u89C6\u9891\u94FE\u63A5");
       if (job.openmotionProjectId && job.openmotionPrepared && !p.dryRun) {
         const exported = await client.tool("openmotion_export_request", { action: "request", projectId: job.openmotionProjectId, requestId: job.jobId + "-export-resume", expectedRevision: job.openmotionPrepared.revision, versionId: job.openmotionPrepared.versionId, audio: "optional" }, 12e4);
-        const outcome = await this.awaitOpenMotionExport(client, dir, exported.jobId || exported.id, signal);
+        const outcome = await this.awaitOpenMotionExport(client, dir, job.openmotionProjectId, exported.job?.id || exported.jobId || exported.id, signal);
         if (!outcome.done) throw new Error("OpenMotion \u6062\u590D\u5BFC\u51FA\u5931\u8D25\uFF1A" + outcome.diagnostics.slice(0, 400));
         return outcome;
       }
@@ -1946,9 +1946,22 @@ ${prompt}` }];
       const seconds = Math.min(Number(probe.format?.duration) || p.durationSec, p.durationSec + 10);
       const frames = join5(dir, "frames");
       await mkdir2(frames, { recursive: true });
-      const count = Math.min(8, Math.max(4, Math.round(seconds / 4)));
-      await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", refPath, "-vf", `fps=1/${Math.max(1, Math.floor(seconds / count))},scale=720:-2`, join5(frames, "f_%02d.jpg")], { signal });
+      const count = Math.min(24, Math.max(4, Math.round(seconds / 2)));
+      await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", refPath, "-vf", `fps=${count}/${seconds.toFixed(2)},scale=720:-2`, join5(frames, "f_%02d.jpg")], { signal });
       const frameFiles = (await readdir(frames)).sort().slice(0, count);
+      const shotList = [];
+      for (let b = 0; b < frameFiles.length; b += 8) {
+        const chunk = frameFiles.slice(b, b + 8);
+        const content = [{ type: "text", text: `\u53C2\u8003\u89C6\u9891\u5171 ${frameFiles.length} \u5E27\uFF0C\u8FD9\u662F\u7B2C ${Math.floor(b / 8) + 1}/${Math.ceil(frameFiles.length / 8)} \u6279\uFF08\u7B2C ${b + 1}\u2013${b + chunk.length} \u5E27\uFF09\u3002\u9010\u5E27\u8F93\u51FA\u8BE5\u6279\u6BCF\u4E2A\u955C\u5934\u7684\uFF1A\u8D77\u6B62\u79D2\u3001\u753B\u9762\u6784\u56FE\u3001\u5C4F\u5E55\u4E0A\u7684\u786E\u5207\u6587\u5B57\uFF08\u9010\u5B57\u7167\u6284\uFF09\u3001\u914D\u8272\uFF08\u80CC\u666F/\u6587\u5B57/\u5F3A\u8C03\u8272 hex \u8FD1\u4F3C\u503C\uFF09\u3001\u6392\u7248\uFF08\u5B57\u4F53\u98CE\u683C/\u5927\u5C0F\u5C42\u7EA7\uFF09\u3001\u5409\u7965\u7269\u6216\u5546\u54C1\u7684\u4F4D\u7F6E\u4E0E\u59FF\u6001\u3002\u53EA\u8F93\u51FA JSON {"shots":[{"frame":\u5E27\u5E8F\u53F7,"time":"\u8D77-\u6B62\u79D2","text":"\u5C4F\u5E55\u786E\u5207\u6587\u5B57","palette":"\u914D\u8272","typography":"\u6392\u7248","subject":"\u4E3B\u4F53\u4F4D\u7F6E\u59FF\u6001"}]}\uFF0C\u4E0D\u8981\u8F93\u51FA JSON \u4EE5\u5916\u7684\u6587\u5B57\u3002` }];
+        for (const f of chunk) {
+          content.push({ type: "image_url", image_url: { url: await this.visionImage(join5(frames, f)) } });
+        }
+        const described = await this.ask(c, content, signal);
+        const shots = Array.isArray(described?.shots) ? described.shots : [];
+        shots.forEach((s, ci) => {
+          shotList.push(`\u7B2C${b + ci + 1}\u5E27(${s.time || "?"}) \u6587\u5B57:[${s.text || "\u65E0"}] \u914D\u8272:${s.palette || "?"} \u6392\u7248:${s.typography || "?"} \u4E3B\u4F53:${s.subject || "?"}`);
+        });
+      }
       const assetPaths = [];
       if (job.images?.length) {
         const imported = await client.tool("openmotion_import_assets", { projectId, requestId: job.jobId + "-import", items: job.images.map((image, i) => ({ itemId: "product-" + (i + 1), sourcePath: image.path, name: image.description?.slice(0, 80) || "product-" + (i + 1) })) }, 3e5);
@@ -1964,14 +1977,19 @@ ${prompt}` }];
         }
         return out;
       })();
+      const repIdx = frameFiles.length <= 8 ? frameFiles.map((_, i) => i) : Array.from({ length: 8 }, (_, k) => Math.round(k * (frameFiles.length - 1) / 7));
       const frameContent = [];
-      for (const [i, f] of frameFiles.entries()) {
-        frameContent.push({ type: "image_url", image_url: { url: await this.visionImage(join5(frames, f)) } }, { type: "text", text: `\u53C2\u8003\u89C6\u9891\u7B2C${i + 1}\u5E27\uFF08\u7EA6\u7B2C${Math.round((i + 1) * seconds / frameFiles.length)}\u79D2\uFF09` });
+      for (const gi of repIdx) {
+        const f = frameFiles[gi];
+        frameContent.push({ type: "image_url", image_url: { url: await this.visionImage(join5(frames, f)) } }, { type: "text", text: `\u53C2\u8003\u89C6\u9891\u7B2C${gi + 1}\u5E27\uFF08\u4EE3\u8868\u5E27\uFF0C\u7EA6\u7B2C${((gi + 1 - 0.5) * seconds / frameFiles.length).toFixed(1)}\u79D2\uFF09` });
       }
-      const instruction = (round, lintFeedback2) => `\u4F60\u662F OpenMotion \u539F\u751F\u89C6\u9891\u5DE5\u7A0B\u5E08\u3002\u4EFB\u52A1\uFF1A\u628A\u7206\u6B3E\u53C2\u8003\u89C6\u9891\u91CD\u5236\u6210\u7528\u6237\u81EA\u5DF1\u7684\u5E7F\u544A\u3002\u53C2\u8003\u89C6\u9891\u62BD\u5E27\u89C1\u9644\u56FE\uFF08${frameFiles.length} \u5E27\uFF0C\u603B\u65F6\u957F\u7EA6 ${seconds.toFixed(1)} \u79D2\uFF09\u3002${motionGuide ? `\u6A21\u677F\u8FD0\u52A8\u6307\u5357\uFF08TEMPLATE.md\uFF0C\u955C\u5934\u7F16\u6392/\u8282\u594F/\u8F6C\u573A\u7684\u4F9D\u636E\uFF09\uFF1A
+      const instruction = (round, lintFeedback2) => `\u4F60\u662F OpenMotion \u539F\u751F\u89C6\u9891\u5DE5\u7A0B\u5E08\u3002\u4EFB\u52A1\uFF1A\u628A\u7206\u6B3E\u53C2\u8003\u89C6\u9891\u91CD\u5236\u6210\u7528\u6237\u81EA\u5DF1\u7684\u5E7F\u544A\u3002\u53C2\u8003\u89C6\u9891\u62BD\u5E27\u89C1\u9644\u56FE\uFF08${repIdx.length} \u5F20\u5747\u5300\u91C7\u6837\u4EE3\u8868\u5E27\uFF0C\u5171 ${frameFiles.length} \u5E27\uFF0C\u603B\u65F6\u957F\u7EA6 ${seconds.toFixed(1)} \u79D2\uFF09\u3002\u3010\u5B8C\u6574\u955C\u5934\u6E05\u5355\uFF08\u9010\u5E27\u9884\u63CF\u8FF0\uFF0C\u662F\u590D\u523B\u955C\u5934\u987A\u5E8F/\u65F6\u957F/\u6587\u5B57/\u914D\u8272\u7684\u552F\u4E00\u4F9D\u636E\uFF0C\u5FC5\u987B\u4E25\u683C\u8986\u76D6\u6BCF\u4E00\u6761\uFF09\u3011
+${shotList.join("\n")}
+${motionGuide ? `\u6A21\u677F\u8FD0\u52A8\u6307\u5357\uFF08TEMPLATE.md\uFF0C\u955C\u5934\u7F16\u6392/\u8282\u594F/\u8F6C\u573A\u7684\u4F9D\u636E\uFF09\uFF1A
 ${motionGuide}
-` : ""}\u7528\u6237\u5546\u54C1\u4E8B\u5B9E\uFF1A${product}\u3002\u5DF2\u5BFC\u5165\u7684\u5546\u54C1\u56FE\u8D44\u4EA7\u8DEF\u5F84\uFF1A${JSON.stringify(assetPaths)}\uFF08\u5728 HTML \u4E2D\u7528\u8FD9\u4E9B\u76F8\u5BF9\u8DEF\u5F84\u5F15\u7528\uFF0C\u66FF\u6362\u53C2\u8003\u89C6\u9891\u91CC\u7684\u5546\u54C1/\u54C1\u724C\u753B\u9762\u4E0E\u6587\u5B57\uFF09\u3002\u521B\u4F5C\u786C\u7EA6\u675F\uFF1A\u4FDD\u7559\u53C2\u8003\u7684\u955C\u5934\u987A\u5E8F\u3001\u65F6\u957F\u3001\u8F6C\u573A\u4E0E\u52A8\u6548\u8282\u594F\uFF1B\u628A\u53C2\u8003\u7684\u54C1\u724C/\u6587\u6848/\u5546\u54C1\u5168\u90E8\u6362\u6210\u7528\u6237\u5546\u54C1\uFF1B9:16 \u7AD6\u5C4F\uFF08720x1280\uFF0C30fps\uFF09\u3002\u5F15\u64CE\u521B\u4F5C\u5951\u7EA6\uFF08\u5FC5\u987B\u9075\u5B88\uFF09\uFF1A
+` : ""}\u7528\u6237\u5546\u54C1\u4E8B\u5B9E\uFF1A${product}\u3002\u5DF2\u5BFC\u5165\u7684\u5546\u54C1\u56FE\u8D44\u4EA7\u8DEF\u5F84\uFF1A${JSON.stringify(assetPaths)}\uFF08\u5728 HTML \u4E2D\u7528\u8FD9\u4E9B\u76F8\u5BF9\u8DEF\u5F84\u5F15\u7528\uFF0C\u66FF\u6362\u53C2\u8003\u89C6\u9891\u91CC\u7684\u5546\u54C1/\u54C1\u724C\u753B\u9762\u4E0E\u6587\u5B57\uFF09\u3002\u521B\u4F5C\u786C\u7EA6\u675F\uFF1A\u5FC5\u987B\u4E25\u683C\u6309\u62BD\u5E27\u7684\u65F6\u95F4\u987A\u5E8F\u9010\u955C\u5934\u590D\u523B\u53C2\u8003\u89C6\u9891\u2014\u2014\u6BCF\u4E2A\u955C\u5934\u7684\u8D77\u6B62\u65F6\u95F4\u3001\u5C4F\u5E55\u4E0A\u7684\u786E\u5207\u6587\u5B57\u3001\u914D\u8272\uFF08\u9713\u8679\u7EFF/\u9ED1/\u7D2B\u7B49\u8272\u5757\u80CC\u666F\uFF09\u3001\u6392\u7248\uFF08\u8D85\u5927\u9ED1\u4F53\u5B57\u3001HUD \u89D2\u6807\u3001\u4EE3\u7801\u7A97\u53E3\u3001\u70B9\u9635\u52A8\u753B\uFF09\u3001\u5409\u7965\u7269\u4F4D\u7F6E\u90FD\u8981\u4E0E\u53C2\u8003\u4E00\u81F4\uFF1B\u7981\u6B62\u589E\u5220\u6216\u6539\u5199\u53C2\u8003\u4E2D\u4E0D\u5B58\u5728\u7684\u955C\u5934\uFF0C\u4E5F\u7981\u6B62\u628A\u591A\u4E2A\u53C2\u8003\u955C\u5934\u5408\u5E76\u6210\u4E00\u4E2A\u3002\u628A\u53C2\u8003\u7684\u54C1\u724C/\u6587\u6848/\u5546\u54C1\u5168\u90E8\u6362\u6210\u7528\u6237\u5546\u54C1\uFF1B9:16 \u7AD6\u5C4F\uFF08720x1280\uFF0C30fps\uFF09\u3002\u5F15\u64CE\u521B\u4F5C\u5951\u7EA6\uFF08\u5FC5\u987B\u9075\u5B88\uFF09\uFF1A
 ${authoringGuide}
+\u3010\u786C\u6027 lint \u89C4\u5219\uFF08\u8FDD\u53CD\u5373\u5BFC\u51FA\u5931\u8D25\uFF0C\u5FC5\u987B\u9010\u6761\u6EE1\u8DB3\uFF09\u3011R1 \u6BCF\u4E2A compositions/ \u573A\u666F\u6587\u4EF6\u7684\u6700\u5916\u5C42\u5305\u88F9\u5143\u7D20\u5FC5\u987B\u5E26 data-composition-id="<\u573A\u666F\u540D>"\uFF0C\u4E14\u8BE5\u6587\u4EF6\u5185 window.__timelines \u6CE8\u518C\u7684\u952E\u5FC5\u987B\u4E0E\u8FD9\u4E2A data-composition-id \u5B8C\u5168\u4E00\u81F4\uFF1Bindex.html \u7684\u6839\u5408\u6210\u5143\u7D20\u4E5F\u5FC5\u987B\u5E26 data-composition-id\uFF08\u5982 "main"\uFF09\u3002R2 \u53EA\u4F7F\u7528\u6346\u7ED1\u5B57\u4F53\u5BB6\u65CF\uFF08JetBrains Mono\u3001Space Mono\u3001IBM Plex Mono\u3001Source Code Pro\u3001Inter\u3001Montserrat\u3001Outfit\u3001Roboto\u3001Poppins \u7B49\uFF09\uFF1B\u82E5\u5FC5\u987B\u5199\u5176\u5B83\u5B57\u4F53\u540D\uFF08\u5982 SFMono-Regular\u3001Consolas\uFF09\uFF0C\u5FC5\u987B\u5728\u540C\u4E00\u6587\u4EF6\u4E3A\u6BCF\u4E2A\u88AB\u70B9\u540D\u7684\u5BB6\u65CF\u8865 @font-face{font-family:'<\u540D>';src:local('<\u540D>');}\uFF0C\u5426\u5219\u89E6\u53D1 font_family_without_font_face\u3002R3 index.html \u6302\u8F7D\u573A\u666F\uFF1A\u6BCF\u4E2A\u573A\u666F\u5BBF\u4E3B div \u5FC5\u987B\u7528 data-composition-src="compositions/<\u573A\u666F\u540D>.html" \u6307\u5411\u573A\u666F\u6587\u4EF6\uFF0C\u4E14\u5BBF\u4E3B div \u7684 id \u5FC5\u987B\u7B49\u4E8E\u8BE5\u573A\u666F\u7684 data-composition-id \u4E0E timeline \u952E\uFF08\u4E09\u8005\u540C\u540D\uFF09\uFF1B\u7981\u6B62\u7528 data-composition \u5C5E\u6027\u4EE3\u66FF data-composition-src\uFF0C\u5426\u5219\u573A\u666F\u4E0D\u4F1A\u52A0\u8F7D\u3001\u6210\u7247\u7EAF\u9ED1\u3002\u6B63\u786E\u5BBF\u4E3B\u5199\u6CD5\u793A\u4F8B\uFF1A<div id="scene-terminal" class="clip" data-composition-id="scene-terminal" data-composition-src="compositions/scene-terminal.html" data-start="0" data-duration="3" data-track-index="0" data-track-kind="graphics"></div>\uFF08\u6CE8\u610F id\u3001data-composition-id\u3001data-composition-src \u4E09\u8005\u540C\u65F6\u5B58\u5728\u4E14\u540C\u540D\uFF0C\u4E14\u6CA1\u6709\u5355\u72EC\u7684 data-composition \u5C5E\u6027\uFF09\u3002
 \u5F53\u524D\u5DE5\u7A0B\u6587\u4EF6\uFF1A${JSON.stringify(filesRead)}
 ${lintFeedback2 ? `\u4E0A\u4E00\u8F6E lint/\u5BFC\u51FA\u8BCA\u65AD\uFF08\u5FC5\u987B\u4FEE\u590D\uFF09\uFF1A${lintFeedback2}
 ` : ""}\u53EA\u8F93\u51FA JSON {"files":[{"path":"\u5DE5\u7A0B\u5185\u76F8\u5BF9\u8DEF\u5F84","content":"\u5B8C\u6574\u6587\u4EF6\u5185\u5BB9"}]}\uFF0C\u5305\u542B\u5B8C\u6574 index.html \u4E0E\u5168\u90E8 compositions/ \u573A\u666F\u6587\u4EF6\u3002\u4E0D\u8981\u8F93\u51FA JSON \u4EE5\u5916\u7684\u6587\u5B57\u3002`;
@@ -1981,15 +1999,15 @@ ${lintFeedback2 ? `\u4E0A\u4E00\u8F6E lint/\u5BFC\u51FA\u8BCA\u65AD\uFF08\u5FC5\
         if (!Array.isArray(batch.files) || !batch.files.length || !batch.files.every((f) => typeof f.path === "string" && typeof f.content === "string" && f.path.length <= 240)) throw new Error("\u590D\u523B\u521B\u4F5C\u672A\u8FD4\u56DE\u6709\u6548\u6587\u4EF6\u6279\u6B21");
         const edited = await client.tool("openmotion_edit_project", { projectId, requestId: job.jobId + "-edit-" + round, expectedRevision: revision, expectedVersionId: versionId, files: batch.files, presentation: "background" }, 12e4);
         revision = edited.revision;
-        versionId = edited.version?.id || versionId;
+        versionId = edited.version?.versionId || edited.version?.id || versionId;
         if (p.dryRun) {
           job.openmotionPrepared = { round: round + 1, revision, versionId, fileCount: batch.files.length };
           return { videoPath: null, prepared: true };
         }
         const exported = await client.tool("openmotion_export_request", { action: "request", projectId, requestId: job.jobId + "-export-" + round, expectedRevision: revision, versionId, audio: "optional" }, 12e4);
-        const exportId = exported.jobId || exported.id;
+        const exportId = exported.job?.id || exported.jobId || exported.id;
         for (; ; ) {
-          const outcome = await this.awaitOpenMotionExport(client, dir, exportId, signal);
+          const outcome = await this.awaitOpenMotionExport(client, dir, projectId, exportId, signal);
           if (outcome.done) return outcome;
           lintFeedback = outcome.diagnostics;
           break;
@@ -2002,17 +2020,18 @@ ${lintFeedback2 ? `\u4E0A\u4E00\u8F6E lint/\u5BFC\u51FA\u8BCA\u65AD\uFF08\u5FC5\
     }
   }
   // 轮询 openmotion 导出直到终态；completed 时把 MP4 拷入 job 目录
-  async awaitOpenMotionExport(client, dir, exportId, signal) {
+  async awaitOpenMotionExport(client, dir, projectId, exportId, signal) {
     const deadline = Date.now() + 40 * 60 * 1e3;
     for (; ; ) {
       signal.throwIfAborted();
-      const state2 = await client.tool("openmotion_get_project", { exportJobId: exportId }, 12e4);
+      const state2 = await client.tool("openmotion_get_project", { projectId, exportJobId: exportId }, 12e4);
       const ex = state2.exportJob || {};
       if (ex.state === "completed") {
         const file = ex.file;
         if (!file) throw new Error("\u5BFC\u51FA\u5B8C\u6210\u4F46\u672A\u8FD4\u56DE\u6587\u4EF6\u8DEF\u5F84");
         const out = join5(dir, "replicate.mp4");
-        await copyFile(join5(client.dataDir, file), out, { mode: 384 });
+        await copyFile(join5(client.dataDir, file), out);
+        await chmod(out, 384);
         return { done: true, videoPath: out, exportJob: ex };
       }
       if (ex.state === "failed" || ex.state === "cancelled") return { done: false, diagnostics: JSON.stringify({ stage: ex.stage, diagnostics: ex.diagnostics || ex.error || ex, verification: ex.verification?.checks }).slice(0, 4e3) };

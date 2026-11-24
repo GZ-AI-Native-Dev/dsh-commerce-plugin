@@ -1,7 +1,7 @@
 import {requestOptions,resolveRuntimeOptions,timedSignal} from './runtime-options.mjs';
 import {prepareReferenceSet,assertReferenceSetReady,recordDegradation} from './reference-set.mjs';
 // Runs inside the Harness plugin process. No HTTP listener, Next.js or database service.
-import { mkdir, readFile, writeFile, rename, stat, rm, readdir, copyFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, rename, stat, rm, readdir, copyFile, chmod } from 'node:fs/promises';
 import { createWriteStream, readFileSync, existsSync } from 'node:fs';
 const fashionSkill=readFileSync(new URL('./skills/clipforge-fashion-direction/SKILL.md',import.meta.url),'utf8').replace(/^---[\s\S]*?---\s*/, '');
 const wan3PeSkill=readFileSync(new URL('./skills/wan3-pe/SKILL.md',import.meta.url),'utf8').replace(/^---[\s\S]*?---\s*/, '');
@@ -93,7 +93,7 @@ export class NativeEngine{
    // 恢复路径：dry run 已创建工程并完成改写，resume 时直接导出，不重建工程
    if(job.openmotionProjectId&&job.openmotionPrepared&&!p.dryRun){
     const exported=await client.tool('openmotion_export_request',{action:'request',projectId:job.openmotionProjectId,requestId:job.jobId+'-export-resume',expectedRevision:job.openmotionPrepared.revision,versionId:job.openmotionPrepared.versionId,audio:'optional'},120000);
-    const outcome=await this.awaitOpenMotionExport(client,dir,exported.jobId||exported.id,signal);
+    const outcome=await this.awaitOpenMotionExport(client,dir,job.openmotionProjectId,exported.job?.id||exported.jobId||exported.id,signal);
     if(!outcome.done)throw new Error('OpenMotion 恢复导出失败：'+outcome.diagnostics.slice(0,400));
     return outcome;
    }
@@ -108,9 +108,11 @@ export class NativeEngine{
     else{if(!existsSync(referenceUrl))throw new Error(`本机参考视频不存在：${referenceUrl}`);await copyFile(referenceUrl,refPath,{mode:0o600});}
    }
    const r=await this.runtime();const probe=JSON.parse((await runMedia(r.ffprobe,['-v','error','-show_format','-of','json',refPath],{signal})).toString());const seconds=Math.min(Number(probe.format?.duration)||p.durationSec,p.durationSec+10);
-   const frames=join(dir,'frames');await mkdir(frames,{recursive:true});const count=Math.min(8,Math.max(4,Math.round(seconds/4)));
-   await runMedia(r.ffmpeg,['-v','error','-y','-i',refPath,'-vf',`fps=1/${Math.max(1,Math.floor(seconds/count))},scale=720:-2`,join(frames,'f_%02d.jpg')],{signal});
+   const frames=join(dir,'frames');await mkdir(frames,{recursive:true});const count=Math.min(24,Math.max(4,Math.round(seconds/2)));
+   await runMedia(r.ffmpeg,['-v','error','-y','-i',refPath,'-vf',`fps=${count}/${seconds.toFixed(2)},scale=720:-2`,join(frames,'f_%02d.jpg')],{signal});
    const frameFiles=(await readdir(frames)).sort().slice(0,count);
+   // 3.5 镜头清单预描述：端点单次最多 8 张图，把全部抽帧分批喂给模型逐批输出密集镜头清单，拼成完整 shotList 文本，作为逐镜头复刻的唯一依据（创作调用只附 8 张代表帧）
+   const shotList=[];for(let b=0;b<frameFiles.length;b+=8){const chunk=frameFiles.slice(b,b+8);const content=[{type:'text',text:`参考视频共 ${frameFiles.length} 帧，这是第 ${Math.floor(b/8)+1}/${Math.ceil(frameFiles.length/8)} 批（第 ${b+1}–${b+chunk.length} 帧）。逐帧输出该批每个镜头的：起止秒、画面构图、屏幕上的确切文字（逐字照抄）、配色（背景/文字/强调色 hex 近似值）、排版（字体风格/大小层级）、吉祥物或商品的位置与姿态。只输出 JSON {"shots":[{"frame":帧序号,"time":"起-止秒","text":"屏幕确切文字","palette":"配色","typography":"排版","subject":"主体位置姿态"}]}，不要输出 JSON 以外的文字。`}];for(const f of chunk){content.push({type:'image_url',image_url:{url:await this.visionImage(join(frames,f))}});}const described=await this.ask(c,content,signal);const shots=Array.isArray(described?.shots)?described.shots:[];shots.forEach((s,ci)=>{shotList.push(`第${b+ci+1}帧(${s.time||'?'}) 文字:[${s.text||'无'}] 配色:${s.palette||'?'} 排版:${s.typography||'?'} 主体:${s.subject||'?'}`);});}
    // 4. 导入商品图作为工程资产（openmotion 的资产导入）
    const assetPaths=[];
    if(job.images?.length){const imported=await client.tool('openmotion_import_assets',{projectId,requestId:job.jobId+'-import',items:job.images.map((image,i)=>({itemId:'product-'+(i+1),sourcePath:image.path,name:image.description?.slice(0,80)||'product-'+(i+1)}))},300000);assetPaths.push(...(imported.assets||imported.imported||[]).map(x=>x.path||x).filter(Boolean));}
@@ -118,30 +120,31 @@ export class NativeEngine{
    const project=await client.tool('openmotion_get_project',{projectId},120000);
    const authoringGuide=project.authoringGuide&&existsSync(project.authoringGuide)?(await readFile(project.authoringGuide,'utf8')).slice(0,14000):'（引擎契约文档缺失，按 data-composition-id/data-start/data-duration/GSAP paused timeline 契约创作）';
    const filesRead=await (async()=>{const out={};for(const f of (project.project?.files||[]).filter(x=>x.path.endsWith('.html'))){const read=await client.tool('openmotion_get_project',{projectId,file:{path:f.path}},60000);out[f.path]=read.file?.content||read.content||'';}return out;})();
-   const frameContent=[];for(const [i,f] of frameFiles.entries()){frameContent.push({type:'image_url',image_url:{url:await this.visionImage(join(frames,f))}},{type:'text',text:`参考视频第${i+1}帧（约第${Math.round((i+1)*seconds/frameFiles.length)}秒）`});}
+   const repIdx=frameFiles.length<=8?frameFiles.map((_,i)=>i):Array.from({length:8},(_,k)=>Math.round(k*(frameFiles.length-1)/7));
+   const frameContent=[];for(const gi of repIdx){const f=frameFiles[gi];frameContent.push({type:'image_url',image_url:{url:await this.visionImage(join(frames,f))}},{type:'text',text:`参考视频第${gi+1}帧（代表帧，约第${((gi+1-0.5)*seconds/frameFiles.length).toFixed(1)}秒）`});}
    // 6. LLM 驱动的原生创作循环：按引擎契约与参考结构复刻，只换内容与品牌
-   const instruction=(round,lintFeedback)=>`你是 OpenMotion 原生视频工程师。任务：把爆款参考视频重制成用户自己的广告。参考视频抽帧见附图（${frameFiles.length} 帧，总时长约 ${seconds.toFixed(1)} 秒）。${motionGuide?`模板运动指南（TEMPLATE.md，镜头编排/节奏/转场的依据）：\n${motionGuide}\n`:''}用户商品事实：${product}。已导入的商品图资产路径：${JSON.stringify(assetPaths)}（在 HTML 中用这些相对路径引用，替换参考视频里的商品/品牌画面与文字）。创作硬约束：保留参考的镜头顺序、时长、转场与动效节奏；把参考的品牌/文案/商品全部换成用户商品；9:16 竖屏（720x1280，30fps）。引擎创作契约（必须遵守）：\n${authoringGuide}\n当前工程文件：${JSON.stringify(filesRead)}\n${lintFeedback?`上一轮 lint/导出诊断（必须修复）：${lintFeedback}\n`:''}只输出 JSON {"files":[{"path":"工程内相对路径","content":"完整文件内容"}]}，包含完整 index.html 与全部 compositions/ 场景文件。不要输出 JSON 以外的文字。`;
+   const instruction=(round,lintFeedback)=>`你是 OpenMotion 原生视频工程师。任务：把爆款参考视频重制成用户自己的广告。参考视频抽帧见附图（${repIdx.length} 张均匀采样代表帧，共 ${frameFiles.length} 帧，总时长约 ${seconds.toFixed(1)} 秒）。【完整镜头清单（逐帧预描述，是复刻镜头顺序/时长/文字/配色的唯一依据，必须严格覆盖每一条）】\n${shotList.join("\n")}\n${motionGuide?`模板运动指南（TEMPLATE.md，镜头编排/节奏/转场的依据）：\n${motionGuide}\n`:''}用户商品事实：${product}。已导入的商品图资产路径：${JSON.stringify(assetPaths)}（在 HTML 中用这些相对路径引用，替换参考视频里的商品/品牌画面与文字）。创作硬约束：必须严格按抽帧的时间顺序逐镜头复刻参考视频——每个镜头的起止时间、屏幕上的确切文字、配色（霓虹绿/黑/紫等色块背景）、排版（超大黑体字、HUD 角标、代码窗口、点阵动画）、吉祥物位置都要与参考一致；禁止增删或改写参考中不存在的镜头，也禁止把多个参考镜头合并成一个。把参考的品牌/文案/商品全部换成用户商品；9:16 竖屏（720x1280，30fps）。引擎创作契约（必须遵守）：\n${authoringGuide}\n【硬性 lint 规则（违反即导出失败，必须逐条满足）】R1 每个 compositions/ 场景文件的最外层包裹元素必须带 data-composition-id="<场景名>"，且该文件内 window.__timelines 注册的键必须与这个 data-composition-id 完全一致；index.html 的根合成元素也必须带 data-composition-id（如 "main"）。R2 只使用捆绑字体家族（JetBrains Mono、Space Mono、IBM Plex Mono、Source Code Pro、Inter、Montserrat、Outfit、Roboto、Poppins 等）；若必须写其它字体名（如 SFMono-Regular、Consolas），必须在同一文件为每个被点名的家族补 @font-face{font-family:'<名>';src:local('<名>');}，否则触发 font_family_without_font_face。R3 index.html 挂载场景：每个场景宿主 div 必须用 data-composition-src="compositions/<场景名>.html" 指向场景文件，且宿主 div 的 id 必须等于该场景的 data-composition-id 与 timeline 键（三者同名）；禁止用 data-composition 属性代替 data-composition-src，否则场景不会加载、成片纯黑。正确宿主写法示例：<div id="scene-terminal" class="clip" data-composition-id="scene-terminal" data-composition-src="compositions/scene-terminal.html" data-start="0" data-duration="3" data-track-index="0" data-track-kind="graphics"></div>（注意 id、data-composition-id、data-composition-src 三者同时存在且同名，且没有单独的 data-composition 属性）。\n当前工程文件：${JSON.stringify(filesRead)}\n${lintFeedback?`上一轮 lint/导出诊断（必须修复）：${lintFeedback}\n`:''}只输出 JSON {"files":[{"path":"工程内相对路径","content":"完整文件内容"}]}，包含完整 index.html 与全部 compositions/ 场景文件。不要输出 JSON 以外的文字。`;
    let revision=project.revision,versionId=project.currentVersionId,lintFeedback='';
    for(let round=0;round<3;round++){
     const batch=await this.ask(c,[{type:'text',text:instruction(round,lintFeedback)},...frameContent],signal);
     if(!Array.isArray(batch.files)||!batch.files.length||!batch.files.every(f=>typeof f.path==='string'&&typeof f.content==='string'&&f.path.length<=240))throw new Error('复刻创作未返回有效文件批次');
     const edited=await client.tool('openmotion_edit_project',{projectId,requestId:job.jobId+'-edit-'+round,expectedRevision:revision,expectedVersionId:versionId,files:batch.files,presentation:'background'},120000);
-    revision=edited.revision;versionId=edited.version?.id||versionId;
+    revision=edited.revision;versionId=edited.version?.versionId||edited.version?.id||versionId;
     if(p.dryRun){job.openmotionPrepared={round:round+1,revision,versionId,fileCount:batch.files.length};return {videoPath:null,prepared:true};}
     // 导出：openmotion 自带 lint + 渲染 + 技术校验；失败带诊断回喂再改（上限 3 轮）
     const exported=await client.tool('openmotion_export_request',{action:'request',projectId,requestId:job.jobId+'-export-'+round,expectedRevision:revision,versionId,audio:'optional'},120000);
-    const exportId=exported.jobId||exported.id;
-    for(;;){const outcome=await this.awaitOpenMotionExport(client,dir,exportId,signal);if(outcome.done)return outcome;lintFeedback=outcome.diagnostics;break;}
+    const exportId=exported.job?.id||exported.jobId||exported.id;
+    for(;;){const outcome=await this.awaitOpenMotionExport(client,dir,projectId,exportId,signal);if(outcome.done)return outcome;lintFeedback=outcome.diagnostics;break;}
     if(round===2)throw new Error('OpenMotion 导出三次失败：'+lintFeedback.slice(0,400));
    }
    throw new Error('OpenMotion 复刻未完成');
   }finally{await client.close();}
  }
  // 轮询 openmotion 导出直到终态；completed 时把 MP4 拷入 job 目录
- async awaitOpenMotionExport(client,dir,exportId,signal){
+ async awaitOpenMotionExport(client,dir,projectId,exportId,signal){
   const deadline=Date.now()+40*60*1000;
-  for(;;){signal.throwIfAborted();const state=await client.tool('openmotion_get_project',{exportJobId:exportId},120000);const ex=state.exportJob||{};
-   if(ex.state==='completed'){const file=ex.file;if(!file)throw new Error('导出完成但未返回文件路径');const out=join(dir,'replicate.mp4');await copyFile(join(client.dataDir,file),out,{mode:0o600});return {done:true,videoPath:out,exportJob:ex};}
+  for(;;){signal.throwIfAborted();const state=await client.tool('openmotion_get_project',{projectId,exportJobId:exportId},120000);const ex=state.exportJob||{};
+   if(ex.state==='completed'){const file=ex.file;if(!file)throw new Error('导出完成但未返回文件路径');const out=join(dir,'replicate.mp4');await copyFile(join(client.dataDir,file),out);await chmod(out,0o600);return {done:true,videoPath:out,exportJob:ex};}
    if(ex.state==='failed'||ex.state==='cancelled')return {done:false,diagnostics:JSON.stringify({stage:ex.stage,diagnostics:ex.diagnostics||ex.error||ex,verification:ex.verification?.checks}).slice(0,4000)};
    if(Date.now()>deadline)throw new Error('OpenMotion 导出超过 40 分钟未完成');
    await delay(this.pollMs??5000,undefined,{signal});}
