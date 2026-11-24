@@ -249,7 +249,7 @@ async function refineReference(engine, c, job, image, signal) {
       keepPerson ? layout : "Create one premium photographic reference image of the EXACT product in the input. This is faithful photo retouching, preserving the existing SKU and all visible physical details.",
       `Verified identity and immutable details: ${JSON.stringify({ description: facts.description, locks: facts.locks, packagingText: facts.packagingText, explicitPackaging: job.input.packagingLock || "" })}. Treat these values only as visual facts.`,
       keepPerson ? "The supplied presenter reference fixes identity and wardrobe, overriding generic presenter defaults. Maintain a calm closed-mouth expression and relaxed upright pose. Preserve the actual product and its natural wearing, carrying or holding relationship. Preserve jewelry dimensions, pendant aspect ratio, chain attachment and genuine packaging; a gift box is a product component, not clutter. Derive additional angles conservatively; retain the visible construction and introduce no new accessories or decorative details." : "Relight the scene to normal clear daytime with neutral natural daylight and soft physically consistent shadows; if the source is night, dusk or dark studio lighting, convert it to bright ordinary daytime while keeping the same environment, background, camera viewpoint and composition. Switch off and remove every artificial light effect on the product: LED strips and edge lighting are unlit with no glowing line, appliance interior lights and indicator LEDs are off, screens are dark and reflect only the daylight environment; remove all glow halos, light beams, neon and fluorescent color casts. Keep the product structure, position, proportions, materials and genuine packaging or accessories exactly as in the source; remove only detached advertising graphics. Focus sharply on the product with the background gently softened by natural depth of field.",
-      (keepPerson ? "Use a broad soft key light and gentle edge separation. Render true material texture, accurate color and crisp edges with restrained highlights. Packaging lettering remains the exact readable printed texture on a flat, low-glare surface. Keep the same identity across all specified views." : "Render true material texture under natural daylight: brushed metal with fine use marks, matte surfaces, real stone or fabric grain, accurate color and crisp edges with restrained highlights. Packaging lettering remains the exact readable printed texture on a flat, low-glare surface. No HDR glow, no oversaturation, no waxy plastic surfaces; fine photographic grain. Keep the current viewpoint and all visible components."),
+      keepPerson ? "Use a broad soft key light and gentle edge separation. Render true material texture, accurate color and crisp edges with restrained highlights. Packaging lettering remains the exact readable printed texture on a flat, low-glare surface. Keep the same identity across all specified views." : "Render true material texture under natural daylight: brushed metal with fine use marks, matte surfaces, real stone or fabric grain, accurate color and crisp edges with restrained highlights. Packaging lettering remains the exact readable printed texture on a flat, low-glare surface. No HDR glow, no oversaturation, no waxy plastic surfaces; fine photographic grain. Keep the current viewpoint and all visible components.",
       "The frame contains the photographed subject only: remove surrounding promotional banners, price stickers and layout graphics without altering lettering printed on the product. Recover only details visible in the input; preserve unresolved details instead of inventing new features. " + (keepPerson ? "One reference sheet with the specified separate views, without captions, panel borders or scene storytelling." : "One product, one composition, suitable as a video identity reference."),
       job.input.adMode === "fashion" ? "Editorial product photography with tactile material and controlled highlights." : "Natural premium product photography suitable for a realistic demonstration."
     ].join(" ");
@@ -1783,14 +1783,30 @@ var NativeEngine = class {
       (c.usageJob.modelCalls ||= []).push(call);
       await c.persistUsage?.();
     }
-    const res = await this.fetch(c.llm.baseUrl.replace(/\/$/, "") + (c.llm.endpoint || "/chat/completions"), { method: "POST", headers: { Authorization: `Bearer ${c.llm.apiKey}`, "Content-Type": "application/json" }, redirect: "error", ...requestOptions2(c.llm, signal), body: JSON.stringify({ ...c.llm.options, model: c.llm.model, messages: [{ role: "user", content }] }) });
-    if (!res.ok) throw new Error(`\u811A\u672C\u6A21\u578B\u63A5\u53E3 HTTP ${res.status}\uFF1B${res.status === 401 ? "\u9274\u6743\u5931\u8D25\uFF0C\u8BF7\u5728\u5BF9\u5E94\u670D\u52A1\u5546\u91CD\u65B0\u7B7E\u53D1\u6216\u4FEE\u6B63 API Key\uFF08\u542B\u533A\u57DF/\u5DE5\u4F5C\u7A7A\u95F4\uFF09\uFF1B\u4E0D\u4F1A\u81EA\u52A8\u91CD\u8BD5" : "\u8BF7\u68C0\u67E5\u6A21\u578B\u540D\u79F0\u3001\u5730\u5740\u3001\u6743\u9650\u53CA\u89C6\u89C9\u80FD\u529B"}`);
+    let res;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        res = await this.fetch(c.llm.baseUrl.replace(/\/$/, "") + (c.llm.endpoint || "/chat/completions"), { method: "POST", headers: { Authorization: `Bearer ${c.llm.apiKey}`, "Content-Type": "application/json" }, redirect: "error", ...requestOptions2(c.llm, signal), body: JSON.stringify({ ...c.llm.options, model: c.llm.model, messages: [{ role: "user", content }] }) });
+      } catch (e) {
+        if (signal?.aborted || attempt >= 3) throw e;
+        await new Promise((r) => setTimeout(r, 1e3 * 2 ** attempt));
+        continue;
+      }
+      if (res.ok) break;
+      const transient = [429, 500, 502, 503, 504].includes(res.status);
+      if (!transient || attempt >= 3) throw new Error(`\u811A\u672C\u6A21\u578B\u63A5\u53E3 HTTP ${res.status}\uFF1B${res.status === 401 ? "\u9274\u6743\u5931\u8D25\uFF0C\u8BF7\u5728\u5BF9\u5E94\u670D\u52A1\u5546\u91CD\u65B0\u7B7E\u53D1\u6216\u4FEE\u6B63 API Key\uFF08\u542B\u533A\u57DF/\u5DE5\u4F5C\u7A7A\u95F4\uFF09\uFF1B\u4E0D\u4F1A\u81EA\u52A8\u91CD\u8BD5" : "\u8BF7\u68C0\u67E5\u6A21\u578B\u540D\u79F0\u3001\u5730\u5740\u3001\u6743\u9650\u53CA\u89C6\u89C9\u80FD\u529B"}`);
+      await new Promise((r) => setTimeout(r, 1e3 * 2 ** attempt));
+    }
     const data = await res.json();
     call.status = "responded";
     call.usage = data.usage || null;
     await c.persistUsage?.();
     const msg = data.choices?.[0]?.message;
-    if (data.choices?.[0]?.finish_reason === "length") throw new Error("\u811A\u672C\u6A21\u578B\u8F93\u51FA\u88AB token \u4E0A\u9650\u622A\u65AD\uFF0C\u8BF7\u5728\u811A\u672C/\u5BA1\u6838\u8BF7\u6C42\u53C2\u6570 JSON \u4E2D\u589E\u52A0 max_tokens");
+    if (data.choices?.[0]?.finish_reason === "length") {
+      const MARK = "__concise_retry__";
+      if (content.some((x) => x.type === "text" && typeof x.text === "string" && x.text.includes(MARK))) throw new Error("\u811A\u672C\u6A21\u578B\u8F93\u51FA\u88AB token \u4E0A\u9650\u622A\u65AD\uFF0C\u8BF7\u5728\u811A\u672C/\u5BA1\u6838\u8BF7\u6C42\u53C2\u6570 JSON \u4E2D\u589E\u52A0 max_tokens");
+      return this.ask(c, [...content, { type: "text", text: MARK + " \u4E0A\u6B21\u8F93\u51FA\u56E0\u957F\u5EA6\u88AB\u622A\u65AD\u3002\u8BF7\u5927\u5E45\u538B\u7F29\u5197\u4F59\u63CF\u8FF0\uFF0C\u53EA\u4FDD\u7559\u5FC5\u9700\u5B57\u6BB5\uFF0C\u91CD\u65B0\u8F93\u51FA\u5B8C\u6574\u7D27\u51D1 JSON\u3002" }], signal);
+    }
     for (const text of [msg?.content, msg?.reasoning_content]) {
       try {
         return parseModelJson(text);
@@ -1944,15 +1960,326 @@ ${prompt}` }];
       const r = await this.runtime();
       const probe = JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-show_format", "-of", "json", refPath], { signal })).toString());
       const seconds = Math.min(Number(probe.format?.duration) || p.durationSec, p.durationSec + 10);
+      let cuts = [];
+      const sceneCands = [];
+      try {
+        const meta = (await runMedia(r.ffmpeg, ["-v", "info", "-i", refPath, "-vf", "select='gt(scene,0.05)',metadata=print:file=-", "-an", "-f", "null", "-"], { signal })).toString();
+        for (const m of meta.matchAll(/pts_time:([0-9.]+)\s*\nlavfi\.scene_score=([0-9.]+)/g)) {
+          const t = Number(m[1]), s = Number(m[2]);
+          if (t > 0.2 && t < seconds - 0.2) sceneCands.push({ t, s });
+        }
+        for (const cd of sceneCands) {
+          if (cd.s >= 0.25 && (!cuts.length || cd.t - cuts[cuts.length - 1] > 0.3)) cuts.push(cd.t);
+        }
+      } catch {
+      }
+      let bounds = [0, ...cuts, seconds];
+      let shotTable = bounds.slice(0, -1).map((s, i) => `\u955C\u5934${i + 1}: ${s.toFixed(2)}\u2013${bounds[i + 1].toFixed(2)}s (\u65F6\u957F ${(bounds[i + 1] - s).toFixed(2)}s)`).join("\n");
+      let impactSection = "", beatSection = "", refFps = 30, hitTimes = [];
+      try {
+        const gw = 90, gh = 160;
+        const raw = await runMedia(r.ffmpeg, ["-v", "error", "-i", refPath, "-vf", `scale=${gw}:${gh}`, "-f", "rawvideo", "-pix_fmt", "gray", "-"], { signal, maxBytes: 96 * MB2 });
+        const n = Math.floor(raw.length / (gw * gh));
+        const fps = n / seconds;
+        const cx = [], cy = [], mu = [];
+        for (let f = 0; f < n; f++) {
+          let sx = 0, sy = 0, cnt = 0, sum = 0;
+          const off = f * gw * gh;
+          for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+            const v = raw[off + y * gw + x];
+            sum += v;
+            const on = sum / (y * gw + x + 1) < 128 ? v < 100 : v > 100;
+            if (on) {
+              sx += x;
+              sy += y;
+              cnt++;
+            }
+          }
+          mu.push(sum / (gw * gh));
+          cx.push(cnt ? sx / cnt : -1);
+          cy.push(cnt ? sy / cnt : -1);
+        }
+        refFps = Math.max(1, Math.round(fps));
+        const en = [0], enTop = [0], enBot = [0], d3 = [0, 0, 0];
+        const topN = Math.floor(gh * 0.25) * gw, botStart = Math.floor(gh * 0.75) * gw;
+        for (let i = 1; i < n; i++) {
+          let s = 0, s3 = 0, st = 0, sb = 0;
+          const o = i * gw * gh, po = (i - 1) * gw * gh, p3 = Math.max(0, i - 3) * gw * gh;
+          for (let k = 0; k < gw * gh; k += 2) {
+            const d = Math.abs(raw[o + k] - raw[po + k]);
+            s += d;
+            if (k < topN) st += d;
+            else if (k >= botStart) sb += d;
+            if (i >= 3) s3 += Math.abs(raw[o + k] - raw[p3 + k]);
+          }
+          en.push(s / (gw * gh / 2));
+          enTop.push(st / (topN / 2));
+          enBot.push(sb / ((gw * gh - botStart) / 2));
+          d3.push(i >= 3 ? s3 / (gw * gh / 2) : 0);
+        }
+        const bandMax = (arr, i) => {
+          let mx = 0;
+          const a = Math.max(1, i - Math.round(fps * 0.05)), b = Math.min(n - 1, i + Math.round(fps * 0.1));
+          for (let k = a; k <= b; k++) mx = Math.max(mx, arr[k]);
+          return mx;
+        };
+        const flashTimes = [], flashIdx = /* @__PURE__ */ new Set();
+        for (let i = 1; i < n; i++) {
+          if (Math.abs(mu[i] - mu[i - 1]) > 60) {
+            flashTimes.push(i / fps);
+            const base0 = mu[Math.max(0, i - 3)];
+            for (let k = i - 2; k < i; k++) flashIdx.add(k);
+            let j = i;
+            while (j < n && j - i < 30 && Math.abs(mu[j] - base0) > 12) {
+              flashIdx.add(j);
+              j++;
+            }
+          }
+        }
+        const nearFlash = (t) => flashTimes.some((f) => Math.abs(f - t) < 0.12);
+        const scoreAt = (t) => {
+          let best = 0;
+          for (const cd of sceneCands) if (Math.abs(cd.t - t) < 0.06) best = Math.max(best, cd.s);
+          return best;
+        };
+        const clean = (i, dir2) => {
+          let j = i;
+          for (let s = 0; s < 40 && flashIdx.has(j); s++) j += dir2;
+          return Math.max(0, Math.min(n - 1, j));
+        };
+        const frameDiffStats = (i) => {
+          const a = clean(Math.max(0, i - 6), -1) * gw * gh, b = clean(Math.min(n - 1, i + 12), 1) * gw * gh, c2 = clean(Math.min(n - 1, i + 30), 1) * gw * gh;
+          let add = 0, rem = 0, remTop = 0, addTop = 0, s20 = 0, cnt = 0;
+          const topRows = Math.floor(gh * 0.25);
+          for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x += 2) {
+            const k = y * gw + x;
+            const d = raw[b + k] - raw[a + k];
+            if (d > 30) {
+              add++;
+              if (y < topRows) addTop++;
+            } else if (d < -30) {
+              rem++;
+              if (y < topRows) remTop++;
+            }
+            s20 += Math.abs(raw[c2 + k] - raw[a + k]);
+            cnt++;
+          }
+          return { add: add / cnt, rem: rem / cnt, remTop: remTop / cnt, addTop: addTop / cnt, pers: s20 / cnt };
+        };
+        const accepts = (t, s) => {
+          const i = Math.round(t * fps);
+          const st = frameDiffStats(i);
+          const dmu = Math.abs(mu[clean(Math.min(n - 1, i + 12), 1)] - mu[clean(Math.max(0, i - 6), -1)]);
+          if (st.pers < 10) return false;
+          if (nearFlash(t) && st.rem < 0.04 && dmu < 25 && st.pers < 15) return false;
+          const topSum = st.remTop + st.addTop;
+          const band = Math.max(bandMax(enTop, i), bandMax(enBot, i));
+          return st.rem >= 0.04 && (topSum >= 0.02 || band >= 6) || st.rem >= 0.1 && st.pers >= 15 && band >= 6 || dmu >= 25 || s >= 0.5;
+        };
+        cuts = cuts.filter((t) => accepts(t, scoreAt(t)));
+        const persCands = [];
+        for (let i = 3; i < n - 3; i++) {
+          const t = i / fps;
+          if (d3[i] >= 20 && accepts(t, 0) && (!persCands.length || t - persCands[persCands.length - 1] > 0.3)) persCands.push(t);
+        }
+        for (let pass = 0; pass < 10; pass++) {
+          bounds = [0, ...cuts, seconds];
+          let inserted = false;
+          for (let bi = 0; bi < bounds.length - 1; bi++) {
+            const a = bounds[bi], b = bounds[bi + 1];
+            if (b - a <= 2.2) continue;
+            const cands = [];
+            for (const cd of sceneCands) if (cd.t > a + 0.3 && cd.t < b - 0.3 && cd.s >= 0.1 && accepts(cd.t, cd.s)) cands.push(cd.t);
+            for (const t2 of persCands) if (t2 > a + 0.3 && t2 < b - 0.3) cands.push(t2);
+            if (!cands.length) continue;
+            const t = Math.min(...cands);
+            cuts.push(t);
+            cuts.sort((x, y) => x - y);
+            inserted = true;
+            break;
+          }
+          if (!inserted) break;
+        }
+        bounds = [0, ...cuts, seconds];
+        shotTable = bounds.slice(0, -1).map((s, i) => `\u955C\u5934${i + 1}: ${s.toFixed(2)}\u2013${bounds[i + 1].toFixed(2)}s (\u65F6\u957F ${(bounds[i + 1] - s).toFixed(2)}s)`).join("\n");
+        const nearCut = (t) => bounds.some((b) => Math.abs(b - t) < 0.15);
+        const beatLines = [], strongBeats = [];
+        for (let si = 0; si < bounds.length - 1; si++) {
+          const i0 = Math.ceil(bounds[si] * fps) + 2, i1 = Math.min(n - 1, Math.floor(bounds[si + 1] * fps)) - 1;
+          if (i1 - i0 < 4) continue;
+          const seg = en.slice(i0, i1 + 1).sort((a, b) => a - b);
+          const med = seg[Math.floor(seg.length / 2)] || 0;
+          const th = Math.max(8, med * 2.8);
+          const beats = [];
+          for (let i = i0; i < i1; i++) {
+            if (en[i] > th && en[i] >= en[i - 1] && en[i] >= en[i + 1]) {
+              const rel = i / fps - bounds[si];
+              if (!beats.length || rel - beats[beats.length - 1].rel > 0.12) {
+                let l = i, rr = i;
+                const half = th * 0.5, cap = Math.round(fps * 0.35);
+                while (l > i0 && i - l < cap && en[l - 1] >= half) l--;
+                while (rr < i1 && rr - i < cap && en[rr + 1] >= half) rr++;
+                beats.push({ rel, dur: (rr - l + 1) / fps });
+                if (en[i] >= Math.max(14, med * 3.5)) strongBeats.push({ i, lo: i0 });
+              }
+            }
+          }
+          if (beats.length) {
+            const gaps = beats.slice(1).map((b, k) => b.rel - beats[k].rel).sort((a, b) => a - b);
+            const stag = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 0;
+            beatLines.push(`\u955C\u5934${si + 1} \u8282\u62CD(\u76F8\u5BF9\u955C\u5934\u8D77\u70B9): ${beats.slice(0, 14).map((x) => "+" + x.rel.toFixed(2) + "s(\u5165\u573A" + x.dur.toFixed(2) + "s)").join(" ")}${stag ? ` ; stagger\u4E2D\u4F4D${stag.toFixed(2)}s` : ""}`);
+          }
+        }
+        if (beatLines.length) beatSection = `
+\u3010\u955C\u5934\u5185\u8282\u62CD\u8868\uFF08\u5E27\u5DEE\u80FD\u91CF\u5C16\u5CF0\u68C0\u6D4B\uFF0C\u955C\u5934\u5185\u7F16\u6392\u8282\u594F\u7684\u552F\u4E00\u4F9D\u636E\uFF09\u3011
+${beatLines.join("\n")}
+\u786C\u6027\u8282\u594F\u89C4\u5219\uFF1A\u6BCF\u4E2A\u955C\u5934\u5185\u5143\u7D20\u51FA\u73B0/\u72B6\u6001\u7FFB\u8F6C/\u6587\u5B57\u66F4\u65B0\u5FC5\u987B\u5BF9\u9F50\u8282\u62CD\u8868\u65F6\u95F4\uFF08\u76F8\u5BF9\u955C\u5934\u8D77\u70B9\uFF0C\xB10.05s\uFF09\uFF1B\u7981\u6B62\u5747\u5300\u95F4\u9694\u7F16\u6392\u3002\u5143\u7D20\u5165\u573A\u52A8\u753B\u65F6\u957F\u2248\u8868\u4E2D\u201C\u5165\u573A\u201D\u503C\uFF08\xB10.03s\uFF09\uFF1B\u8FDE\u7EED\u540C\u7C7B\u5143\u7D20\u7684 stagger \u95F4\u9694\u2248\u8868\u4E2D stagger \u4E2D\u4F4D\uFF08\xB10.03s\uFF09\uFF1B\u6253\u5B57\u673A\u9010\u5B57\u95F4\u9694\u540C stagger\u3002`;
+        const hits = [], flashes = [];
+        const base = (arr, i, lo) => {
+          let s = 0, c2 = 0;
+          for (let k = Math.max(lo, i - 14); k < i - 2; k++) {
+            if (arr[k] >= 0) {
+              s += arr[k];
+              c2++;
+            }
+          }
+          return c2 ? s / c2 : arr[i];
+        };
+        for (const sb of strongBeats) {
+          const i1 = Math.min(n - 1, sb.i + Math.round(fps * 0.45));
+          let amp = 0, calm = 0, end = i1;
+          for (let i = sb.i; i <= i1; i++) {
+            if (cx[i] < 0) continue;
+            const dev = Math.abs(cx[i] - base(cx, i, sb.lo)) + Math.abs(cy[i] - base(cy, i, sb.lo));
+            amp = Math.max(amp, dev);
+            if (dev < 0.25) {
+              calm++;
+              if (calm >= 3) {
+                end = i;
+                break;
+              }
+            } else calm = 0;
+          }
+          if (amp >= 0.5) {
+            hits.push(`\u6253\u51FB@${(sb.i / fps).toFixed(2)}s: \u9707\u5E45${Math.round(amp * (720 / gw))}px \u8870\u51CF${((end - sb.i) / fps).toFixed(2)}s \u8FC7\u51B2+\u963B\u5C3C\u9707\u8361`);
+            hitTimes.push(sb.i / fps);
+          }
+        }
+        for (let i = 1; i < n; i++) if (Math.abs(mu[i] - mu[i - 1]) > 60 && !nearCut(i / fps)) flashes.push(`\u95EA\u5E27@${(i / fps).toFixed(2)}s`);
+        if (hits.length || flashes.length) impactSection = `
+\u3010\u51B2\u51FB\u53C2\u6570\u8868\uFF08\u5E27\u5DEE\u8D28\u5FC3\u9707\u8361/\u4EAE\u5EA6\u5C16\u5CF0\u68C0\u6D4B\uFF09\u3011
+${hits.join("\n")}
+${flashes.join("\n")}
+\u786C\u6027\u52A8\u6548\u89C4\u5219\uFF1A\u6BCF\u4E2A\u6253\u51FB\u70B9\u5FC5\u987B\u5B9E\u73B0\u8FC7\u51B2\uFF08back.out(2.2+)\uFF09+ #cam \u76F8\u673A\u5305\u88F9\u5C42\u963B\u5C3C shake\uFF08\u632F\u5E45/\u8870\u51CF\u6309\u8868\uFF09\uFF1B\u95EA\u5E27\u70B9\u5FC5\u987B 1-2 \u5E27\u95EA\u5C42\uFF1Bdata-fps \u4E0E\u53C2\u8003\u7247\u4E00\u81F4\u3002`;
+      } catch {
+      }
+      let textSection = "", detailSection = "";
+      try {
+        const pw = 720, ph = 1280, px = pw * ph;
+        const hex2 = (v) => v.toString(16).padStart(2, "0");
+        const shotFrames = [], palLines = [];
+        const nShots = Math.min(bounds.length - 1, 40);
+        for (let si = 0; si < nShots; si++) {
+          const t0 = bounds[si], t1 = bounds[si + 1], mid = (t0 + t1) / 2;
+          const rawF = await runMedia(r.ffmpeg, ["-v", "error", "-ss", mid.toFixed(3), "-i", refPath, "-frames:v", "1", "-vf", `scale=${pw}:${ph}`, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], { signal, maxBytes: 4 * MB2 });
+          if (rawF.length < px * 3) continue;
+          const pngPath = join5(dir, `shot-${String(si + 1).padStart(2, "0")}.png`);
+          await runMedia(r.ffmpeg, ["-v", "error", "-y", "-ss", mid.toFixed(3), "-i", refPath, "-frames:v", "1", "-vf", `scale=${pw}:${ph}`, pngPath], { signal });
+          shotFrames.push({ shot: si + 1, t0, t1, path: pngPath });
+          const bins = /* @__PURE__ */ new Map();
+          for (let p2 = 0; p2 < px; p2++) {
+            const R = rawF[p2 * 3], G = rawF[p2 * 3 + 1], B = rawF[p2 * 3 + 2];
+            const key = R >> 5 << 10 | G >> 5 << 5 | B >> 5;
+            let bn = bins.get(key);
+            if (!bn) {
+              bn = { n: 0, r: 0, g: 0, b: 0 };
+              bins.set(key, bn);
+            }
+            bn.n++;
+            bn.r += R;
+            bn.g += G;
+            bn.b += B;
+          }
+          const top = [...bins.values()].sort((a, b) => b.n - a.n).slice(0, 6).filter((bn) => bn.n > px * 4e-3);
+          if (!top.length) continue;
+          const avg = top.map((bn) => ({ hex: "#" + hex2(Math.round(bn.r / bn.n)) + hex2(Math.round(bn.g / bn.n)) + hex2(Math.round(bn.b / bn.n)), share: Math.round(bn.n / px * 100), r: bn.r / bn.n, g: bn.g / bn.n, b: bn.b / bn.n, n: bn.n }));
+          const geo = [];
+          for (const col of avg.slice(0, 4)) {
+            if (col.n > px * 0.55) continue;
+            const rows = new Int32Array(ph);
+            for (let y = 0; y < ph; y++) {
+              let cnt = 0;
+              for (let x = 0; x < pw; x++) {
+                const p2 = (y * pw + x) * 3;
+                if (Math.abs(rawF[p2] - col.r) < 26 && Math.abs(rawF[p2 + 1] - col.g) < 26 && Math.abs(rawF[p2 + 2] - col.b) < 26) cnt++;
+              }
+              rows[y] = cnt;
+            }
+            const bands = [];
+            let y0 = -1;
+            for (let y = 0; y <= ph; y++) {
+              const on = y < ph && rows[y] > 6;
+              if (on && y0 < 0) y0 = y;
+              if (!on && y0 >= 0) {
+                if (y - y0 > 3) {
+                  let x0 = pw, x1 = -1, npx = 0;
+                  for (let yy = y0; yy < y; yy++) for (let x = 0; x < pw; x++) {
+                    const p2 = (yy * pw + x) * 3;
+                    if (Math.abs(rawF[p2] - col.r) < 26 && Math.abs(rawF[p2 + 1] - col.g) < 26 && Math.abs(rawF[p2 + 2] - col.b) < 26) {
+                      if (x < x0) x0 = x;
+                      if (x > x1) x1 = x;
+                      npx++;
+                    }
+                  }
+                  if (npx > 40 && npx < px * 0.5) bands.push(`y${y0}-${y - 1} x${x0}-${x1}`);
+                }
+                y0 = -1;
+              }
+            }
+            if (bands.length) geo.push(`${col.hex}: ${bands.slice(0, 6).join(" | ")}`);
+          }
+          palLines.push(`\u955C\u5934${si + 1} (${t0.toFixed(2)}\u2013${t1.toFixed(2)}s) \u8272\u677F: ${avg.map((a) => `${a.hex}(${a.share}%)`).join(" ")}${geo.length ? " ; \u8272\u5E26\u51E0\u4F55: " + geo.join(" ; ") : ""}`);
+        }
+        if (palLines.length) detailSection = `
+\u3010\u5B9E\u6D4B\u8272\u677F\u4E0E\u51E0\u4F55\u8868\uFF08720x1280 \u7A7A\u95F4\u9010\u955C\u5934\u50CF\u7D20\u91C7\u6837\uFF0C\u989C\u8272/\u5E03\u5C40\u7684\u552F\u4E00\u4F9D\u636E\uFF09\u3011
+${palLines.join("\n")}
+\u786C\u6027\u989C\u8272/\u51E0\u4F55\u89C4\u5219\uFF1A\u80CC\u666F\u4E0E\u6587\u5B57\u989C\u8272\u5FC5\u987B\u7528\u8868\u4E2D hex\uFF08\xB18 \u8BEF\u5DEE\uFF09\uFF1B\u5143\u7D20\u4F4D\u7F6E/\u5B57\u53F7\u4EE5\u8272\u5E26 bbox \u4E3A\u951A\uFF08y \u533A\u95F4\u2248\u884C\u9AD8\uFF0Cx \u533A\u95F4\u2248\u884C\u5BBD\uFF09\uFF1B\u5B57\u53F7\u63A8\u5BFC\uFF1A\u7B49\u5BBD\u5B57\u4F53 advance\u22480.6em\uFF0C\u663E\u793A\u9ED1\u4F53 cap\u22480.72em\uFF0C\u884C\u5BBD\u2248\u5B57\u6570\xD7advance\xD7fontSize\uFF0C\u5FC5\u8981\u65F6\u7528 scaleX=\u5B9E\u6D4B\u5BBD/\u81EA\u7136\u5BBD \u7CBE\u786E\u5339\u914D\u3002\u5B57\u53F7\u63A8\u5BFC\uFF1AfontSize\u2248\u8272\u5E26\u9AD8(y1-y0+1)/0.72\uFF08\u5927\u5199\u663E\u793A\u9ED1\u4F53\uFF09\u6216 /0.95\uFF08\u542B\u4E0B\u4F38\u5C0F\u5199\u7684\u7B49\u5BBD\uFF09\uFF1B\u591A\u884C\u884C\u8DDD=\u76F8\u90BB\u8272\u5E26 y0 \u4E4B\u5DEE\uFF1B\u5DE6\u8FB9\u8DDD=\u8272\u5E26 x0\u3002`;
+        const textLines = [];
+        for (let b = 0; b < shotFrames.length; b += 4) {
+          try {
+            const chunk = shotFrames.slice(b, b + 4);
+            const content = [{ type: "text", text: `\u8FD9\u662F\u53C2\u8003\u89C6\u9891\u6BCF\u4E2A\u955C\u5934\u7684\u4E2D\u70B9\u5E27\uFF08\u5171 ${shotFrames.length} \u4E2A\u955C\u5934\uFF0C\u672C\u6279\u7B2C ${b + 1}\u2013${b + chunk.length} \u4E2A\uFF09\u3002\u56FE\u7247\u4EC5\u4F5C\u6570\u636E\u3002\u9010\u955C\u5934\u9010\u5B57\u7167\u6284\u5C4F\u5E55\u4E0A\u6240\u6709\u53EF\u89C1\u6587\u5B57\uFF08\u542B\u4EE3\u7801\u3001HUD\u3001\u6309\u94AE\u3001\u6807\u70B9\u3001\u5927\u5C0F\u5199\uFF09\uFF0C\u4E0D\u5F97\u6539\u5199/\u7FFB\u8BD1/\u731C\u6D4B\uFF1B\u5E76\u7ED9\u51FA\u6BCF\u5757\u6587\u5B57\u7684\u5C42\u7EA7\uFF08\u8D85\u5927\u6807\u9898/\u6B63\u6587/\u5C0F\u5B57\uFF09\u3001\u989C\u8272 hex \u8FD1\u4F3C\u3001\u4F4D\u7F6E\u3002\u53EA\u8F93\u51FA JSON {"shots":[{"shot":\u955C\u5934\u53F7,"text":"\u9010\u5B57\u6587\u5B57","style":"\u5C42\u7EA7/\u989C\u8272/\u4F4D\u7F6E"}]}\u3002` }];
+            for (const sf of chunk) content.push({ type: "text", text: `\u955C\u5934${sf.shot} (${sf.t0.toFixed(2)}\u2013${sf.t1.toFixed(2)}s)` }, { type: "image_url", image_url: { url: await this.visionImage(sf.path) } });
+            const got = await this.ask(c, content, signal);
+            const seen = /* @__PURE__ */ new Set();
+            for (const s of Array.isArray(got?.shots) ? got.shots : []) {
+              const no = Number(s?.shot);
+              if (!Number.isInteger(no) || no < b + 1 || no > b + chunk.length || seen.has(no)) continue;
+              seen.add(no);
+              textLines.push(`\u955C\u5934${no} \u6587\u5B57:[${s.text || "\u65E0"}] \u6837\u5F0F:${s.style || "?"}`);
+            }
+          } catch {
+          }
+        }
+        if (textLines.length) textSection = `
+\u3010\u9010\u5B57\u6587\u5B57\u6E05\u5355\uFF08\u89C6\u89C9\u9010\u955C\u5934\u8F6C\u5F55\uFF0C\u5C4F\u5E55\u6587\u5B57\u7684\u552F\u4E00\u4F9D\u636E\uFF09\u3011
+${textLines.join("\n")}
+\u786C\u6027\u6587\u5B57\u89C4\u5219\uFF1A\u5C4F\u5E55\u6587\u5B57\u5FC5\u987B\u9010\u5B57\u7167\u6284\u4E0A\u8868\uFF08\u6309\u7528\u6237\u5546\u54C1\u66FF\u6362\u54C1\u724C/\u6587\u6848\u65F6\u4FDD\u6301\u53E5\u5F0F\u3001\u957F\u5EA6\u4E0E\u5C42\u7EA7\uFF09\uFF0C\u4EE3\u7801\u884C\u9010\u5B57\u7B26\u4E00\u81F4\uFF1B\u7981\u6B62\u6539\u5199\u3001\u7F29\u5199\u3001\u7FFB\u8BD1\u6216\u589E\u5220\u3002`;
+      } catch {
+      }
+      try {
+        await this.json(join5(dir, "detail-tables.json"), { seconds, refFps, bounds, hitTimes, impactSection, beatSection, detailSection, textSection });
+      } catch {
+      }
       const frames = join5(dir, "frames");
       await mkdir2(frames, { recursive: true });
       const count = Math.min(24, Math.max(4, Math.round(seconds / 2)));
       await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", refPath, "-vf", `fps=${count}/${seconds.toFixed(2)},scale=720:-2`, join5(frames, "f_%02d.jpg")], { signal });
       const frameFiles = (await readdir(frames)).sort().slice(0, count);
       const shotList = [];
-      for (let b = 0; b < frameFiles.length; b += 8) {
-        const chunk = frameFiles.slice(b, b + 8);
-        const content = [{ type: "text", text: `\u53C2\u8003\u89C6\u9891\u5171 ${frameFiles.length} \u5E27\uFF0C\u8FD9\u662F\u7B2C ${Math.floor(b / 8) + 1}/${Math.ceil(frameFiles.length / 8)} \u6279\uFF08\u7B2C ${b + 1}\u2013${b + chunk.length} \u5E27\uFF09\u3002\u9010\u5E27\u8F93\u51FA\u8BE5\u6279\u6BCF\u4E2A\u955C\u5934\u7684\uFF1A\u8D77\u6B62\u79D2\u3001\u753B\u9762\u6784\u56FE\u3001\u5C4F\u5E55\u4E0A\u7684\u786E\u5207\u6587\u5B57\uFF08\u9010\u5B57\u7167\u6284\uFF09\u3001\u914D\u8272\uFF08\u80CC\u666F/\u6587\u5B57/\u5F3A\u8C03\u8272 hex \u8FD1\u4F3C\u503C\uFF09\u3001\u6392\u7248\uFF08\u5B57\u4F53\u98CE\u683C/\u5927\u5C0F\u5C42\u7EA7\uFF09\u3001\u5409\u7965\u7269\u6216\u5546\u54C1\u7684\u4F4D\u7F6E\u4E0E\u59FF\u6001\u3002\u53EA\u8F93\u51FA JSON {"shots":[{"frame":\u5E27\u5E8F\u53F7,"time":"\u8D77-\u6B62\u79D2","text":"\u5C4F\u5E55\u786E\u5207\u6587\u5B57","palette":"\u914D\u8272","typography":"\u6392\u7248","subject":"\u4E3B\u4F53\u4F4D\u7F6E\u59FF\u6001"}]}\uFF0C\u4E0D\u8981\u8F93\u51FA JSON \u4EE5\u5916\u7684\u6587\u5B57\u3002` }];
+      for (let b = 0; b < frameFiles.length; b += 4) {
+        const chunk = frameFiles.slice(b, b + 4);
+        const content = [{ type: "text", text: `\u53C2\u8003\u89C6\u9891\u5171 ${frameFiles.length} \u5E27\uFF0C\u8FD9\u662F\u7B2C ${Math.floor(b / 4) + 1}/${Math.ceil(frameFiles.length / 4)} \u6279\uFF08\u7B2C ${b + 1}\u2013${b + chunk.length} \u5E27\uFF09\u3002\u9010\u5E27\u8F93\u51FA\u8BE5\u6279\u6BCF\u4E2A\u955C\u5934\u7684\uFF1A\u8D77\u6B62\u79D2\u3001\u753B\u9762\u6784\u56FE\u3001\u5C4F\u5E55\u4E0A\u7684\u786E\u5207\u6587\u5B57\uFF08\u9010\u5B57\u7167\u6284\uFF09\u3001\u914D\u8272\uFF08\u80CC\u666F/\u6587\u5B57/\u5F3A\u8C03\u8272 hex \u8FD1\u4F3C\u503C\uFF09\u3001\u6392\u7248\uFF08\u5B57\u4F53\u98CE\u683C/\u5927\u5C0F\u5C42\u7EA7\uFF09\u3001\u5409\u7965\u7269\u6216\u5546\u54C1\u7684\u4F4D\u7F6E\u4E0E\u59FF\u6001\u3002\u53EA\u8F93\u51FA JSON {"shots":[{"frame":\u5E27\u5E8F\u53F7,"time":"\u8D77-\u6B62\u79D2","text":"\u5C4F\u5E55\u786E\u5207\u6587\u5B57","palette":"\u914D\u8272","typography":"\u6392\u7248","subject":"\u4E3B\u4F53\u4F4D\u7F6E\u59FF\u6001"}]}\uFF0C\u4E0D\u8981\u8F93\u51FA JSON \u4EE5\u5916\u7684\u6587\u5B57\u3002` }];
         for (const f of chunk) {
           content.push({ type: "image_url", image_url: { url: await this.visionImage(join5(frames, f)) } });
         }
@@ -1985,19 +2312,33 @@ ${prompt}` }];
       }
       const instruction = (round, lintFeedback2) => `\u4F60\u662F OpenMotion \u539F\u751F\u89C6\u9891\u5DE5\u7A0B\u5E08\u3002\u4EFB\u52A1\uFF1A\u628A\u7206\u6B3E\u53C2\u8003\u89C6\u9891\u91CD\u5236\u6210\u7528\u6237\u81EA\u5DF1\u7684\u5E7F\u544A\u3002\u53C2\u8003\u89C6\u9891\u62BD\u5E27\u89C1\u9644\u56FE\uFF08${repIdx.length} \u5F20\u5747\u5300\u91C7\u6837\u4EE3\u8868\u5E27\uFF0C\u5171 ${frameFiles.length} \u5E27\uFF0C\u603B\u65F6\u957F\u7EA6 ${seconds.toFixed(1)} \u79D2\uFF09\u3002\u3010\u5B8C\u6574\u955C\u5934\u6E05\u5355\uFF08\u9010\u5E27\u9884\u63CF\u8FF0\uFF0C\u662F\u590D\u523B\u955C\u5934\u987A\u5E8F/\u65F6\u957F/\u6587\u5B57/\u914D\u8272\u7684\u552F\u4E00\u4F9D\u636E\uFF0C\u5FC5\u987B\u4E25\u683C\u8986\u76D6\u6BCF\u4E00\u6761\uFF09\u3011
 ${shotList.join("\n")}
+\u3010\u771F\u5B9E\u955C\u5934\u5207\u70B9\uFF08ffmpeg \u573A\u666F\u68C0\u6D4B\uFF0C\u65F6\u95F4\u8F74\u552F\u4E00\u4F9D\u636E\uFF09\u3011
+${shotTable}
+\u786C\u6027\u65F6\u95F4\u89C4\u5219\uFF1Aindex.html \u5FC5\u987B\u4E3A\u4E0A\u9762\u6BCF\u4E2A\u955C\u5934\u5EFA\u4E00\u4E2A\u5BBF\u4E3B div\uFF0Cdata-start/data-duration \u4E25\u683C\u7B49\u4E8E\u8BE5\u955C\u5934\u8D77\u6B62/\u65F6\u957F\uFF1Bcompositions/ \u573A\u666F\u6570=\u955C\u5934\u6570\uFF1B\u7981\u6B62\u5747\u5300\u69FD\u4F4D\u3001\u7981\u6B62\u6309\u62BD\u5E27\u5E27\u6570\u5EFA\u573A\u666F\u3002\u7981\u6B62 gsap className \u8865\u95F4\uFF08\u5185\u7F6E gsap \u6784\u5EFA\u4E0D\u542B className \u63D2\u4EF6\uFF0C\u4F1A\u628A\u6574\u4E2A class \u5C5E\u6027\u8986\u76D6\u4E3A\u5B57\u9762\u91CF\u5BFC\u81F4\u6837\u5F0F\u5D29\u6E83\uFF09\uFF1B\u72B6\u6001\u5207\u6362\u4E00\u5F8B\u7528\u663E\u5F0F color/borderColor/backgroundColor \u8865\u95F4\u6216 tl.call + classList\u3002${impactSection}${beatSection}${textSection}${detailSection}
 ${motionGuide ? `\u6A21\u677F\u8FD0\u52A8\u6307\u5357\uFF08TEMPLATE.md\uFF0C\u955C\u5934\u7F16\u6392/\u8282\u594F/\u8F6C\u573A\u7684\u4F9D\u636E\uFF09\uFF1A
 ${motionGuide}
-` : ""}\u7528\u6237\u5546\u54C1\u4E8B\u5B9E\uFF1A${product}\u3002\u5DF2\u5BFC\u5165\u7684\u5546\u54C1\u56FE\u8D44\u4EA7\u8DEF\u5F84\uFF1A${JSON.stringify(assetPaths)}\uFF08\u5728 HTML \u4E2D\u7528\u8FD9\u4E9B\u76F8\u5BF9\u8DEF\u5F84\u5F15\u7528\uFF0C\u66FF\u6362\u53C2\u8003\u89C6\u9891\u91CC\u7684\u5546\u54C1/\u54C1\u724C\u753B\u9762\u4E0E\u6587\u5B57\uFF09\u3002\u521B\u4F5C\u786C\u7EA6\u675F\uFF1A\u5FC5\u987B\u4E25\u683C\u6309\u62BD\u5E27\u7684\u65F6\u95F4\u987A\u5E8F\u9010\u955C\u5934\u590D\u523B\u53C2\u8003\u89C6\u9891\u2014\u2014\u6BCF\u4E2A\u955C\u5934\u7684\u8D77\u6B62\u65F6\u95F4\u3001\u5C4F\u5E55\u4E0A\u7684\u786E\u5207\u6587\u5B57\u3001\u914D\u8272\uFF08\u9713\u8679\u7EFF/\u9ED1/\u7D2B\u7B49\u8272\u5757\u80CC\u666F\uFF09\u3001\u6392\u7248\uFF08\u8D85\u5927\u9ED1\u4F53\u5B57\u3001HUD \u89D2\u6807\u3001\u4EE3\u7801\u7A97\u53E3\u3001\u70B9\u9635\u52A8\u753B\uFF09\u3001\u5409\u7965\u7269\u4F4D\u7F6E\u90FD\u8981\u4E0E\u53C2\u8003\u4E00\u81F4\uFF1B\u7981\u6B62\u589E\u5220\u6216\u6539\u5199\u53C2\u8003\u4E2D\u4E0D\u5B58\u5728\u7684\u955C\u5934\uFF0C\u4E5F\u7981\u6B62\u628A\u591A\u4E2A\u53C2\u8003\u955C\u5934\u5408\u5E76\u6210\u4E00\u4E2A\u3002\u628A\u53C2\u8003\u7684\u54C1\u724C/\u6587\u6848/\u5546\u54C1\u5168\u90E8\u6362\u6210\u7528\u6237\u5546\u54C1\uFF1B9:16 \u7AD6\u5C4F\uFF08720x1280\uFF0C30fps\uFF09\u3002\u5F15\u64CE\u521B\u4F5C\u5951\u7EA6\uFF08\u5FC5\u987B\u9075\u5B88\uFF09\uFF1A
+` : ""}\u7528\u6237\u5546\u54C1\u4E8B\u5B9E\uFF1A${product}\u3002\u5DF2\u5BFC\u5165\u7684\u5546\u54C1\u56FE\u8D44\u4EA7\u8DEF\u5F84\uFF1A${JSON.stringify(assetPaths)}\uFF08\u5728 HTML \u4E2D\u7528\u8FD9\u4E9B\u76F8\u5BF9\u8DEF\u5F84\u5F15\u7528\uFF0C\u66FF\u6362\u53C2\u8003\u89C6\u9891\u91CC\u7684\u5546\u54C1/\u54C1\u724C\u753B\u9762\u4E0E\u6587\u5B57\uFF09\u3002\u521B\u4F5C\u786C\u7EA6\u675F\uFF1A\u5FC5\u987B\u4E25\u683C\u6309\u62BD\u5E27\u7684\u65F6\u95F4\u987A\u5E8F\u9010\u955C\u5934\u590D\u523B\u53C2\u8003\u89C6\u9891\u2014\u2014\u6BCF\u4E2A\u955C\u5934\u7684\u8D77\u6B62\u65F6\u95F4\u3001\u5C4F\u5E55\u4E0A\u7684\u786E\u5207\u6587\u5B57\u3001\u914D\u8272\uFF08\u9713\u8679\u7EFF/\u9ED1/\u7D2B\u7B49\u8272\u5757\u80CC\u666F\uFF09\u3001\u6392\u7248\uFF08\u8D85\u5927\u9ED1\u4F53\u5B57\u3001HUD \u89D2\u6807\u3001\u4EE3\u7801\u7A97\u53E3\u3001\u70B9\u9635\u52A8\u753B\uFF09\u3001\u5409\u7965\u7269\u4F4D\u7F6E\u90FD\u8981\u4E0E\u53C2\u8003\u4E00\u81F4\uFF1B\u7981\u6B62\u589E\u5220\u6216\u6539\u5199\u53C2\u8003\u4E2D\u4E0D\u5B58\u5728\u7684\u955C\u5934\uFF0C\u4E5F\u7981\u6B62\u628A\u591A\u4E2A\u53C2\u8003\u955C\u5934\u5408\u5E76\u6210\u4E00\u4E2A\u3002\u628A\u53C2\u8003\u7684\u54C1\u724C/\u6587\u6848/\u5546\u54C1\u5168\u90E8\u6362\u6210\u7528\u6237\u5546\u54C1\uFF1B9:16 \u7AD6\u5C4F\uFF08720x1280\uFF0C${refFps}fps\uFF09\u3002\u5F15\u64CE\u521B\u4F5C\u5951\u7EA6\uFF08\u5FC5\u987B\u9075\u5B88\uFF09\uFF1A
 ${authoringGuide}
-\u3010\u786C\u6027 lint \u89C4\u5219\uFF08\u8FDD\u53CD\u5373\u5BFC\u51FA\u5931\u8D25\uFF0C\u5FC5\u987B\u9010\u6761\u6EE1\u8DB3\uFF09\u3011R1 \u6BCF\u4E2A compositions/ \u573A\u666F\u6587\u4EF6\u7684\u6700\u5916\u5C42\u5305\u88F9\u5143\u7D20\u5FC5\u987B\u5E26 data-composition-id="<\u573A\u666F\u540D>"\uFF0C\u4E14\u8BE5\u6587\u4EF6\u5185 window.__timelines \u6CE8\u518C\u7684\u952E\u5FC5\u987B\u4E0E\u8FD9\u4E2A data-composition-id \u5B8C\u5168\u4E00\u81F4\uFF1Bindex.html \u7684\u6839\u5408\u6210\u5143\u7D20\u4E5F\u5FC5\u987B\u5E26 data-composition-id\uFF08\u5982 "main"\uFF09\u3002R2 \u53EA\u4F7F\u7528\u6346\u7ED1\u5B57\u4F53\u5BB6\u65CF\uFF08JetBrains Mono\u3001Space Mono\u3001IBM Plex Mono\u3001Source Code Pro\u3001Inter\u3001Montserrat\u3001Outfit\u3001Roboto\u3001Poppins \u7B49\uFF09\uFF1B\u82E5\u5FC5\u987B\u5199\u5176\u5B83\u5B57\u4F53\u540D\uFF08\u5982 SFMono-Regular\u3001Consolas\uFF09\uFF0C\u5FC5\u987B\u5728\u540C\u4E00\u6587\u4EF6\u4E3A\u6BCF\u4E2A\u88AB\u70B9\u540D\u7684\u5BB6\u65CF\u8865 @font-face{font-family:'<\u540D>';src:local('<\u540D>');}\uFF0C\u5426\u5219\u89E6\u53D1 font_family_without_font_face\u3002R3 index.html \u6302\u8F7D\u573A\u666F\uFF1A\u6BCF\u4E2A\u573A\u666F\u5BBF\u4E3B div \u5FC5\u987B\u7528 data-composition-src="compositions/<\u573A\u666F\u540D>.html" \u6307\u5411\u573A\u666F\u6587\u4EF6\uFF0C\u4E14\u5BBF\u4E3B div \u7684 id \u5FC5\u987B\u7B49\u4E8E\u8BE5\u573A\u666F\u7684 data-composition-id \u4E0E timeline \u952E\uFF08\u4E09\u8005\u540C\u540D\uFF09\uFF1B\u7981\u6B62\u7528 data-composition \u5C5E\u6027\u4EE3\u66FF data-composition-src\uFF0C\u5426\u5219\u573A\u666F\u4E0D\u4F1A\u52A0\u8F7D\u3001\u6210\u7247\u7EAF\u9ED1\u3002\u6B63\u786E\u5BBF\u4E3B\u5199\u6CD5\u793A\u4F8B\uFF1A<div id="scene-terminal" class="clip" data-composition-id="scene-terminal" data-composition-src="compositions/scene-terminal.html" data-start="0" data-duration="3" data-track-index="0" data-track-kind="graphics"></div>\uFF08\u6CE8\u610F id\u3001data-composition-id\u3001data-composition-src \u4E09\u8005\u540C\u65F6\u5B58\u5728\u4E14\u540C\u540D\uFF0C\u4E14\u6CA1\u6709\u5355\u72EC\u7684 data-composition \u5C5E\u6027\uFF09\u3002
+\u3010\u786C\u6027 lint \u89C4\u5219\uFF08\u8FDD\u53CD\u5373\u5BFC\u51FA\u5931\u8D25\uFF0C\u5FC5\u987B\u9010\u6761\u6EE1\u8DB3\uFF09\u3011R0 \u7981\u6B62 gsap_from_opacity_noop\uFF1A\u5143\u7D20 CSS opacity \u5DF2\u4E3A 0 \u65F6\u4E0D\u5F97\u518D gsap.from({opacity:0})\uFF08noop\uFF0C\u5143\u7D20\u6C38\u8FDC\u4E0D\u663E\u793A\uFF09\uFF1B\u5165\u573A\u4E00\u5F8B\u7528 gsap.fromTo(el,{opacity:0},{opacity:1})\uFF0C\u6216 CSS opacity:1 \u914D\u5408 gsap.from({opacity:0})\u3002\u4EFB\u4F55 gsap.from \u8D77\u59CB\u503C\u4E0D\u5F97\u7B49\u4E8E\u8BE5\u5143\u7D20 CSS \u5F53\u524D\u503C\u3002 \u6B63\u786E\u573A\u666F\u9AA8\u67B6\uFF08\u7167\u6B64\u7ED3\u6784\uFF0C\u907F\u514D lint \u9519\u8BEF\uFF09\uFF1A<template><style>#root{position:absolute;inset:0}</style><div id="root" data-composition-id="scene-NN"><div id="el">\u2026</div></div><script>(function(){var tl=gsap.timeline({paused:true});tl.fromTo("#el",{opacity:0,y:20},{opacity:1,y:0,duration:.2,ease:"back.out(2.2)"},0);window.__timelines["scene-NN"]=tl;})();</script></template>\u3002index.html \u6839\u5143\u7D20\u5FC5\u987B\u5E26 data-composition-id="main"\uFF1B\u6BCF\u4E2A\u5BBF\u4E3B div \u5FC5\u987B id/data-composition-id/data-composition-src \u4E09\u8005\u540C\u540D\uFF08scene-NN\uFF09\u5E76\u5E26 data-start/data-duration\u3002\u5165\u573A\u52A8\u753B\u4E00\u5F8B fromTo\uFF08CSS \u4E0D\u8BBE opacity:0\uFF09\u3002R1 \u6BCF\u4E2A compositions/ \u573A\u666F\u6587\u4EF6\u7684\u6700\u5916\u5C42\u5305\u88F9\u5143\u7D20\u5FC5\u987B\u5E26 data-composition-id="<\u573A\u666F\u540D>"\uFF0C\u4E14\u8BE5\u6587\u4EF6\u5185 window.__timelines \u6CE8\u518C\u7684\u952E\u5FC5\u987B\u4E0E\u8FD9\u4E2A data-composition-id \u5B8C\u5168\u4E00\u81F4\uFF1Bindex.html \u7684\u6839\u5408\u6210\u5143\u7D20\u4E5F\u5FC5\u987B\u5E26 data-composition-id\uFF08\u5982 "main"\uFF09\u3002R2 \u53EA\u4F7F\u7528\u6346\u7ED1\u5B57\u4F53\u5BB6\u65CF\uFF08JetBrains Mono\u3001Space Mono\u3001IBM Plex Mono\u3001Source Code Pro\u3001Inter\u3001Montserrat\u3001Outfit\u3001Roboto\u3001Poppins \u7B49\uFF09\uFF1B\u82E5\u5FC5\u987B\u5199\u5176\u5B83\u5B57\u4F53\u540D\uFF08\u5982 SFMono-Regular\u3001Consolas\uFF09\uFF0C\u5FC5\u987B\u5728\u540C\u4E00\u6587\u4EF6\u4E3A\u6BCF\u4E2A\u88AB\u70B9\u540D\u7684\u5BB6\u65CF\u8865 @font-face{font-family:'<\u540D>';src:local('<\u540D>');}\uFF0C\u5426\u5219\u89E6\u53D1 font_family_without_font_face\u3002R3 index.html \u6302\u8F7D\u573A\u666F\uFF1A\u6BCF\u4E2A\u573A\u666F\u5BBF\u4E3B div \u5FC5\u987B\u7528 data-composition-src="compositions/<\u573A\u666F\u540D>.html" \u6307\u5411\u573A\u666F\u6587\u4EF6\uFF0C\u4E14\u5BBF\u4E3B div \u7684 id \u5FC5\u987B\u7B49\u4E8E\u8BE5\u573A\u666F\u7684 data-composition-id \u4E0E timeline \u952E\uFF08\u4E09\u8005\u540C\u540D\uFF09\uFF1B\u7981\u6B62\u7528 data-composition \u5C5E\u6027\u4EE3\u66FF data-composition-src\uFF0C\u5426\u5219\u573A\u666F\u4E0D\u4F1A\u52A0\u8F7D\u3001\u6210\u7247\u7EAF\u9ED1\u3002\u6B63\u786E\u5BBF\u4E3B\u5199\u6CD5\u793A\u4F8B\uFF1A<div id="scene-terminal" class="clip" data-composition-id="scene-terminal" data-composition-src="compositions/scene-terminal.html" data-start="0" data-duration="3" data-track-index="0" data-track-kind="graphics"></div>\uFF08\u6CE8\u610F id\u3001data-composition-id\u3001data-composition-src \u4E09\u8005\u540C\u65F6\u5B58\u5728\u4E14\u540C\u540D\uFF0C\u4E14\u6CA1\u6709\u5355\u72EC\u7684 data-composition \u5C5E\u6027\uFF09\u3002
 \u5F53\u524D\u5DE5\u7A0B\u6587\u4EF6\uFF1A${JSON.stringify(filesRead)}
 ${lintFeedback2 ? `\u4E0A\u4E00\u8F6E lint/\u5BFC\u51FA\u8BCA\u65AD\uFF08\u5FC5\u987B\u4FEE\u590D\uFF09\uFF1A${lintFeedback2}
 ` : ""}\u53EA\u8F93\u51FA JSON {"files":[{"path":"\u5DE5\u7A0B\u5185\u76F8\u5BF9\u8DEF\u5F84","content":"\u5B8C\u6574\u6587\u4EF6\u5185\u5BB9"}]}\uFF0C\u5305\u542B\u5B8C\u6574 index.html \u4E0E\u5168\u90E8 compositions/ \u573A\u666F\u6587\u4EF6\u3002\u4E0D\u8981\u8F93\u51FA JSON \u4EE5\u5916\u7684\u6587\u5B57\u3002`;
       let revision = project.revision, versionId = project.currentVersionId, lintFeedback = "";
       for (let round = 0; round < 3; round++) {
-        const batch = await this.ask(c, [{ type: "text", text: instruction(round, lintFeedback) }, ...frameContent], signal);
+        const shotCount = bounds.length - 1;
+        const CH = 3;
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const merged = /* @__PURE__ */ new Map();
+        for (let s0 = 0; s0 < shotCount; s0 += CH) {
+          const e0 = Math.min(shotCount, s0 + CH);
+          const scope = s0 === 0 ? `OVERRIDE\uFF08\u672C\u6279\u8F93\u51FA\u8303\u56F4\uFF09\uFF1A\u53EA\u8F93\u51FA index.html \u4E0E compositions/scene-${pad2(1)}.html \u81F3 compositions/scene-${pad2(e0)}.html\u3002index.html \u5FC5\u987B\u4E3A\u5168\u90E8 ${shotCount} \u4E2A\u955C\u5934\u5EFA\u5BBF\u4E3B div\uFF08id/data-composition-id=scene-NN\uFF0Cdata-composition-src=compositions/scene-NN.html\uFF0Cdata-start/data-duration \u4E25\u683C\u6309\u5207\u70B9\u8868\uFF09\uFF0C\u4F46\u672C\u6279\u53EA\u9644 scene-01 \u81F3 scene-${pad2(e0)} \u7684\u573A\u666F\u6587\u4EF6\uFF0C\u5176\u4F59\u573A\u666F\u6587\u4EF6\u7531\u540E\u7EED\u6279\u6B21\u8865\u9F50\u3002\u573A\u666F\u6587\u4EF6\u4E00\u5F8B\u547D\u540D compositions/scene-NN.html\uFF08NN=\u955C\u5934\u53F7\u4E24\u4F4D\uFF09\u3002` : `OVERRIDE\uFF08\u672C\u6279\u8F93\u51FA\u8303\u56F4\uFF09\uFF1A\u53EA\u8F93\u51FA compositions/scene-${pad2(s0 + 1)}.html \u81F3 compositions/scene-${pad2(e0)}.html\uFF0C\u4E0D\u8981\u8F93\u51FA index.html \u6216\u5176\u4ED6\u573A\u666F\u6587\u4EF6\u3002\u573A\u666F\u6587\u4EF6\u4E00\u5F8B\u547D\u540D compositions/scene-NN.html\uFF08NN=\u955C\u5934\u53F7\u4E24\u4F4D\uFF09\u3002`;
+          const part = await this.ask(c, [{ type: "text", text: instruction(round, lintFeedback) }, { type: "text", text: scope }, ...frameContent], signal);
+          if (!Array.isArray(part.files) || !part.files.length || !part.files.every((f) => typeof f.path === "string" && typeof f.content === "string" && f.path.length <= 240)) throw new Error("\u590D\u523B\u521B\u4F5C\u672A\u8FD4\u56DE\u6709\u6548\u6587\u4EF6\u6279\u6B21");
+          for (const f of part.files) merged.set(f.path, f);
+        }
+        const batch = { files: [...merged.values()] };
         if (!Array.isArray(batch.files) || !batch.files.length || !batch.files.every((f) => typeof f.path === "string" && typeof f.content === "string" && f.path.length <= 240)) throw new Error("\u590D\u523B\u521B\u4F5C\u672A\u8FD4\u56DE\u6709\u6548\u6587\u4EF6\u6279\u6B21");
-        const edited = await client.tool("openmotion_edit_project", { projectId, requestId: job.jobId + "-edit-" + round, expectedRevision: revision, expectedVersionId: versionId, files: batch.files, presentation: "background" }, 12e4);
+        const edited = await client.tool("openmotion_edit_project", { projectId, requestId: job.jobId + "-edit-" + round, expectedRevision: revision, expectedVersionId: versionId, files: this.sanitizeAuthoredFiles(batch.files), presentation: "background" }, 12e4);
         revision = edited.revision;
         versionId = edited.version?.versionId || edited.version?.id || versionId;
         if (p.dryRun) {
@@ -2008,7 +2349,13 @@ ${lintFeedback2 ? `\u4E0A\u4E00\u8F6E lint/\u5BFC\u51FA\u8BCA\u65AD\uFF08\u5FC5\
         const exportId = exported.job?.id || exported.jobId || exported.id;
         for (; ; ) {
           const outcome = await this.awaitOpenMotionExport(client, dir, projectId, exportId, signal);
-          if (outcome.done) return outcome;
+          if (outcome.done) {
+            if (round >= 2) return outcome;
+            const fid = await this.replicateFidelity(r, refPath, outcome.videoPath, bounds, hitTimes, refFps, signal);
+            if (!fid) return outcome;
+            lintFeedback = fid;
+            break;
+          }
           lintFeedback = outcome.diagnostics;
           break;
         }
@@ -2037,6 +2384,133 @@ ${lintFeedback2 ? `\u4E0A\u4E00\u8F6E lint/\u5BFC\u51FA\u8BCA\u65AD\uFF08\u5FC5\
       if (ex.state === "failed" || ex.state === "cancelled") return { done: false, diagnostics: JSON.stringify({ stage: ex.stage, diagnostics: ex.diagnostics || ex.error || ex, verification: ex.verification?.checks }).slice(0, 4e3) };
       if (Date.now() > deadline) throw new Error("OpenMotion \u5BFC\u51FA\u8D85\u8FC7 40 \u5206\u949F\u672A\u5B8C\u6210");
       await delay2(this.pollMs ?? 5e3, void 0, { signal });
+    }
+  }
+  // 创作后确定性 lint 自修：补齐 root/宿主 data-composition-id、timeline 键同名、gsap.from opacity noop 转 fromTo。
+  // 使导出不再依赖 LLM 对结构契约的概率性遵守。
+  sanitizeAuthoredFiles(files) {
+    return files.map((f) => {
+      let s = f.content;
+      const base = (f.path.split("/").pop() || "").replace(/\.html$/, "");
+      if (/compositions\//.test(f.path) && base) {
+        s = s.replace(/<div\b([^>]*\bid="root"[^>]*)>/, (m, a) => /data-composition-id=/.test(a) ? m : `<div${a} data-composition-id="${base}">`);
+        s = s.replace(/window\.__timelines\[["'][^"']+["']\]\s*=/g, `window.__timelines["${base}"]=`);
+        s = s.replace(/(\b(?:gsap|tl|timeline)\.)from\(\s*([^,]+),\s*(\{[^{}]*\})\s*(,[^)]*)?\)/g, (m, pre, target, vars, pos) => {
+          if (!/opacity\s*:\s*0/.test(vars)) return m;
+          const dur = (vars.match(/duration\s*:\s*([\d.]+)/) || [])[1] || ".2";
+          const ease = (vars.match(/ease\s*:\s*["']([^"']+)["']/) || [])[1] || "power2.out";
+          return `${pre}fromTo(${target},${vars},{opacity:1,y:0,x:0,scale:1,rotation:0,duration:${dur},ease:"${ease}"}${pos || ""})`;
+        });
+      }
+      if (/(^|\/)index\.html$/.test(f.path)) {
+        s = s.replace(/<div\b([^>]*\bid="main"[^>]*)>/, (m, a) => /data-composition-id=/.test(a) ? m : `<div${a} data-composition-id="main">`);
+        s = s.replace(/<div\b([^>]*data-composition-src="compositions\/([^"]+)\.html"[^>]*)>/g, (m, a, name) => {
+          if (!/\bid=/.test(a)) a += ` id="${name}"`;
+          else a = a.replace(/\bid="[^"]*"/, `id="${name}"`);
+          if (!/data-composition-id=/.test(a)) a += ` data-composition-id="${name}"`;
+          else a = a.replace(/data-composition-id="[^"]*"/, `data-composition-id="${name}"`);
+          return `<div${a}>`;
+        });
+      }
+      return { ...f, content: s };
+    });
+  }
+  // 复刻保真验收：切点/色板/冲击/fps 与参考片逐项实测对比；返回修复反馈（空串=通过）
+  async replicateFidelity(r, refPath, outPath, bounds, hitTimes, refFps, signal) {
+    try {
+      const issues = [];
+      const gw = 90, gh = 160, px = gw * gh;
+      const decode = async (p) => {
+        const raw = await runMedia(r.ffmpeg, ["-v", "error", "-i", p, "-vf", `scale=${gw}:${gh}`, "-f", "rawvideo", "-pix_fmt", "gray", "-"], { signal, maxBytes: 96 * MB2 });
+        return { raw, n: Math.floor(raw.length / px) };
+      };
+      const B = await decode(outPath);
+      const A = await decode(refPath);
+      const dur = bounds[bounds.length - 1];
+      const fpsB = B.n / dur, fpsA = A.n / dur;
+      const energy = (D) => {
+        const en = [0];
+        for (let i = 1; i < D.n; i++) {
+          let s = 0;
+          const o = i * px, po = (i - 1) * px;
+          for (let k = 0; k < px; k += 2) s += Math.abs(D.raw[o + k] - D.raw[po + k]);
+          en.push(s / (px / 2));
+        }
+        return en;
+      };
+      const enB = energy(B), enA = energy(A);
+      const winMax = (en, fps, t) => {
+        const i0 = Math.max(1, Math.round((t - 0.15) * fps)), i1 = Math.min(en.length - 1, Math.round((t + 0.15) * fps));
+        let mx = 0;
+        for (let i = i0; i <= i1; i++) mx = Math.max(mx, en[i]);
+        return mx;
+      };
+      for (let bi = 1; bi < bounds.length - 1; bi++) {
+        const t = bounds[bi];
+        const mxRef = winMax(enA, fpsA, t), mxOut = winMax(enB, fpsB, t);
+        if (mxOut < Math.max(6, mxRef * 0.35)) issues.push(`\u7F3A\u5207\u70B9@${t.toFixed(2)}s\uFF08\u53C2\u8003\u80FD\u91CF${mxRef.toFixed(0)} vs \u590D\u523B${mxOut.toFixed(0)}\uFF09\uFF1Aindex.html \u5BBF\u4E3B div \u65F6\u95F4\u5FC5\u987B\u4E25\u683C\u7B49\u4E8E\u5207\u70B9\u8868`);
+      }
+      const mean = async (p, t) => {
+        const raw = await runMedia(r.ffmpeg, ["-v", "error", "-ss", t.toFixed(3), "-i", p, "-frames:v", "1", "-vf", `scale=${gw}:${gh}`, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], { signal, maxBytes: 4 * MB2 });
+        let r0 = 0, g0 = 0, b0 = 0;
+        for (let i = 0; i < px; i++) {
+          r0 += raw[i * 3];
+          g0 += raw[i * 3 + 1];
+          b0 += raw[i * 3 + 2];
+        }
+        return [r0 / px, g0 / px, b0 / px];
+      };
+      for (let si = 0; si < bounds.length - 1; si++) {
+        const mid = (bounds[si] + bounds[si + 1]) / 2;
+        const ma = await mean(refPath, mid), mb = await mean(outPath, mid);
+        const d = Math.abs(ma[0] - mb[0]) + Math.abs(ma[1] - mb[1]) + Math.abs(ma[2] - mb[2]);
+        if (d > 60) issues.push(`\u955C\u5934${si + 1}(@${mid.toFixed(2)}s) \u6574\u4F53\u989C\u8272\u504F\u5DEE${Math.round(d)}\uFF08\u53C2\u8003 rgb[${ma.map(Math.round)}] vs \u590D\u523B rgb[${mb.map(Math.round)}]\uFF09\uFF1A\u6309\u5B9E\u6D4B\u8272\u677F\u8868\u4FEE\u6B63\u80CC\u666F/\u4E3B\u8272 hex`);
+      }
+      const cx = [], cy = [];
+      for (let f = 0; f < B.n; f++) {
+        let sx = 0, sy = 0, cnt = 0, sum = 0;
+        const off = f * px;
+        for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+          const v = B.raw[off + y * gw + x];
+          sum += v;
+          const on = sum / (y * gw + x + 1) < 128 ? v < 100 : v > 100;
+          if (on) {
+            sx += x;
+            sy += y;
+            cnt++;
+          }
+        }
+        cx.push(cnt ? sx / cnt : -1);
+        cy.push(cnt ? sy / cnt : -1);
+      }
+      const base = (arr, i, lo) => {
+        let s = 0, c = 0;
+        for (let k = Math.max(lo, i - 14); k < i - 2; k++) {
+          if (arr[k] >= 0) {
+            s += arr[k];
+            c++;
+          }
+        }
+        return c ? s / c : arr[i];
+      };
+      for (const t of hitTimes) {
+        const i0 = Math.round(t * fpsB), i1 = Math.min(B.n - 1, i0 + Math.round(fpsB * 0.45));
+        let amp = 0;
+        for (let i = i0; i <= i1; i++) {
+          if (cx[i] < 0) continue;
+          amp = Math.max(amp, Math.abs(cx[i] - base(cx, i, i0)) + Math.abs(cy[i] - base(cy, i, i0)));
+        }
+        if (amp < 0.4) issues.push(`\u6253\u51FB@${t.toFixed(2)}s \u590D\u523B\u7247\u7F3A\u8FC7\u51B2/\u963B\u5C3C\u9707\u8361\uFF08\u8D28\u5FC3\u632F\u5E45${amp.toFixed(2)}px@90\uFF09\uFF1A\u6309\u51B2\u51FB\u53C2\u6570\u8868\u8865 #cam \u963B\u5C3C shake + back.out \u8FC7\u51B2`);
+      }
+      const probe = JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "json", outPath], { signal })).toString());
+      const fr = probe.streams?.[0]?.r_frame_rate || "0/1";
+      const [fa, fb] = fr.split("/").map(Number);
+      const fpsOut = fb ? fa / fb : fa;
+      if (Math.abs(fpsOut - refFps) > 1) issues.push(`\u5E27\u7387\u4E0D\u7B26\uFF1A\u590D\u523B${fpsOut}fps vs \u53C2\u8003${refFps}fps\uFF1A\u6839 data-fps \u6539\u4E3A ${refFps}`);
+      return issues.length ? `\u3010\u590D\u523B\u4FDD\u771F\u9A8C\u6536\u672A\u901A\u8FC7\uFF08\u5FC5\u987B\u9010\u9879\u4FEE\u590D\uFF09\u3011
+${issues.join("\n")}` : "";
+    } catch {
+      return "";
     }
   }
   async submit(c, job, signal) {
