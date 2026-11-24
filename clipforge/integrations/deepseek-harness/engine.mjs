@@ -1479,6 +1479,13 @@ function speechSpanFromSilence(silences, clipDur) {
   if (first == null) return { start: 0, end: clipDur };
   return { start: first, end: Math.max(end, first) };
 }
+function dialogueWindowCheck(windows) {
+  const errs = [];
+  for (const w of windows) {
+    if (!w.hasSpeech) errs.push(`\u7A97 ${w.t0}\u2013${w.t1}s \u65E0\u8BED\u97F3\uFF08\u7591\u4F3C\u4E22\u6BB5\u6216\u9759\u97F3\uFF09`);
+  }
+  return errs;
+}
 
 // ../../src/lib/dashscope-upload.ts
 import { randomUUID } from "node:crypto";
@@ -2182,6 +2189,20 @@ ${shotTable}` }], signal);
       const ex = await client.tool("openmotion_export_request", { action: "request", projectId, requestId: job.jobId + "-live-export", audio: "required", expectedRevision: cur.revision, versionId: cur.currentVersionId }, 6e5);
       const outcome = await this.awaitOpenMotionExport(client, dir, projectId, ex.job?.id || ex.id, signal);
       if (!outcome.done) throw new Error("OpenMotion \u5BFC\u51FA\u5931\u8D25\uFF1A" + (outcome.diagnostics || "").slice(0, 400));
+      const outDur = Number(JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-show_entries", "format=duration", "-of", "json", outcome.videoPath], { signal })).toString()).format?.duration) || 0;
+      const total = fitBounds[fitBounds.length - 1];
+      if (Math.abs(outDur - total) > 0.05) throw new Error(`\u6210\u7247\u65F6\u957F ${outDur.toFixed(3)}s \u2260 \u7A97\u53E3\u548C ${total.toFixed(3)}s\uFF08\u7591\u4F3C\u4E22\u6BB5\uFF09`);
+      const windows = [];
+      for (let i = 0; i < fitBounds.length - 1; i++) {
+        const sil = (await runMedia(r.ffmpeg, ["-ss", fitBounds[i].toFixed(3), "-t", (fitBounds[i + 1] - fitBounds[i]).toFixed(3), "-i", outcome.videoPath, "-af", "silencedetect=noise=-35dB:d=0.2", "-f", "null", "-"], { signal })).toString();
+        const spans = [];
+        for (const m of sil.matchAll(/silence_start: ([0-9.]+)/g)) spans.push({ start: Number(m[1]) });
+        for (const m of sil.matchAll(/silence_end: ([0-9.]+)/g)) spans.push({ end: Number(m[1]) });
+        const sp = speechSpanFromSilence(spans, fitBounds[i + 1] - fitBounds[i]);
+        windows.push({ t0: fitBounds[i], t1: fitBounds[i + 1], hasSpeech: sp.end - sp.start > 0.15 });
+      }
+      const werr = dialogueWindowCheck(windows);
+      if (werr.length) throw new Error("\u53F0\u8BCD\u7A97\u95F8\u95E8 FAIL\uFF1A" + werr.join("; "));
       return { videoPath: outcome.videoPath, exportJob: outcome.exportJob };
     } finally {
       await client.close();
@@ -2882,6 +2903,7 @@ export {
   buildReplicateShotPrompt,
   composeReplicateIndex,
   densityCheck,
+  dialogueWindowCheck,
   fitShotWindow,
   gradePlanFor,
   lintReplicatePrompt,
