@@ -17,22 +17,27 @@
 //   仅 --confirm 且已获用户逐次同意时才批量提交 r2v / ASR / TTS。失败不自动重试。
 //
 // 用法:
-//   node scripts/clone-ugc-mode.mjs --ref <video> --character <img> --product <img> [--out <mp4>] [--confirm]
-//     [--product-shots 1,3] [--keep-product-original] [--subtitles] [--tts --voice Cherry]
-//     [--language zh] [--aspect auto|9:16|16:9|1:1]
+//   node scripts/clone-ugc-mode.mjs --ref <video> --character <img> --product <img> --script <script.json> [--out <mp4>] [--confirm]
+//     [--product-shots 1,3] [--keep-product-original] [--bgm <wav>]
+//     [--language zh|en|th|...] [--aspect auto|9:16|16:9|1:1]
+//   口播与插件口播模式同款：模型判卖点→利益点台词（--script，零成本确认）→指定语言逐字入提示词→audio:true 原生对口型→无字幕。
+//   --subtitles/--tts 已废弃（复刻强制无字幕；TTS 后期配音必坏口型，规则10）。
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 ? process.argv[i + 1] : d; };
-const REF = arg('ref'), CHAR = arg('character'), PROD = arg('product');
+const REF = resolve(arg('ref') || ''), CHAR = resolve(arg('character') || ''), PROD = resolve(arg('product') || '');
 const OUT = arg('out', '/root/video-make/krea2-edit/clone-ugc-out.mp4');
 const CONFIRM = process.argv.includes('--confirm');
 const KEEP_PROD_ORIG = process.argv.includes('--keep-product-original');
-const SUBTITLES = process.argv.includes('--subtitles');
-const TTS = process.argv.includes('--tts');
+const SUBTITLES = false; // 复刻强制无字幕（规则7/口播模式对齐）；--subtitles 废弃
+const TTS = false;       // 禁止 TTS 后期配音充当出镜口播（规则10）；--tts 废弃
+if (process.argv.includes('--subtitles') || process.argv.includes('--tts')) console.log('[clone] 注意：--subtitles/--tts 已废弃（复刻无字幕；口播必须原生对口型），忽略。');
 const VOICE = arg('voice', 'Cherry');
 const LANGUAGE = arg('language', 'zh');
+const SCRIPT_FILE = arg('script', '');
+const BGM = arg('bgm', '');
 const ASPECT = arg('aspect', 'auto');
 const PROD_SHOTS = (arg('product-shots', '') || '').split(',').filter(Boolean).map(Number);
 if (!REF || !CHAR || !PROD) { console.error('需要 --ref --character --product'); process.exit(2); }
@@ -103,30 +108,42 @@ for (const s of shots) {
 console.log('[clone] face 检测（顾问+likeness，含假阳/假阴，不用于自动分类）:', faceReport.join(' '));
 console.log('[clone] 角色镜头:', shots.filter(s => s.character).map(s => s.i).join(','), '| 商品镜头:', shots.filter(s => !s.character).map(s => s.i).join(','));
 
-// ===== 5) 逐镜头 wan3-pe 五段提示词 + 任务级转场文档，全部过 gate --strict =====
+// ===== 4.5) 口播模式同款：卖点判断 → 利益点台词（零成本确认闸门）=====
+// script.json: {language, sellingPoints:[...], lines:[{shot, text}]} —— 卖点由模型（agent）从商品图/详情判断，
+// 转化为用户可感知的利益点（不说参数说体验、口语化），台词按指定语言逐字逐镜写入；付费提交前台词须给用户过目确认。
+let SCRIPT = null;
+if (SCRIPT_FILE) { try { SCRIPT = JSON.parse(readFileSync(SCRIPT_FILE, 'utf8')); } catch (e) { console.error('[clone] script.json 解析失败:', String(e.message).slice(0, 120)); process.exit(2); } }
+if (!SCRIPT || !Array.isArray(SCRIPT.lines) || !SCRIPT.lines.length) { console.error('[clone] 缺 --script script.json（模型判卖点→利益点台词、指定语言、逐镜逐字）。口播模式对齐要求：无台词禁止提交。'); process.exit(2); }
+if (SCRIPT.language && SCRIPT.language !== LANGUAGE) { console.error(`[clone] script.language=${SCRIPT.language} 与 --language ${LANGUAGE} 不一致`); process.exit(2); }
+const lineFor = (i) => (SCRIPT.lines.find(l => Number(l.shot) === i) || {}).text || '';
+for (const s of shots) if (!lineFor(s.i)) { console.error(`[clone] 镜头${s.i} 缺台词（口播须连续覆盖全片；商品镜用画外同说话人）`); process.exit(2); }
+console.log(`[clone] 卖点（模型判断）: ${(SCRIPT.sellingPoints || []).join(' / ')}`);
+console.log(`[clone] 台词（${LANGUAGE}，付费提交前须用户零成本确认）:`, SCRIPT.lines.map(l => `S${l.shot}: ${l.text}`).join(' | '));
+
+// ===== 5) 逐镜头 wan3-pe 五段提示词 + 任务级转场文档，全部过 gate --strict --single-person --lipsync =====
 mkdirSync(join(WORK, 'prompts'), { recursive: true });
 const plan = [];
 for (const s of shots) {
   const d = (s.t1 - s.t0);
   const withChar = s.character;
   const prompt = withChar
-    ? `[Core Task]\n生成一段带货实拍镜头：角色外观与服装参考 Image 1（目标角色），商品参考 Image 2，场景与构图跟随参考镜头（跟随参考片光线/环境/景别），真实摄影 UGC 风格。\n\n[Plot Summary]\n1. 分镜1 0-${Math.max(1, Math.round(d))}秒：角色（Image 1，口播语态自然，成片混参考原声）按参考镜头动作展示/打开/讲解商品（Image 2），景别与构图与参考镜头一致，视线自然。\n\n[Audio Style]\n角色口播语态自然（生成静音，成片混参考原声）；保留环境声。\n\n[Camera & Core Constraints]\n固定或轻微手持机位，景别与参考镜头一致，光线/环境跟随参考片；角色身份/服装与商品全程稳定不变形；**主体保持单一稳定状态，全程不翻面、不切换、不换位**，起幅=落幅同构图。\n`
-    : `[Core Task]\n生成一段商品特写实拍镜头：商品参考 Image 1（目标商品），无人脸，手部开箱/展示动作与构图跟随参考镜头，真实摄影 UGC 风格。\n\n[Plot Summary]\n1. 分镜1 0-${Math.max(1, Math.round(d))}秒：手部开箱/托举/展示商品（Image 1），商品结构/颜色/标签严格同 Image 1，景别与参考一致，不出现人脸。\n\n[Audio Style]\n保留环境声（生成静音，成片混参考原声）。\n\n[Camera & Core Constraints]\n特写机位跟随参考，光线/环境跟随参考片；商品全程稳定不变形，不出现人脸；**商品/手部保持单一稳定状态，全程不翻面、不切换、不换位**，起幅=落幅同构图。\n`;
+    ? `[Core Task]\n生成一段带货实拍镜头：角色外观与服装参考 Image 1（目标角色，画面仅一个人形），商品参考 Image 2，场景与构图跟随参考镜头（跟随参考片光线/环境/景别），真实摄影 UGC 风格。\n\n[Plot Summary]\n1. 分镜1 0-${d.toFixed(2)}秒：角色（Image 1）按参考镜头动作展示/打开/讲解商品（Image 2），景别与构图与参考镜头一致，视线自然，动作缓慢自然、单一主动作+停留。角色（Image 1，${LANGUAGE}）说："${lineFor(s.i)}"\n\n[Audio Style]\n模型 audio:true 原生生成${LANGUAGE}对白对口型+自然环境声；无音乐（BGM 后期混连续 bed）；语速自然不急促。\n\n[Camera & Core Constraints]\n固定或轻微手持机位，景别与参考镜头一致，光线/环境跟随参考片；仅一个人出镜；角色身份/服装与商品全程稳定不变形；**主体保持单一稳定状态，全程不翻面、不切换、不换位**，起幅=落幅同构图。\n`
+    : `[Core Task]\n生成一段商品特写实拍镜头：商品参考 Image 1（目标商品），无人脸，手部开箱/展示动作与构图跟随参考镜头，真实摄影 UGC 风格。\n\n[Plot Summary]\n1. 分镜1 0-${d.toFixed(2)}秒：手部开箱/托举/展示商品（Image 1），商品结构/颜色/标签严格同 Image 1，景别与参考一致，不出现人脸。角色（Image 1，${LANGUAGE}，画外音同说话人）说："${lineFor(s.i)}"\n\n[Audio Style]\n模型 audio:true 原生生成${LANGUAGE}画外对白（无人出镜，口型不适用）+自然环境声；无音乐（BGM 后期混连续 bed）。\n\n[Camera & Core Constraints]\n特写机位跟随参考，光线/环境跟随参考片；商品全程稳定不变形，不出现人脸；**商品/手部保持单一稳定状态，全程不翻面、不切换、不换位**，起幅=落幅同构图。\n`;
   const pf = join(WORK, 'prompts', `shot${s.i}.txt`);
   writeFileSync(pf, prompt);
-  try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict`); }
+  try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict --single-person --lipsync`); }
   catch (e) { console.error(`[gate] FAIL shot${s.i}`, String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
   plan.push({ shot: s.i, type: withChar ? 'presenter' : (s.keepOrig ? 'original' : 'product'), promptFile: pf, dur: Math.max(2, Math.round(d)), media: withChar ? ['character', 'product'] : ['product'] });
 }
 // 任务级转场文档（mm:ss 时间戳，过 gate）
 const mmss = (t) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 let master = `[Core Task]\n生成一段带货实拍视频（${shots.length} 镜头快切）：角色外观与服装参考 Image 1，商品参考 Image 2，场景/光线/环境跟随参考片，真实摄影 UGC 风格。\n\n[Plot Summary]\n`;
-shots.forEach((s) => { master += `${s.i}. 分镜${s.i} ${mmss(s.t0)}-${mmss(s.t1)}：${s.character ? '角色（Image 1）按参考镜头动作展示/打开/讲解商品（Image 2）' : '商品（Image 2）特写，手部动作跟随参考，不出现人脸'}。\n`; });
-master += `\n[Audio Style]\n角色口播语态自然（生成静音，成片混参考原声）；保留环境声。\n\n[Camera & Core Constraints]\n切点、景别、运镜与节奏严格跟随参考片；角色/商品全程稳定不变形；镜头间干净硬切。\n\n[转场与切点]\n`;
+shots.forEach((s) => { master += `${s.i}. 分镜${s.i} ${mmss(s.t0)}-${mmss(s.t1)}：${s.character ? '角色（Image 1）按参考镜头动作展示/打开/讲解商品（Image 2）' : '商品（Image 2）特写，手部动作跟随参考，不出现人脸'}。角色（Image 1，${LANGUAGE}${s.character ? '' : '，画外音'}）说："${lineFor(s.i)}"\n`; });
+master += `\n[Audio Style]\n原生${LANGUAGE}对白连续跨切点（同一说话人：角色镜对口型、商品镜画外），自然环境声；无音乐（BGM 后期混连续 bed）。\n\n[Camera & Core Constraints]\n切点、景别、运镜与节奏严格跟随参考片（用户反馈偏快/偏慢时以用户节奏优先）；仅一个人出镜；角色/商品全程稳定不变形；镜头间干净硬切。\n\n[转场与切点]\n`;
 shots.forEach((s, k) => { if (k === 0) return; master += `切点${k}（分镜${k}→分镜${s.i}，${mmss(s.t0)}）：干净硬切；切点条件=上一镜头动作稳定帧；主体/商品位置跨切点连续。\n`; });
-master += `声音：参考原声连续跨切点（口播不切断，L-cut 式连续）。\n`;
+master += `声音：原生对白连续跨切点（口播不切断）；逐镜台词见各镜提示词剧情段。\n`;
 const masterF = join(WORK, 'prompts', 'master.txt'); writeFileSync(masterF, master);
-try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${masterF}" --strict`); }
+try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${masterF}" --strict --single-person --lipsync`); }
 catch (e) { console.error('[gate] FAIL master', String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
 writeFileSync(join(WORK, 'plan.json'), JSON.stringify({ ref: REF, dur, fps, refW, refH, aspect: AR, W, H, bounds, shots, plan, confirm: CONFIRM }, null, 2));
 const paidPlan = plan.filter(p => p.type !== 'original');
@@ -153,7 +170,7 @@ const tasks = {};
 for (const p of paidPlan) {
   const prompt = readFileSync(p.promptFile, 'utf8');
   const media = p.media.includes('character') ? [{ type: 'reference_image', url: charB }, { type: 'reference_image', url: prodB }] : [{ type: 'reference_image', url: prodB }];
-  const body = { model: MODEL, input: { prompt, media }, parameters: { resolution: '720P', duration: p.dur, ratio: AR, audio: false, prompt_extend: false } };
+  const body = { model: MODEL, input: { prompt, media }, parameters: { resolution: '720P', duration: p.dur, ratio: AR, audio: true, prompt_extend: false } }; // 口播模式同款：原生对口型对白
   const res = await fetch(BASE + '/services/aigc/video-generation/video-synthesis', { method: 'POST', headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', 'X-DashScope-Async': 'enable' }, body: JSON.stringify(body) });
   const d = await res.json(); const id = d?.output?.task_id;
   if (!id) { console.error('SUBMIT FAILED shot', p.shot, JSON.stringify(d).slice(0, 300)); process.exit(1); }
@@ -193,13 +210,27 @@ function pickStableStart(clip, need) {
     return { start: 0, flips: [flipStart], ok: false, amp };              // 首尾稳定段都不够长，取首段（仍可能闪，需告警/重生成）
   } catch { return { start: 0, flips: [], ok: true, amp: 0 }; }
 }
+const trims = {};
 for (const p of paidPlan) {
   const s = shots.find(x => x.i === p.shot);
   const need = (s.t1 - s.t0);
   const raw = join(OM, 'assets', `raw${p.shot}.mp4`);
   const { start, flips, ok, amp } = pickStableStart(raw, need);
+  trims[p.shot] = { start, need };
   sh(`ffmpeg -v error -y -ss ${start.toFixed(3)} -i "${raw}" -t ${need.toFixed(3)} -vf "${N}" -an -c:v libx264 -crf 18 "${join(OM, 'assets', `s${p.shot}.mp4`)}"`);
   if (flips.length) console.log(`[clone] shot ${p.shot}: 段内翻面@${flips[0].toFixed(2)}s(幅度${amp})，裁剪起点=${start.toFixed(2)}s${ok ? '' : '（无≥需求时长的稳定段，取首段仍可能闪，建议重生成或缩短该镜）'}`);
+}
+// 口播模式同款音轨：原生对白按视频同窗口裁剪拼接（保口型同步）+ 可选 BGM bed（--bgm，免费本地音乐）；不用参考原声、不 TTS。
+{
+  const ain = paidPlan.map(p => `-ss ${trims[p.shot].start.toFixed(3)} -t ${trims[p.shot].need.toFixed(3)} -i "${join(OM, 'assets', `raw${p.shot}.mp4`)}"`).join(' ');
+  const n = paidPlan.length;
+  const concat = `[${paidPlan.map((_, i) => `${i}:a`).join('][')}]concat=n=${n}:v=0:a=1[d]`;
+  if (BGM) {
+    sh(`ffmpeg -v error -y ${ain} -i "${BGM}" -filter_complex "${concat};[d]atrim=0:${dur},volume=1.0[v];[${n}:a]atrim=0:${dur},afade=t=out:st=${(dur - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]" -map "[a]" -c:a aac -b:a 192k "${join(OM, 'assets', 'audio.m4a')}"`);
+  } else {
+    sh(`ffmpeg -v error -y ${ain} -filter_complex "${concat};[d]atrim=0:${dur},loudnorm=I=-14:TP=-3:LRA=11[a]" -map "[a]" -c:a aac -b:a 192k "${join(OM, 'assets', 'audio.m4a')}"`);
+  }
+  console.log('[clone] 音轨=原生对白拼接' + (BGM ? '+BGM bed' : '') + '（口型同步，无参考原声/无TTS）');
 }
 writeFileSync(join(OM, 'index.html'), buildIndex());
 sh(`cd /root/video-make/openmotion && MOTION_BROWSER_PATH=${BR} PUPPETEER_EXECUTABLE_PATH=${BR} CHROME_PATH=${BR} node ${HF} render "${OM}" -f 30 -o "${OUT}" --quiet`);
@@ -217,27 +248,21 @@ try {
   console.log('[clone] 成片视觉图:', join(WORK, 'qc-frames'));
 } catch (e) { console.log('[clone] 质量核对失败:', String(e.message).slice(0, 200)); }
 
-// ===== 10) 口播模式同款输出规格：字幕 / 配音（付费，仅已获同意时）=====
-let final = OUT;
-if (SUBTITLES || TTS) {
-  const audioB = 'data:audio/mp4;base64,' + readFileSync(join(OM, 'assets', 'audio.m4a')).toString('base64');
-  const ar = await fetch(BASE + '/services/aigc/multimodal-generation/generation', { method: 'POST', headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'qwen3-asr-flash', input: { messages: [{ role: 'user', content: [{ audio: audioB }] }] }, parameters: { asr_options: { enable_lid: true, enable_itn: true } } }) });
-  const ad = await ar.json();
-  const transcript = (ad?.output?.choices?.[0]?.message?.content?.[0]?.text || '').trim();
-  console.log('[clone] ASR transcript:', transcript.slice(0, 80));
-  if (SUBTITLES && transcript) {
-    const lines = transcript.match(/.{1,18}/g) || []; const per = dur / lines.length;
-    const ts = (t) => { const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = Math.floor(t) % 60, c = Math.round((t % 1) * 100); return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(c).padStart(2, '0')}`; };
-    let ass = '[Script Info]\nScriptType: v4.00+\nPlayResX: ' + W + '\nPlayResY: ' + H + '\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Default,Arial,' + Math.round(H * 0.045) + ',&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,2,0,2,20,20,' + Math.round(H * 0.06) + ',1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n';
-    lines.forEach((l, i) => { ass += `Dialogue: 0,${ts(i * per)},${ts((i + 1) * per)},Default,,0,0,0,,${l}\n`; });
-    const assF = join(WORK, 'caps.ass'); writeFileSync(assF, ass);
-    const sub = join(WORK, 'subbed.mp4'); sh(`ffmpeg -v error -y -i "${OUT}" -vf "ass=${assF}" -c:a copy "${sub}"`); final = sub;
+// ===== 10) 口播模式同款核验：本地免费 ASR 强制语检核对台词（无字幕、无 TTS、零付费请求）=====
+try {
+  const wav = join(WORK, 'final-voice16k.wav');
+  sh(`ffmpeg -v error -y -i "${OUT}" -vn -ar 16000 -ac 1 -c:a pcm_s16le "${wav}"`);
+  const tr = sh(`cd /root/video-make && ASR_LANG=${LANGUAGE} node scripts/transcribe-local.mjs "${wav}"`);
+  const transcript = (tr.split('=>')[1] || '').trim().replace(/^"|"$/g, '');
+  console.log('[clone] ASR transcript:', transcript.slice(0, 120));
+  const norm = (s) => s.toLowerCase().replace(/[\s,.,!?;:"'“”‘’、。，！？；：·—-]/g, '');
+  const T = norm(transcript);
+  for (const l of SCRIPT.lines) {
+    const L = norm(l.text);
+    let ratio = 0;
+    if (/^en/i.test(LANGUAGE)) { const ws = l.text.toLowerCase().split(/\s+/).filter(Boolean); ratio = ws.length ? ws.filter(w => T.includes(norm(w))).length / ws.length : 0; }
+    else { let hit = 0; for (const ch of L) if (T.includes(ch)) hit++; ratio = L.length ? hit / L.length : 0; }
+    console.log(`[clone] 台词核对 S${l.shot} 命中率=${ratio.toFixed(2)} ${ratio >= 0.6 ? 'PASS' : 'WARN（ASR 同音误差或口播不符，须人工听检）'}`);
   }
-  if (TTS && transcript) {
-    const tr = await fetch(BASE + '/services/aigc/multimodal-generation/generation', { method: 'POST', headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'qwen-tts', input: { text: transcript, voice: VOICE, language_type: LANGUAGE } }) });
-    const td = await tr.json(); const aurl = td?.output?.audio?.url;
-    if (aurl) { const av = await fetch(aurl); const af = join(WORK, 'tts.wav'); writeFileSync(af, Buffer.from(await av.arrayBuffer())); const dubbed = join(WORK, 'dubbed.mp4'); sh(`ffmpeg -v error -y -i "${final}" -i "${af}" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -shortest "${dubbed}"`); final = dubbed; }
-  }
-}
-if (final !== OUT) sh(`cp "${final}" "${OUT}"`);
-console.log('[clone] DELIVERED', OUT, `| aspect=${AR} subtitles=${SUBTITLES} tts=${TTS} voice=${VOICE} lang=${LANGUAGE}`);
+} catch (e) { console.log('[clone] 口播核验失败（不阻断交付，须人工听检）:', String(e.message).slice(0, 160)); }
+console.log('[clone] DELIVERED', OUT, `| aspect=${AR} subtitles=false tts=false lang=${LANGUAGE}`);
