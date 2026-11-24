@@ -1,3 +1,52 @@
+## 复刻爆款（TopView 式克隆）标准化管线 v2
+
+脚本：`/root/video-make/scripts/clone-ugc-mode.mjs`。对标 topview.ai/ai-video-clone：输入①带货参考视频、②目标角色图、③目标商品图，输出同 hook/切点/光线/环境/开箱时序的高质量克隆新片（非原片复制）。**固化自 2026-11-24 心形项链 8 镜头精确复刻（8/8 一次成功）的全部经验**，确保之后复刻爆款稳定产出高质量结果。
+
+流水线阶段（按执行顺序，前 6 步零付费；分析/质检全部走 **OpenMotion(hyperframes) 原生**，不重复造轮子）：
+
+1. **参考片分析（OpenMotion 原生）**：`measure probe`（尺寸/帧率/时长，替代 ffprobe）+ `measure cuts`（**帧间差**切点检测，比 ffmpeg scene 分更准，抓 0.47s 短过场镜，直接给 cuts+shots 边界）+ `measure look`（光线/环境指纹 warmth/contrast/saturation，环境对齐基准）+ `audio`（节奏 onset/hits/loudness，节拍锚定组装）。
+2. **画幅自动对齐参考**：探测参考宽高比，`auto` 默认 16:9 源→16:9 出、9:16 源→9:16 出、近方→1:1（不再默认 9:16 导致横屏参考被裁）。
+3. **分析概览图**：`measure frames --every=0.5`（每 0.5s 一帧概览图，替代 ffmpeg+PIL 接触表），供人工/助手逐镜头映射动作·光线·环境·景别。
+4. **逐镜头分类（measure face 优化采样）**：`measure face` **逐镜头内部检测**（`--start/--end` 避开切点边界 0.15s 串扰 + 自适应采样数）。face 检测有**假阳性**（手部/盒子误检为脸）与**假阴性**（低头漏检——开箱视频人全程低头看盒子，正脸级联漏掉），故只作顾问信息 + 正脸 likeness 评分，**不用于自动分类**；分类用质量保底默认（角色镜），`--product-shots` 显式标商品特写、`--keep-product-original` 例外，避免丢角色或误注入角色。
+5. **提示词 + 闸门**：逐镜头 wan3-pe 五段提示词 + 任务级 `[转场与切点]` 文档（**mm:ss 时间戳**，整数/小数秒过不了闸门），全部 `gate-video-prompt.mjs --strict` PASS 才允许提交。
+6. **免费骨架预览先行**：用原片按实测切点组装 OpenMotion 并渲染 `preview-orig.mp4`（零付费），先验证结构/时序/画幅再谈付费。
+7. **批量提交 + 并行轮询**（仅 `--confirm` 且已获逐次同意）：先批量提交全部镜头拿 task_id，再并行轮询全部完成——比逐镜提交-轮询快，且一次看清失败面。媒体用 **base64 `reference_image`**（公网 URL 会踩平台内网中继坏点）。
+8. **精确裁剪 + 组装（防闪烁）**：每段生成 ≥2s（wan3 最短）后裁剪到实测切点时长；OpenMotion 多轨按切点拼接 + 参考原声 + 渲染交付。**超短镜头防闪烁双防线**——① 提示词层强制「主体保持单一稳定状态，全程不翻面、不切换、不换位，起幅=落幅同构图」；② 裁剪层用 **OpenMotion 原生 `hyperframes measure events`**（帧间差检测画面变化，翻面=最大幅度 change，幅度≥8、抖动仅 2–3，并直接给出翻面区间 onset+frames 跨度）检测生成段**内部子切换**（翻面/换位；`measure cuts` 与 ffmpeg scene 分对慢旋转过渡都会漏），裁剪窗口跨翻面时自动后移到 `flipEnd = onset + frames/fps` 的稳定段，并打印告警。2026-11-24 项链片 2–4s 闪烁即此问题（0.47s/1.10s 超短镜裁剪窗口横跨模型内部「托盒→翻面露卡」切换）。
+9. **成片质量核对（OpenMotion 原生）**：`diff`（克隆 vs 参考**逐帧 SSIM 保真评分**，worst moments/cuts/时长/声画同步）+ `look` 对比（光线对齐 Δwarmth/Δcontrast/Δsaturation，偏差超阈值提示调色）+ `frames`（成片视觉图）。替代 ffmpeg+PIL 接触表，客观评分不达标不交付。
+
+计费闸门（AGENTS.md 规则5）：默认 **dry-run** 只做分析+提示词+闸门+免费预览，零付费；仅 `--confirm` 且已获用户逐次同意才批量提交 r2v/ASR/TTS。失败不自动重试，先读 message/error_message 再决策。
+
+输出规格对齐插件口播(commerce)模式，可选：`--subtitles`（ASR+烧录）、`--tts --voice <id>`（配音替换原声）、`--language zh|en`、`--aspect auto|9:16|16:9|1:1`；默认保留参考原声、画幅自动对齐参考。区别于口播模式：输入为**上传的爆款参考视频 + 目标角色图 + 目标商品图**（而非商品链接/纯脚本）。
+
+用法：`node scripts/clone-ugc-mode.mjs --ref <video> --character <角色图> --product <商品图> [--out <mp4>] [--confirm] [--product-shots 1,3] [--keep-product-original] [--subtitles] [--tts --voice Cherry] [--language zh] [--aspect auto]`。
+
+
+## 复制爆款：标准化细节复刻流水线（SOP）
+
+`replicate()` 对任意参考片自动执行「实测 → 注入硬规则 → 创作 → lint → 导出 → 保真验收回灌」闭环，确保每次复刻都携带全部细节层，而非依赖模型自由发挥。所有实测表持久化到任务目录 `detail-tables.json`（bounds / hitTimes / refFps / 各 section），可复核、可回归。
+
+流水线阶段（按执行顺序）：
+
+1. **切点表**：90x160 灰度逐帧能量 + ffmpeg scene_score 双通道候选；判别器区分真切换与元素弹出/抖动/闪帧——
+   - 真切换＝内容**替换**（removal 比 + 顶/底带联动 enTop/enBot），元素弹出只**新增**；
+   - 闪帧是 0.15–0.2s 的**长 hold/decay**（非 1–2 帧），按 |mu−base|>12 扩展标记区间（≤30 帧），比较帧经 `clean()` 自动避闪；
+   - 抖动/闪帧会**回退**（持久度 pers 检查）；高持久度切点（pers≥15）豁免闪帧拒绝；
+   - >2.2s 空档用 scene-score≥0.1 + 持久变化候选补填。
+   切点时间写入 index.html 宿主 div 的硬性时间规则，禁止模型自行编排镜头边界。
+2. **冲击/节拍层**：帧差质心震荡 + 亮度尖峰检测打击点，beat 锚定（strongBeats，基线限定镜头内）；每打击点给出震幅 px / 衰减 s，硬性要求 `#cam` 相机包裹层阻尼 shake + `back.out(2.2+)` 过冲；闪帧点 1–2 帧闪层。镜头内节拍表带**入场 duration** 与 **stagger 中位**，禁止均匀间隔编排。
+3. **色板/几何/字号**：720x1280 空间逐镜头采样主色 hex + 占比 + 色带 bbox。硬性规则：背景/文字色用表中 hex（±8）；位置/字号以色带 bbox 为锚；fontSize≈带高/0.72（大写显示黑体）或 /0.95（含下伸小写等宽），行距=相邻带 y0 差，左边距=带 x0，必要时 scaleX=实测宽/自然宽 精确匹配。
+4. **逐字文字清单**：视觉逐镜头中转录屏幕全部文字（含代码/HUD/按钮/标点/大小写），每批 sanity 过滤（镜头号必须落在本批区间、去重、超量丢弃），杜绝幻觉批次污染。硬性规则：逐字照抄，禁止改写/缩写/翻译/增删；按用户商品替换品牌时保持句式、长度、层级。
+5. **创作硬规则注入**：以上各表 + 节奏/入场/stagger/色板/几何/文字规则拼入创作 instruction；`data-fps` 与参考片一致（根节点声明，导出据此读帧率）。**禁止 GSAP className tween**（内置 GSAP 3.15.0 无 className 插件，`className:'+=on'` 会清空类名）——状态切换一律用显式 color/borderColor/backgroundColor tween。
+6. **lint → 导出**：OpenMotion check 仅阻断 blocking errors；advisory 警告保留供保真参考。
+7. **保真验收闸门 `replicateFidelity()`**：导出后对复刻片 vs 参考片逐项实测——
+   - 切点：各 bound ±0.15s 窗口能量，复刻 < max(6, 参考×0.35) 判缺切点（相对阈值，避免误伤低能量真切换）；
+   - 色板：逐镜头中点整帧 rgb 均值偏差 >60 判色偏；
+   - 冲击：各 hitTime 后 0.45s 质心振幅 <0.4px@90 判缺过冲/阻尼；
+   - 帧率：ffprobe r_frame_rate 与 refFps 差 >1 判不符。
+   未通过项作为 `lintFeedback` 回灌下一编辑轮（round<2），形成自动修复闭环；通过或达轮次上限才交付。
+
+验收口径：`done` 仅代表导出交付完成；保真闸门通过才代表细节复刻达标。付费提交不自动重试，失败先读 message/error_message 再决策。
+
 ## 开发修复：可配置运行时限（尚未打包）
 
 图片、脚本、审核、翻译和视频请求不再固定5分钟，模型请求与下载的默认截止时间为0（无限等待，仍可取消）。Node HTTP客户端的隐含响应头/响应体超时也已移除，统一由配置控制。轮询总时限、单次查询时限、查询间隔、媒体处理、浏览器安装/导航/请求/等待时间均可调整。未更改模型名称、文件安全检查或付费重试策略。

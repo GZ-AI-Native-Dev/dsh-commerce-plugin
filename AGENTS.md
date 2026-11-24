@@ -11,5 +11,12 @@ This version has breaking changes — APIs, conventions, and file structure may 
 2. **涉及分镜转场的任何视频模型必须经 ai-transition-prompts skill 优化**：凡是多分镜（≥2 个镜头节点）或含场景切换的视频生成任务，无论用什么模型（wan3、即梦、Veo、Seedance、Wan2.x、Kling 等），提交前必须加载并应用 skill `ai-transition-prompts`（规范副本：`/root/.config/opencode/skills/ai-transition-prompts/SKILL.md`，项目原件 `/root/video-make/AI分镜转场Skill_独立完整版 (1).txt`），为每个切点边界写明转场类型（图形/动作匹配、视线、遮挡、甩镜、声音 J-cut/L-cut、黑场、干净硬切）与切点条件，并落入请求体的 [转场与切点] 段。禁止只写「丝滑、电影级运镜」之类的空泛表述。
 3. **提交前必须过提示词闸门**：任何视频提交脚本（test6/ 下及未来新增的生成脚本）在调用 API 前必须先运行 `node scripts/gate-video-prompt.mjs <prompt文件> [--strict]`，FAIL 时禁止提交。`--strict` 用于 wan3 口播广告类任务（要求四段齐全）。闸门失败的唯一修复方式是重新应用对应 skill，不得删除断言或绕过。
 4. **精修图片模式的人工确认闸门**：凡启用精修图片模式、且精修后的图片将作为 wan3 输入参考图（`reference_image`）参与生成，精修完成后必须先把这批图（连同其作为图1/图2/…的角色与采用范围）提交客户确认；**未经客户明确确认，禁止直接进行视频生成**。客户确认是付费提交的前置硬闸门，与提示词闸门并列。
-5. **计费确认**：wan3 及其他付费视频生成只在用户明确确认本轮提交后才发起；一次失败不自动重提，先读 `message`/`error_message` 再决策。
+5. **计费确认（所有付费 API，逐次同意）**：任何计费 API 请求——包括但不限于生图、图像编辑/精修、图生视频(i2v)、参考生视频(r2v)、视频换脸/换头、wan3 及其他视频生成、以及任何按次/按量计费的模型调用——**每一次**发起前都必须先向用户明确请求并获得同意（说明模型、用途、提交次数与预估费用）；**未经用户明确同意，禁止发起任何付费请求**。一次失败不自动重提，先读 `message`/`error_message` 再决策；重试同样须重新征得同意。
+6. **充分利用现有功能，不重复造轮子（全流程）**：动手写任何自定义脚本/实现之前，必须先确认 OpenMotion(hyperframes) 或 clipforge 引擎是否已提供该能力，能用原生就用原生——
+   - **参考片分析**：`measure probe`（尺寸/帧率/时长，替代 ffprobe）、`measure cuts`（帧间差切点，替代 ffmpeg scene）、`measure look`（光线/环境指纹 warmth/contrast/saturation）、`audio`（节奏 onset/hits/loudness）、`measure frames`（分析概览图，替代 ffmpeg+PIL 接触表）、`measure face`（人脸检测+likeness，替代 cv2）。
+   - **段内翻面/子切换检测**：`hyperframes measure events`（帧间差，翻面=最大幅度 change，给 onset+frames 跨度），**不要**自写 Python 帧差脚本；`measure cuts` 与 ffmpeg scene 分对慢旋转过渡都会漏。
+   - **成片质检**：`hyperframes diff`（克隆 vs 参考逐帧 SSIM 保真评分，worst moments/cuts/时长/声画同步）+ `measure look` 对比（光线对齐 Δ）+ `measure frames`（成片视觉图），替代 ffmpeg+PIL 主观接触表。
+   - **引擎 `engine.mjs`**：已有 `dataImage`（base64 参考图）、`replicateFidelity`、`sanitizeAuthoredFiles`、切点/冲击/色板实测等，优先复用而非另写。
+   - **`scripts/` 既有脚本**：`gate-video-prompt.mjs`、`clone-ugc-mode.mjs` 等，能调用/扩展就不新造。
+   现有能力确有缺口（缺参数/缺语义/无法覆盖）时才写自定义实现，且须注明「现有 X 不足因为 Y」。禁止在已有等价能力的情况下重写并行实现（2026-11-24 教训：自写 flipdetect.py 帧差脚本，而 `measure events` 已原生覆盖）。
 <!-- END:video-generation-rules -->
