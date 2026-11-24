@@ -1446,6 +1446,39 @@ function composeReplicateIndex(bounds, seconds, W = 1280, H = 720) {
 ${hosts}<audio id="soundtrack" class="clip" src="assets/audio.m4a" data-start="0" data-duration="${seconds.toFixed(3)}" data-track-index="0" data-track-kind="audio"></audio>
 </div></body></html>`;
 }
+function fitShotWindow(refNeed, speechStart, speechEnd, flipStart, clipDur) {
+  const start = Math.min(Math.max(0, Math.max(flipStart || 0, (speechStart || 0) - 0.15)), clipDur);
+  const need = Math.max(refNeed, (speechEnd || 0) - start);
+  if (need > clipDur + 1e-6) return { error: `\u53F0\u8BCD\u8DE8\u5EA6 ${(speechEnd - start).toFixed(2)}s \u8D85\u7D20\u6750 ${clipDur}s\uFF0C\u987B\u7F29\u53E5\u6216\u91CD\u751F\u6210` };
+  return { start: Number(start.toFixed(3)), need: Number(need.toFixed(3)), drift: Number((need - refNeed).toFixed(3)) };
+}
+function speechSpanFromSilence(silences, clipDur) {
+  const ev = [];
+  for (const m of silences) {
+    if (m.start != null) ev.push([m.start, "s"]);
+    if (m.end != null) ev.push([m.end, "e"]);
+  }
+  ev.sort((a, b) => a[0] - b[0]);
+  let depth = 0, last = 0, first = null, end = null;
+  for (const [t, k] of ev) {
+    if (k === "s") {
+      if (depth === 0 && t > last) {
+        first = first ?? last;
+        end = t;
+      }
+      depth++;
+    } else {
+      depth = Math.max(0, depth - 1);
+      last = t;
+    }
+  }
+  if (depth === 0) {
+    first = first ?? last;
+    end = clipDur;
+  }
+  if (first == null) return { start: 0, end: clipDur };
+  return { start: first, end: Math.max(end, first) };
+}
 
 // ../../src/lib/dashscope-upload.ts
 import { randomUUID } from "node:crypto";
@@ -2086,8 +2119,10 @@ ${shotTable}` }], signal);
       job.replicateSellingPoints = linesResp?.sellingPoints || [];
       job.replicateLines = lines;
       const clips = [], trims = [];
+      let driftTotal = 0;
+      const fitBounds = [0];
       for (let i = 0; i < bounds.length - 1; i++) {
-        const need = bounds[i + 1] - bounds[i];
+        let need = bounds[i + 1] - bounds[i];
         const genDur = Math.max(2, Math.ceil(need));
         const prompt = buildReplicateShotPrompt({ i: i + 1, t0: bounds[i], t1: bounds[i + 1], line: lines[i].text, language: p.language, product: job.product, presenter: p.presenter, requirements: p.requirements });
         const lint = lintReplicatePrompt(prompt, { language: p.language, dur: need });
@@ -2105,7 +2140,17 @@ ${shotTable}` }], signal);
         const rawProbe = JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-show_format", "-of", "json", rawPath], { signal })).toString());
         const rawDur = Number(rawProbe.format?.duration) || genDur;
         const ev = await this.hfEvents(c, rawPath);
-        const start = pickStableStartFromEvents(ev.events || [], need, rawDur);
+        const flipStart = pickStableStartFromEvents(ev.events || [], need, rawDur);
+        const sil = (await runMedia(r.ffmpeg, ["-i", rawPath, "-af", "silencedetect=noise=-35dB:d=0.2", "-f", "null", "-"], { signal })).toString();
+        const silences = [];
+        for (const m of sil.matchAll(/silence_start: ([0-9.]+)/g)) silences.push({ start: Number(m[1]) });
+        for (const m of sil.matchAll(/silence_end: ([0-9.]+)/g)) silences.push({ end: Number(m[1]) });
+        const span = speechSpanFromSilence(silences, rawDur);
+        const fit = fitShotWindow(need, span.start, span.end, flipStart, rawDur);
+        if (fit.error) throw new Error("\u53F0\u8BCD\u5B8C\u6574\u6027\u95F8\u95E8 FAIL shot" + (i + 1) + ": " + fit.error);
+        const start = fit.start;
+        need = fit.need;
+        driftTotal += fit.drift;
         const rawLook = await this.hfLook(c, rawPath);
         const g = gradePlanFor(rawLook, refLook);
         const graded = join5(dir, `replicate-clip${i + 1}.mp4`);
@@ -2115,7 +2160,9 @@ ${shotTable}` }], signal);
         if (band.length) throw new Error("\u7EA7\u5316\u95F8\u95E8 FAIL shot" + (i + 1) + ": " + band.join("; "));
         clips.push(graded);
         trims.push({ start, need, rawPath });
+        fitBounds.push(Number((fitBounds[fitBounds.length - 1] + need).toFixed(3)));
       }
+      if (driftTotal > seconds * 0.15) throw new Error(`\u53F0\u8BCD\u6269\u7A97\u603B\u6F02\u79FB ${driftTotal.toFixed(2)}s \u8D85\u53C2\u8003\u65F6\u957F15%\uFF0C\u987B\u7F29\u53E5\u6216\u91CD\u751F\u6210`);
       if (p.dryRun) {
         job.openmotionPrepared = { revision: null, versionId: null };
         return { videoPath: null, prepared: true };
@@ -2124,13 +2171,13 @@ ${shotTable}` }], signal);
       await runMedia(r.ffmpeg, ["-v", "error", "-y", ...trims.flatMap((t) => ["-ss", t.start.toFixed(3), "-t", t.need.toFixed(3), "-i", t.rawPath]), "-filter_complex", `[${trims.map((_, i) => `${i}:a`).join("][")}]concat=n=${trims.length}:v=0:a=1[a]`, "-map", "[a]", "-c:a", "pcm_s16le", dlg], { signal });
       const audio = join5(dir, "replicate-audio.m4a");
       const bgm = p.bgmPath && existsSync3(p.bgmPath) ? p.bgmPath : null;
-      if (bgm) await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", dlg, "-i", bgm, "-filter_complex", `[0:a]atrim=0:${seconds},volume=1.0[v];[1:a]atrim=0:${seconds},afade=t=out:st=${(seconds - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]`, "-map", "[a]", "-c:a", "aac", "-b:a", "192k", audio], { signal });
-      else await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", dlg, "-af", `atrim=0:${seconds},loudnorm=I=-14:TP=-3:LRA=11`, "-c:a", "aac", "-b:a", "192k", audio], { signal });
+      if (bgm) await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", dlg, "-i", bgm, "-filter_complex", `[0:a]atrim=0:${fitBounds[fitBounds.length - 1]},volume=1.0[v];[1:a]atrim=0:${fitBounds[fitBounds.length - 1]},afade=t=out:st=${(fitBounds[fitBounds.length - 1] - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]`, "-map", "[a]", "-c:a", "aac", "-b:a", "192k", audio], { signal });
+      else await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", dlg, "-af", `atrim=0:${fitBounds[fitBounds.length - 1]},loudnorm=I=-14:TP=-3:LRA=11`, "-c:a", "aac", "-b:a", "192k", audio], { signal });
       const projDir = join5(dir, "openmotion", "projects", projectId);
       await mkdir2(join5(projDir, "assets"), { recursive: true });
       for (let i = 0; i < clips.length; i++) await copyFile(clips[i], join5(projDir, "assets", `shot${i + 1}.mp4`));
       await copyFile(audio, join5(projDir, "assets", "audio.m4a"));
-      await writeFile4(join5(projDir, "index.html"), composeReplicateIndex(bounds, seconds));
+      await writeFile4(join5(projDir, "index.html"), composeReplicateIndex(fitBounds, fitBounds[fitBounds.length - 1]));
       const cur = await client.tool("openmotion_get_project", { projectId }, 12e4);
       const ex = await client.tool("openmotion_export_request", { action: "request", projectId, requestId: job.jobId + "-live-export", audio: "required", expectedRevision: cur.revision, versionId: cur.currentVersionId }, 6e5);
       const outcome = await this.awaitOpenMotionExport(client, dir, projectId, ex.job?.id || ex.id, signal);
@@ -2835,6 +2882,7 @@ export {
   buildReplicateShotPrompt,
   composeReplicateIndex,
   densityCheck,
+  fitShotWindow,
   gradePlanFor,
   lintReplicatePrompt,
   lookBand,
@@ -2842,5 +2890,6 @@ export {
   pickStableStartFromEvents,
   runMedia,
   sampleShowcaseFiles,
-  scrapeProductViaAgentBrowser
+  scrapeProductViaAgentBrowser,
+  speechSpanFromSilence
 };
