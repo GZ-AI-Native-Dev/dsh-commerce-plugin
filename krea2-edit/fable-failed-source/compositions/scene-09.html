@@ -1,0 +1,24 @@
+<template>
+<style>
+  #root{position:relative;width:720px;height:1280px;overflow:hidden;background:#ea3b2f;font-family:'JetBrains Mono',monospace;}
+  #cam{position:absolute;inset:0;width:720px;height:1280px;}
+  .backend{position:absolute;top:444px;left:0;width:720px;text-align:center;color:#030303;font:900 170px Montserrat,sans-serif;letter-spacing:-3px;opacity:0;}
+  .frame{position:absolute;top:659px;left:34px;width:348px;height:180px;background:#ae2d23;border-radius:6px;display:flex;align-items:center;justify-content:center;opacity:0;}
+  .sayless{color:#ee6d63;font:900 58px Montserrat,sans-serif;letter-spacing:-1px;}
+</style>
+<div id="root" data-composition-id="scene-09" data-layout-allow-overflow data-layout-allow-overlap>
+  <div id="cam">
+    <div class="backend">backend?</div>
+    <div class="frame"><span class="sayless">say less.</span></div>
+  </div>
+</div>
+<script>
+(function(){
+  var tl = gsap.timeline({paused:true});
+  tl.fromTo('#root .backend',{opacity:0,scale:1.1,scaleX:0.82,transformOrigin:'center'},{opacity:1,scale:1,scaleX:0.82,duration:0.08,ease:'back.out(2.2)',immediateRender:false},0.07);
+  tl.fromTo('#root .frame',{opacity:0,scale:0.9,rotation:-3,transformOrigin:'center'},{opacity:1,scale:1,rotation:-3,duration:0.10,ease:'back.out(2.2)',immediateRender:false},1.00);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["scene-09"]= tl;
+})();
+</script>
+</template>

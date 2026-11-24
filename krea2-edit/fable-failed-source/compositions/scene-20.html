@@ -1,0 +1,51 @@
+<template>
+<style>
+#root{position:absolute;inset:0;width:720px;height:1280px;overflow:hidden;background:#030303;font-family:Montserrat,sans-serif}
+#cam{position:absolute;inset:0;will-change:transform}
+#cb20{position:absolute;left:52px;top:436px;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:24px;color:#f8f8f8;letter-spacing:1px}
+#brand20{position:absolute;left:54px;top:492px;font-weight:900;font-size:150px;color:#c7ff37;letter-spacing:-2px;line-height:1}
+#line20{position:absolute;left:47px;top:700px;width:625px;height:8px;background:#f8f8f8}
+.row20{position:absolute;left:50px;font-weight:800;font-size:56px;color:#f8f8f8;letter-spacing:-1px;line-height:1}
+#l1_20{top:766px}
+#l2_20{top:862px}
+#l3_20{top:958px}
+.dot20{display:inline-block;color:#c7ff37;transform-origin:center}
+#flash20{position:absolute;inset:0;background:#ffffff;opacity:0;pointer-events:none}
+</style>
+<div id="root" data-composition-id="scene-20">
+  <div id="cam">
+    <div id="cb20">coded by</div>
+    <div id="brand20">XMODEL</div>
+    <div id="line20"></div>
+    <div class="row20" id="l1_20">no standups<span class="dot20">.</span></div>
+    <div class="row20" id="l2_20">no tickets<span class="dot20">.</span></div>
+    <div class="row20" id="l3_20">no coffee<span class="dot20">.</span></div>
+  </div>
+  <div id="flash20"></div>
+</div>
+<script>
+(function(){
+  var tl = gsap.timeline({paused:true});
+  tl.fromTo("#cb20",{opacity:0,y:15},{opacity:1,y:0,duration:0.17,ease:"back.out(2.2)"},0.04);
+  tl.fromTo("#brand20",{opacity:0,y:25},{opacity:1,y:0,duration:0.10,ease:"back.out(2.5)"},0.53);
+  tl.fromTo("#line20",{scaleX:0,transformOrigin:"left center"},{scaleX:1,duration:0.13,ease:"power3.out"},0.99);
+  tl.fromTo("#l1_20",{opacity:0,y:20},{opacity:1,y:0,duration:0.15,ease:"back.out(2.2)"},1.44);
+  tl.fromTo("#l2_20",{opacity:0,y:20},{opacity:1,y:0,duration:0.02,ease:"none"},1.91);
+  tl.fromTo("#l3_20",{opacity:0,y:20},{opacity:1,y:0,duration:0.12,ease:"power2.out"},2.40);
+  tl.fromTo(".dot20",{scale:1.8,transformOrigin:"center"},{scale:1,duration:0.07,ease:"back.out(3)",stagger:0.47},3.81);
+  tl.fromTo("#cam",{x:7,y:3},{x:0,y:0,duration:0.12,ease:"back.out(3)",immediateRender:false},0.53);
+  tl.fromTo("#cam",{x:12,y:5},{x:0,y:0,duration:0.22,ease:"back.out(3)",immediateRender:false},1.00);
+  tl.fromTo("#cam",{x:54,y:22},{x:0,y:0,duration:0.28,ease:"back.out(3)",immediateRender:false},2.40);
+  tl.fromTo("#cam",{x:12,y:5},{x:0,y:0,duration:0.20,ease:"back.out(3)",immediateRender:false},4.28);
+  tl.fromTo("#cam",{x:14,y:6},{x:0,y:0,duration:0.20,ease:"back.out(3)",immediateRender:false},4.75);
+  tl.fromTo("#cam",{x:144,y:60},{x:0,y:0,duration:0.32,ease:"back.out(3)",immediateRender:false},5.67);
+  tl.fromTo("#flash20",{opacity:0},{opacity:0.75,duration:0.016,ease:"none"},1.45);
+  tl.to("#flash20",{opacity:0,duration:0.016,ease:"none"},1.466);
+  tl.fromTo("#flash20",{opacity:0},{opacity:0.85,duration:0.016,ease:"none"},2.40);
+  tl.to("#flash20",{opacity:0,duration:0.016,ease:"none"},2.416);
+  tl.fromTo("#flash20",{opacity:0},{opacity:0.9,duration:0.016,ease:"none"},5.67);
+  tl.to("#flash20",{opacity:0,duration:0.016,ease:"none"},5.686);
+  window.__timelines["scene-20"]= tl;
+})();
+</script>
+</template>

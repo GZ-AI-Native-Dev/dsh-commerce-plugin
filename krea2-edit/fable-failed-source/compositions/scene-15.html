@@ -1,0 +1,25 @@
+<template>
+<style>
+  #root{position:relative;width:720px;height:1280px;overflow:hidden;background:#8b5df2;font-family:'JetBrains Mono',monospace}
+  #cam{position:absolute;inset:0}
+  .top{position:absolute;left:0;right:0;top:120px;text-align:center;font-size:16px;letter-spacing:4px;color:#ffffff;font-weight:700}
+  .trends{position:absolute;left:44px;top:455px;font-family:'Montserrat',sans-serif;font-weight:900;font-size:128px;line-height:.92;color:#f5f0ff;opacity:1;white-space:nowrap}
+  .sticker{position:absolute;left:60px;top:790px;background:#533992;color:#c0b8aa;font-family:'Montserrat',sans-serif;font-weight:800;font-size:30px;padding:14px 22px;border-radius:6px;opacity:1;transform-origin:center;white-space:nowrap}
+</style>
+<div id="root" data-composition-id="scene-15" data-layout-allow-overlap>
+  <div id="cam">
+    <div class="top">WHAT ENGINEERS ARE DOING IN 2026</div>
+    <div class="trends" id="trends">trends?</div>
+    <div class="sticker" id="sticker">did my homework.</div>
+  </div>
+</div>
+<script>
+  (function(){
+    var tl = gsap.timeline({paused:true});
+    tl.fromTo("#root .top",{opacity:0},{opacity:1,duration:.08},0);
+    tl.fromTo("#trends",{opacity:0,y:26,scale:.92},{opacity:1,y:0,scale:1,duration:.12,ease:"back.out(2.2)"},.98);
+    tl.fromTo("#sticker",{opacity:0,rotation:-16,scale:.7},{opacity:1,rotation:-7,scale:1,duration:.12,ease:"back.out(2.2)"},.98);
+    window.__timelines["scene-15"]= tl;
+  })();
+</script>
+</template>

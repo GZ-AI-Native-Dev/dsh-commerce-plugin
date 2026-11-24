@@ -1,0 +1,43 @@
+<template>
+<style>
+#root{position:relative;width:720px;height:1280px;overflow:hidden;background:#070707;font-family:'JetBrains Mono',monospace;color:#F9F8F8}
+#cam{position:absolute;inset:0;will-change:transform}
+.tag{position:absolute;top:150px;left:46px;font:700 14px 'JetBrains Mono',monospace;letter-spacing:2px;color:#FF4136;opacity:0}
+.title{position:absolute;top:178px;left:48px;font:900 58px 'Montserrat',sans-serif;color:#F9F8F8;line-height:1.05;opacity:0}
+.win{position:absolute;top:262px;left:42px;width:636px;height:649px;background:#2B2A2A;border:1px solid #4D1916;border-radius:14px;padding:18px 22px;opacity:0}
+.win .bar{display:flex;gap:6px;align-items:center;margin-bottom:18px}
+.win .bar i{width:9px;height:9px;border-radius:50%;background:#515151;display:inline-block}
+.win .bar span{margin-left:8px;font:400 14px 'JetBrains Mono',monospace;color:#8A8A8A}
+.row{display:flex;align-items:center;gap:14px;margin:14px 0}
+.chip{font:700 15px 'JetBrains Mono',monospace;color:#F9F8F8;background:#2F1513;border:1px solid #FF4136;border-radius:8px;padding:8px 14px;white-space:nowrap}
+.note{font:400 15px 'JetBrains Mono',monospace;color:#F9F8F8}
+.note .ok{color:#9BD16B}
+.bottom{position:absolute;top:925px;left:49px;font:900 96px 'Montserrat',sans-serif;color:#8C8C8C;letter-spacing:-1px;opacity:0;white-space:nowrap}
+</style>
+<div id="root" data-composition-id="scene-10">
+<div id="cam">
+<div class="tag s10-el">BACKEND · 1/4</div>
+<div class="title s10-el">one request,<br>five services</div>
+<div class="win s10-el">
+<div class="bar"><i></i><i></i><i></i><span>trace</span></div>
+<div class="row"><span class="chip">CLIENT</span><span class="note">→ POST /ship</span></div>
+<div class="row"><span class="chip">GATEWAY</span><span class="note"><span class="ok">✓</span> routed</span></div>
+<div class="row"><span class="chip">AUTH</span><span class="note"><span class="ok">✓</span> token ok</span></div>
+<div class="row"><span class="chip">SERVICE</span><span class="note"><span class="ok">✓</span> validated</span></div>
+<div class="row"><span class="chip">DATABASE</span><span class="note"><span class="ok">✓</span> row saved</span></div>
+</div>
+<div class="bottom s10-el">five hops. no d</div>
+</div>
+</div>
+<script>
+(function(){
+var tl=gsap.timeline({paused:true});
+tl.fromTo('.s10-el',{opacity:0},{opacity:1,duration:0.10},1.44);
+tl.to('#cam',{x:6,duration:0.04,ease:'back.out(2.5)'},1.44);
+tl.to('#cam',{x:-4,duration:0.04},1.48);
+tl.to('#cam',{x:2,duration:0.03},1.52);
+tl.to('#cam',{x:0,duration:0.05,ease:'power2.out'},1.55);
+window.__timelines["scene-10"]=tl;
+})();
+</script>
+</template>

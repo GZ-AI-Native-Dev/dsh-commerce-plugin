@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><style>
+#root{position:relative;width:720px;height:1280px;overflow:hidden;background:#080808;font-family:'Montserrat',sans-serif;color:#f9f9f9}
+#cam{position:absolute;inset:0}
+.mono{font-family:'JetBrains Mono',monospace}
+.top{position:absolute;top:114px;left:0;right:0;text-align:center;font:600 13px 'JetBrains Mono',monospace;letter-spacing:3px;color:#f9f9f9}
+.tag{position:absolute;top:156px;left:48px;font:700 14px 'JetBrains Mono',monospace;letter-spacing:2px;color:#885df6}
+.title{position:absolute;top:180px;left:48px;font:900 64px 'Montserrat',sans-serif;letter-spacing:-1px;color:#f9f9f9;transform-origin:left center}
+.win{position:absolute;top:262px;left:42px;width:636px;height:649px;background:#161616;border:1px solid #2a2a2a;border-radius:14px;padding:14px 18px;box-sizing:border-box}
+.win .bar{display:flex;align-items:center;gap:6px;color:#8a8a8a;font:12px 'JetBrains Mono',monospace}
+.win .bar i{width:9px;height:9px;border-radius:50%;background:#3a3a3a;display:inline-block}
+.win .bar span{margin-left:6px}
+.prompt{margin:14px 0 18px;font:14px 'JetBrains Mono',monospace;color:#cccccc}
+.prompt b{color:#f9f9f9}
+.row{margin-bottom:18px}
+.row .aid{font:700 11px 'JetBrains Mono',monospace;letter-spacing:1px;color:#8b5cf6}
+.row .task{margin:4px 0 6px;font:700 17px 'JetBrains Mono',monospace;color:#e8e8e8;display:flex;justify-content:space-between}
+.row .task .st{font:12px 'JetBrains Mono',monospace;font-weight:400}
+.st.ok{color:#99ff66}.st.run{color:#888888}
+.trk{height:5px;background:#2a2a2a;border-radius:3px;overflow:hidden}
+.trk b{display:block;height:100%;background:#8b5cf6;width:0;border-radius:3px}
+.bot{position:absolute;top:932px;left:48px;font:900 96px 'Montserrat',sans-serif;letter-spacing:-2px;color:#555555;white-space:nowrap;transform-origin:left center}
+</style></head>
+<body>
+<template data-composition-id="scene-16">
+<div id="root" data-composition-id="scene-16"><div id="cam">
+<div class="top clip" id="s16-top">WHAT ENGINEERS ARE DOING IN 2026</div>
+<div class="tag clip" id="s16-tag">TRENDS · 1/3</div>
+<div class="title clip" id="s16-title">parallel agents</div>
+<div class="win clip" id="s16-win">
+<div class="bar"><i></i><i></i><i></i><span>orchestrator</span></div>
+<div class="prompt"><b>1 prompt</b> → 6 agents</div>
+<div class="row clip" id="s16-r1"><div class="aid">AGENT-01</div><div class="task">refactor auth <span class="st ok">✓ merged</span></div><div class="trk"><b id="s16-p1" style="width:100%"></b></div></div>
+<div class="row clip" id="s16-r2"><div class="aid">AGENT-02</div><div class="task">write the tests <span class="st run">running</span></div><div class="trk"><b id="s16-p2"></b></div></div>
+<div class="row clip" id="s16-r3"><div class="aid">AGENT-03</div><div class="task">fix flaky ci <span class="st ok">✓ merged</span></div><div class="trk"><b id="s16-p3" style="width:100%"></b></div></div>
+<div class="row clip" id="s16-r4"><div class="aid">AGENT-04</div><div class="task">migrate database <span class="st run">running</span></div><div class="trk"><b id="s16-p4"></b></div></div>
+<div class="row clip" id="s16-r5"><div class="aid">AGENT-05</div><div class="task">update the docs <span class="st ok">✓ merged</span></div><div class="trk"><b id="s16-p5" style="width:100%"></b></div></div>
+<div class="row clip" id="s16-r6"><div class="aid">AGENT-06</div><div class="task">review own pr <span class="st run">running</span></div><div class="trk"><b id="s16-p6"></b></div></div>
+</div>
+<div class="bot clip" id="s16-bot">six of me. zero r</div>
+</div></div>
+<script>
+(function(){var tl=gsap.timeline({paused:true});
+tl.fromTo('#s16-top',{opacity:0},{opacity:1,duration:0.1},0.04);
+tl.fromTo('#s16-tag',{opacity:0},{opacity:1,duration:0.1},0.06);
+tl.fromTo('#s16-title',{opacity:0,x:-30},{opacity:1,x:0,duration:0.12,ease:'back.out(2.2)'},0.10);
+tl.fromTo('#s16-win',{opacity:0,y:24},{opacity:1,y:0,duration:0.14,ease:'back.out(2)'},0.45);
+var rows=['#s16-r1','#s16-r2','#s16-r3','#s16-r4','#s16-r5','#s16-r6'];
+rows.forEach(function(r,i){tl.fromTo(r,{opacity:0,x:-20},{opacity:1,x:0,duration:0.1,ease:'power2.out'},0.70+i*0.12);});
+tl.fromTo('#s16-p2',{width:'0%'},{width:'55%',duration:0.5,ease:'power1.inOut'},0.85);
+tl.fromTo('#s16-p4',{width:'0%'},{width:'40%',duration:0.5,ease:'power1.inOut'},1.0);
+tl.fromTo('#s16-p6',{width:'0%'},{width:'30%',duration:0.5,ease:'power1.inOut'},1.15);
+tl.fromTo('#s16-bot',{opacity:0,y:18},{opacity:1,y:0,duration:0.1,ease:'power2.out'},1.25);
+window.__timelines["scene-16"]=tl;})();
+</script>
+</template>
+</body></html>

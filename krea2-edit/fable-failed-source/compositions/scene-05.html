@@ -1,0 +1,45 @@
+<template>
+<style>
+#root{position:relative;width:720px;height:1280px;overflow:hidden;background:#080808;font-family:'JetBrains Mono',monospace}
+#root .cam{position:absolute;inset:0}
+#root .tag{position:absolute;left:48px;top:150px;color:#c7ff37;font-size:18px;font-weight:700;letter-spacing:2px}
+#root .title{position:absolute;left:48px;top:180px;color:#f8f8f8;font-family:'Inter',sans-serif;font-weight:900;font-size:74px;line-height:1;letter-spacing:-2px}
+#root .panel{position:absolute;left:48px;top:262px;width:624px;height:649px;background:#161616;border:1px solid #2a2a2a;border-radius:14px}
+#root .panel .bar{position:absolute;left:0;top:0;width:100%;height:46px;border-bottom:1px solid #2a2a2a;display:flex;align-items:center;padding:0 18px;gap:6px}
+#root .panel .bar .dot{width:9px;height:9px;border-radius:50%;background:#3a3a3a}
+#root .panel .bar .fn{margin-left:8px;color:#9a9a9a;font-size:15px}
+#root .stage{position:absolute;left:0;top:46px;width:100%;height:calc(100% - 46px - 64px);display:flex;align-items:center;justify-content:center}
+#root .blk{position:relative;width:164px;height:164px;background:#c7ff37;border-radius:14px;display:flex;align-items:center;justify-content:center}
+#root .blk .lbl{color:#0a0a0a;font-weight:700;font-size:30px}
+#root .blk .cross-v{position:absolute;left:50%;top:-26px;width:2px;height:216px;background:#c7ff37;transform:translateX(-50%)}
+#root .blk .cross-h{position:absolute;top:50%;left:-26px;height:2px;width:216px;background:#c7ff37;transform:translateY(-50%)}
+#root .ok{position:absolute;left:0;bottom:64px;width:100%;text-align:center;color:#c7ff37;font-size:18px}
+#root .code{position:absolute;left:0;bottom:0;width:100%;height:64px;border-top:1px solid #2a2a2a;display:flex;align-items:center;padding:0 18px;color:#9a9a9a;font-size:15px}
+#root .foot{position:absolute;left:48px;top:928px;color:#f8f8f8;font-family:'Inter',sans-serif;font-weight:900;font-size:64px;letter-spacing:-2px}
+</style>
+<div id="root" data-composition-id="scene-05">
+ <div class="cam" id="cam">
+  <div class="tag" id="tag">FRONTEND · 1/4</div>
+  <div class="title" id="title">centering a div</div>
+  <div class="panel" id="panel">
+   <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="fn">layout.css</span></div>
+   <div class="stage"><div class="blk" id="blk"><div class="cross-v"></div><div class="cross-h"></div><span class="lbl">div</span></div></div>
+   <div class="ok" id="ok">✓ centered</div>
+   <div class="code">.parent { display: grid; place-items: center }</div>
+  </div>
+  <div class="foot" id="foot">first try.</div>
+ </div>
+</div>
+<script>
+(function(){
+ var tl=gsap.timeline({paused:true});
+ tl.fromTo("#root #tag",{opacity:0,y:10},{opacity:1,y:0,duration:0.08},0.98);
+ tl.fromTo("#root #title",{opacity:0,y:14},{opacity:1,y:0,duration:0.08},0.98);
+ tl.fromTo("#root #panel",{opacity:0,scale:0.92},{opacity:1,scale:1,duration:0.08,ease:"back.out(2)"},0.98);
+ tl.fromTo("#root #blk",{scale:0,opacity:0},{scale:1,opacity:1,duration:0.08,ease:"back.out(2)"},0.98);
+ tl.fromTo("#root #ok",{opacity:0},{opacity:1,duration:0.08},0.98);
+ tl.fromTo("#root #foot",{opacity:0,y:20},{opacity:1,y:0,duration:0.08},0.98);
+ window.__timelines["scene-05"]=tl;
+})();
+</script>
+</template>
