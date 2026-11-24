@@ -2,6 +2,26 @@
   "name": "dsh-clipforge-commerce",
   "version": "0.8.2",
   "description": "Harness 原生电商、时尚与多变体展示（showcase）广告，Wan3 提示词优化（wan3-pe 五段式）、通用浏览器抓图、官方精简分镜与跨平台媒体工具",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "ai-agent",
+    "commerce",
+    "advertising",
+    "video-generation",
+    "wan3",
+    "replicate"
+  ],
+  "author": "Mathew <Mathew123@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GZ-AI-Native-Dev/dsh-plugin.git"
+  },
+  "homepage": "https://github.com/GZ-AI-Native-Dev/dsh-plugin#readme",
+  "bugs": {
+    "url": "https://github.com/GZ-AI-Native-Dev/dsh-plugin/issues"
+  },
   "type": "module",
   "main": "./index.mjs",
   "exports": {
@@ -37,11 +57,12 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
+    "check": "node --test test/*.test.mjs",
     "doctor": "node cli.mjs doctor",
     "pack:bundle": "node pack.mjs"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.19"
   },
   "license": "AGPL-3.0-only",
   "dependencies": {
@@ -65,6 +86,15 @@
         "@deepseek-ai/dsh-client-ui-plugin-manager"
       ],
       "platform": "web"
+    },
+    "compatibility": {
+      "dsh": "0.2.2",
+      "dshReleases": {
+        "0.2.2": "compatible"
+      },
+      "profiles": [
+        "web"
+      ]
     }
   },
   "bundledDependencies": [
