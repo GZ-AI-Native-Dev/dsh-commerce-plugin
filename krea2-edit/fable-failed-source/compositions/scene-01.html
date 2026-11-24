@@ -1,0 +1,26 @@
+<template>
+<div id="root" data-composition-id="scene-01" style="position:relative;width:720px;height:1280px;overflow:hidden;background:#030303;font-family:'JetBrains Mono',monospace;color:#fff">
+<div id="cam" style="position:absolute;inset:0">
+<div class="corner tl" style="position:absolute;left:42px;top:96px;width:46px;height:46px;border-left:3px solid #fff;border-top:3px solid #fff"></div>
+<div class="corner tr" style="position:absolute;right:42px;top:96px;width:46px;height:46px;border-right:3px solid #fff;border-top:3px solid #fff"></div>
+<div class="corner bl" style="position:absolute;left:42px;bottom:96px;width:46px;height:46px;border-left:3px solid #fff;border-bottom:3px solid #fff"></div>
+<div class="corner br" style="position:absolute;right:42px;bottom:96px;width:46px;height:46px;border-right:3px solid #fff;border-bottom:3px solid #fff"></div>
+<div class="ui rec" style="position:absolute;left:88px;top:120px;font-size:18px;letter-spacing:0.08em;display:flex;align-items:center;gap:10px"><span style="width:12px;height:12px;border-radius:50%;background:#7a1f1f;display:inline-block"></span>REC&nbsp;00:00:01:26</div>
+<div class="ui res" style="position:absolute;right:88px;top:120px;font-size:18px;letter-spacing:0.08em">9:16&nbsp;·&nbsp;60FPS</div>
+<div class="cmd" style="position:absolute;left:56px;top:436px;font-size:26px;color:#9a9a9a;letter-spacing:0.04em"><span class="prompt" style="color:#c6f530">&gt;&nbsp;</span><span class="ch">t</span><span class="ch">o</span><span class="ch">:</span><span class="ch"> </span><span class="ch">e</span><span class="ch">v</span><span class="ch">e</span><span class="ch">r</span><span class="ch">y</span><span class="ch"> </span><span class="ch">d</span><span class="ch">e</span><span class="ch">v</span><span class="caret" style="display:inline-block;width:14px;height:28px;background:#c6f530;margin-left:4px;vertical-align:-3px"></span></div>
+<div class="ui take" style="position:absolute;left:62px;bottom:112px;font-size:18px;letter-spacing:0.1em">TAKE 01</div>
+<div class="ui set" style="position:absolute;right:62px;bottom:112px;font-size:18px;letter-spacing:0.1em">NO HUMANS ON SET</div>
+</div>
+</div>
+<style>#root .ui{opacity:1}</style>
+<script>
+(function(){
+var tl=gsap.timeline({paused:true});
+tl.fromTo('#root .corner',{opacity:0},{opacity:1,duration:0.08,ease:'power2.out'},0.04);
+tl.fromTo('#root .ui',{opacity:0},{opacity:1,duration:0.1,ease:'power2.out',stagger:0.03},0.06);
+tl.fromTo('#root .ch',{opacity:0},{opacity:1,duration:0.05,ease:'none',stagger:0.08},0.55);
+tl.fromTo('#root .caret',{opacity:0},{opacity:1,duration:0.05,repeat:5,yoyo:true,ease:'none'},0.55);
+window.__timelines["scene-01"]=tl;
+})();
+</script>
+</template>

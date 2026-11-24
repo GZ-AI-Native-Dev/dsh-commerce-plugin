@@ -1,0 +1,48 @@
+<template>
+<style>
+  #root{position:relative;width:720px;height:1280px;overflow:hidden;background:#0a0a0a;font-family:'JetBrains Mono',monospace;}
+  #cam{position:absolute;inset:0;width:720px;height:1280px;}
+  .corner{position:absolute;top:156px;left:48px;color:#b8f52e;font:700 13px 'JetBrains Mono',monospace;letter-spacing:3px;}
+  .title{position:absolute;top:180px;left:48px;color:#f2f2f2;font:900 46px Montserrat,sans-serif;letter-spacing:-1px;}
+  .panel{position:absolute;top:262px;left:42px;width:636px;height:649px;background:#161616;border:1px solid #2a2a2a;border-radius:18px;}
+  .win-title{position:absolute;top:14px;left:18px;color:#6a6a6a;font:400 13px 'JetBrains Mono',monospace;letter-spacing:1px;display:flex;align-items:center;gap:8px;}
+  .win-title .dots{display:flex;gap:5px;}
+  .win-title .dots i{width:8px;height:8px;border-radius:50%;background:#4a4a4a;display:block;}
+  .button{position:absolute;top:292px;left:203px;width:230px;height:64px;border-radius:32px;background:#5a5a5a;}
+  .button .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 22px 'JetBrains Mono',monospace;letter-spacing:1px;}
+  .lbl-loading{color:#f2f2f2;}
+  .lbl-shipped{color:#0a0a0a;opacity:0;}
+  .status{position:absolute;top:380px;left:0;width:636px;text-align:center;color:#5a5a5a;font:400 15px 'JetBrains Mono',monospace;}
+  .status .done{color:#5a5a5a;}
+  .desc{position:absolute;top:420px;left:0;width:636px;text-align:center;color:#6a6a6a;font:400 14px 'JetBrains Mono',monospace;}
+  .bottom{position:absolute;top:1000px;left:48px;width:624px;text-align:center;color:#f2f2f2;font:900 60px Montserrat,sans-serif;letter-spacing:-2px;opacity:0;}
+</style>
+<div id="root" data-composition-id="scene-07" data-layout-allow-overflow data-layout-allow-overlap>
+  <div id="cam">
+    <div class="corner">FRONTEND · 3/4</div>
+    <div class="title">a button, morphing</div>
+    <div class="panel">
+      <div class="win-title"><span class="dots"><i></i><i></i><i></i></span>button.tsx</div>
+      <div class="button">
+        <span class="lbl lbl-loading">loading</span>
+        <span class="lbl lbl-shipped">✓ SHIPPED</span>
+      </div>
+      <div class="status">idle → loading → <span class="done">done</span></div>
+      <div class="desc">one element. zero libraries.</div>
+    </div>
+    <div class="bottom">feels expensive.</div>
+  </div>
+</div>
+<script>
+(function(){
+  var tl = gsap.timeline({paused:true});
+  tl.to('#root .button',{backgroundColor:'#b8f52e',duration:0.08,ease:'back.out(2.2)'},1.45);
+  tl.to('#root .lbl-loading',{opacity:0,duration:0.05},1.45);
+  tl.fromTo('#root .lbl-shipped',{opacity:0},{opacity:1,duration:0.08,immediateRender:false},1.45);
+  tl.to('#root .done',{color:'#b8f52e',duration:0.08},1.45);
+  tl.fromTo('#root .bottom',{opacity:0,scale:0.8,transformOrigin:'left center'},{opacity:1,scale:1,duration:0.08,ease:'back.out(2.2)',immediateRender:false},1.45);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["scene-07"]= tl;
+})();
+</script>
+</template>
