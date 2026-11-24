@@ -65,3 +65,9 @@ test('speechSpanFromSilence 静音补集=语音跨度', async () => {
   assert.deepEqual(speechSpanFromSilence([{ start: 0, end: 0.61 }, { start: 1.216, end: 1.535 }], 2), { start: 0.61, end: 2 });
   assert.deepEqual(speechSpanFromSilence([], 4), { start: 0, end: 4 });
 });
+
+test('dialogueWindowCheck 丢段/整窗静音拦截', async () => {
+  const { dialogueWindowCheck } = await import('../replicate-live.mjs');
+  assert.deepEqual(dialogueWindowCheck([{ t0: 0, t1: 1, hasSpeech: true }, { t0: 1, t1: 5, hasSpeech: true }]), []);
+  assert.ok(dialogueWindowCheck([{ t0: 0, t1: 1, hasSpeech: true }, { t0: 8, t1: 10, hasSpeech: false }]).length);
+});
