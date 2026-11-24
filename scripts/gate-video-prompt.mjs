@@ -18,6 +18,7 @@ import { readFile } from 'node:fs/promises';
 
 const args = process.argv.slice(2);
 const strict = args.includes('--strict');
+const singlePerson = args.includes('--single-person');
 const needConfirm = args.includes('--reference-images');
 let confirmFile = null;
 {
@@ -31,6 +32,10 @@ try { text = await readFile(file, 'utf8'); } catch { console.error(`[gate] 提�
 
 const errors = [];
 const has = s => text.includes(s);
+// 单人任务硬断言（2026-11-24 教训：分屏参考被复刻成同人双panel，画面出现两个人形，违反用户单人约束）
+if (singlePerson && /split[- ]screen|diptych|two panels|both panels|two vertical panels|分屏|双\s*panel|左右两\s*panel/i.test(text)) {
+  errors.push('单人任务（--single-person）禁止分屏/diptych/双panel 等多人形构图（同一人复制进两个 panel 也算两个人形）；参考为分屏/多人时须降级为单人整幅，只复刻环境/光线/动作节奏');
+}
 // 段名取第一个存在的变体（英文规范段名优先，兼容中文旧段名）
 const section = (...names) => {
   for (const name of names) {
