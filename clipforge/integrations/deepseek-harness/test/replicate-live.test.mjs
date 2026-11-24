@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex } from '../replicate-live.mjs';
+
+test('densityCheck 中文/英文密度硬约束', () => {
+  assert.equal(densityCheck('今天开箱这只玫瑰金星期日历型。', 3.667, 'zh'), '');
+  assert.ok(densityCheck('今天开箱这只玫瑰金星期日历型坑纹外圈总统链双窗显示全部都讲一遍', 3.667, 'zh'));
+  assert.equal(densityCheck('Leak-proof, and everything stays fresh.', 3.333, 'en'), '');
+  assert.ok(densityCheck('one two three four five six seven eight nine ten eleven twelve', 3.333, 'en'));
+  assert.ok(densityCheck('', 2, 'zh'));
+});
+
+test('buildReplicateShotPrompt 五段+逐字台词+单人+原生口型，lint 全过', () => {
+  const p = buildReplicateShotPrompt({ i: 2, t0: 1, t1: 4.667, line: '今天开箱这只玫瑰金星期日历型。', language: 'zh', product: { title: '玫瑰金腕表' }, presenter: 'black short hair man, navy suit' });
+  for (const sec of ['[Core Task]', '[Plot Summary]', '[Audio Style]', '[Camera & Core Constraints]', '[Transitions & Cuts]', '[Negative Prompts]']) assert.ok(p.includes(sec), sec);
+  assert.ok(p.includes('说: "今天开箱这只玫瑰金星期日历型。"') || p.includes('says: "今天开箱这只玫瑰金星期日历型。"'));
+  assert.deepEqual(lintReplicatePrompt(p, { language: 'zh', dur: 3.667 }), []);
+});
+
+test('lintReplicatePrompt 拦截分屏/静音混音/塞词/缺台词', () => {
+  const base = buildReplicateShotPrompt({ i: 1, t0: 0, t1: 2, line: '开箱。', language: 'zh' });
+  assert.ok(lintReplicatePrompt(base.replace('single person full-frame (NO split-screen, NO diptych)', 'vertical split-screen diptych, two panels'), { language: 'zh', dur: 2 }).length);
+  assert.ok(lintReplicatePrompt(base.replace('Native lip-synced', '生成静音，后期混 TTS 口播；Native lip-synced'), { language: 'zh', dur: 2 }).length);
+  assert.ok(lintReplicatePrompt(base.replace('开箱。', '开箱开箱开箱开箱开箱开箱开箱开箱开箱开箱开箱开箱'), { language: 'zh', dur: 2 }).length);
+  assert.ok(lintReplicatePrompt(base.replace('says: "开箱。"', 'says nothing'), { language: 'zh', dur: 2 }).length);
+});
+
+test('pickStableStartFromEvents 翻面前截断/稳定头选取', () => {
+  assert.equal(pickStableStartFromEvents([], 3, 4), 0);
+  assert.equal(pickStableStartFromEvents([{ type: 'change', magnitude: 3, t: 1, frames: 5 }], 3, 4), 0);
+  assert.equal(pickStableStartFromEvents([{ type: 'change', magnitude: 40, t: 0.1, frames: 9 }], 3, 4), 0.4);
+  assert.equal(pickStableStartFromEvents([{ type: 'change', magnitude: 40, t: 3.5, frames: 9 }], 3, 4), 0);
+  assert.equal(pickStableStartFromEvents([{ type: 'change', magnitude: 40, t: 1, frames: 9 }], 3, 2), 0);
+});
+
+test('gradePlanFor 增益上限与暖度回收 + lookBand', () => {
+  const ref = { luma: 99.7, contrast: 61.1, saturation: 0.412, warmth: 45.4 };
+  const g = gradePlanFor({ luma: 97.2, contrast: 65.1, saturation: 0.328, warmth: 26.8 }, ref);
+  assert.ok(g.c <= 2.5 && g.s <= 4.0);
+  assert.equal(g.temp, 4800);
+  const g2 = gradePlanFor({ luma: 140, contrast: 20, saturation: 0.1, warmth: 80 }, ref);
+  assert.ok(g2.c <= 2.5 && g2.s <= 4.0 && g2.temp === 8000);
+  assert.deepEqual(lookBand({ luma: 99.1, contrast: 67.1, saturation: 0.481, warmth: 52.1 }, ref), []);
+  assert.ok(lookBand({ luma: 130, contrast: 67, saturation: 0.48, warmth: 52 }, ref).length);
+});
+
+test('composeReplicateIndex 含 data-no-timeline 与切点时间线', () => {
+  const html = composeReplicateIndex([0, 1, 4.667, 8, 10.067], 10.067);
+  assert.ok(html.includes('data-no-timeline'));
+  assert.ok(html.includes('data-start="1.000"') && html.includes('data-start="4.667"') && html.includes('data-start="8.000"'));
+  assert.ok(html.includes('data-track-kind="audio"'));
+});

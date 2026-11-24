@@ -2,7 +2,7 @@ import {requestOptions,resolveRuntimeOptions,timedSignal} from './runtime-option
 import {prepareReferenceSet,assertReferenceSetReady,recordDegradation} from './reference-set.mjs';
 // Runs inside the Harness plugin process. No HTTP listener, Next.js or database service.
 import { mkdir, readFile, writeFile, rename, stat, rm, readdir, copyFile, chmod } from 'node:fs/promises';
-import { createWriteStream, readFileSync, existsSync } from 'node:fs';
+import { createWriteStream, createReadStream, readFileSync, existsSync } from 'node:fs';
 const fashionSkill=readFileSync(new URL('./skills/clipforge-fashion-direction/SKILL.md',import.meta.url),'utf8').replace(/^---[\s\S]*?---\s*/, '');
 const wan3PeSkill=readFileSync(new URL('./skills/wan3-pe/SKILL.md',import.meta.url),'utf8').replace(/^---[\s\S]*?---\s*/, '');
 import { Readable, Transform } from 'node:stream';
@@ -18,6 +18,8 @@ export { scrapeProductViaAgentBrowser } from './agent-browser.mjs';
 import { safeFetch } from '../../src/lib/ssrf-guard.ts';
 import languages from './languages.json' with { type: 'json' };
 import { queuedTranslation } from '../../src/lib/image-translation.ts';
+import { densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex } from './replicate-live.mjs';
+export { densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex } from './replicate-live.mjs';
 import { uploadTranslationImage } from '../../src/lib/dashscope-upload.ts';
 import { UGC_DIRECTION, FASHION_DIRECTION, SHOWCASE_DIRECTION, validateUgcPlan, normalizePlanTiming, compileUgcPrompt } from '../../src/lib/ugc-plan.ts';
 import { refineReference, editReference, requireConnection } from './reference-images.mjs';
@@ -83,7 +85,63 @@ export class NativeEngine{
  async optimizeWan3Prompt(c,job,signal){const prompt=job.nativePrompt;if(!prompt)throw new Error('缺少已编译的提示词，无法进行 wan3-pe 优化');const inventory=(job.imageReferences||[]).map(x=>`Image ${x.id}: ${x.description||''}`).join('\n');const product=JSON.stringify(job.product||{});const content=[{type:'text',text:`下面是 wan3-pe 技能。请把随后给出的「待整理视频请求」严格整理成该技能规定的五段式结构（[Core Task]、[Plot Summary]、[Audio Style]、[Camera & Core Constraints]、[Negative Prompts]），只输出请求体本身，不要开场白、总结或分析。关键约束：待整理请求的广告形式（口播/时尚/展示）、镜头数量与顺序、每镜时间码、台词原文、人物/商品锚点、风格与音效必须原样保留，只改变组织结构、不改变广告内容与形式；素材引用统一并入 [Core Task]；人物/商品/场景各自单独绑定；画幅与总时长只作 API 参数、不得写入任何正文段落，若待整理请求中出现「15 seconds, 9:16」之类的参数表述须从正文删除（剧情段内的分镜时间码除外）。最后用 JSON 包裹：{"request":"<五段式请求体全文>"}。\n\n=== wan3-pe 技能 ===\n${wan3PeSkill}\n\n=== 参考图清单（Image 编号对应关系） ===\n${inventory}\n\n=== 商品事实 ===\n${product}\n\n=== 待整理的视频请求 ===\n${prompt}`}];const out=await this.ask(c,content,signal);const request=typeof out.request==='string'?out.request.trim():'';if(!request)throw new Error('wan3-pe 优化未返回有效请求体');return request;}
  // 复制爆款视频：用 OpenMotion（MCP stdio）把爆款参考模板重建成用户自己的原生 HTML 工程并渲染 MP4。
  // 项目创建/模板读取/资产导入/工程编辑/导出渲染与校验全部复用 openmotion 自身实现，本方法只做编排。
- async replicate(c,job,signal){const {OpenMotionClient}=await import('./openmotion.mjs');if(!c.openmotion?.dir)throw new Error('未配置 openmotionDir（OpenMotion 仓库路径）');const dir=this.directory(c,job);const client=new OpenMotionClient(c.openmotion.dir,join(dir,'openmotion'),{browserPath:c.openmotion.browser});await client.start();
+ async hfJson(c,args){const {execFile}=await import('node:child_process');const {promisify}=await import('node:util');const bin=join(c.openmotion.dir,'node_modules','hyperframes','bin','hyperframes.mjs');const out=await promisify(execFile)(process.execPath,[bin,...args],{cwd:c.openmotion.dir,maxBuffer:64*1024*1024});return JSON.parse(out.slice(out.indexOf('{')));}
+ async hfLook(c,path){return this.hfJson(c,['measure','look',path]);}
+ async hfEvents(c,path){return this.hfJson(c,['measure','events',path]);}
+ async replicateLive(c,job,signal){const {OpenMotionClient}=await import('./openmotion.mjs');if(!c.openmotion?.dir)throw new Error('未配置 openmotionDir（OpenMotion 仓库路径）');const dir=this.directory(c,job);await mkdir(dir,{recursive:true,mode:0o700});const client=new OpenMotionClient(c.openmotion.dir,join(dir,'openmotion'),{browserPath:c.openmotion.browser});await client.start();
+  try{const p=job.input;const r=await this.runtime();const refPath=join(dir,'reference.mp4');
+   if(!existsSync(refPath)){if(/^https?:\/\//i.test(p.replicateReferenceVideo)){const response=await this.download(p.replicateReferenceVideo,{...requestOptions(c.video,signal,'downloadTimeoutMs')});if(!response.ok)throw new Error('参考视频下载失败 HTTP '+response.status);await pipeline(Readable.fromWeb(response.body),createWriteStream(refPath,{mode:0o600}),{signal});}else{if(!existsSync(p.replicateReferenceVideo))throw new Error('本机参考视频不存在：'+p.replicateReferenceVideo);await copyFile(p.replicateReferenceVideo,refPath);}}
+   const {createServer}=await import('node:http');const srv=createServer((req,res)=>{res.setHeader('content-type','video/mp4');createReadStream(refPath).pipe(res);});await new Promise(res=>srv.listen(0,'127.0.0.1',res));const port=srv.address().port;
+   let created;try{created=await client.tool('openmotion_create_project',{requestId:job.jobId+'-live-create',projectType:'reference_video',referenceUrl:`http://127.0.0.1:${port}/reference.mp4`,title:p.productName||'爆款复刻广告',requirements:`商品：${JSON.stringify(job.product||{})}。单人整幅重制：仅目标人物一人出镜，禁止分屏/复用参考片人物；保留参考镜头编排、节奏与转场；语言 ${p.language}；口播原生对口型、无字幕。${p.requirements||''}`,namingLanguage:p.language},6e5);}finally{srv.close();}
+   const projectId=created.projectId||created.id;if(!projectId)throw new Error('OpenMotion 未返回工程编号');job.openmotionProjectId=projectId;
+   const probe=JSON.parse((await runMedia(r.ffprobe,['-v','error','-show_format','-show_streams','-of','json',refPath],{signal})).toString());
+   const seconds=Math.min(Number(probe.format?.duration)||p.durationSec,p.durationSec+10);
+   const vs=(probe.streams||[]).find(x=>x.codec_type==='video');const refW=vs?.width||1280,refH=vs?.height||720;const ratio=refW/refH>1.2?'16:9':refW/refH<0.85?'9:16':'1:1';
+   const sceneCands=[];try{const meta=(await runMedia(r.ffmpeg,['-v','info','-i',refPath,'-vf',"select='gt(scene,0.05)',metadata=print:file=-",'-an','-f','null','-'],{signal})).toString();for(const m of meta.matchAll(/pts_time:([0-9.]+)\s*\nlavfi\.scene_score=([0-9.]+)/g)){const t=Number(m[1]),sc=Number(m[2]);if(t>0.2&&t<seconds-0.2)sceneCands.push({t,s:sc});}}catch{}
+   const cuts=[];for(const cd of sceneCands){if(cd.s>=0.25&&(!cuts.length||cd.t-cuts[cuts.length-1]>0.3))cuts.push(cd.t);}
+   const bounds=[0,...cuts,seconds];const shotTable=bounds.slice(0,-1).map((st,i)=>`镜头${i+1}: ${st.toFixed(2)}–${bounds[i+1].toFixed(2)}s (时长 ${(bounds[i+1]-st).toFixed(2)}s)`).join('\n');
+   const refLook=await this.hfLook(c,refPath);
+   const linesResp=await this.ask(c,[{type:'text',text:`你是带货口播编剧。把商品卖点转化为用户可感知的利益点（不说参数说体验、口语化），为每个镜头写一句角色对镜说的话。语言 ${p.language}。密度硬约束：中文≤5字/秒、英文≤2.8词/秒。镜头表：\n${shotTable}\n商品：${JSON.stringify(job.product||{})}。只输出 JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}，lines 须覆盖全部镜头。`}],signal);
+   let lines=Array.isArray(linesResp?.lines)?linesResp.lines:[];
+   const densityErrs=()=>bounds.slice(0,-1).map((st,i)=>densityCheck(lines[i]?.text||'',bounds[i+1]-st,p.language)).filter(Boolean);
+   if(lines.length!==bounds.length-1||densityErrs().length){const retry=await this.ask(c,[{type:'text',text:`上次口播台词不合格：${JSON.stringify({count:lines.length,need:bounds.length-1,errs:densityErrs()})}。重写：覆盖全部 ${bounds.length-1} 个镜头、逐句满足密度（中文≤5字/s、英文≤2.8词/s）、口语化利益点。只输出 JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}。镜头表：\n${shotTable}`}],signal);lines=Array.isArray(retry?.lines)?retry.lines:[];}
+   if(lines.length!==bounds.length-1||densityErrs().length)throw new Error('口播台词闸门 FAIL：'+(densityErrs().join('; ')||'镜头覆盖不全'));
+   job.replicateSellingPoints=linesResp?.sellingPoints||[];job.replicateLines=lines;
+   const clips=[],trims=[];
+   for(let i=0;i<bounds.length-1;i++){const need=bounds[i+1]-bounds[i];const genDur=Math.max(2,Math.ceil(need));
+    const prompt=buildReplicateShotPrompt({i:i+1,t0:bounds[i],t1:bounds[i+1],line:lines[i].text,language:p.language,product:job.product,presenter:p.presenter,requirements:p.requirements});
+    const lint=lintReplicatePrompt(prompt,{language:p.language,dur:need});if(lint.length)throw new Error('复刻提示词闸门 FAIL shot'+(i+1)+': '+lint.join('; '));
+    await writeFile(join(dir,`replicate-shot${i+1}.txt`),prompt);
+    if(p.dryRun)continue;
+    const subJob={...job,input:{...job.input,durationSec:genDur,aspectRatio:ratio},nativePrompt:prompt};
+    const taskId=await this.submit(c,subJob,signal);job.submissionStarted=true;
+    const url=await this.poll(c,taskId,signal);
+    const rawPath=join(dir,`replicate-raw${i+1}.mp4`);const resp=await this.download(url,{...requestOptions(c.video,signal,'downloadTimeoutMs')});if(!resp.ok||!resp.body)throw new Error('raw 下载失败 shot'+(i+1));await pipeline(Readable.fromWeb(resp.body),createWriteStream(rawPath,{mode:0o600}),{signal});
+    const rawProbe=JSON.parse((await runMedia(r.ffprobe,['-v','error','-show_format','-of','json',rawPath],{signal})).toString());const rawDur=Number(rawProbe.format?.duration)||genDur;
+    const ev=await this.hfEvents(c,rawPath);const start=pickStableStartFromEvents(ev.events||[],need,rawDur);
+    const rawLook=await this.hfLook(c,rawPath);const g=gradePlanFor(rawLook,refLook);
+    const graded=join(dir,`replicate-clip${i+1}.mp4`);
+    await runMedia(r.ffmpeg,['-v','error','-y','-ss',start.toFixed(3),'-i',rawPath,'-t',need.toFixed(3),'-vf',`eq=contrast=${g.c}:brightness=${g.b}:saturation=${g.s},colortemperature=temperature=${g.temp}:pl=1,scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1`,'-an','-c:v','libx264','-crf','18',graded],{signal});
+    const gl=await this.hfLook(c,graded);const band=lookBand(gl,refLook);if(band.length)throw new Error('级化闸门 FAIL shot'+(i+1)+': '+band.join('; '));
+    clips.push(graded);trims.push({start,need,rawPath});}
+   if(p.dryRun){job.openmotionPrepared={revision:null,versionId:null};return {videoPath:null,prepared:true};}
+   const dlg=join(dir,'replicate-dialogue.wav');
+   await runMedia(r.ffmpeg,['-v','error','-y',...trims.flatMap(t=>['-ss',t.start.toFixed(3),'-t',t.need.toFixed(3),'-i',t.rawPath]),'-filter_complex',`[${trims.map((_,i)=>`${i}:a`).join('][')}]concat=n=${trims.length}:v=0:a=1[a]`,'-map','[a]','-c:a','pcm_s16le',dlg],{signal});
+   const audio=join(dir,'replicate-audio.m4a');const bgm=p.bgmPath&&existsSync(p.bgmPath)?p.bgmPath:null;
+   if(bgm)await runMedia(r.ffmpeg,['-v','error','-y','-i',dlg,'-i',bgm,'-filter_complex',`[0:a]atrim=0:${seconds},volume=1.0[v];[1:a]atrim=0:${seconds},afade=t=out:st=${(seconds-0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]`,'-map','[a]','-c:a','aac','-b:a','192k',audio],{signal});
+   else await runMedia(r.ffmpeg,['-v','error','-y','-i',dlg,'-af',`atrim=0:${seconds},loudnorm=I=-14:TP=-3:LRA=11`,'-c:a','aac','-b:a','192k',audio],{signal});
+   const projDir=join(dir,'openmotion','projects',projectId);await mkdir(join(projDir,'assets'),{recursive:true});
+   for(let i=0;i<clips.length;i++)await copyFile(clips[i],join(projDir,'assets',`shot${i+1}.mp4`));
+   await copyFile(audio,join(projDir,'assets','audio.m4a'));
+   await writeFile(join(projDir,'index.html'),composeReplicateIndex(bounds,seconds));
+   const cur=await client.tool('openmotion_get_project',{projectId},12e4);
+   const ex=await client.tool('openmotion_export_request',{action:'request',projectId,requestId:job.jobId+'-live-export',audio:'required',expectedRevision:cur.revision,versionId:cur.currentVersionId},6e5);
+   const outcome=await this.awaitOpenMotionExport(client,dir,projectId,ex.job?.id||ex.id,signal);
+   if(!outcome.done)throw new Error('OpenMotion 导出失败：'+(outcome.diagnostics||'').slice(0,400));
+   return {videoPath:outcome.videoPath,exportJob:outcome.exportJob};
+  }finally{await client.close();}}
+ async replicate(c,job,signal){return this.replicateLive(c,job,signal);}
+ async replicateMotion(c,job,signal){const {OpenMotionClient}=await import('./openmotion.mjs');if(!c.openmotion?.dir)throw new Error('未配置 openmotionDir（OpenMotion 仓库路径）');const dir=this.directory(c,job);const client=new OpenMotionClient(c.openmotion.dir,join(dir,'openmotion'),{browserPath:c.openmotion.browser});await client.start();
   try{
    const p=job.input;const product=JSON.stringify(job.product||{});
    // 1. 参考来源：面板选中的模板（其 previewUrl 是托管参考视频），或用户直接给的爆款视频链接
