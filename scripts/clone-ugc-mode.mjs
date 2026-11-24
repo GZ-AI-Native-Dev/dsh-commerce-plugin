@@ -25,6 +25,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
+import { fitShotWindow, speechSpanFromSilence } from '../clipforge/integrations/deepseek-harness/replicate-live.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 ? process.argv[i + 1] : d; };
 const REF = resolve(arg('ref') || ''), CHAR = resolve(arg('character') || ''), PROD = resolve(arg('product') || '');
@@ -56,7 +57,7 @@ const BR = '/root/.cache/ms-playwright/chromium_headless_shell-1208/chrome-headl
 const hf = (cmd) => sh(`cd /root/video-make/openmotion && node node_modules/hyperframes/bin/hyperframes.mjs ${cmd}`);
 const hfJson = (cmd) => JSON.parse(hf(cmd).slice(hf(cmd).indexOf('{')));
 const probe = hfJson(`measure probe "${REF}"`);
-const dur = probe.duration, fps = probe.fps, refW = probe.width, refH = probe.height;
+let dur = probe.duration; const fps = probe.fps, refW = probe.width, refH = probe.height;
 const cutData = hfJson(`measure cuts "${REF}"`);
 let cuts = (cutData.cuts || []).map(c => c.t).filter((t, i, a) => i === 0 || t - a[i - 1] > 0.25);
 const look = hfJson(`measure look "${REF}"`);          // 光线/环境指纹（warmth/contrast/saturation），质检对齐基准
@@ -210,16 +211,25 @@ function pickStableStart(clip, need) {
     return { start: 0, flips: [flipStart], ok: false, amp };              // 首尾稳定段都不够长，取首段（仍可能闪，需告警/重生成）
   } catch { return { start: 0, flips: [], ok: true, amp: 0 }; }
 }
-const trims = {};
+const trims = {}; let driftTotal = 0;
 for (const p of paidPlan) {
   const s = shots.find(x => x.i === p.shot);
-  const need = (s.t1 - s.t0);
+  let need = (s.t1 - s.t0);
   const raw = join(OM, 'assets', `raw${p.shot}.mp4`);
-  const { start, flips, ok, amp } = pickStableStart(raw, need);
+  const { start: flipStart, flips, ok, amp } = pickStableStart(raw, need);
+  const clipDur = Number(sh(`ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "${raw}"`).trim());
+  const sil = sh(`ffmpeg -i "${raw}" -af silencedetect=noise=-35dB:d=0.2 -f null - 2>&1`);
+  const silences = []; for (const m of sil.matchAll(/silence_start: ([0-9.]+)/g)) silences.push({ start: Number(m[1]) }); for (const m of sil.matchAll(/silence_end: ([0-9.]+)/g)) silences.push({ end: Number(m[1]) });
+  const span = speechSpanFromSilence(silences, clipDur);
+  const fit = fitShotWindow(need, span.start, span.end, flipStart, clipDur);
+  if (fit.error) { console.error(`[clone] 台词完整性闸门 FAIL shot${p.shot}: ${fit.error}`); process.exit(1); }
+  const start = fit.start; need = fit.need; driftTotal += fit.drift;
   trims[p.shot] = { start, need };
   sh(`ffmpeg -v error -y -ss ${start.toFixed(3)} -i "${raw}" -t ${need.toFixed(3)} -vf "${N}" -an -c:v libx264 -crf 18 "${join(OM, 'assets', `s${p.shot}.mp4`)}"`);
   if (flips.length) console.log(`[clone] shot ${p.shot}: 段内翻面@${flips[0].toFixed(2)}s(幅度${amp})，裁剪起点=${start.toFixed(2)}s${ok ? '' : '（无≥需求时长的稳定段，取首段仍可能闪，建议重生成或缩短该镜）'}`);
 }
+if (driftTotal > probe.duration * 0.15) { console.error(`[clone] 台词扩窗总漂移 ${driftTotal.toFixed(2)}s 超参考时长15%，须缩句或重生成`); process.exit(1); }
+if (!KEEP_PROD_ORIG) { let acc = 0; for (const p of paidPlan) { const s = shots.find(x => x.i === p.shot); s.t0 = acc; acc = Number((acc + trims[p.shot].need).toFixed(3)); s.t1 = acc; } dur = acc; }
 // 口播模式同款音轨：原生对白按视频同窗口裁剪拼接（保口型同步）+ 可选 BGM bed（--bgm，免费本地音乐）；不用参考原声、不 TTS。
 {
   const ain = paidPlan.map(p => `-ss ${trims[p.shot].start.toFixed(3)} -t ${trims[p.shot].need.toFixed(3)} -i "${join(OM, 'assets', `raw${p.shot}.mp4`)}"`).join(' ');
@@ -265,4 +275,5 @@ try {
     console.log(`[clone] 台词核对 S${l.shot} 命中率=${ratio.toFixed(2)} ${ratio >= 0.6 ? 'PASS' : 'WARN（ASR 同音误差或口播不符，须人工听检）'}`);
   }
 } catch (e) { console.log('[clone] 口播核验失败（不阻断交付，须人工听检）:', String(e.message).slice(0, 160)); }
+try { sh(`cd /root/video-make && node scripts/gate-dialogue.mjs "${OUT}" "${SCRIPT_FILE}" "${shots.map(s => s.t0.toFixed(3)).concat(shots[shots.length - 1].t1.toFixed(3)).join(',')}" --lang ${LANGUAGE}`); } catch (e) { console.error('[clone] 台词闸门 FAIL，禁止交付:', String(e.stdout || e.message).slice(0, 400)); process.exit(1); }
 console.log('[clone] DELIVERED', OUT, `| aspect=${AR} subtitles=false tts=false lang=${LANGUAGE}`);
