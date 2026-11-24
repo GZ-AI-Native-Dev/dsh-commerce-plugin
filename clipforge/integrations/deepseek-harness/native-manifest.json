@@ -1,5 +1,5 @@
 {
-  "version": "0.7.9",
+  "version": "0.8.3",
   "hosting": "harness",
   "targets": {
     "win32-x64": {
