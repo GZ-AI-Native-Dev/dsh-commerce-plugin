@@ -27,3 +27,6 @@ export const COLOR_TAGS=['-color_range','tv','-colorspace','bt709','-color_trc',
 
 // 曝光对齐参考硬闸（禁调色时代：靠生成曝光而非后期压暗）；raw 同窗 luma 须落在参考 ±15%
 export function exposureGate(rawLook,refLook){const errs=[];if(Math.abs(rawLook.luma-refLook.luma)>refLook.luma*0.15)errs.push(`生成曝光 luma ${rawLook.luma} 超参考 ${refLook.luma} ±15%（过亮/过暗，AI感来源）`);return errs;}
+
+// 转场burst簇合并：连续切点span≤2s且≥3个 → 保留首尾作一对边界（遮挡/甩镜转场窗），丢弃中间微切点
+export function mergeCutClusters(cuts){const out=[];let i=0;while(i<cuts.length){let j=i;while(j+1<cuts.length&&cuts[j+1]-cuts[i]<=2.0)j++;if(j-i>=2){out.push(cuts[i],cuts[j]);i=j+1;}else{out.push(cuts[i]);i++;}}return out;}

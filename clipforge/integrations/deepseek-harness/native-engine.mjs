@@ -99,6 +99,7 @@ export class NativeEngine{
    const vs=(probe.streams||[]).find(x=>x.codec_type==='video');const refW=vs?.width||1280,refH=vs?.height||720;const ratio=refW/refH>1.2?'16:9':refW/refH<0.85?'9:16':'1:1';
    const sceneCands=[];try{const meta=(await runMedia(r.ffmpeg,['-v','info','-i',refPath,'-vf',"select='gt(scene,0.05)',metadata=print:file=-",'-an','-f','null','-'],{signal})).toString();for(const m of meta.matchAll(/pts_time:([0-9.]+)\s*\nlavfi\.scene_score=([0-9.]+)/g)){const t=Number(m[1]),sc=Number(m[2]);if(t>0.2&&t<seconds-0.2)sceneCands.push({t,s:sc});}}catch{}
    const cuts=[];for(const cd of sceneCands){if(cd.s>=0.25&&(!cuts.length||cd.t-cuts[cuts.length-1]>0.3))cuts.push(cd.t);}
+   cuts=mergeCutClusters(cuts);
    const bounds=[0,...cuts,seconds];const shotTable=bounds.slice(0,-1).map((st,i)=>`镜头${i+1}: ${st.toFixed(2)}–${bounds[i+1].toFixed(2)}s (时长 ${(bounds[i+1]-st).toFixed(2)}s)`).join('\n');
    const refLook=await this.hfLook(c,refPath);
    const linesResp=await this.ask(c,[{type:'text',text:`你是带货口播编剧。把商品卖点转化为用户可感知的利益点（不说参数说体验、口语化），为每个镜头写一句角色对镜说的话。语言 ${p.language}。写作目标语速与口播模式同款：中文≈3字/秒、英文≈2词/秒（留模型语速余量）；硬上限中文5字/秒、英文2.8词/秒。镜头表：\n${shotTable}\n商品：${JSON.stringify(job.product||{})}。只输出 JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}，lines 须覆盖全部镜头。`}],signal);
@@ -139,7 +140,7 @@ export class NativeEngine{
     const graded=join(dir,'replicate-single-clip.mp4');
     await runMedia(r.ffmpeg,['-v','error','-y','-i',rawPath,'-t',need.toFixed(3),'-vf','scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1','-an','-c:v','libx264','-crf','16','-preset','slow',graded],{signal});
     const gl=await this.hfLook(c,graded);const band=toneDrift(gl,await this.hfJson(c,['measure','look',rawPath,'--start=0','--end='+need.toFixed(3)]));
-    if(big.length||span.end>need+0.05||band.length){console.log('[replicate] 整片生成 QC 未过（翻面/语音溢出/色调漂移），回退拆段:',JSON.stringify({big:big.map(e=>e.t),speechEnd:span.end,need,band}));}
+    if(big.length||span.end>need+0.05||band.length){if(!p.allowFallbackMulti)throw new Error('整片 QC 未过（'+JSON.stringify({big:big.map(e=>e.t),speechEnd:span.end,need,band})+'）；回退拆段须用户确认（input.allowFallbackMulti=true）');console.log('[replicate] 整片 QC 未过，经确认回退拆段');}
     else{
      const audio=join(dir,'replicate-audio.m4a');const bgm=p.bgmPath&&existsSync(p.bgmPath)?p.bgmPath:null;
      if(bgm)await runMedia(r.ffmpeg,['-v','error','-y','-i',rawPath,'-i',bgm,'-filter_complex',`[0:a]atrim=0:${need},volume=1.0[v];[1:a]atrim=0:${need},afade=t=out:st=${(need-0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]`,'-map','[a]','-c:a','aac','-b:a','192k',audio],{signal});
