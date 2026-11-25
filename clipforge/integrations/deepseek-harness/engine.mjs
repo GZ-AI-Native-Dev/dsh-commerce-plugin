@@ -2439,7 +2439,7 @@ ${prompt}` }];
       const speechBudget = speechBudgetPlan(bounds, naturalPauses, p.language);
       for (const row of speechBudget) row.timingSource = "natural_shot_window_no_reference_mouth";
       job.speechBudget = speechBudget;
-      const budgetText = speechBudget.map((x) => `S${x.shot} \u76EE\u6807${x.targetChars}${x.unit}\uFF08\u81EA\u7136\u8BF4\u8BDD\u533A\u95F4${x.refSpeechSpan}s\uFF1B\u4E0A\u9650${x.ceilingChars}${x.unit}\uFF09`).join("\u3001");
+      const budgetText = speechBudget.map((x) => { const lo = Math.max(1, Math.ceil(x.targetChars * 0.85)), hi = Math.max(lo, Math.floor(x.targetChars * 1.15)); return `S${x.shot} \u5FC5\u987B ${lo}\u2013${hi} \u5B57\uFF08\u76EE\u6807 ${x.targetChars}\uFF0C\u4E0D\u542B\u6807\u70B9\uFF09`; }).join("\u3001");
       const prodImg = job.images.find((x) => x.id === (p.productReferenceId || 2)) || job.images[0];
       let productFacts = null;
       if (prodImg) {
@@ -2452,11 +2452,7 @@ ${prompt}` }];
       const usageNotes = [p.productUsageNotes || "", productFacts?.usage || ""].filter(Boolean).join(" ");
       job.productFacts = productFacts;
       job.productUsageNotes = usageNotes;
-      const linesResp = await this.ask(c, [{ type: "text", text: `\u4F60\u662F\u5E26\u8D27\u53E3\u64AD\u7F16\u5267\u3002\u628A\u5546\u54C1\u5356\u70B9\u8F6C\u5316\u4E3A\u7528\u6237\u53EF\u611F\u77E5\u7684\u5229\u76CA\u70B9\uFF08\u4E0D\u8BF4\u53C2\u6570\u8BF4\u4F53\u9A8C\u3001\u53E3\u8BED\u5316\uFF09\uFF0C\u4E3A\u6BCF\u4E2A\u955C\u5934\u5199\u4E00\u53E5\u89D2\u8272\u5BF9\u955C\u8BF4\u7684\u8BDD\u3002\u8BED\u8A00 ${p.language}\u3002\u5199\u4F5C\u76EE\u6807\u8BED\u901F\u4E0E\u53E3\u64AD\u6A21\u5F0F\u540C\u6B3E\uFF1A\u4E2D\u6587\u22483\u5B57/\u79D2\u3001\u82F1\u6587\u22482\u8BCD/\u79D2\uFF08\u7559\u6A21\u578B\u8BED\u901F\u4F59\u91CF\uFF09\uFF1B\u786C\u4E0A\u9650\u4E2D\u65875\u5B57/\u79D2\u3001\u82F1\u65872.8\u8BCD/\u79D2\uFF1B**\u6BCF\u955C\u5FC5\u987B\u5199\u5230\u76EE\u6807\u5B57\u6570\uFF08\u4E0D\u662F\u53EA\u4F4E\u4E8E\u4E0A\u9650\uFF09**\uFF1A\u76EE\u6807\u5B57\u6570\u53EA\u6309\u5F53\u524D\u955C\u5934\u65F6\u957F\u4E0E\u81EA\u7136\u8BED\u901F\u8BA1\u7B97\uFF0C\u524D\u540E\u5404\u755915%\u5B89\u9759\u4F59\u91CF\uFF0C\u7EDD\u4E0D\u53C2\u8003\u6216\u8FC1\u5C31\u539F\u7247\u5634\u90E8\u8FD0\u52A8\u3001\u539F\u7247\u53F0\u8BCD\u4E0E\u539F\u58F0\u8282\u594F\u3002\u6BCF\u955C\u9884\u7B97\uFF08\u4E0D\u542B\u6807\u70B9\uFF09\uFF1A${budgetText}\u3002\u9010\u53E5\u5B57\u6570\u987B\u843D\u5728\u76EE\u6807\u7684 \xB115% \u5185\u4E14\u4E0D\u8D85\u8FC7\u4E0A\u9650\u3002\u955C\u5934\u8868\uFF1A
-${shotTable}
-\u5546\u54C1\uFF1A${JSON.stringify(job.product || {})}
-\u3010\u5546\u54C1\u9010\u5B57\u4E8B\u5B9E\uFF08\u4E0D\u5F97\u865A\u6784\u529F\u6548/\u4EF7\u683C/\u53C2\u6570\uFF0C\u6BCF\u4EFD\u7528\u91CF/\u7C92\u6570/\u6863\u4F4D\u6570\u987B\u4E0E\u6B64\u4E00\u81F4\uFF09\u3011${JSON.stringify(productFacts || {})}
-\u3010\u6B63\u786E\u7528\u6CD5\u3011${usageNotes || "\u672A\u63D0\u4F9B"}\u3002\u53EA\u8F93\u51FA JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}\uFF0Clines \u987B\u8986\u76D6\u5168\u90E8\u955C\u5934\u3002` }], signal);
+            const linesResp = await this.ask(c, [{ type: "text", text: `你是带货口播编剧。把商品卖点转化为用户可感知的利益点（不说参数说体验、口语化），为每个镜头写一句角色对镜说的话。语言 ${p.language}。目标语速：中文≈3字/秒、英文≈2词/秒。台词字数只按本镜时长与自然语速计算，绝不参考或迁就原片嘴部运动、原片台词与原声节奏。**每句字数必须落在下面给出的区间内，写到区间中值最稳妥**：${budgetText}。严禁超区间上限，也不要为了凑长度堆词；宁可略短于中值，不可超出上限。字数不含标点。镜头表：\n${shotTable}\n商品：${JSON.stringify(job.product || {})}\n【商品逐字事实（不得虚构功效/价格/参数）】${JSON.stringify(productFacts || {})}\n【正确用法】${usageNotes || "未提供"}。只输出 JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}，lines 须覆盖全部镜头。` }], signal);
       let lines = Array.isArray(linesResp?.lines) ? linesResp.lines : [];
       const densityErrs = () => bounds.slice(0, -1).map((st, i) => densityCheck(lines[i]?.text || "", bounds[i + 1] - st, p.language)).filter(Boolean);
       const budgetErrs = () => speechBudgetCheck(speechBudget.map((x) => ({ ...x, line: lines[x.shot - 1]?.text || "" })), p.language).errs;
