@@ -6,6 +6,7 @@ import { preferenceDefaults } from '../preferences.mjs';
 
 async function panel({ reject = false, writable = true } = {}) {
   let plugin, component, cursor = 0;
+  const registeredSlots=[];
   const hooks = [], calls = [];
   const state = { status: 'ready', value: { ...preferenceDefaults }, writable, revision: 'rev-1' };
   const scope = {
@@ -26,13 +27,19 @@ async function panel({ reject = false, writable = true } = {}) {
   const ctx = { configForms: { get(id) { assert.equal(id, 'clipforge-commerce'); return scope; } },
     inject(_services, callback) { return callback(ctx); }, layout: { selectPanel() {} }, slots: {
       inject(_name, callback) { return callback(); },
-      register(options, render) { if (options.name === 'main') component = render; return () => {}; },
+      register(options, render) { registeredSlots.push(options.name); if (options.name === 'main') component = render; return () => {}; },
     } };
   plugin.apply(ctx);
   const render = () => { cursor = 0; return component(); };
   const nodes = (tree, tag) => [tree, ...tree.children.filter(c => c && typeof c === 'object').flatMap(c => nodes(c, tag))].filter(n => n.tag === tag);
-  return { render, nodes, calls, state };
+  return { render, nodes, calls, state, registeredSlots };
 }
+test('plugin manager remains a single native row with only its enable switch',async()=>{
+ const {registeredSlots}=await panel();
+ assert.ok(registeredSlots.includes('main'));
+ assert.ok(registeredSlots.includes('sidebar.panellist'));
+ for(const forbidden of ['plugins.item','settings.section','plugins.detail.actions'])assert.ok(!registeredSlots.includes(forbidden),forbidden);
+});
 test('Harness panel saves typed select values atomically with a revision fence', async () => {
   const { render, nodes, calls, state } = await panel();
   let tree = render();
