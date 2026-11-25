@@ -1364,6 +1364,8 @@ async function queuedTranslation(key, region, signal, operation) {
 }
 
 // replicate-live.mjs
+var HASSELBLAD_STYLE = "Hasselblad medium-format photographic realism: natural skin pores and micro-texture with subsurface scattering, real 80mm f/2.8 lens character with organic depth-of-field falloff and slight vignette, fine film grain, Hasselblad natural color science with gentle highlight rolloff, physical light falloff, real fabric weave and wrinkles, subtle handheld micro-motion, natural motion blur on moving hands and objects; NOT plastic/waxy skin, NOT CG-smooth surfaces, NOT over-sharpened, NOT render-like uniform lighting.";
+var ACTION_PHYSICS = "All object motion obeys physics: box lid rotates continuously on its visible hinge pivot (never detached or floating), tissue paper crumples and deforms continuously while held by the same hand (never teleports between hands), fingers never intersect solid edges, grip and contact points stay continuous, eased start/stop with natural motion blur; one main action per beat, no morphing or teleporting.";
 function densityCheck(text, dur, language) {
   if (!text || dur <= 0) return "\u53F0\u8BCD\u4E3A\u7A7A";
   const zh = (text.match(/[\u4e00-\u9fff]/g) || []).length;
@@ -1377,7 +1379,7 @@ function buildReplicateShotPrompt({ i, t0, t1, line, language, product, presente
   const langName = /^zh/i.test(language || "zh") ? "Chinese" : /^en/i.test(language || "en") ? "English" : language;
   const face = true;
   return `[Core Task]
-Generate a real-photography UGC product-promotion video, single person full-frame (NO split-screen, NO diptych), referencing ONLY the face/hair identity of the presenter in Image 1 (${presenter || "target presenter, the only person on screen"}); CLOTHING FOLLOWS THE REFERENCE FILM, NOT Image 1: ${outfit || "as described in requirements"} and the product in Image 2 (${JSON.stringify(product || {}).slice(0, 600)}). Scene and lighting follow the reference film environment. This is shot ${i}.
+Generate a real-photography UGC product-promotion video, single person full-frame (NO split-screen, NO diptych), referencing ONLY the face/hair identity of the presenter in Image 1 (${presenter || "target presenter, the only person on screen"}); CLOTHING FOLLOWS THE REFERENCE FILM, NOT Image 1: ${outfit || "as described in requirements"} and the product in Image 2 (${JSON.stringify(product || {}).slice(0, 600)}). Scene and lighting follow the reference film environment. ${HASSELBLAD_STYLE} ${ACTION_PHYSICS} This is shot ${i}.
 
 [Plot Summary]
 1. Shot ${i} ${t0.toFixed(2)}-${t1.toFixed(2)} sec: the presenter demonstrates/open/shows the product following the reference shot action; FRAMING/CAMERA: ${framing || "match reference shot size"}; slow natural motion with a settle beat, no identity switch, no second person. The presenter (Image 1, ${langName}) says: "${line}"
@@ -1392,7 +1394,7 @@ Fixed camera, framing follows reference shot; only one person on screen; product
 - Boundary at end of shot: clean hard cut; condition: settled frame with product as visual subject; next shot opens on same product state and light; no dissolve, no whip, no black frame.
 
 [Negative Prompts]
-second person, split-screen, diptych, two panels, subtitles, captions, watermark, flicker, morphing transition, camera shake, fast motion, identity drift
+second person, split-screen, diptych, two panels, subtitles, captions, watermark, flicker, morphing transition, camera shake, fast motion, identity drift, plastic waxy skin, CG render look, detached floating lid, teleporting objects, finger clipping
 `;
 }
 function lintReplicatePrompt(prompt, { language, dur }) {
@@ -1408,6 +1410,8 @@ function lintReplicatePrompt(prompt, { language, dur }) {
     if (d) errs.push(d);
   }
   if (!/audio:true|Native lip-synced/i.test(prompt)) errs.push("\u7F3A\u539F\u751F\u5BF9\u53E3\u578B\u58F0\u660E");
+  if (!/Hasselblad medium-format/.test(prompt)) errs.push("\u7F3A\u54C8\u82CF\u6444\u5F71\u5199\u5B9E\u98CE\u683C\u6761\u6B3E");
+  if (!/hinge pivot/.test(prompt)) errs.push("\u7F3A\u52A8\u4F5C\u7269\u7406\u81EA\u7136\u6027\u6761\u6B3E");
   return errs;
 }
 function pickStableStartFromEvents(events, need, clipDur) {
@@ -1491,7 +1495,7 @@ function buildSingleGenPrompt({ shots, language, product, presenter, requirement
   const nodes = shots.map((s) => `${s.i}. Shot ${s.i} ${s.t0.toFixed(2)}-${s.t1.toFixed(2)} sec: ${s.action || "the presenter shows the product following the reference shot"}; FRAMING/CAMERA: ${s.framing || "match reference shot size"}; slow natural motion with settle beat, only one person on screen. The presenter (Image 1 face/hair, reference-film clothing, ${langName}) says starting at the shot start: "${s.line}"`).join("\n");
   const tr = (transitions || []).map((t, k) => `- Cut ${k + 1} at ${t.at.toFixed(2)}s (Shot ${k + 1}\u2192Shot ${k + 2}): ${t.type}; condition: ${t.condition}; no dissolve unless specified, no whip, no black frame.`).join("\n");
   return `[Core Task]
-Generate a real-photography UGC product-promotion film in ONE continuous generation, single person full-frame (NO split-screen, NO diptych), referencing ONLY the face/hair identity of the presenter in Image 1 (${presenter || "target presenter, the only person on screen"}); CLOTHING FOLLOWS THE REFERENCE FILM, NOT Image 1: ${outfit || "as described in requirements"} and the product in Image 2 (${JSON.stringify(product || {}).slice(0, 600)}). Scene/lighting EXACTLY: ${environment || "warm real interior matching the reference film"} (the model cannot see the reference video; this text is the only environment source). Keep reference shot order, rhythm and cuts.
+Generate a real-photography UGC product-promotion film in ONE continuous generation, single person full-frame (NO split-screen, NO diptych), referencing ONLY the face/hair identity of the presenter in Image 1 (${presenter || "target presenter, the only person on screen"}); CLOTHING FOLLOWS THE REFERENCE FILM, NOT Image 1: ${outfit || "as described in requirements"} and the product in Image 2 (${JSON.stringify(product || {}).slice(0, 600)}). Scene/lighting EXACTLY: ${environment || "warm real interior matching the reference film"} (the model cannot see the reference video; this text is the only environment source). Keep reference shot order, rhythm and cuts. ${HASSELBLAD_STYLE} ${ACTION_PHYSICS}
 
 [Plot Summary]
 ${nodes}
@@ -1506,7 +1510,7 @@ Fixed camera per shot, framing follows reference; only one person on screen; pro
 ${tr}
 
 [Negative Prompts]
-second person, split-screen, diptych, two panels, subtitles, captions, watermark, flicker, morphing transition, camera shake, fast motion, identity drift
+second person, split-screen, diptych, two panels, subtitles, captions, watermark, flicker, morphing transition, camera shake, fast motion, identity drift, plastic waxy skin, CG render look, detached floating lid, teleporting objects, finger clipping
 `;
 }
 function lintSingleGenPrompt(prompt, { shots, language, environment, outfit }) {
@@ -1535,6 +1539,8 @@ function lintSingleGenPrompt(prompt, { shots, language, environment, outfit }) {
   const got = (tr.match(/^- Cut /gm) || []).length;
   if (got < need) errs.push(`\u8F6C\u573A\u8BBE\u8BA1 ${got}/${need} \u8FB9\u754C\u7F3A\u5931`);
   if (!/audio:true|Native lip-synced/i.test(prompt)) errs.push("\u7F3A\u539F\u751F\u5BF9\u53E3\u578B\u58F0\u660E");
+  if (!/Hasselblad medium-format/.test(prompt)) errs.push("\u7F3A\u54C8\u82CF\u6444\u5F71\u5199\u5B9E\u98CE\u683C\u6761\u6B3E");
+  if (!/hinge pivot/.test(prompt)) errs.push("\u7F3A\u52A8\u4F5C\u7269\u7406\u81EA\u7136\u6027\u6761\u6B3E");
   return errs;
 }
 function toneDrift(final, raw) {
@@ -2032,7 +2038,7 @@ var NativeEngine = class {
     for (const key of ["presenterReferenceId", "productReferenceId"]) if (p[key] && !images.some((x) => x.id === p[key])) throw new Error("\u6307\u5B9A\u7684\u53C2\u8003\u56FE\u7F16\u53F7\u4E0D\u5B58\u5728");
     const showcase = p.adMode === "showcase";
     const fashion = p.adMode === "fashion" || showcase;
-    let instruction = `${fashion ? (showcase ? SHOWCASE_DIRECTION : FASHION_DIRECTION) + "\n" + fashionSkill : UGC_DIRECTION}
+    let instruction = `${fashion ? (showcase ? SHOWCASE_DIRECTION : FASHION_DIRECTION) + "\n" + fashionSkill : UGC_DIRECTION + "\n" + HASSELBLAD_STYLE + "\n" + ACTION_PHYSICS}
 \u6A21\u7279\u53C2\u8003\u4E2D presenter-turnaround \u53EA\u9501\u5B9A\u4EBA\u7269\u5916\u8C8C\u3001\u670D\u88C5\u548C\u5168\u8EAB\u6BD4\u4F8B\uFF0Cpresenter-face \u53EA\u9501\u5B9A\u540C\u4E00\u4EBA\u7684\u8138\u90E8\u8EAB\u4EFD\uFF1B\u5B83\u4EEC\u662F\u540C\u4E00\u4EBA\u7684\u591A\u89C6\u89D2\u8BBE\u5B9A\u56FE\uFF0C\u6210\u7247\u6BCF\u955C\u53EA\u51FA\u73B0\u8BE5\u4EBA\u7269\u4E00\u4EBA\uFF0C\u4E0D\u80FD\u590D\u5236\u62FC\u7248\u3001\u767D\u5E95\u6216\u4E09\u89C6\u56FE\u5E03\u5C40\u3002product/product-views/product-detail/product-kit \u53EA\u9501\u5B9A\u5546\u54C1\u5916\u89C2\uFF1B\u4FDD\u7559\u4FE1\u606F\u56FE\u4E2D\u7684\u5C3A\u5BF8\u7EBF\u3001\u5E7F\u544A\u5B57\u548C\u62FC\u7248\u5E03\u5C40\u4E0D\u662F\u6210\u7247\u573A\u666F\u3002presenter-product \u9501\u5B9A\u540C\u4E00\u6A21\u7279\u53CA\u81EA\u7136\u6301\u5546\u54C1\u5173\u7CFB\uFF0C\u53C2\u8003\u56FE\u591A\u89C6\u89D2\u53EA\u8868\u793A\u540C\u4E00\u4E2A\u4EBA\uFF0C\u6210\u7247\u6BCF\u955C\u4E00\u4EBA\u3002usage-scene \u662F\u540C\u4E00\u4EBA\u7269\u6B63\u786E\u4F7F\u7528\u5F53\u524D\u5546\u54C1\u7684\u573A\u666F\u53C2\u8003\uFF0C\u7ED1\u5B9A\u5DF2\u9A8C\u8BC1\u7684\u529F\u80FD\u3001\u73AF\u5883\u3001\u63A5\u89E6\u4E0E\u64CD\u4F5C\u65B9\u5411\uFF1B\u4E0D\u5F97\u5F15\u5165\u4E0E\u5546\u54C1\u4E0D\u7B26\u7684\u7528\u9014\u6216\u5938\u5F20\u529F\u6548\u3002
 \u56FE\u7247\u5206\u6790\uFF1A${JSON.stringify(images.map(({ path, url, ...x }) => x))}
 \u5546\u54C1\u4E8B\u5B9E\uFF1A${JSON.stringify(job.product)}
