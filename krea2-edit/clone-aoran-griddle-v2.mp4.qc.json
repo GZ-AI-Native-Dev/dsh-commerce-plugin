@@ -1,0 +1,12 @@
+{
+  "status": "delivered_with_issues",
+  "video": "krea2-edit/clone-aoran-griddle-v2.mp4",
+  "issues": [
+    {
+      "check": "dialogue",
+      "details": [
+        "[gate-dialogue] S1 完整率=1.00 纯净率=1.00 听到=\"早餐一鍋搞定就用這個電煎鍋\" PASS\n[gate-dialogue] S2 完整率=0.86 纯净率=0.86 听到=\"不沾涂层好翻面\" FAIL\n[gate-dialogue] S3 完整率=1.00 纯净率=1.00 听到=\"盖上一門\" PASS\n[gate-dialogue] S4 完整率=0.75 纯净率=0.33 听到=\"戴跟念長帳陪跟肩站\" FAIL\n[gate-dialogue] S5 完整率=1.00 纯净率=1.00 听到=\"一起煎\" PASS\n[gate-dialogue] S6 完整率=1.00 纯净率=1.00 听到=\"装盘了\" PASS\n[gate-dialogue] S7 完整率=1.00 纯净率=1.00 听到=\"开吃,真香啊!\" PASS\n[gate-dialogue] 全片"
+      ]
+    }
+  ]
+}
