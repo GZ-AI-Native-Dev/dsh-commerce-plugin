@@ -1619,11 +1619,11 @@ function buildReferenceVideoPrompt({ shots, language, product, presenter, outfit
   const PS = m.personFace && m.person ? `[Image ${m.person}]` : "";
   const O = m.outfit ? `[Image ${m.outfit}]` : "";
   const D = `[Image ${m.product || (m.outfit ? 3 : 2)}]`;
-  const nodes = shots.map((s) => `${s.i}. Shot ${s.i} ${s.t0.toFixed(2)}-${s.t1.toFixed(2)} sec: ${s.action || "the presenter performs the same action as [Video 1] at this timecode"}; FRAMING/CAMERA: ${s.framing || "same shot size and camera as [Video 1] at this timecode"}; identical timing to ${V}, slow natural motion with a settle beat, only one person on screen. The presenter (${P} face/hair, ${langName}) says at a natural pace: "${s.line}"`).join("\n");
-  const tr = (transitions || []).map((t, k) => `- Cut ${k + 1} at ${t.at.toFixed(2)}s (Shot ${k + 1}\u2192Shot ${k + 2}): ${t.type}; condition: ${t.condition}; same cut point as ${V}; no dissolve unless specified, no whip, no black frame.`).join("\n");
+  const nodes = shots.map((s) => `${s.i}. Shot ${s.i} ${s.t0.toFixed(2)}-${s.t1.toFixed(2)} sec: ${s.action || "the presenter performs the same action as [Video 1] at this timecode"}; FRAMING/CAMERA: ${s.framing || "same shot size and camera as [Video 1] at this timecode"}; same shot size and camera as ${V} at this point, timing approximate; slow natural motion with a settle beat, only one person on screen. The presenter (${P} face/hair, ${langName}) says at a natural pace: "${s.line}"`).join("\n");
+  const tr = (transitions || []).map((t, k) => `- Cut ${k + 1} at ${t.at.toFixed(2)}s (Shot ${k + 1}\u2192Shot ${k + 2}): ${t.type}; condition: ${t.condition}; cut near this point in ${V} (approximate, dialogue continuity takes priority); no dissolve unless specified, no whip, no black frame.`).join("\n");
   const clothing = m.outfit ? `the garment in ${O} (${outfit}), locking garment structure, colour, material, neckline, strap width and length ONLY from ${O}` : outfitText ? `${outfitText}` : `the outfit worn by the target character in ${P}${personOutfit ? ` \u2014 ${personOutfit}` : ""}, locking every visible piece (garment, colour, style, material, footwear and accessories) ONLY from ${P}; the clothing worn in ${V} is NOT a reference and must not be copied`;
   return `[Core Task]
-Recreate ${V} exactly as a photorealistic UGC product-promotion film, single person full-frame (NO split-screen, NO diptych). Keep everything from ${V} unchanged: ${environment || "the exact scene, set dressing and light of the reference film"}; the same light and colour grade; the exact same camera movements and timing (${camera || "the same shot sizes, camera moves and cut timing as the reference film"}); and especially the continuous hand and body gestures \u2014 ${gestures || "the same continuous hand and body gestures as the reference film"} \u2014 it must repeat the same continuous gestures as in ${V}, never stopping. REPLACE ONLY the presenter and product: the presenter is now the target character from ${P}, ${presenter || "the target presenter, the only person on screen"}. ${PS ? `${PS} is a multi-view sheet of the SAME ONE person (supplementary angles for hair structure and profile only); ${P} is the primary identity anchor and wins on any conflict, and its panels are different angles of that same one woman` : `If ${P} is a multi-view sheet, its panels are different angles of the SAME ONE person`}; generate exactly one instance of the presenter (NO sheet layout, NO two panels, NO diptych) and do not copy the background of either image. The person who appears in ${V} must not appear in the output: their face, hairstyle, hair colour, skin tone and body are fully replaced. Lock face/hair identity ONLY from ${P} \u2014 reproduce their exact face shape, brows, eye shape and iris colour, nose, lip shape and lip colour, and their exact hairstyle (parting, tie style, length, loose strands); do NOT restyle the hair, do NOT change hair colour or length. ${identityAnchors ? `Hard identity anchors, which must be visibly reproduced and outrank any generic face prior: ${identityAnchors}. ` : ""}Do NOT invent freckles, moles, scars or beauty marks that are absent from ${P}. The presenter wears ${clothing}, kept identical in every frame; the clothing worn in ${V} is NOT a reference and must not be copied. The product the presenter presents is now ${productDesc || JSON.stringify(product || {}).slice(0, 600)} from ${D}; lock its structure, material, colour and label ONLY from ${D}, stable and undistorted. Keep ${keep || "all props, set dressing and background elements that are not the replaced woman or product"} exactly as they appear in ${V}. Their face, their hairstyle and the product stay identical in every frame; every hand always has five fingers with natural nails; motion is smooth and continuous, matching ${V} beat by beat; no text, no logo, no watermark. ${HASSELBLAD_STYLE} ${LIGHT_REFERENCE} ${ACTION_PHYSICS_REFERENCE}
+Recreate ${V} exactly as a photorealistic UGC product-promotion film, single person full-frame (NO split-screen, NO diptych). Keep everything from ${V} unchanged: ${environment || "the exact scene, set dressing and light of the reference film"}; the same light and colour grade; the same camera style, shot sizes and shot order as the reference film (${camera || "the same framing and camera moves as the reference film"}), with approximate rather than frame-exact timing; and especially the continuous hand and body gestures \u2014 ${gestures || "the same continuous hand and body gestures as the reference film"} \u2014 it must repeat the same continuous gestures as in ${V}, never stopping. REPLACE ONLY the presenter and product: the presenter is now the target character from ${P}, ${presenter || "the target presenter, the only person on screen"}. ${PS ? `${PS} is a multi-view sheet of the SAME ONE person (supplementary angles for hair structure and profile only); ${P} is the primary identity anchor and wins on any conflict, and its panels are different angles of that same one woman` : `If ${P} is a multi-view sheet, its panels are different angles of the SAME ONE person`}; generate exactly one instance of the presenter (NO sheet layout, NO two panels, NO diptych) and do not copy the background of either image. The person who appears in ${V} must not appear in the output: their face, hairstyle, hair colour, skin tone and body are fully replaced. Lock face/hair identity ONLY from ${P} \u2014 reproduce their exact face shape, brows, eye shape and iris colour, nose, lip shape and lip colour, and their exact hairstyle (parting, tie style, length, loose strands); do NOT restyle the hair, do NOT change hair colour or length. ${identityAnchors ? `Hard identity anchors, which must be visibly reproduced and outrank any generic face prior: ${identityAnchors}. ` : ""}Do NOT invent freckles, moles, scars or beauty marks that are absent from ${P}. The presenter wears ${clothing}, kept identical in every frame; the clothing worn in ${V} is NOT a reference and must not be copied. The product the presenter presents is now ${productDesc || JSON.stringify(product || {}).slice(0, 600)} from ${D}; lock its structure, material, colour and label ONLY from ${D}, stable and undistorted. Keep ${keep || "all props, set dressing and background elements that are not the replaced woman or product"} exactly as they appear in ${V}. Their face, their hairstyle and the product stay identical in every frame; every hand always has five fingers with natural nails; motion is smooth and continuous, matching the overall rhythm of ${V}; no text, no logo, no watermark. ${HASSELBLAD_STYLE} ${LIGHT_REFERENCE} ${ACTION_PHYSICS_REFERENCE}
 
 [Plot Summary]
 ${nodes}
@@ -1632,7 +1632,7 @@ ${nodes}
 Native lip-synced ${langName} dialogue generated by the model (audio:true) across the whole film, continuous over cuts; natural room tone matching ${V}; no music in generation (BGM mixed in post); never reuse the original soundtrack or original speech of ${V}. Calm unhurried pace (~3 chars/s Chinese). ${ANTI_FILLER}
 
 [Camera & Core Constraints]
-Camera movement, shot size, shot order and cut timing follow ${V} beat by beat. Reference motion adoption EXCLUDES lips, tongue and jaw articulation: regenerate these only from the written dialogue, with native synchronized phonemes; only one person on screen; face, garment and product stay identical in every frame; every hand always has five fingers with natural nails; motion smooth and continuous; each shot ends settled for its cut; no added on-screen text, subtitle or watermark; preserve existing product labels from the product image. ${ANTI_FILLER} ${requirements || ""}
+Overall replication of ${V} is required: same scene, light, shot order, shot count, shot sizes, camera style, transition types and total duration; per-shot timing is approximate, not frame-exact. DO NOT COPY THE MOUTH OF THE REFERENCE FILM. Reference motion adoption EXCLUDES lips, tongue, jaw and all mouth articulation, and excludes the reference speech rhythm and syllable count: the mouth is driven ONLY by the written dialogue, with native synchronized phonemes generated for that dialogue. Never match, echo or lip-sync to the mouth movement or audio timing of the reference; the reference mouth and the new speech are unrelated, and forcing them to agree causes visible picture-sound mismatch; only one person on screen; face, garment and product stay identical in every frame; every hand always has five fingers with natural nails; motion smooth and continuous; each shot ends settled for its cut; no added on-screen text, subtitle or watermark; preserve existing product labels from the product image. ${CUT_STATE_LOCK} DIALOGUE CONTINUITY OUTRANKS EXACT CUT TIMING: speak each written line completely and unhurried, let speech run naturally across cuts, and never rush, slur, truncate or drop a line to land on a cut point; a cut may fall slightly earlier or later than the reference so the speech stays whole. ${ANTI_FILLER} ${requirements || ""}
 
 [Transitions & Cuts]
 ${tr}
@@ -1657,6 +1657,7 @@ function lintReferenceVideoPrompt(prompt, { shots, language, environment, camera
   if (!/do NOT restyle the hair/i.test(prompt)) errs.push("\u7F3A\u53D1\u578B\u9501\uFF08\u4E0D\u5F97\u6539\u624E\u6CD5/\u53D1\u8272/\u957F\u5EA6\uFF09");
   if (!/Do NOT invent freckles/.test(prompt)) errs.push("\u7F3A\u300C\u4E0D\u5F97\u51ED\u7A7A\u6DFB\u52A0\u75E3/\u96C0\u6591\u300D\u6761\u6B3E");
   if (!/SPEAK ONLY THE WRITTEN LINE/.test(prompt)) errs.push("\u7F3A\u53CD\u586B\u5145\u97F3\u6761\u6B3E\uFF08\u89C4\u521918\uFF1A\u53EA\u5FF5\u7ED9\u5B9A\u53F0\u8BCD\uFF0C\u7981 ad-lib/\u586B\u5145\u97F3\u8282\uFF09");
+  if (!/CUT STATE LOCK/.test(prompt)) errs.push("\u7F3A\u8DE8\u5207\u70B9\u5185\u5BB9\u72B6\u6001\u9501\uFF08\u89C4\u52198\uFF1A\u5207\u70B9\u4E24\u4FA7\u5185\u5BB9\u7269/\u9053\u5177/\u673A\u4F4D/\u5149\u7EBF\u987B\u4E00\u81F4\uFF0C\u72B6\u6001\u53D8\u5316\u53EA\u80FD\u5728\u955C\u5185\u8FDE\u7EED\u53D1\u751F\uFF09");
   if (!/must not be copied|NOT a reference/.test(prompt)) errs.push("\u7F3A\u7A7F\u642D\u6765\u6E90\u58F0\u660E\uFF1A\u7A7F\u642D\u987B\u9501\u76EE\u6807\u89D2\u8272\u56FE\uFF0C\u539F\u7247\u670D\u88C5\u4E0D\u4F5C\u53C2\u8003");
   if (!/outranks the reference mouth rhythm/.test(prompt)) errs.push("\u7F3A\u300C\u53F0\u8BCD\u4F18\u5148\u4E8E\u539F\u7247\u53E3\u578B\u8282\u594F\u300D\u58F0\u660E");
   if (/cannot see the reference video|模型看不到参考视频/i.test(prompt)) errs.push("reference_video \u6A21\u5F0F\u6A21\u578B\u80FD\u770B\u89C1\u539F\u7247\uFF0C\u4E0D\u5F97\u6CBF\u7528\u65E7 r2v \u7684\u300C\u770B\u4E0D\u5230\u53C2\u8003\u89C6\u9891\u300D\u8868\u8FF0");
@@ -1712,11 +1713,13 @@ function lintReplicateAudioIsolation({ prompt, lines, media, refHasAudio, bgmPat
   if (!bgmPath) warns.push("\u672A\u63D0\u4F9B --bgm\uFF1A\u6210\u7247\u65E0 BGM\uFF08\u89C4\u52197 \u8981\u6C42\u6709 BGM\uFF1B\u53EA\u7528\u672C\u5730\u514D\u8D39\u97F3\u8F68\uFF0C\u7981\u590D\u7528\u53C2\u8003\u7247 BGM\uFF09");
   return { errs, warns };
 }
+var CUT_STATE_LOCK = "CUT STATE LOCK: the state of every object is identical on both sides of every cut \u2014 pan or container contents, food arrangement, utensil positions, plate position, hand placement, camera height, framing and light must not change at a cut. Nothing is added, removed, rearranged, swapped or teleported at a cut; any change of state must be shown as a continuous action inside a shot, never happen across a cut. Props that will be used later must already be visible in their resting position from the first frame.";
 var ANTI_FILLER = "SPEAK ONLY THE WRITTEN LINE, VERBATIM, ONCE. Do NOT ad-lib, do NOT add extra words, syllables, filler vocalisation, humming, singing or repeated mumbling to fill the shot; do NOT stretch or slur the line to match the mouth movement of the reference film. Speak at a calm unhurried pace and finish the line cleanly; after the line ends, keep the mouth naturally closed or softly smiling and stay silent for the rest of the shot while the body and hands keep moving. The written line outranks the reference mouth rhythm: never invent speech that is not written here.";
 function speechBudgetCheck(windows, language) {
   const errs = [], warns = [];
   const zh = /^zh/i.test(language || "zh");
   const rate = zh ? 3 : 2, cap = zh ? 5 : 2.8;
+  let totUnits = 0, totSpan = 0, totSpeech = 0;
   for (const w of windows || []) {
     const id = w.shot ?? w.i;
     const text = (w.line || "").trim();
@@ -1726,37 +1729,22 @@ function speechBudgetCheck(windows, language) {
     }
     const units = zh ? (text.match(/[\u4e00-\u9fff]/g) || []).length : text.split(/\s+/).filter(Boolean).length;
     const span = Math.max(0, Number(w.t1) - Number(w.t0));
-    const target = Number.isFinite(w.targetChars) ? w.targetChars : Math.min(Math.round((Number(w.refSpeechSpan) || 0) * rate), Math.floor(span * cap));
-    if (units > span * cap) {
-      errs.push(`\u7A97${id} \u53F0\u8BCD${units}\u8D85\u5BC6\u5EA6\u4E0A\u9650${Math.floor(span * cap)}`);
-      continue;
-    }
+    const refSpeech = Number(w.refSpeechSpan) || span;
+    const target = Number.isFinite(w.targetChars) ? w.targetChars : Math.min(Math.round(refSpeech * rate), Math.floor(span * cap));
+    totUnits += units;
+    totSpan += span;
+    totSpeech += refSpeech;
+    const short = span < 2;
+    const sink = short ? warns : errs;
+    if (units > span * cap) sink.push(`\u7A97${id} \u53F0\u8BCD${units}\u8D85\u672C\u7A97\u5BC6\u5EA6\u4E0A\u9650${Math.floor(span * cap)}${short ? "\uFF08\u77ED\u7A97\u53EF\u8DE8\u5207\u70B9\u8FDE\u8BFB\uFF0C\u6309\u5168\u7247\u603B\u91CF\u5224\u5B9A\uFF09" : ""}`);
     if (w.mouthVisible === false) continue;
-    if (target > 0 && (units < Math.ceil(target * 0.85) || units > Math.floor(target * 1.15))) errs.push(`\u7A97${id} \u53F0\u8BCD${units}\uFF0C\u76EE\u6807${target}\uFF0C\u987B\u5199\u5230${Math.ceil(target * 0.85)}\u2013${Math.floor(target * 1.15)}\uFF08\xB115%\uFF09\uFF0C\u907F\u514D\u8FC7\u77ED\u7559\u51FA\u542B\u6DF7\u586B\u5145\u97F3\u6216\u8FC7\u957F\u585E\u8BCD`);
+    if (target > 0 && (units < Math.ceil(target * 0.85) || units > Math.floor(target * 1.15))) sink.push(`\u7A97${id} \u53F0\u8BCD${units}\uFF0C\u76EE\u6807${target}\uFF0C\u5EFA\u8BAE${Math.ceil(target * 0.85)}\u2013${Math.floor(target * 1.15)}\uFF08\xB115%\uFF09${short ? "\uFF1B\u77ED\u7A97\u5141\u8BB8\u4E0E\u76F8\u90BB\u955C\u8FDE\u8BFB" : ""}`);
     if (w.timingSource !== "local_asr") warns.push(`\u7A97${id} \u9884\u7B97\u6765\u81EA\u975E\u9759\u97F3\u4F30\u8BA1\uFF0C\u80CC\u666F\u97F3\u4E50\u53EF\u80FD\u5F71\u54CD\u65F6\u957F\uFF1B\u5EFA\u8BAE\u4F7F\u7528\u672C\u5730ASR\u65F6\u95F4\u6233`);
   }
+  const totTarget = Math.round(totSpeech * rate);
+  if (totSpan > 0 && totUnits > totSpan * cap) errs.push(`\u5168\u7247\u53F0\u8BCD${totUnits}\u8D85\u5BC6\u5EA6\u4E0A\u9650${Math.floor(totSpan * cap)}\uFF0C\u5FF5\u4E0D\u5B8C`);
+  if (totTarget > 0 && (totUnits < Math.ceil(totTarget * 0.8) || totUnits > Math.floor(totTarget * 1.2))) errs.push(`\u5168\u7247\u53F0\u8BCD\u603B\u91CF${totUnits}\u504F\u79BB\u81EA\u7136\u8BF4\u8BDD\u76EE\u6807${totTarget}\uFF08\u987B${Math.ceil(totTarget * 0.8)}\u2013${Math.floor(totTarget * 1.2)}\uFF0C\xB120%\uFF09`);
   return { errs, warns };
-}
-function silenceSpansFromDetect(silences, clipDur) {
-  const ev = [];
-  for (const m of silences || []) {
-    if (m.start != null) ev.push([m.start, "s"]);
-    if (m.end != null) ev.push([m.end, "e"]);
-  }
-  ev.sort((a, b) => a[0] - b[0]);
-  const out = [];
-  let depth = 0, last = 0;
-  for (const [t, k] of ev) {
-    if (k === "s") {
-      if (depth === 0) last = t;
-      depth++;
-    } else {
-      depth = Math.max(0, depth - 1);
-      if (depth === 0) out.push([last, t]);
-    }
-  }
-  if (depth > 0) out.push([last, clipDur]);
-  return out;
 }
 function speechSpanInWindow(silenceSpans, t0, t1) {
   let silent = 0;
@@ -1780,15 +1768,6 @@ function speechBudgetPlan(bounds, silenceSpans, language, { speechChunks } = {})
     rows.push({ shot: i + 1, t0: Number(t0.toFixed(3)), t1: Number(t1.toFixed(3)), window: Number(span.toFixed(3)), refSpeechSpan: Number(refSpeechSpan.toFixed(3)), speechStart: active[0]?.[0] ?? t0, speechEnd: active.at(-1)?.[1] ?? t1, timingSource: speechChunks ? "local_asr" : "non_silent_estimate", targetChars: Math.min(Math.round(refSpeechSpan * rate), Math.floor(span * cap)), ceilingChars: Math.floor(span * cap), unit: zh ? "\u5B57" : "\u8BCD" });
   }
   return rows;
-}
-function speechChunksFromTranscript(text) {
-  const line = String(text).split("\n").find((x) => x.startsWith("CHUNKS "));
-  if (!line) throw new Error("\u672C\u5730ASR\u7F3A\u5C11CHUNKS\u65F6\u95F4\u6233");
-  const start = line.indexOf(" [[");
-  if (start < 0) throw new Error("\u672C\u5730ASR\u672A\u8BC6\u522B\u5230\u53C2\u8003\u8BED\u97F3");
-  const chunks = JSON.parse(line.slice(start + 1));
-  if (!chunks.length) throw new Error("\u672C\u5730ASR\u672A\u8BC6\u522B\u5230\u53C2\u8003\u8BED\u97F3");
-  return chunks;
 }
 
 // ../../src/lib/dashscope-upload.ts
@@ -2448,23 +2427,19 @@ ${prompt}` }];
       const measuredCuts = await this.hfJson(c, ["measure", "cuts", refPath]);
       let cuts = (measuredCuts.cuts || []).map((x) => x.t).filter((t) => t > 0.2 && t < seconds - 0.2);
       cuts = mergeCutClusters(cuts);
-      const bounds = [0, ...cuts, seconds];
+      // 调用方可指定镜头边界（镜头少而长、节奏从容），缺省用原片切点。
+      const askedBounds = Array.isArray(p.replicateBounds) ? p.replicateBounds.map(Number).filter(Number.isFinite) : null;
+      const bounds = askedBounds && askedBounds.length >= 2 && askedBounds[0] === 0 && Math.abs(askedBounds[askedBounds.length - 1] - seconds) < 0.35 && askedBounds.every((t, i) => i === 0 || t > askedBounds[i - 1]) ? askedBounds : [0, ...cuts, seconds];
       const shotTable = bounds.slice(0, -1).map((st, i) => `\u955C\u5934${i + 1}: ${st.toFixed(2)}\u2013${bounds[i + 1].toFixed(2)}s (\u65F6\u957F ${(bounds[i + 1] - st).toFixed(2)}s)`).join("\n");
       const refLook = await this.hfLook(c, refPath);
-      const silRef = probe.streams.some((x) => x.codec_type === "audio") ? (await runMedia(r.ffmpeg, ["-i", refPath, "-af", "silencedetect=noise=-35dB:d=0.25", "-f", "null", "-"], { signal })).toString() : "";
-      const silRefArr = [];
-      for (const m of silRef.matchAll(/silence_start: ([0-9.]+)/g)) silRefArr.push({ start: Number(m[1]) });
-      for (const m of silRef.matchAll(/silence_end: ([0-9.]+)/g)) silRefArr.push({ end: Number(m[1]) });
-      if (!job.referenceSpeechChunks && probe.streams.some((x) => x.codec_type === "audio")) {
-        const localAsr = this.runtimeFile("transcribe-local.mjs");
-        const transcript = (await runMedia(process.execPath, [localAsr, refPath], { signal, env: { ...process.env, CLIPFORGE_FFMPEG: r.ffmpeg, ASR_LANG: "", ASR_TIMESTAMPS: "1", ASR_MODEL: "onnx-community/whisper-small_timestamped" } })).toString();
-        job.referenceSpeechChunks = speechChunksFromTranscript(transcript);
-        await writeFile4(join5(dir, "reference-asr.txt"), transcript);
-        await c.persistUsage?.();
-      }
-      const speechBudget = speechBudgetPlan(bounds, silenceSpansFromDetect(silRefArr, seconds), p.language, { speechChunks: job.referenceSpeechChunks });
+      // 对白连续跨切点（规则21），内部切点无需静音留白；只在片头片尾留呼吸余量。
+      // 旧写法对每镜两端各留 15%，多个短镜会吃掉三成时长，目标字数被压到不合理低位。
+      const edgePad = Math.min(0.6, seconds * 0.05);
+      const naturalPauses = [[0, edgePad], [Math.max(0, seconds - edgePad), seconds]];
+      const speechBudget = speechBudgetPlan(bounds, naturalPauses, p.language);
+      for (const row of speechBudget) row.timingSource = "natural_shot_window_no_reference_mouth";
       job.speechBudget = speechBudget;
-      const budgetText = speechBudget.map((x) => `S${x.shot} \u76EE\u6807${x.targetChars}${x.unit}\uFF08\u539F\u7247\u8BED\u97F3${x.refSpeechSpan}s\uFF1B\u4E0A\u9650${x.ceilingChars}${x.unit}\uFF09`).join("\u3001");
+      const budgetText = speechBudget.map((x) => `S${x.shot} \u76EE\u6807${x.targetChars}${x.unit}\uFF08\u81EA\u7136\u8BF4\u8BDD\u533A\u95F4${x.refSpeechSpan}s\uFF1B\u4E0A\u9650${x.ceilingChars}${x.unit}\uFF09`).join("\u3001");
       const prodImg = job.images.find((x) => x.id === (p.productReferenceId || 2)) || job.images[0];
       let productFacts = null;
       if (prodImg) {
@@ -2477,7 +2452,7 @@ ${prompt}` }];
       const usageNotes = [p.productUsageNotes || "", productFacts?.usage || ""].filter(Boolean).join(" ");
       job.productFacts = productFacts;
       job.productUsageNotes = usageNotes;
-      const linesResp = await this.ask(c, [{ type: "text", text: `\u4F60\u662F\u5E26\u8D27\u53E3\u64AD\u7F16\u5267\u3002\u628A\u5546\u54C1\u5356\u70B9\u8F6C\u5316\u4E3A\u7528\u6237\u53EF\u611F\u77E5\u7684\u5229\u76CA\u70B9\uFF08\u4E0D\u8BF4\u53C2\u6570\u8BF4\u4F53\u9A8C\u3001\u53E3\u8BED\u5316\uFF09\uFF0C\u4E3A\u6BCF\u4E2A\u955C\u5934\u5199\u4E00\u53E5\u89D2\u8272\u5BF9\u955C\u8BF4\u7684\u8BDD\u3002\u8BED\u8A00 ${p.language}\u3002\u5199\u4F5C\u76EE\u6807\u8BED\u901F\u4E0E\u53E3\u64AD\u6A21\u5F0F\u540C\u6B3E\uFF1A\u4E2D\u6587\u22483\u5B57/\u79D2\u3001\u82F1\u6587\u22482\u8BCD/\u79D2\uFF08\u7559\u6A21\u578B\u8BED\u901F\u4F59\u91CF\uFF09\uFF1B\u786C\u4E0A\u9650\u4E2D\u65875\u5B57/\u79D2\u3001\u82F1\u65872.8\u8BCD/\u79D2\uFF1B**\u6BCF\u955C\u5FC5\u987B\u5199\u5230\u76EE\u6807\u5B57\u6570\uFF08\u4E0D\u662F\u53EA\u4F4E\u4E8E\u4E0A\u9650\uFF09**\uFF1A\u76EE\u6807\u5B57\u6570\u6309\u539F\u7247\u8BE5\u7A97\u5B9E\u6D4B\u53E3\u578B\u8BED\u97F3\u65F6\u957F\u7B97\u51FA\uFF0C\u5199\u77ED\u4E86\u6A21\u578B\u4F1A\u4E3A\u5BF9\u9F50\u539F\u7247\u53E3\u578B\u8865 ad-lib \u586B\u5145\u97F3\u3001\u628A\u53F0\u8BCD\u6DF9\u6CA1\u6210\u542B\u6DF7\u97F3\u3002\u6BCF\u955C\u9884\u7B97\uFF08\u4E0D\u542B\u6807\u70B9\uFF09\uFF1A${budgetText}\u3002\u9010\u53E5\u5B57\u6570\u987B\u843D\u5728\u76EE\u6807\u7684 \xB115% \u5185\u4E14\u4E0D\u8D85\u8FC7\u4E0A\u9650\u3002\u955C\u5934\u8868\uFF1A
+      const linesResp = await this.ask(c, [{ type: "text", text: `\u4F60\u662F\u5E26\u8D27\u53E3\u64AD\u7F16\u5267\u3002\u628A\u5546\u54C1\u5356\u70B9\u8F6C\u5316\u4E3A\u7528\u6237\u53EF\u611F\u77E5\u7684\u5229\u76CA\u70B9\uFF08\u4E0D\u8BF4\u53C2\u6570\u8BF4\u4F53\u9A8C\u3001\u53E3\u8BED\u5316\uFF09\uFF0C\u4E3A\u6BCF\u4E2A\u955C\u5934\u5199\u4E00\u53E5\u89D2\u8272\u5BF9\u955C\u8BF4\u7684\u8BDD\u3002\u8BED\u8A00 ${p.language}\u3002\u5199\u4F5C\u76EE\u6807\u8BED\u901F\u4E0E\u53E3\u64AD\u6A21\u5F0F\u540C\u6B3E\uFF1A\u4E2D\u6587\u22483\u5B57/\u79D2\u3001\u82F1\u6587\u22482\u8BCD/\u79D2\uFF08\u7559\u6A21\u578B\u8BED\u901F\u4F59\u91CF\uFF09\uFF1B\u786C\u4E0A\u9650\u4E2D\u65875\u5B57/\u79D2\u3001\u82F1\u65872.8\u8BCD/\u79D2\uFF1B**\u6BCF\u955C\u5FC5\u987B\u5199\u5230\u76EE\u6807\u5B57\u6570\uFF08\u4E0D\u662F\u53EA\u4F4E\u4E8E\u4E0A\u9650\uFF09**\uFF1A\u76EE\u6807\u5B57\u6570\u53EA\u6309\u5F53\u524D\u955C\u5934\u65F6\u957F\u4E0E\u81EA\u7136\u8BED\u901F\u8BA1\u7B97\uFF0C\u524D\u540E\u5404\u755915%\u5B89\u9759\u4F59\u91CF\uFF0C\u7EDD\u4E0D\u53C2\u8003\u6216\u8FC1\u5C31\u539F\u7247\u5634\u90E8\u8FD0\u52A8\u3001\u539F\u7247\u53F0\u8BCD\u4E0E\u539F\u58F0\u8282\u594F\u3002\u6BCF\u955C\u9884\u7B97\uFF08\u4E0D\u542B\u6807\u70B9\uFF09\uFF1A${budgetText}\u3002\u9010\u53E5\u5B57\u6570\u987B\u843D\u5728\u76EE\u6807\u7684 \xB115% \u5185\u4E14\u4E0D\u8D85\u8FC7\u4E0A\u9650\u3002\u955C\u5934\u8868\uFF1A
 ${shotTable}
 \u5546\u54C1\uFF1A${JSON.stringify(job.product || {})}
 \u3010\u5546\u54C1\u9010\u5B57\u4E8B\u5B9E\uFF08\u4E0D\u5F97\u865A\u6784\u529F\u6548/\u4EF7\u683C/\u53C2\u6570\uFF0C\u6BCF\u4EFD\u7528\u91CF/\u7C92\u6570/\u6863\u4F4D\u6570\u987B\u4E0E\u6B64\u4E00\u81F4\uFF09\u3011${JSON.stringify(productFacts || {})}
@@ -2486,7 +2461,7 @@ ${shotTable}
       const densityErrs = () => bounds.slice(0, -1).map((st, i) => densityCheck(lines[i]?.text || "", bounds[i + 1] - st, p.language)).filter(Boolean);
       const budgetErrs = () => speechBudgetCheck(speechBudget.map((x) => ({ ...x, line: lines[x.shot - 1]?.text || "" })), p.language).errs;
       if (lines.length !== bounds.length - 1 || densityErrs().length || budgetErrs().length) {
-        const retry = await this.ask(c, [{ type: "text", text: `\u4E0A\u6B21\u53E3\u64AD\u53F0\u8BCD\u4E0D\u5408\u683C\uFF1A${JSON.stringify({ count: lines.length, need: bounds.length - 1, errs: [...densityErrs(), ...budgetErrs()] })}\u3002\u91CD\u5199\uFF1A\u8986\u76D6\u5168\u90E8 ${bounds.length - 1} \u4E2A\u955C\u5934\u3001\u53E3\u8BED\u5316\u5229\u76CA\u70B9\u3001**\u9010\u53E5\u5199\u5230\u76EE\u6807\u5B57\u6570**\uFF08${budgetText}\uFF1B\u5199\u77ED\u4E86\u6A21\u578B\u4F1A\u8865 ad-lib \u586B\u5145\u97F3\u6DF9\u6CA1\u53F0\u8BCD\uFF09\uFF0C\u5B57\u6570\u843D\u5728\u76EE\u6807 \xB115% \u5185\u4E14\u4E0D\u8D85\u4E0A\u9650\u3002\u53EA\u8F93\u51FA JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}\u3002\u955C\u5934\u8868\uFF1A
+        const retry = await this.ask(c, [{ type: "text", text: `\u4E0A\u6B21\u53E3\u64AD\u53F0\u8BCD\u4E0D\u5408\u683C\uFF1A${JSON.stringify({ count: lines.length, need: bounds.length - 1, errs: [...densityErrs(), ...budgetErrs()] })}\u3002\u91CD\u5199\uFF1A\u8986\u76D6\u5168\u90E8 ${bounds.length - 1} \u4E2A\u955C\u5934\u3001\u53E3\u8BED\u5316\u5229\u76CA\u70B9\u3001**\u9010\u53E5\u5199\u5230\u6309\u955C\u5934\u65F6\u957F\u8BA1\u7B97\u7684\u81EA\u7136\u76EE\u6807\u5B57\u6570**\uFF08${budgetText}\uFF1B\u4E0D\u53C2\u8003\u539F\u7247\u53E3\u578B\u6216\u539F\u58F0\u8282\u594F\uFF09\uFF0C\u5B57\u6570\u843D\u5728\u76EE\u6807 \xB115% \u5185\u4E14\u4E0D\u8D85\u4E0A\u9650\u3002\u53EA\u8F93\u51FA JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}\u3002\u955C\u5934\u8868\uFF1A
 ${shotTable}` }], signal);
         lines = Array.isArray(retry?.lines) ? retry.lines : [];
       }
@@ -2631,12 +2606,10 @@ ${shotTable}` }], signal);
         if (span.end > need + 0.05) qualityIssues.push({ check: "speech_window", details: [`\u8BED\u97F3\u7ED3\u675F ${span.end}s \u8D85\u51FA\u89C6\u9891 ${need}s`] });
         if (band.length) qualityIssues.push({ check: "wan3_source_fidelity", details: band });
         {
-          const audio2 = join5(dir, "replicate-audio.m4a");
-          const bgm2 = p.bgmPath && existsSync3(p.bgmPath) ? p.bgmPath : null;
-          if (bgm2) await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-i", bgm2, "-filter_complex", `[0:a]atrim=0:${need},volume=1.0[v];[1:a]atrim=0:${need},afade=t=out:st=${(need - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]`, "-map", "[a]", "-c:a", "aac", "-b:a", "192k", audio2], { signal });
-          else await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-af", `atrim=0:${need},loudnorm=I=-14:TP=-3:LRA=11`, "-c:a", "aac", "-b:a", "192k", audio2], { signal });
           const out2 = join5(dir, "replicate.mp4");
-          await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", graded, "-i", audio2, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "copy", "-movflags", "+faststart", out2], { signal });
+          const bgm2 = p.bgmPath && existsSync3(p.bgmPath) ? p.bgmPath : null;
+          if (!bgm2) await copyFile(rawPath, out2);
+          else await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-i", bgm2, "-filter_complex", `[0:a]atrim=0:${need},asetpts=PTS-STARTPTS,volume=1.0[v];[1:a]atrim=0:${need},asetpts=PTS-STARTPTS,afade=t=out:st=${(need - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first[a]`, "-map", "0:v:0", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out2], { signal });
           const werr2 = dialogueWindowCheck([{ t0: 0, t1: need, hasSpeech: span.end - span.start > 0.15 }]);
           if (werr2.length) qualityIssues.push({ check: "dialogue_window", details: werr2 });
           const deliveryBounds = [...bounds.slice(0, -1), need];
