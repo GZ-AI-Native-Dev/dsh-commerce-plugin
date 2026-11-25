@@ -136,7 +136,7 @@ console.log(`[clone] 卖点（模型判断）: ${(SCRIPT.sellingPoints || []).jo
 console.log(`[clone] 台词（${LANGUAGE}，付费提交前须用户零成本确认）:`, SCRIPT.lines.map(l => `S${l.shot}: ${l.text}`).join(' | '));
 
 // ===== 4.8) 整片一次生成（≤30s 默认，口播模式同款免疫：无接缝/无拼接/无裁剪截断）；--multi 强制拆段 =====
-if (dur <= 30 && !process.argv.includes('--multi')) {
+if (dur <= 30 && !process.argv.includes('--multi') && !arg('prompts-dir', '')) {
   mkdirSync(WORK, { recursive: true });
   const sceneFile = arg('scene', '');
   if (!sceneFile) { console.error('[clone] 整片路径须 --scene <json>（{environment, actions:[{shot,action}]}，agent 依规则8目检参考后显式撰写；模型看不到参考视频）'); process.exit(2); }
