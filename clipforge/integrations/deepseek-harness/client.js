@@ -29,7 +29,9 @@ window.__ModuleLoader__.load({
 @media(max-width:480px){.cf{padding:20px 14px 0}.cf-grid{grid-template-columns:1fr;gap:14px}.cf-brand{display:none}.cf-card{padding:18px}.cf-status{max-width:none;font-size:11px}.cf-footer{align-items:stretch;flex-direction:column;gap:10px}.cf-actions{justify-content:flex-end}.cf header p{font-size:12px}}
 @media(prefers-color-scheme:dark){.cf{--cf-bg:#171a22;--cf-card:#202530;--cf-ink:#e7eaf3;--cf-muted:#9da7bb;--cf-line:#323949;--cf-accent:#7582f4}.cf-brand,.cf-tag-accent{background:#2d3552;color:#b7c1ff;border-color:#3a4566}.cf-warning,.cf-banner{background:#3d3121;color:#e5c08a}}
 :where(.dark,[data-theme="dark"]) .cf{--cf-bg:#171a22;--cf-card:#202530;--cf-ink:#e7eaf3;--cf-muted:#9da7bb;--cf-line:#323949;--cf-accent:#7582f4}
- .cf-modal-root{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0b102080;padding:24px}.cf-modal{width:min(760px,100%);max-height:min(82vh,860px);display:flex;flex-direction:column;background:var(--cf-card);border:1px solid var(--cf-line);border-radius:16px;box-shadow:0 18px 50px #0b102030;overflow:hidden}.cf-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--cf-line)}.cf-modal-head h3{margin:0;font-size:15px;font-weight:650}.cf-modal-head p{margin:3px 0 0;font-size:11px;color:var(--cf-muted)}.cf-modal-x{border:0;background:transparent;color:var(--cf-muted);font-size:20px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:8px}.cf-modal-x:hover{background:var(--cf-bg)}.cf-modal-filter{padding:12px 18px 0}.cf-modal-filter .cf-control{min-height:36px}.cf-modal-grid{overflow:auto;padding:14px 18px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start}.cf-tpl{border:1px solid var(--cf-line);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--cf-card);text-align:left;padding:0;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s}.cf-tpl:hover{border-color:var(--cf-accent);box-shadow:0 0 0 3px #5666ed19}.cf-tpl-img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#0b102066}.cf-tpl-name{display:block;padding:8px 10px 2px;font-size:12px;font-weight:550;line-height:1.4}.cf-tpl-meta{display:block;padding:0 10px 10px;font-size:10px;color:var(--cf-muted)}.cf-modal-empty{grid-column:1/-1;padding:30px 10px;text-align:center;color:var(--cf-muted);font-size:12px}.cf-modal-foot{padding:12px 18px;border-top:1px solid var(--cf-line);font-size:11px;color:var(--cf-muted)}.cf-rep-note{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:11px 13px;border:1px solid var(--cf-line);border-radius:11px;background:var(--cf-bg)}.cf-rep-note strong{font-size:12px}.cf-rep-note span{font-size:11px;color:var(--cf-muted);line-height:1.6}
+ .cf-modal-root{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0b102080;padding:24px}.cf-modal{width:min(760px,100%);max-height:min(82vh,860px);display:flex;flex-direction:column;background:var(--cf-card);border:1px solid var(--cf-line);border-radius:16px;box-shadow:0 18px 50px #0b102030;overflow:hidden}.cf-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--cf-line)}.cf-modal-head h3{margin:0;font-size:15px;font-weight:650}.cf-modal-head p{margin:3px 0 0;font-size:11px;color:var(--cf-muted)}.cf-modal-x{border:0;background:transparent;color:var(--cf-muted);font-size:20px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:8px}.cf-modal-x:hover{background:var(--cf-bg)}.cf-modal-filter{padding:12px 18px 0}.cf-modal-filter .cf-control{min-height:36px}.cf-modal-grid{overflow:auto;padding:14px 18px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start}.cf-tpl{border:1px solid var(--cf-line);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--cf-card);text-align:left;padding:0;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s}.cf-tpl:hover{border-color:var(--cf-accent);box-shadow:0 0 0 3px #5666ed19}.cf-tpl-img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#0b102066}.cf-tpl-name{display:block;padding:8px 10px 2px;font-size:12px;font-weight:550;line-height:1.4}.cf-tpl-meta{display:block;padding:0 10px 10px;font-size:10px;color:var(--cf-muted)}.cf-modal-empty{grid-column:1/-1;padding:30px 10px;text-align:center;color:var(--cf-muted);font-size:12px}.cf-modal-foot{padding:12px 18px;border-top:1px solid var(--cf-line);font-size:11px;color:var(--cf-muted)}.cf-rep-note{display:flex;gap:10px;align-items:flex-start;margin-top:18px;padding:14px 15px;border:1px solid #dfe3fb;border-radius:13px;background:linear-gradient(135deg,#f8f9ff,#f4f6fc)}.cf-rep-note strong{font-size:12px}.cf-rep-note span{font-size:11px;color:var(--cf-muted);line-height:1.6}
+.cf-mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}.cf-mode{position:relative;text-align:left;padding:14px;border:1px solid var(--cf-line);border-radius:13px;background:var(--cf-card);min-height:94px;transition:transform .15s,border-color .15s,box-shadow .15s}.cf-mode:hover{border-color:#bdc5f5;transform:translateY(-1px)}.cf-mode-active{border-color:var(--cf-accent)!important;background:#f4f5ff!important;box-shadow:0 0 0 3px #5969eb12}.cf-mode-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--cf-bg);color:var(--cf-accent);font-size:14px;margin-bottom:9px}.cf-mode strong{display:block;font-size:12px}.cf-mode small{display:block;margin-top:3px;color:var(--cf-muted);font-size:10px;line-height:1.45;font-weight:400}.cf-mode-active:after{content:'✓';position:absolute;right:10px;top:9px;color:var(--cf-accent);font-weight:800}.cf-env-note{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--cf-bg);color:var(--cf-muted);font-size:11px}.cf-env-dot{width:7px;height:7px;border-radius:50%;background:#3fb27f;box-shadow:0 0 0 3px #3fb27f18;flex:none}.cf-rep-actions{display:grid;grid-template-columns:auto minmax(220px,1fr);gap:8px;margin-top:11px}.cf-rep-copy{margin-top:9px!important;display:block}.cf-card{border-radius:18px;box-shadow:0 8px 28px #26345108}.cf-layout{max-width:1180px;grid-template-columns:minmax(0,1fr) 300px}.cf header,.cf-footer{max-width:1180px}.cf-number{background:#eef0ff;color:var(--cf-accent)}
+@media(max-width:800px){.cf-mode-grid{grid-template-columns:1fr}.cf-mode{min-height:0}.cf-rep-actions{grid-template-columns:1fr}}
 `;
     function TemplateModal({ openmotionUrl, onClose, onSelect }) {
       const [templates, setTemplates] = React.useState(null);
@@ -40,7 +42,7 @@ window.__ModuleLoader__.load({
         fetch(openmotionUrl + '/api/templates')
           .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
           .then(data => { if (!cancelled) setTemplates(data.templates || []); })
-          .catch(() => { if (!cancelled) setError('连不上 OpenMotion 服务：请先在 openmotion 仓库运行 npm start，或在下方模型连接区修正服务地址后重新打开。'); });
+          .catch(() => { if (!cancelled) setError('暂时无法读取模板库，请确认 OpenMotion 服务已启动。服务地址由环境变量 CLIPFORGE_OPENMOTION_URL 注入。'); });
         return () => { cancelled = true; };
       }, [openmotionUrl]);
       const shown = (templates || []).filter(t => !query || ((t.title || '') + (t.subtitle || '')).toLowerCase().includes(query.toLowerCase()));
@@ -98,71 +100,48 @@ window.__ModuleLoader__.load({
       const textField = (key, label, placeholder, maxLength, multiline = false) => h('label', { className: 'cf-field cf-wide' }, label,
         h(multiline ? 'textarea' : 'input', { className: 'cf-control', ...(multiline ? { rows: 2 } : { type: 'text' }), placeholder, maxLength, value: value[key] ?? '', onChange: event => change(key, event.target.value) }));
       const title = (number, label, hint) => h('div', { className: 'cf-title' }, h('span', { className: 'cf-number', 'aria-hidden': true }, number), h('div', null, h('h3', null, label), hint && h('p', { className: 'cf-subtitle' }, hint)));
+      const modePicker = () => h('div', { className: 'cf-mode-grid', role: 'radiogroup', 'aria-label': '广告模式' }, [
+        ['commerce', '◉', '电商口播', '自然讲解卖点，原生口型与商品展示'],
+        ['fashion', '◇', '时尚广告', '以造型、材质与节奏驱动视觉表达'],
+        ['replicate', '↗', '复刻爆款', 'Wan 3 全参考，只替换人物与商品'],
+      ].map(([id, icon, label, hint]) => h('button', { key: id, type: 'button', role: 'radio', 'aria-checked': value.adMode === id, className: 'cf-mode' + (value.adMode === id ? ' cf-mode-active' : ''), onClick: () => change('adMode', id) }, h('span', { className: 'cf-mode-icon', 'aria-hidden': true }, icon), h('strong', null, label), h('small', null, hint))));
       const language = languages.find(item => item.locale === value.language)?.label || '—';
       const gender = { female: '女性主播', male: '男性主播', auto: '自动选择' }[value.presenterGender] || '—';
       const mode = value.generationMode === 'generate' && value.videoGenerationEnabled ? '直接生成广告片' : '准备参考图与分镜（图像模型计费）';
       return h('form', { onSubmit: save, className: 'cf' },
         h('style', null, styles),
         templateModal && h(TemplateModal, { openmotionUrl: value.openmotionUrl || 'http://localhost:4173', onClose: () => setTemplateModal(false), onSelect: t => { change('replicateTemplateId', t.id); setTemplateModal(false); } }),
-        h('header', null, h('div', null, h('div', { className: 'cf-eyebrow' }, '创作工作台'), h('h2', null, '电商广告'),
-          h('p', null, '选择电商口播或时尚视觉广告，保存后发送商品链接或上传商品图。')),
+        h('header', null, h('div', null, h('div', { className: 'cf-eyebrow' }, 'CLIPFORGE · 创作工作台'), h('h2', null, '视频广告'),
+          h('p', null, '选择创作模式与成片偏好，模型连接统一由运行环境管理。')),
           h('div', { className: 'cf-brand', 'aria-hidden': true }, h('svg', { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6 }, h('rect', { x: 3, y: 4, width: 18, height: 16, rx: 4 }), h('path', { d: 'm10 8 6 4-6 4Z' })))),
         !ready && h('p', { role: 'status', className: 'cf-banner' }, state.status === 'loading' ? '正在加载设置…' : '暂时无法加载插件设置，请检查 Harness 连接。'),
         ready && !state.writable && h('p', { role: 'status', className: 'cf-banner' }, '当前连接仅可查看设置，请在本机 Harness 中修改。'),
         h('fieldset', { disabled: !ready || !state.writable || saving },
           h('div', { className: 'cf-layout' },
             h('div', { className: 'cf-main' },
-              h('section', { className: 'cf-card' }, title('01', '广告设定', '选择广告模式，定义画面风格与节奏'),
-                h('div', { className: 'cf-grid' }, [8, 0, 1, 2, 3].map(select)),
+              h('section', { className: 'cf-card' }, title('01', '创作方向', '先选择模式，再设置语言、角色与时长'),
+                modePicker(),
+                h('div', { className: 'cf-grid' }, [0, 1, 2, 3].map(select)),
                 value.adMode === 'replicate' && h('div', { className: 'cf-rep-note' },
                   h('div', null,
-                    h('strong', null, '复制爆款视频 · wan3 全参考工作流'),
-                    h('div', { style: { marginTop: 8 } }, '固定模式：Wan 3.0 · reference_video 全参考 · 使用目标角色与商品原图'),
-                    h('div', { style: { display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' } },
+                    h('strong', null, 'Wan 3.0 · reference_video 全参考'),
+                    h('div', { className: 'cf-rep-actions' },
                       h('button', { type: 'button', className: 'cf-primary', onClick: () => setTemplateModal(true) }, value.replicateTemplateId ? '更换爆款模板' : '选择爆款模板'),
-                      h('input', { className: 'cf-control', style: { flex: '1 1 200px', minHeight: 0 }, type: 'text', value: value.replicateReferenceVideo ?? '', placeholder: '或直接粘贴爆款视频链接（与模板二选一）', onChange: event => change('replicateReferenceVideo', event.target.value) }),
-                      h('input', { className: 'cf-control', style: { flex: '1 1 170px', minHeight: 0 }, type: 'text', value: value.openmotionUrl ?? '', placeholder: 'OpenMotion 服务地址', onChange: event => change('openmotionUrl', event.target.value) })),
-                    h('span', null, '固化工作流：原片直接作为 wan3 reference_video 运动参考输入（模型能看见原片），人物和穿搭锁定目标角色图，商品锁定目标商品图；默认剥离原片音轨防原声泄漏，默认 720P，画幅 adaptive 保原片比例、copy 封装零重编码。硬限：原片单段 1–15s、原片+输出≤30s，计费时长=原片+输出。' + (value.replicateTemplateId ? ' 已选模板 ' + value.replicateTemplateId + '。' : '')))),
+                      h('input', { className: 'cf-control', type: 'text', value: value.replicateReferenceVideo ?? '', placeholder: '或粘贴爆款视频链接（与模板二选一）', onChange: event => change('replicateReferenceVideo', event.target.value) })),
+                    h('span', { className: 'cf-rep-copy' }, '人物身份与穿搭跟随目标角色图，商品跟随目标商品图。原片只提供场景、运镜、动作和节奏；默认隔离原声、720P、保留原画幅。'))),
                 textField('voice', '音色与语速', '例如：温柔自然、语速适中，带一点分享感', 100),
                 h('details', null, h('summary', null, '自定义主播外观与场景'), textField('presenter', '主播外观与场景', '例如：年轻女性，在明亮的客厅中展示商品', 8000, true))),
-              h('section', { className: 'cf-card' }, title('02', '生成方式', '先审核脚本，或直接制作完整广告'),
+              h('section', { className: 'cf-card' }, title('02', '制作偏好', '控制生成阶段、参考图处理与输出质量'),
                 h('div', { className: 'cf-grid' }, [4, 5, 9, 11].map(select)),
                 h('label', {className:'cf-field'}, '精修审核不合格返修次数', h('input',{className:'cf-control',type:'number',min:0,step:1,value:value.referenceReviewRetries??2,onChange:event=>change('referenceReviewRetries',Number(event.target.value))})),
                 value.generationMode === 'generate' && !value.videoGenerationEnabled && h('p', { className: 'cf-note cf-warning', role: 'status' }, '开启视频模型调用后，才能直接生成广告片。当前会先准备脚本。'),
                 textField('requirements', '创意补充', '想强调的卖点、开场方式，或需要避免的内容…', 20000, true)),
-              h('section', { className: 'cf-card' }, title('03', '商品图翻译', '先翻译图中文字，再生成脚本与视频'),
+              h('section', { className: 'cf-card' }, title('03', '商品图文字', '按目标语言处理包装和图片中的文字'),
                 h('div', { className: 'cf-grid' }, [6, 7].map(select)),
-                h('div', { className: 'cf-tags' }, h('span', { className: 'cf-tag' }, value.imageTranslationModel || '使用配置文件中的翻译模型'), h('span', { className: 'cf-tag cf-tag-accent' }, '按接口配置调用'), h('span', { className: 'cf-tag' }, '目标语言：', language)),
-                textField('imageTranslationEnvFile', '本机密钥文件路径', '填写运行 Harness 的本机 .env 文件路径', 4096),
-                h('p', { className: 'cf-help' }, '读取文件中的 DASHSCOPE_API_KEY。留空时使用环境变量或默认文件；密钥不会保存到面板。'),
-                h('details', null, h('summary', null, '翻译流程与进度'), h('p', { className: 'cf-help' }, '按配置协议翻译后，先精修参考图并对照原图审核，再编写分镜。精修或审核失败会停止，不会将未通过的图片交给视频模型。'))),
-              h('section', { className: 'cf-card' }, title('04', '模型连接', '配置调用地址与本机密钥文件'),
-                h('p', { className: 'cf-help' }, '面板非空值优先，其次环境变量，再读取所选 .env。留空不会绑定内置模型。精修使用图像编辑模型，审核可复用脚本视觉模型。'),
-                h('details', null, h('summary', null, '脚本与图片分析模型 · OpenAI 兼容接口'),
-                  textField('xcoderBaseUrl', '脚本模型 API 地址', '填写兼容接口根地址', 2048),
-                  textField('xcoderEndpoint', '脚本模型接口路径', '/chat/completions', 2048),
-                  textField('xcoderModel', '脚本模型名称', '填写模型 ID', 200),
-                  textField('xcoderRuntimeJson', '脚本模型运行参数 JSON（毫秒）', '{"requestTimeoutMs":0}', 8000, true),
-                  textField('xcoderOptionsJson', '脚本模型请求参数 JSON', '{}', 8000, true),
-                  textField('envFile', '通用模型配置文件路径', '本机 .env；留空依次查找工作目录与 ~/.dsh/.env', 4096),
-                  textField('apiKeyEnv', '脚本模型密钥变量名', 'XCODER_API_KEY', 100)),
-                ...[['imageTranslation','图片翻译','dashscope-image-translation / dashscope-multimodal / openai-images-edit'],['image','参考图精修','dashscope-multimodal / openai-images-edit'],['review','图片与脚本审核','openai-chat'],['video','视频生成','dashscope-video']].map(([prefix,label,protocol]) =>
-                  h('details', {key:prefix}, h('summary', null, label+'模型'),
-                    textField(prefix+'Protocol', label+'接口协议', protocol, 100),
-                    textField(prefix+'Model', label+'模型名称', '填写模型 ID；审核全部留空时复用脚本连接', 200),
-                    textField(prefix+'BaseUrl', label+' API 地址', '填写服务根地址', 2048),
-                    textField(prefix+'Endpoint', label+'接口路径', '按服务文档填写路径', 2048),
-                    textField(prefix+'EnvFile', label+'配置文件路径', '留空使用通用模型配置文件', 4096),
-                    textField(prefix+'ApiKeyEnv', label+'密钥变量名', '留空使用该阶段约定环境变量', 100),
-                    textField(prefix+'RuntimeJson', label+'运行参数 JSON（毫秒）', '{"requestTimeoutMs":0,"downloadTimeoutMs":0}', 8000, true),
-                    textField(prefix+'OptionsJson', label+'请求参数 JSON', '{}', 8000, true))),
-                textField('planningOptionsJson', '分镜限制 JSON（0 表示不限）', '{"minSceneSec":0,"maxSceneSec":0,"minScenes":1,"maxScenes":0,"firstSceneMaxSec":0,"requireTransitions":false}', 8000, true),
-                textField('runtimeOptionsJson', '通用运行参数 JSON（毫秒）', '{"requestTimeoutMs":0,"pollTimeoutMs":0,"pollIntervalMs":5000}', 8000, true),
-                h('p', {className:'cf-help'}, '超时为 0 表示不设截止时间，仍可取消任务。各模型运行参数可覆盖通用设置；运行参数不发送给模型。'),
-                textField('videoPollEndpoint', '视频任务查询路径', '/tasks/{id}', 2048),
-                h('p', { className: 'cf-help' }, '只填写文件路径和变量名，不要在面板粘贴密钥。保存后可在对话中让助手检查模型连接。'))),
+                h('div', { className: 'cf-tags' }, h('span', { className: 'cf-tag cf-tag-accent' }, '目标语言：', language), h('span', { className: 'cf-tag' }, value.imageTranslationMode === 'off' ? '保留原图' : '翻译后进入参考图流程')),
+                h('div', { className: 'cf-env-note' }, h('span', { className: 'cf-env-dot', 'aria-hidden': true }), '模型、接口、密钥与运行参数由 Harness 进程环境变量统一注入，不在创作面板中保存。'))),
             h('aside', { className: 'cf-aside', 'aria-label': '当前成片预设' },
-              h('div', { className: 'cf-preview' }, h('div', { className: 'cf-preview-label' }, '成片预设'), h('div', { className: 'cf-preview-title' }, language, ' · ', value.durationSec || '—', ' 秒'), h('div', { className: 'cf-preview-meta' }, value.adMode === 'fashion' ? '时尚 · 趣味 · 高级视觉广告' : '第一人称口播广告'),
+              h('div', { className: 'cf-preview' }, h('div', { className: 'cf-preview-label' }, '成片预设'), h('div', { className: 'cf-preview-title' }, language, ' · ', value.durationSec || '—', ' 秒'), h('div', { className: 'cf-preview-meta' }, value.adMode === 'fashion' ? '时尚 · 趣味 · 高级视觉广告' : value.adMode === 'replicate' ? 'Wan 3 全参考爆款复刻' : '自然口播带货广告'),
                 h('div', { className: 'cf-preview-rule' }),
                 [['主播', gender], ['画幅', '9:16 竖屏'], ['字幕', value.subtitles ? '开启' : '关闭'], ['图片文字', value.imageTranslationMode === 'off' ? '保留原图' : '按配置翻译']].map(([label, detail]) => h('div', { className: 'cf-stat-row', key: label }, h('span', null, label), h('strong', null, detail))),
                 h('span', { className: 'cf-pill' }, mode)),

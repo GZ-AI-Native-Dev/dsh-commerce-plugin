@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import {mkdtemp,writeFile} from 'node:fs/promises';
 import {resolveStandaloneConfig,resolveConfig} from '../config.mjs';
 const base={presenterGender:'male',language:'ja-JP',generationMode:'generate',adMode:'fashion',durationSec:8,subtitles:false,presenter:'Adult man in a black coat',voice:'Low male voice',requirements:'Natural scene',imageTranslationMode:'off',videoGenerationEnabled:true,xcoderModel:'custom-script',imageModel:'custom-editor',reviewModel:'custom-review',videoModel:'custom-video',imageTranslationModel:'custom-translation'};
-test('standalone reads selected Host profile and reloads saved preferences and model IDs',async()=>{
+test('standalone reads creative preferences from Host profile and model IDs from env',async()=>{
  const dir=await mkdtemp('/tmp/host-config-'),profileFile=dir+'/cordis.patch.yml';
  const save=async config=>writeFile(profileFile,JSON.stringify([{id:'clipforge-commerce',config}]));await save(base);
- let c=await resolveStandaloneConfig({profileFile},{});
+ const modelEnv={XCODER_MODEL:'custom-script',XCODER_BASE_URL:'https://script.example',XCODER_API_KEY:'fixture',CLIPFORGE_IMAGE_MODEL:'custom-editor',CLIPFORGE_IMAGE_BASE_URL:'https://image.example',CLIPFORGE_IMAGE_API_KEY:'fixture',CLIPFORGE_REVIEW_MODEL:'custom-review',CLIPFORGE_REVIEW_BASE_URL:'https://review.example',CLIPFORGE_REVIEW_API_KEY:'fixture',CLIPFORGE_VIDEO_MODEL:'custom-video',CLIPFORGE_VIDEO_BASE_URL:'https://video.example',CLIPFORGE_VIDEO_API_KEY:'fixture',CLIPFORGE_TRANSLATION_MODEL:'custom-translation',CLIPFORGE_TRANSLATION_BASE_URL:'https://translation.example',CLIPFORGE_TRANSLATION_API_KEY:'fixture'};
+ let c=await resolveStandaloneConfig({profileFile},modelEnv);
  for(const key of ['presenterGender','language','generationMode','presenter','voice','adMode','durationSec','subtitles','requirements'])assert.equal(c.preferences[key],base[key]);
  assert.equal(c.videoGenerationEnabled,true);assert.equal(c.configurationSource.path,profileFile);
  for(const [key,value]of [['llm','custom-script'],['imageRefinement','custom-editor'],['review','custom-review'],['video','custom-video'],['imageTranslation','custom-translation']])assert.equal(c[key].model,value);
