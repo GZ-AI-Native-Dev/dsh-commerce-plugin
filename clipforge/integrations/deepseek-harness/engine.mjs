@@ -1364,7 +1364,7 @@ async function queuedTranslation(key, region, signal, operation) {
 }
 
 // replicate-live.mjs
-var HASSELBLAD_STYLE = "Hasselblad medium-format photographic realism: natural skin pores and micro-texture with subsurface scattering, real 80mm f/2.8 lens character with organic depth-of-field falloff and slight vignette, fine film grain, Hasselblad natural color science with gentle highlight rolloff, physical light falloff, real fabric weave and wrinkles, subtle handheld micro-motion, natural motion blur on moving hands and objects; NOT plastic/waxy skin, NOT CG-smooth surfaces, NOT over-sharpened, NOT render-like uniform lighting.";
+var HASSELBLAD_STYLE = "Hasselblad medium-format photographic realism: SKIN MUST NOT BE OVER-SMOOTH OR OVER-BRIGHT \u2014 visible pores and micro-texture at 100% view, natural subsurface scattering, subtle real-skin variation (faint redness/blemishes/uneven tone), matte-satin skin sheen with specular highlights only on naturally oily zones, natural face exposure matching scene light (never brightened/airbrushed/beauty-filtered); real 80mm f/2.8 lens character with organic depth-of-field falloff and slight vignette, fine film grain, Hasselblad natural color science with gentle highlight rolloff, physical light falloff, real fabric weave and wrinkles, subtle handheld micro-motion, natural motion blur on moving hands and objects; NOT plastic/waxy/porcelain skin, NOT CG-smooth surfaces, NOT over-sharpened, NOT render-like uniform lighting.";
 var ACTION_PHYSICS = "All object motion obeys physics: box lid rotates continuously on its visible hinge pivot (never detached or floating), tissue paper crumples and deforms continuously while held by the same hand (never teleports between hands), fingers never intersect solid edges, grip and contact points stay continuous, eased start/stop with natural motion blur; one main action per beat, no morphing or teleporting.";
 function densityCheck(text, dur, language) {
   if (!text || dur <= 0) return "\u53F0\u8BCD\u4E3A\u7A7A";
@@ -1394,7 +1394,7 @@ Fixed camera, framing follows reference shot; only one person on screen; product
 - Boundary at end of shot: clean hard cut; condition: settled frame with product as visual subject; next shot opens on same product state and light; no dissolve, no whip, no black frame.
 
 [Negative Prompts]
-second person, split-screen, diptych, two panels, subtitles, captions, watermark, flicker, morphing transition, camera shake, fast motion, identity drift, plastic waxy skin, CG render look, detached floating lid, teleporting objects, finger clipping
+second person, split-screen, diptych, two panels, subtitles, captions, watermark, flicker, morphing transition, camera shake, fast motion, identity drift, plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, CG render look, detached floating lid, teleporting objects, finger clipping
 `;
 }
 function lintReplicatePrompt(prompt, { language, dur }) {
@@ -1411,6 +1411,8 @@ function lintReplicatePrompt(prompt, { language, dur }) {
   }
   if (!/audio:true|Native lip-synced/i.test(prompt)) errs.push("\u7F3A\u539F\u751F\u5BF9\u53E3\u578B\u58F0\u660E");
   if (!/Hasselblad medium-format/.test(prompt)) errs.push("\u7F3A\u54C8\u82CF\u6444\u5F71\u5199\u5B9E\u98CE\u683C\u6761\u6B3E");
+  if (!/pores/.test(prompt) || !/OVER-SMOOTH OR OVER-BRIGHT/.test(prompt)) errs.push("\u7F3A\u76AE\u80A4\u4E0D\u8FC7\u6ED1\u4E0D\u8FC7\u4EAE\u6761\u6B3E");
+  if (!/airbrushed skin/.test(prompt)) errs.push("\u8D1F\u9762\u8BCD\u7F3A airbrushed/beauty-filter \u7C7B");
   if (!/hinge pivot/.test(prompt)) errs.push("\u7F3A\u52A8\u4F5C\u7269\u7406\u81EA\u7136\u6027\u6761\u6B3E");
   return errs;
 }
@@ -1510,7 +1512,7 @@ Fixed camera per shot, framing follows reference; only one person on screen; pro
 ${tr}
 
 [Negative Prompts]
-second person, split-screen, diptych, two panels, subtitles, captions, watermark, flicker, morphing transition, camera shake, fast motion, identity drift, plastic waxy skin, CG render look, detached floating lid, teleporting objects, finger clipping
+second person, split-screen, diptych, two panels, subtitles, captions, watermark, flicker, morphing transition, camera shake, fast motion, identity drift, plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, CG render look, detached floating lid, teleporting objects, finger clipping
 `;
 }
 function lintSingleGenPrompt(prompt, { shots, language, environment, outfit }) {
@@ -1540,6 +1542,8 @@ function lintSingleGenPrompt(prompt, { shots, language, environment, outfit }) {
   if (got < need) errs.push(`\u8F6C\u573A\u8BBE\u8BA1 ${got}/${need} \u8FB9\u754C\u7F3A\u5931`);
   if (!/audio:true|Native lip-synced/i.test(prompt)) errs.push("\u7F3A\u539F\u751F\u5BF9\u53E3\u578B\u58F0\u660E");
   if (!/Hasselblad medium-format/.test(prompt)) errs.push("\u7F3A\u54C8\u82CF\u6444\u5F71\u5199\u5B9E\u98CE\u683C\u6761\u6B3E");
+  if (!/pores/.test(prompt) || !/OVER-SMOOTH OR OVER-BRIGHT/.test(prompt)) errs.push("\u7F3A\u76AE\u80A4\u4E0D\u8FC7\u6ED1\u4E0D\u8FC7\u4EAE\u6761\u6B3E");
+  if (!/airbrushed skin/.test(prompt)) errs.push("\u8D1F\u9762\u8BCD\u7F3A airbrushed/beauty-filter \u7C7B");
   if (!/hinge pivot/.test(prompt)) errs.push("\u7F3A\u52A8\u4F5C\u7269\u7406\u81EA\u7136\u6027\u6761\u6B3E");
   return errs;
 }
