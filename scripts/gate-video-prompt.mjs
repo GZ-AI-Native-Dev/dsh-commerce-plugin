@@ -110,7 +110,9 @@ if (strict) {
   for (const re of [/\b16:9\b/g, /\b9:16\b/g, /\b21:9\b/g, /\b4:3\b/g, /\b3:4\b/g, /\b1:1\b/g, /\b1080P\b/gi, /\b720P\b/gi, /\b480P\b/gi, /\b\d+\s*(fps|帧\/秒)\b/gi]) {
     for (const m of text.matchAll(re)) errors.push(`API 参数「${m[0]}」出现在正文（画幅/分辨率只作 API 参数，不进任何正文段落）`);
   }
-  for (const re of [/\b\d{1,3}\s*(秒|sec(?:onds)?)\b/g]) {
+  // Only bare integer durations are API parameters. Do not misread the fractional
+  // tail in "0.5 seconds" or a decimal shot timestamp such as "5.00s" as "5 seconds".
+  for (const re of [/(?<![\d.])\d{1,3}(?!\.\d)\s*(秒|sec(?:onds)?)\b/g]) {
     for (const m of text.matchAll(re)) {
       const hit = m[0];
       const outsidePlot = text.split(hit).length - 1 > plot.split(hit).length - 1;
