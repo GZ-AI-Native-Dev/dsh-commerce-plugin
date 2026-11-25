@@ -13,13 +13,13 @@ test('zero means no deadline, explicit limits and parent cancellation remain eff
  const unlimited=requestOptions({},parent.signal);assert.equal(unlimited.signal,parent.signal);assert.equal(unlimited.dispatcher,modelDispatcher);parent.abort();assert.equal(unlimited.signal.aborted,true);
  for(const value of [{requestTimeoutMs:-1},{requestTimeoutMs:'600000'},{requestTimeoutMs:NaN},{pollIntervalMs:0},{unknownTimeoutMs:42}])assert.throws(()=>resolveRuntimeOptions(value));
 });
-test('panel, environment and per-model dotenv settings control runtime without changing model payload',async()=>{
+test('environment and per-model dotenv settings control runtime without changing model payload',async()=>{
  const dir=await mkdtemp('/tmp/runtime-settings-');const envFile=dir+'/.env',imageFile=dir+'/image.env';
  await writeFile(envFile,'CLIPFORGE_RUNTIME_OPTIONS={"requestTimeoutMs":800000,"downloadTimeoutMs":150000}\nXCODER_RUNTIME={"requestTimeoutMs":900000}\n');
  await writeFile(imageFile,'CLIPFORGE_IMAGE_RUNTIME={"requestTimeoutMs":2400000}\n');
- const c=await resolveConfig({envFile,imageEnvFile:imageFile,imageTranslationMode:'off',runtimeOptionsJson:'{"downloadTimeoutMs":190000}',reviewRuntimeJson:'{"requestTimeoutMs":0}',videoRuntimeJson:'{"pollTimeoutMs":0,"pollIntervalMs":10000}'},{CLIPFORGE_RUNTIME_OPTIONS:'{"requestTimeoutMs":1000000}',CLIPFORGE_IMAGE_RUNTIME:'{"requestTimeoutMs":1800000}'});
- assert.equal(c.runtime.requestTimeoutMs,0);assert.equal(c.runtime.downloadTimeoutMs,190000);assert.equal(c.llm.runtime.requestTimeoutMs,900000);assert.equal(c.review.runtime.requestTimeoutMs,0);assert.equal(c.imageRefinement.runtime.requestTimeoutMs,1800000);assert.equal(c.video.runtime.pollIntervalMs,10000);assert.equal(c.imageRefinement.options.runtime,undefined);
- const file=await resolveConfig({envFile,imageEnvFile:imageFile,imageTranslationMode:'off'},{});assert.equal(file.imageRefinement.runtime.requestTimeoutMs,2400000);assert.equal(file.llm.runtime.downloadTimeoutMs,150000);
+ const c=await resolveConfig({imageTranslationMode:'off'},{CLIPFORGE_ENV_FILE:envFile,CLIPFORGE_IMAGE_ENV_FILE:imageFile,CLIPFORGE_RUNTIME_OPTIONS:'{"requestTimeoutMs":1000000,"downloadTimeoutMs":190000}',CLIPFORGE_IMAGE_RUNTIME:'{"requestTimeoutMs":1800000}',CLIPFORGE_REVIEW_RUNTIME:'{"requestTimeoutMs":0}',CLIPFORGE_VIDEO_RUNTIME:'{"pollTimeoutMs":0,"pollIntervalMs":10000}'});
+ assert.equal(c.runtime.requestTimeoutMs,1000000);assert.equal(c.runtime.downloadTimeoutMs,190000);assert.equal(c.llm.runtime.requestTimeoutMs,900000);assert.equal(c.review.runtime.requestTimeoutMs,0);assert.equal(c.imageRefinement.runtime.requestTimeoutMs,1800000);assert.equal(c.video.runtime.pollIntervalMs,10000);assert.equal(c.imageRefinement.options.runtime,undefined);
+ const file=await resolveConfig({imageTranslationMode:'off'},{CLIPFORGE_ENV_FILE:envFile,CLIPFORGE_IMAGE_ENV_FILE:imageFile});assert.equal(file.imageRefinement.runtime.requestTimeoutMs,2400000);assert.equal(file.llm.runtime.downloadTimeoutMs,150000);
  await rm(dir,{recursive:true,force:true});
 });
 
