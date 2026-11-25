@@ -101,10 +101,10 @@ export class NativeEngine{
    const cuts=[];for(const cd of sceneCands){if(cd.s>=0.25&&(!cuts.length||cd.t-cuts[cuts.length-1]>0.3))cuts.push(cd.t);}
    const bounds=[0,...cuts,seconds];const shotTable=bounds.slice(0,-1).map((st,i)=>`镜头${i+1}: ${st.toFixed(2)}–${bounds[i+1].toFixed(2)}s (时长 ${(bounds[i+1]-st).toFixed(2)}s)`).join('\n');
    const refLook=await this.hfLook(c,refPath);
-   const linesResp=await this.ask(c,[{type:'text',text:`你是带货口播编剧。把商品卖点转化为用户可感知的利益点（不说参数说体验、口语化），为每个镜头写一句角色对镜说的话。语言 ${p.language}。密度硬约束：中文≤5字/秒、英文≤2.8词/秒。镜头表：\n${shotTable}\n商品：${JSON.stringify(job.product||{})}。只输出 JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}，lines 须覆盖全部镜头。`}],signal);
+   const linesResp=await this.ask(c,[{type:'text',text:`你是带货口播编剧。把商品卖点转化为用户可感知的利益点（不说参数说体验、口语化），为每个镜头写一句角色对镜说的话。语言 ${p.language}。写作目标语速与口播模式同款：中文≈3字/秒、英文≈2词/秒（留模型语速余量）；硬上限中文5字/秒、英文2.8词/秒。镜头表：\n${shotTable}\n商品：${JSON.stringify(job.product||{})}。只输出 JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}，lines 须覆盖全部镜头。`}],signal);
    let lines=Array.isArray(linesResp?.lines)?linesResp.lines:[];
    const densityErrs=()=>bounds.slice(0,-1).map((st,i)=>densityCheck(lines[i]?.text||'',bounds[i+1]-st,p.language)).filter(Boolean);
-   if(lines.length!==bounds.length-1||densityErrs().length){const retry=await this.ask(c,[{type:'text',text:`上次口播台词不合格：${JSON.stringify({count:lines.length,need:bounds.length-1,errs:densityErrs()})}。重写：覆盖全部 ${bounds.length-1} 个镜头、逐句满足密度（中文≤5字/s、英文≤2.8词/s）、口语化利益点。只输出 JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}。镜头表：\n${shotTable}`}],signal);lines=Array.isArray(retry?.lines)?retry.lines:[];}
+   if(lines.length!==bounds.length-1||densityErrs().length){const retry=await this.ask(c,[{type:'text',text:`上次口播台词不合格：${JSON.stringify({count:lines.length,need:bounds.length-1,errs:densityErrs()})}。重写：覆盖全部 ${bounds.length-1} 个镜头、逐句满足写作语速（中文≈3字/s、英文≈2词/s，硬上限5/2.8）、口语化利益点。只输出 JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}。镜头表：\n${shotTable}`}],signal);lines=Array.isArray(retry?.lines)?retry.lines:[];}
    if(lines.length!==bounds.length-1||densityErrs().length)throw new Error('口播台词闸门 FAIL：'+(densityErrs().join('; ')||'镜头覆盖不全'));
    job.replicateSellingPoints=linesResp?.sellingPoints||[];job.replicateLines=lines;
    const clips=[],trims=[];let driftTotal=0;const fitBounds=[0];
