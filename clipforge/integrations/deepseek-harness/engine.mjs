@@ -1566,6 +1566,22 @@ function exposureGate(rawLook, refLook) {
   if (Math.abs(rawLook.luma - refLook.luma) > refLook.luma * 0.15) errs.push(`\u751F\u6210\u66DD\u5149 luma ${rawLook.luma} \u8D85\u53C2\u8003 ${refLook.luma} \xB115%\uFF08\u8FC7\u4EAE/\u8FC7\u6697\uFF0CAI\u611F\u6765\u6E90\uFF09`);
   return errs;
 }
+function mergeCutClusters(cuts) {
+  const out = [];
+  let i = 0;
+  while (i < cuts.length) {
+    let j = i;
+    while (j + 1 < cuts.length && cuts[j + 1] - cuts[i] <= 2) j++;
+    if (j - i >= 2) {
+      out.push(cuts[i], cuts[j]);
+      i = j + 1;
+    } else {
+      out.push(cuts[i]);
+      i++;
+    }
+  }
+  return out;
+}
 
 // ../../src/lib/dashscope-upload.ts
 import { randomUUID } from "node:crypto";
@@ -2125,7 +2141,8 @@ ${prompt}` }];
     const { execFile: execFile2 } = await import("node:child_process");
     const { promisify: promisify2 } = await import("node:util");
     const bin = join5(c.openmotion.dir, "node_modules", "hyperframes", "bin", "hyperframes.mjs");
-    const out = await promisify2(execFile2)(process.execPath, [bin, ...args], { cwd: c.openmotion.dir, maxBuffer: 64 * 1024 * 1024 });
+    const r = await promisify2(execFile2)(process.execPath, [bin, ...args], { cwd: c.openmotion.dir, maxBuffer: 64 * 1024 * 1024 });
+    const out = r.stdout;
     return JSON.parse(out.slice(out.indexOf("{")));
   }
   async hfLook(c, path) {
