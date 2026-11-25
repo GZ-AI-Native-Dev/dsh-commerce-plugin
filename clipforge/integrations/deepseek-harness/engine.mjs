@@ -1738,7 +1738,10 @@ function speechBudgetCheck(windows, language) {
     const sink = short ? warns : errs;
     if (units > span * cap) sink.push(`\u7A97${id} \u53F0\u8BCD${units}\u8D85\u672C\u7A97\u5BC6\u5EA6\u4E0A\u9650${Math.floor(span * cap)}${short ? "\uFF08\u77ED\u7A97\u53EF\u8DE8\u5207\u70B9\u8FDE\u8BFB\uFF0C\u6309\u5168\u7247\u603B\u91CF\u5224\u5B9A\uFF09" : ""}`);
     if (w.mouthVisible === false) continue;
-    if (target > 0 && (units < Math.ceil(target * 0.85) || units > Math.floor(target * 1.15))) sink.push(`\u7A97${id} \u53F0\u8BCD${units}\uFF0C\u76EE\u6807${target}\uFF0C\u5EFA\u8BAE${Math.ceil(target * 0.85)}\u2013${Math.floor(target * 1.15)}\uFF08\xB115%\uFF09${short ? "\uFF1B\u77ED\u7A97\u5141\u8BB8\u4E0E\u76F8\u90BB\u955C\u8FDE\u8BFB" : ""}`);
+    // 非对称：字太少→留空档→模型补 ad-lib 填充音，判失败；字偏多但只要不超密度上限就念得完，只提示。
+    // 口型已完全与原片解耦，逐窗目标只是写作指引；真正的硬约束是密度上限与全片总量。
+    if (target > 0 && units < Math.ceil(target * 0.85)) sink.push(`\u7A97${id} \u53F0\u8BCD${units} \u5C11\u4E8E\u4E0B\u9650${Math.ceil(target * 0.85)}\uFF08\u76EE\u6807${target}\uFF09\uFF0C\u7A7A\u6863\u4F1A\u88AB\u8865\u586B\u5145\u97F3`);
+    else if (target > 0 && units > Math.floor(target * 1.15) && units <= span * cap) warns.push(`\u7A97${id} \u53F0\u8BCD${units} \u7565\u591A\u4E8E\u76EE\u6807${target}\uFF0C\u4F46\u5BC6\u5EA6${(units / span).toFixed(2)}\u5B57/s \u672A\u8D85\u4E0A\u9650\uFF0C\u53EF\u63A5\u53D7`);
     if (w.timingSource !== "local_asr") warns.push(`\u7A97${id} \u9884\u7B97\u6765\u81EA\u975E\u9759\u97F3\u4F30\u8BA1\uFF0C\u80CC\u666F\u97F3\u4E50\u53EF\u80FD\u5F71\u54CD\u65F6\u957F\uFF1B\u5EFA\u8BAE\u4F7F\u7528\u672C\u5730ASR\u65F6\u95F4\u6233`);
   }
   const totTarget = Math.round(totSpeech * rate);
@@ -2473,7 +2476,8 @@ ${shotTable}` }], signal);
         const refVideoMode = p.replicateMode === "reference_video";
         const framesDir = join5(dir, "rep-frames");
         await mkdir2(framesDir, { recursive: true });
-        const mids = bounds.slice(0, -1).map((t, i) => (t + bounds[i + 1]) / 2);
+        // 抽帧必须走【参考时间轴】：bounds 已缩放到输出时长，中点可能超出参考片长度而抽不到帧。
+        const mids = rawBounds.slice(0, -1).map((t, i) => Math.min((t + rawBounds[i + 1]) / 2, Math.max(0, seconds - 0.05)));
         const verifyTimes = [seconds * 0.1, seconds * 0.5, seconds * 0.9];
         for (let i = 0; i < verifyTimes.length; i++) await runMedia(r.ffmpeg, ["-v", "error", "-y", "-ss", String(verifyTimes[i]), "-i", refPath, "-frames:v", "1", join5(framesDir, `verify${i}.jpg`)], { signal });
         for (let i = 0; i < mids.length; i++) await runMedia(r.ffmpeg, ["-v", "error", "-y", "-ss", mids[i].toFixed(2), "-i", refPath, "-frames:v", "1", join5(framesDir, `f${i + 1}.jpg`)], { signal });
