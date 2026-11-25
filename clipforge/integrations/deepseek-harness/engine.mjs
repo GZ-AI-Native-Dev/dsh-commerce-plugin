@@ -2185,10 +2185,11 @@ ${prompt}` }];
         }
       } catch {
       }
-      const cuts = [];
+      let cuts = [];
       for (const cd of sceneCands) {
         if (cd.s >= 0.25 && (!cuts.length || cd.t - cuts[cuts.length - 1] > 0.3)) cuts.push(cd.t);
       }
+      cuts = mergeCutClusters(cuts);
       const bounds = [0, ...cuts, seconds];
       const shotTable = bounds.slice(0, -1).map((st, i) => `\u955C\u5934${i + 1}: ${st.toFixed(2)}\u2013${bounds[i + 1].toFixed(2)}s (\u65F6\u957F ${(bounds[i + 1] - st).toFixed(2)}s)`).join("\n");
       const refLook = await this.hfLook(c, refPath);
@@ -2254,7 +2255,8 @@ ${shotTable}` }], signal);
         const gl = await this.hfLook(c, graded);
         const band = toneDrift(gl, await this.hfJson(c, ["measure", "look", rawPath, "--start=0", "--end=" + need.toFixed(3)]));
         if (big.length || span.end > need + 0.05 || band.length) {
-          console.log("[replicate] \u6574\u7247\u751F\u6210 QC \u672A\u8FC7\uFF08\u7FFB\u9762/\u8BED\u97F3\u6EA2\u51FA/\u8272\u8C03\u6F02\u79FB\uFF09\uFF0C\u56DE\u9000\u62C6\u6BB5:", JSON.stringify({ big: big.map((e) => e.t), speechEnd: span.end, need, band }));
+          if (!p.allowFallbackMulti) throw new Error("\u6574\u7247 QC \u672A\u8FC7\uFF08" + JSON.stringify({ big: big.map((e) => e.t), speechEnd: span.end, need, band }) + "\uFF09\uFF1B\u56DE\u9000\u62C6\u6BB5\u987B\u7528\u6237\u786E\u8BA4\uFF08input.allowFallbackMulti=true\uFF09");
+          console.log("[replicate] \u6574\u7247 QC \u672A\u8FC7\uFF0C\u7ECF\u786E\u8BA4\u56DE\u9000\u62C6\u6BB5");
         } else {
           const audio2 = join5(dir, "replicate-audio.m4a");
           const bgm2 = p.bgmPath && existsSync3(p.bgmPath) ? p.bgmPath : null;

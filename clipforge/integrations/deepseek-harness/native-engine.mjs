@@ -98,7 +98,7 @@ export class NativeEngine{
    const seconds=Math.min(Number(probe.format?.duration)||p.durationSec,p.durationSec+10);
    const vs=(probe.streams||[]).find(x=>x.codec_type==='video');const refW=vs?.width||1280,refH=vs?.height||720;const ratio=refW/refH>1.2?'16:9':refW/refH<0.85?'9:16':'1:1';
    const sceneCands=[];try{const meta=(await runMedia(r.ffmpeg,['-v','info','-i',refPath,'-vf',"select='gt(scene,0.05)',metadata=print:file=-",'-an','-f','null','-'],{signal})).toString();for(const m of meta.matchAll(/pts_time:([0-9.]+)\s*\nlavfi\.scene_score=([0-9.]+)/g)){const t=Number(m[1]),sc=Number(m[2]);if(t>0.2&&t<seconds-0.2)sceneCands.push({t,s:sc});}}catch{}
-   const cuts=[];for(const cd of sceneCands){if(cd.s>=0.25&&(!cuts.length||cd.t-cuts[cuts.length-1]>0.3))cuts.push(cd.t);}
+   let cuts=[];for(const cd of sceneCands){if(cd.s>=0.25&&(!cuts.length||cd.t-cuts[cuts.length-1]>0.3))cuts.push(cd.t);}
    cuts=mergeCutClusters(cuts);
    const bounds=[0,...cuts,seconds];const shotTable=bounds.slice(0,-1).map((st,i)=>`镜头${i+1}: ${st.toFixed(2)}–${bounds[i+1].toFixed(2)}s (时长 ${(bounds[i+1]-st).toFixed(2)}s)`).join('\n');
    const refLook=await this.hfLook(c,refPath);
