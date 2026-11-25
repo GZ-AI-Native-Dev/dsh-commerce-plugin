@@ -147,7 +147,8 @@ if (dur <= 30 && !process.argv.includes('--multi')) {
   if (!scene.outfit || scene.outfit.length < 10) { console.error('[clone] scene.outfit 须显式穿着描述（对齐参考片）'); process.exit(2); }
   if (shotsP.some(s => !s.framing || s.framing.length < 6)) { console.error('[clone] scene.framings 须逐镜镜头远近/机位描述'); process.exit(2); }
   const transitions = bounds.slice(1, -1).map(t => ({ at: t, type: 'clean hard cut', condition: 'previous shot action settled, product as visual subject, same light and product state' }));
-  const prompt = buildSingleGenPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter: arg('presenter', ''), requirements: arg('requirements', ''), transitions, environment: scene.environment, outfit: scene.outfit });
+  const promptFile = arg('prompt', '');
+  const prompt = promptFile ? readFileSync(promptFile, 'utf8') : buildSingleGenPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter: arg('presenter', ''), requirements: arg('requirements', ''), transitions, environment: scene.environment, outfit: scene.outfit });
   if (PE) { console.log('[clone] --pe：Xcoder 按 wan3-pe skill 优化（计费已含本次同意）'); prompt = await peOptimize(prompt); }
   const pf = join(WORK, 'prompts-single.txt'); writeFileSync(pf, prompt);
   try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict --single-person --lipsync --wan3pe`); } catch (e) { console.error('[gate] FAIL single-gen', String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
