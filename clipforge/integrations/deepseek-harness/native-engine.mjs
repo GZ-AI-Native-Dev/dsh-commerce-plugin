@@ -82,7 +82,7 @@ export class NativeEngine{
  // wan3-pe 提示词优化：把已编译的自由格式 prompt 按 wan3-pe 技能重排为五段式
  // [Core Task]/[Plot Summary]/[Audio Style]/[Camera & Core Constraints]/[Negative Prompts]。
  // 只做结构化整理，不扩写剧情、不新增素材；输出仅请求体本身。对 wan3 系列视频模型生效。
- async optimizeWan3Prompt(c,job,signal){const prompt=job.nativePrompt;if(!prompt)throw new Error('缺少已编译的提示词，无法进行 wan3-pe 优化');const inventory=(job.imageReferences||[]).map(x=>`Image ${x.id}: ${x.description||''}`).join('\n');const product=JSON.stringify(job.product||{});const content=[{type:'text',text:`下面是 wan3-pe 技能。请把随后给出的「待整理视频请求」严格整理成该技能规定的五段式结构（[Core Task]、[Plot Summary]、[Audio Style]、[Camera & Core Constraints]、[Negative Prompts]），只输出请求体本身，不要开场白、总结或分析。关键约束：待整理请求的广告形式（口播/时尚/展示）、镜头数量与顺序、每镜时间码、台词原文、人物/商品锚点、风格与音效必须原样保留，只改变组织结构、不改变广告内容与形式；素材引用统一并入 [Core Task]；人物/商品/场景各自单独绑定；画幅与总时长只作 API 参数、不得写入任何正文段落，若待整理请求中出现「15 seconds, 9:16」之类的参数表述须从正文删除（剧情段内的分镜时间码除外）。最后用 JSON 包裹：{"request":"<五段式请求体全文>"}。\n\n=== wan3-pe 技能 ===\n${wan3PeSkill}\n\n=== 参考图清单（Image 编号对应关系） ===\n${inventory}\n\n=== 商品事实 ===\n${product}\n\n=== 待整理的视频请求 ===\n${prompt}`}];const out=await this.ask(c,content,signal);const request=typeof out.request==='string'?out.request.trim():'';if(!request)throw new Error('wan3-pe 优化未返回有效请求体');return request;}
+ async optimizeWan3Prompt(c,job,signal){const prompt=job.nativePrompt;if(!prompt)throw new Error('缺少已编译的提示词，无法进行 wan3-pe 优化');const inventory=(job.imageReferences||[]).map(x=>`Image ${x.id}: ${x.description||''}`).join('\n');const product=JSON.stringify(job.product||{});const content=[{type:'text',text:`下面是 wan3-pe 技能。请把随后给出的「待整理视频请求」严格整理成该技能规定的五段式结构（[Core Task]、[Plot Summary]、[Audio Style]、[Camera & Core Constraints]、[Negative Prompts]），只输出请求体本身，不要开场白、总结或分析。关键约束：待整理请求的广告形式（口播/时尚/展示）、镜头数量与顺序、每镜时间码、台词原文、人物/商品锚点、风格与音效必须原样保留，只改变组织结构、不改变广告内容与形式；素材引用统一并入 [Core Task]；人物/商品/场景各自单独绑定；画幅与总时长只作 API 参数、不得写入任何正文段落，若待整理请求中出现「15 seconds, 9:16」之类的参数表述须从正文删除（剧情段内的分镜时间码除外）。**必须逐字保留 [Transitions & Cuts] 段（含每边界类型与条件）以及每镜的 FRAMING/CAMERA、environment echo、non-perfect event 文本；五段之外允许附加 [Transitions & Cuts] 段；不得压缩或删除这些内容**。最后用 JSON 包裹：{"request":"<五段式请求体全文>"}。\n\n=== wan3-pe 技能 ===\n${wan3PeSkill}\n\n=== 参考图清单（Image 编号对应关系） ===\n${inventory}\n\n=== 商品事实 ===\n${product}\n\n=== 待整理的视频请求 ===\n${prompt}`}];const out=await this.ask(c,content,signal);const request=typeof out.request==='string'?out.request.trim():'';if(!request)throw new Error('wan3-pe 优化未返回有效请求体');return request;}
  // 复制爆款视频：用 OpenMotion（MCP stdio）把爆款参考模板重建成用户自己的原生 HTML 工程并渲染 MP4。
  // 项目创建/模板读取/资产导入/工程编辑/导出渲染与校验全部复用 openmotion 自身实现，本方法只做编排。
  async hfJson(c,args){const {execFile}=await import('node:child_process');const {promisify}=await import('node:util');const bin=join(c.openmotion.dir,'node_modules','hyperframes','bin','hyperframes.mjs');const r=await promisify(execFile)(process.execPath,[bin,...args],{cwd:c.openmotion.dir,maxBuffer:64*1024*1024});const out=r.stdout;return JSON.parse(out.slice(out.indexOf('{')));}
@@ -102,7 +102,7 @@ export class NativeEngine{
    cuts=mergeCutClusters(cuts);
    const bounds=[0,...cuts,seconds];const shotTable=bounds.slice(0,-1).map((st,i)=>`镜头${i+1}: ${st.toFixed(2)}–${bounds[i+1].toFixed(2)}s (时长 ${(bounds[i+1]-st).toFixed(2)}s)`).join('\n');
    const refLook=await this.hfLook(c,refPath);
-   const linesResp=await this.ask(c,[{type:'text',text:`你是带货口播编剧。把商品卖点转化为用户可感知的利益点（不说参数说体验、口语化），为每个镜头写一句角色对镜说的话。语言 ${p.language}。写作目标语速与口播模式同款：中文≈3字/秒、英文≈2词/秒（留模型语速余量）；硬上限中文5字/秒、英文2.8词/秒。镜头表：\n${shotTable}\n商品：${JSON.stringify(job.product||{})}。只输出 JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}，lines 须覆盖全部镜头。`}],signal);
+   const linesResp=await this.ask(c,[{type:'text',text:`你是带货口播编剧。把商品卖点转化为用户可感知的利益点（不说参数说体验、口语化），为每个镜头写一句角色对镜说的话。语言 ${p.language}。写作目标语速与口播模式同款：中文≈3字/秒、英文≈2词/秒（留模型语速余量）；硬上限中文5字/秒、英文2.8词/秒；每镜字数上限（含标点）：` + bounds.slice(0,-1).map((t,i)=>`S${i+1}≤${Math.floor((bounds[i+1]-t)*5)}字`).join('、') + `。镜头表：\n${shotTable}\n商品：${JSON.stringify(job.product||{})}。只输出 JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}，lines 须覆盖全部镜头。`}],signal);
    let lines=Array.isArray(linesResp?.lines)?linesResp.lines:[];
    const densityErrs=()=>bounds.slice(0,-1).map((st,i)=>densityCheck(lines[i]?.text||'',bounds[i+1]-st,p.language)).filter(Boolean);
    if(lines.length!==bounds.length-1||densityErrs().length){const retry=await this.ask(c,[{type:'text',text:`上次口播台词不合格：${JSON.stringify({count:lines.length,need:bounds.length-1,errs:densityErrs()})}。重写：覆盖全部 ${bounds.length-1} 个镜头、逐句满足写作语速（中文≈3字/s、英文≈2词/s，硬上限5/2.8）、口语化利益点。只输出 JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}。镜头表：\n${shotTable}`}],signal);lines=Array.isArray(retry?.lines)?retry.lines:[];}
@@ -114,7 +114,9 @@ export class NativeEngine{
     for(let i=0;i<mids.length;i++)await runMedia(r.ffmpeg,['-v','error','-y','-ss',mids[i].toFixed(2),'-i',refPath,'-frames:v','1',join(framesDir,`f${i+1}.jpg`)],{signal});
     const visContent=[{type:'text',text:`参考视频共 ${mids.length} 个镜头的代表帧。只输出 JSON {"environment":"场景/光线/陈设的显式英文描述（模型看不到参考视频，此文本是唯一环境来源）","outfit":"参考片人物服装的显式英文描述（含内搭/配饰；成片服装对齐参考片而非角色图）","actions":["每镜人物与商品的具体动作英文描述，含动作拍时长与商品状态（盒/盖/棉纸/持握）"],"framings":["每镜镜头远近/机位英文描述（medium/waist-up/close-up/macro、固定或手持、俯仰）"]}。帧顺序=镜头顺序。` }];
     for(let i=0;i<mids.length;i++)visContent.push({type:'image_url',image_url:{url:await this.visionImage(join(framesDir,`f${i+1}.jpg`))}});
-    const vis=await this.ask(c,visContent,signal);
+    let vis=await this.ask(c,visContent,signal);
+    if((vis?.actions||[]).length<mids.length||(vis?.framings||[]).length<mids.length){vis=await this.ask(c,[...visContent,{type:'text',text:`上次输出 actions/framings 数量不足（须各 ${mids.length} 条，逐镜对应）。重新只输出 JSON，actions 与 framings 各 ${mids.length} 条。`}],signal);}
+    if((vis?.actions||[]).length<mids.length||(vis?.framings||[]).length<mids.length)throw new Error('vision 六维抽取数量不足，停报');
     const environment=typeof vis?.environment==='string'?vis.environment:'';
     const outfit=typeof vis?.outfit==='string'?vis.outfit:'';
     const actions=Array.isArray(vis?.actions)?vis.actions:[];
@@ -124,7 +126,18 @@ export class NativeEngine{
     const trResp=await this.ask(c,[{type:'text',text:`按以下 ai-transition-prompts 技能为本复刻片每个切点边界设计转场类型与切点条件（参考片为干净硬切时用 clean hard cut+动作落稳/主体定格条件；仅当参考确有遮挡/甩镜/声音转场才用对应类型）。边界：${bounds.slice(1,-1).map((t,k)=>`${t.toFixed(2)}s (Shot ${k+1}→Shot ${k+2})`).join('; ')||'无'}。只输出 JSON {"transitions":[{"at":0,"type":"clean hard cut","condition":"..."}]}。技能：${transitionSkill.slice(0,6000)}`}],signal);
     const transitions=Array.isArray(trResp?.transitions)&&trResp.transitions.length?trResp.transitions:bounds.slice(1,-1).map(t=>({at:t,type:'clean hard cut',condition:'previous shot action settled, product as visual subject, same light and product state'}));
     let prompt=buildSingleGenPrompt({shots,language:p.language,product:job.product,presenter:p.presenter,requirements:p.requirements,transitions,environment,outfit});
+    const promptOrig=prompt;
     prompt=await this.optimizeWan3Prompt(c,{...job,nativePrompt:prompt},signal);
+    // 代码级确定性回灌：pe 重整丢条款/转场段/逐镜密度文本时自动补回（不依赖 LLM 承诺）
+    const miss=[];
+    if(!/Hasselblad medium-format/.test(prompt))miss.push(HASSELBLAD_STYLE);
+    if(!/OVER-BRIGHT/.test(prompt))miss.push(LIGHT_REALISM);
+    if(!/hinge pivot/.test(prompt))miss.push(ACTION_PHYSICS);
+    if(miss.length)prompt=prompt.replace('[Plot Summary]',miss.join(' ')+'\n\n[Plot Summary]');
+    if(!/\[Transitions & Cuts\]/.test(prompt)){const trOrig=(promptOrig.match(/\[Transitions & Cuts\][\s\S]*?(?=\[Negative Prompts\])/)||[''])[0];prompt=prompt.replace('[Negative Prompts]',trOrig+'\n[Negative Prompts]');}
+    const plotOrig=(promptOrig.match(/\[Plot Summary\][\s\S]*?(?=\[Audio Style\])/)||[''])[0];
+    const plotNew=(prompt.match(/\[Plot Summary\][\s\S]*?(?=\[Audio Style\])/)||[''])[0];
+    if((plotNew.match(/FRAMING\/CAMERA:/g)||[]).length<shots.length)prompt=prompt.replace(plotNew,plotOrig);
     const lint=lintSingleGenPrompt(prompt,{shots,language:p.language,environment,outfit});if(lint.length)throw new Error('整片提示词闸门 FAIL: '+lint.join('; '));
     await writeFile(join(dir,'replicate-single.txt'),prompt);
     if(p.dryRun){job.openmotionPrepared={revision:null,versionId:null};return {videoPath:null,prepared:true};}
