@@ -104,6 +104,10 @@ test('全参考模式锁定角色穿搭，支持明确换装且禁止原片服�
     const args={shots,language:'zh',environment:'warm bedroom, directional window light',camera:'stationary medium shot with natural handheld sway',...extra};
     const prompt=buildReferenceVideoPrompt(args);
     assert.match(prompt,/clothing worn in \[Video 1\] is NOT a reference and must not be copied/);
+    assert.match(prompt,/TARGET-PRODUCT PROMOTION LOCK/);
+    assert.match(prompt,/source product's operation, ingredients, accessories and outcome are NOT references/);
+    assert.match(prompt,/target product remains the primary visible subject/);
+    assert.match(prompt,/final hero hold is no longer than 0\.5 seconds/);
     assert.deepEqual(lintReferenceVideoPrompt(prompt,args),[]);
     assert.ok(!prompt.includes('the woman from'));
   }
