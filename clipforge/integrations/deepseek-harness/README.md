@@ -88,7 +88,7 @@
 
 通用包包含 Windows x64、macOS x64/arm64、Linux glibc x64/arm64 的官方媒体工具与 Sharp 依赖，按平台校验 SHA-256 和二进制头后解压到本机缓存。要求 Node >=22；Linux glibc >=2.26。不支持 Windows ARM64 原生或 Alpine musl。Schemastery 及其运行依赖随包分发。
 
-验收状态（0.8.23）：replicate 真人复刻链路经离线测试与根脚本 `scripts/clone-ugc-mode.mjs` 同源实跑验收（腕表/午餐盒交付片）；安装态 `reference_video` 已在无 `openmotionDir` 配置下直接调用包内 Hyperframes 完成真实参考片 probe。创作面板为电商口播、时尚广告、复刻爆款三张模式卡片，只保留创作参数；模型名称、协议、API 地址、密钥和运行参数统一从进程环境或 `CLIPFORGE_ENV_FILE` 指定的 dotenv 读取，历史面板模型字段不再覆盖 env。生成后的曝光、画幅、原质与台词检查不再阻断成片交付；成片先交付，检查未通过时任务使用 `finished_with_issues`，并通过 `qualityReport.issues` 与 `quality-report.json` 告知用户具体问题。生成前的提示词、素材绑定、音频隔离及逐次付费确认硬闸保持不变。**插件按钮路径尚未付费端到端实跑认证**，首次真实任务即为认证跑。开发验证：`npm test`。从源码树直接运行（cli.mjs doctor / 独立脚本）前先执行 `node build-native.mjs`，把五个平台的媒体工具与 Sharp 依赖就地写入源码树并做 SHA-256 与二进制头校验；缺失时 prepareNativeRuntime 报可操作错误而不是裸 ENOENT。发布：`node pack.mjs /path/to/dist`，无需构建独立后端。包内不包含 .env 或 API Key。跨平台文件校验不等同于各操作系统的真实运行验收。
+验收状态（0.8.24）：replicate 真人复刻链路经离线测试与根脚本 `scripts/clone-ugc-mode.mjs` 同源实跑验收（腕表/午餐盒交付片）；安装态 `reference_video` 已在无 `openmotionDir` 配置下直接调用包内 Hyperframes 完成真实参考片 probe。插件管理页只使用 Harness 原生插件行与启用开关，不再向 `plugins.item`、`settings.section` 或插件详情操作区嵌入创作页面；创作工作台只从左侧“电商广告”入口打开。创作面板为电商口播、时尚广告、复刻爆款三张模式卡片，只保留创作参数；模型名称、协议、API 地址、密钥和运行参数统一从进程环境或 `CLIPFORGE_ENV_FILE` 指定的 dotenv 读取，历史面板模型字段不再覆盖 env。生成后的曝光、画幅、原质与台词检查不再阻断成片交付；成片先交付，检查未通过时任务使用 `finished_with_issues`，并通过 `qualityReport.issues` 与 `quality-report.json` 告知用户具体问题。生成前的提示词、素材绑定、音频隔离及逐次付费确认硬闸保持不变。**插件按钮路径尚未付费端到端实跑认证**，首次真实任务即为认证跑。开发验证：`npm test`。从源码树直接运行（cli.mjs doctor / 独立脚本）前先执行 `node build-native.mjs`，把五个平台的媒体工具与 Sharp 依赖就地写入源码树并做 SHA-256 与二进制头校验；缺失时 prepareNativeRuntime 报可操作错误而不是裸 ENOENT。发布：`node pack.mjs /path/to/dist`，无需构建独立后端。包内不包含 .env 或 API Key。跨平台文件校验不等同于各操作系统的真实运行验收。
 
 ## 0.7.2：广告模式与通用浏览器商品抓图
 

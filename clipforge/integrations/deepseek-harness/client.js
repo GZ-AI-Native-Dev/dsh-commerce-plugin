@@ -166,18 +166,8 @@ window.__ModuleLoader__.load({
             name: 'sidebar.panellist', id: 'clipforge-commerce', order: 20, label: '电商广告',
           }, () => h('svg', { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, 'aria-hidden': true },
             h('rect', { x: 3, y: 4, width: 18, height: 16, rx: 3 }), h('path', { d: 'm10 8 6 4-6 4Z' }))));
-          const stopAction = pageCtx.slots.inject('plugins.detail.actions', () => pageCtx.slots.register({
-            name: 'plugins.detail.actions', id: 'clipforge-commerce-open', order: 20,
-          }, ({ subject }) => {
-            if (!['bundle', 'row'].includes(subject?.kind) || subject.pkg?.name !== 'dsh-clipforge-commerce' ||
-              (subject.kind === 'row' && subject.row?.moduleName !== 'dsh-clipforge-commerce')) return null;
-            return h('button', { type: 'button', onClick: () => pageCtx.layout.selectPanel('clipforge-commerce') }, '打开电商广告');
-          }));
-          return () => { stopAction(); stopSidebar(); stopPage(); };
+          return () => { stopSidebar(); stopPage(); };
         }));
-        for (const name of ['plugins.item', 'settings.section']) ctx.slots.inject(name, () => ctx.slots.register({
-          name, id: 'clipforge-commerce', order: 20, label: '电商广告',
-        }, content));
       },
     };
   },
