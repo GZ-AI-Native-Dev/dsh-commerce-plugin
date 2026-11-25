@@ -74,11 +74,13 @@ test('dialogueWindowCheck 丢段/整窗静音拦截', async () => {
 
 test('buildSingleGenPrompt 整片五段+逐镜台词+转场段，lint 全过', async () => {
   const { buildSingleGenPrompt, lintSingleGenPrompt } = await import('../replicate-live.mjs');
-  const shots = [{ i: 1, t0: 0, t1: 1, line: '开箱。' }, { i: 2, t0: 1, t1: 5, line: '今天开箱这只玫瑰金星期日历型。' }, { i: 3, t0: 5, t1: 8.36, line: '坑纹外圈，总统链，双窗显示。' }, { i: 4, t0: 8.36, t1: 10.427, line: '就这一刻，值了。' }];
+  const shots = [{ i: 1, t0: 0, t1: 1, line: '开箱。', action: 'sits on bed holding closed cream-and-black watch box, glances down' }, { i: 2, t0: 1, t1: 5, line: '今天开箱这只玫瑰金星期日历型。', action: 'lifts lid revealing rose-gold watch on cushion, raises open box toward camera' }, { i: 3, t0: 5, t1: 8.36, line: '坑纹外圈，总统链，双窗显示。', action: 'close-up of open box on white bedding, hands tilt box so dial reads clearly' }, { i: 4, t0: 8.36, t1: 10.427, line: '就这一刻，值了。', action: 'holds open box at chest toward camera, smiles and settles' }];
+  const environment = 'warm bedroom: dark tufted headboard, wood panel wall, white bedding, golden window light from right';
   const transitions = [{ at: 1, type: 'clean hard cut', condition: 'box settled' }, { at: 5, type: 'clean hard cut', condition: 'lid open steady' }, { at: 8.36, type: 'clean hard cut', condition: 'close-up readable' }];
-  const p = buildSingleGenPrompt({ shots, language: 'zh', product: { title: '腕表' }, transitions });
-  assert.deepEqual(lintSingleGenPrompt(p, { shots, language: 'zh' }), []);
+  const p = buildSingleGenPrompt({ shots, language: 'zh', product: { title: '腕表' }, transitions, environment });
+  assert.deepEqual(lintSingleGenPrompt(p, { shots, language: 'zh', environment }), []);
+  assert.ok(lintSingleGenPrompt(p, { shots, language: 'zh', environment: '' }).length);
   assert.ok(p.includes('[Transitions & Cuts]') && p.includes('Cut 3 at 8.36s'));
   const bad = p.replace(/^- Cut 2 .*$/m, '');
-  assert.ok(lintSingleGenPrompt(bad, { shots, language: 'zh' }).length);
+  assert.ok(lintSingleGenPrompt(bad, { shots, language: 'zh', environment }).length);
 });

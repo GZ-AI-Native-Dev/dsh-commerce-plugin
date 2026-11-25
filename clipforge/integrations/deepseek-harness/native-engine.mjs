@@ -108,13 +108,21 @@ export class NativeEngine{
    if(lines.length!==bounds.length-1||densityErrs().length)throw new Error('口播台词闸门 FAIL：'+(densityErrs().join('; ')||'镜头覆盖不全'));
    job.replicateSellingPoints=linesResp?.sellingPoints||[];job.replicateLines=lines;
    if(seconds<=30&&!p.multiGen){
-    const shots=bounds.slice(0,-1).map((t,i)=>({i:i+1,t0:t,t1:bounds[i+1],line:lines[i].text}));
+    const framesDir=join(dir,'rep-frames');await mkdir(framesDir,{recursive:true});
+    const mids=bounds.slice(0,-1).map((t,i)=>(t+bounds[i+1])/2);
+    for(let i=0;i<mids.length;i++)await runMedia(r.ffmpeg,['-v','error','-y','-ss',mids[i].toFixed(2),'-i',refPath,'-frames:v','1',join(framesDir,`f${i+1}.jpg`)],{signal});
+    const visContent=[{type:'text',text:`参考视频共 ${mids.length} 个镜头的代表帧。只输出 JSON {"environment":"场景/光线/陈设的显式英文描述（模型看不到参考视频，此文本是唯一环境来源）","actions":["每镜人物与商品的具体动作英文描述，含商品状态（盒/盖/持握）"]}。帧顺序=镜头顺序。` }];
+    for(let i=0;i<mids.length;i++)visContent.push({type:'image_url',image_url:{url:await this.visionImage(join(framesDir,`f${i+1}.jpg`))}});
+    const vis=await this.ask(c,visContent,signal);
+    const environment=typeof vis?.environment==='string'?vis.environment:'';
+    const actions=Array.isArray(vis?.actions)?vis.actions:[];
+    const shots=bounds.slice(0,-1).map((t,i)=>({i:i+1,t0:t,t1:bounds[i+1],line:lines[i].text,action:actions[i]||''}));
     const transitionSkill=readFileSync(new URL('./skills/ai-transition-prompts/SKILL.md',import.meta.url),'utf8');
     const trResp=await this.ask(c,[{type:'text',text:`按以下 ai-transition-prompts 技能为本复刻片每个切点边界设计转场类型与切点条件（参考片为干净硬切时用 clean hard cut+动作落稳/主体定格条件；仅当参考确有遮挡/甩镜/声音转场才用对应类型）。边界：${bounds.slice(1,-1).map((t,k)=>`${t.toFixed(2)}s (Shot ${k+1}→Shot ${k+2})`).join('; ')||'无'}。只输出 JSON {"transitions":[{"at":0,"type":"clean hard cut","condition":"..."}]}。技能：${transitionSkill.slice(0,6000)}`}],signal);
     const transitions=Array.isArray(trResp?.transitions)&&trResp.transitions.length?trResp.transitions:bounds.slice(1,-1).map(t=>({at:t,type:'clean hard cut',condition:'previous shot action settled, product as visual subject, same light and product state'}));
-    let prompt=buildSingleGenPrompt({shots,language:p.language,product:job.product,presenter:p.presenter,requirements:p.requirements,transitions});
+    let prompt=buildSingleGenPrompt({shots,language:p.language,product:job.product,presenter:p.presenter,requirements:p.requirements,transitions,environment});
     prompt=await this.optimizeWan3Prompt(c,{...job,nativePrompt:prompt},signal);
-    const lint=lintSingleGenPrompt(prompt,{shots,language:p.language});if(lint.length)throw new Error('整片提示词闸门 FAIL: '+lint.join('; '));
+    const lint=lintSingleGenPrompt(prompt,{shots,language:p.language,environment});if(lint.length)throw new Error('整片提示词闸门 FAIL: '+lint.join('; '));
     await writeFile(join(dir,'replicate-single.txt'),prompt);
     if(p.dryRun){job.openmotionPrepared={revision:null,versionId:null};return {videoPath:null,prepared:true};}
     const taskId=await this.submit(c,{...job,input:{...job.input,durationSec:Math.ceil(seconds),aspectRatio:ratio},nativePrompt:prompt},signal);job.submissionStarted=true;
@@ -133,15 +141,10 @@ export class NativeEngine{
      const audio=join(dir,'replicate-audio.m4a');const bgm=p.bgmPath&&existsSync(p.bgmPath)?p.bgmPath:null;
      if(bgm)await runMedia(r.ffmpeg,['-v','error','-y','-i',rawPath,'-i',bgm,'-filter_complex',`[0:a]atrim=0:${need},volume=1.0[v];[1:a]atrim=0:${need},afade=t=out:st=${(need-0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]`,'-map','[a]','-c:a','aac','-b:a','192k',audio],{signal});
      else await runMedia(r.ffmpeg,['-v','error','-y','-i',rawPath,'-af',`atrim=0:${need},loudnorm=I=-14:TP=-3:LRA=11`,'-c:a','aac','-b:a','192k',audio],{signal});
-     const projDir=join(dir,'openmotion','projects',projectId);await mkdir(join(projDir,'assets'),{recursive:true});
-     await copyFile(graded,join(projDir,'assets','shot1.mp4'));await copyFile(audio,join(projDir,'assets','audio.m4a'));
-     await writeFile(join(projDir,'index.html'),composeReplicateIndex([0,need],need));
-     const cur=await client.tool('openmotion_get_project',{projectId},12e4);
-     const ex=await client.tool('openmotion_export_request',{action:'request',projectId,requestId:job.jobId+'-single-export',audio:'required',expectedRevision:cur.revision,versionId:cur.currentVersionId},6e5);
-     const outcome=await this.awaitOpenMotionExport(client,dir,projectId,ex.job?.id||ex.id,signal);
-     if(!outcome.done)throw new Error('OpenMotion 导出失败：'+(outcome.diagnostics||'').slice(0,400));
+     const out=join(dir,'replicate.mp4');
+     await runMedia(r.ffmpeg,['-v','error','-y','-i',graded,'-i',audio,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','copy','-movflags','+faststart',out],{signal});
      const werr=dialogueWindowCheck([{t0:0,t1:need,hasSpeech:span.end-span.start>0.15}]);if(werr.length)throw new Error('台词窗闸门 FAIL：'+werr.join('; '));
-     return {videoPath:outcome.videoPath,exportJob:outcome.exportJob,singleGen:true};
+     return {videoPath:out,exportJob:null,singleGen:true};
     }
    }
    const clips=[],trims=[];let driftTotal=0;const fitBounds=[0];
@@ -171,14 +174,10 @@ export class NativeEngine{
    const audio=join(dir,'replicate-audio.m4a');const bgm=p.bgmPath&&existsSync(p.bgmPath)?p.bgmPath:null;
    if(bgm)await runMedia(r.ffmpeg,['-v','error','-y','-i',dlg,'-i',bgm,'-filter_complex',`[0:a]atrim=0:${fitBounds[fitBounds.length-1]},volume=1.0[v];[1:a]atrim=0:${fitBounds[fitBounds.length-1]},afade=t=out:st=${(fitBounds[fitBounds.length-1]-0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]`,'-map','[a]','-c:a','aac','-b:a','192k',audio],{signal});
    else await runMedia(r.ffmpeg,['-v','error','-y','-i',dlg,'-af',`atrim=0:${fitBounds[fitBounds.length-1]},loudnorm=I=-14:TP=-3:LRA=11`,'-c:a','aac','-b:a','192k',audio],{signal});
-   const projDir=join(dir,'openmotion','projects',projectId);await mkdir(join(projDir,'assets'),{recursive:true});
-   for(let i=0;i<clips.length;i++)await copyFile(clips[i],join(projDir,'assets',`shot${i+1}.mp4`));
-   await copyFile(audio,join(projDir,'assets','audio.m4a'));
-   await writeFile(join(projDir,'index.html'),composeReplicateIndex(fitBounds,fitBounds[fitBounds.length-1]));
-   const cur=await client.tool('openmotion_get_project',{projectId},12e4);
-   const ex=await client.tool('openmotion_export_request',{action:'request',projectId,requestId:job.jobId+'-live-export',audio:'required',expectedRevision:cur.revision,versionId:cur.currentVersionId},6e5);
-   const outcome=await this.awaitOpenMotionExport(client,dir,projectId,ex.job?.id||ex.id,signal);
-   if(!outcome.done)throw new Error('OpenMotion 导出失败：'+(outcome.diagnostics||'').slice(0,400));
+   const listPath=join(dir,'concat.txt');await writeFile(listPath,clips.map((c,i)=>`file '${c}'`).join('\n'));
+   const out=join(dir,'replicate.mp4');
+   await runMedia(r.ffmpeg,['-v','error','-y','-f','concat','-safe','0','-i',listPath,'-i',audio,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','copy','-movflags','+faststart',out],{signal});
+   const outcome={done:true,videoPath:out,exportJob:null};
    const outDur=Number(JSON.parse((await runMedia(r.ffprobe,['-v','error','-show_entries','format=duration','-of','json',outcome.videoPath],{signal})).toString()).format?.duration)||0;
    const total=fitBounds[fitBounds.length-1];if(Math.abs(outDur-total)>0.05)throw new Error(`成片时长 ${outDur.toFixed(3)}s ≠ 窗口和 ${total.toFixed(3)}s（疑似丢段）`);
    const windows=[];for(let i=0;i<fitBounds.length-1;i++){const sil=(await runMedia(r.ffmpeg,['-ss',fitBounds[i].toFixed(3),'-t',(fitBounds[i+1]-fitBounds[i]).toFixed(3),'-i',outcome.videoPath,'-af','silencedetect=noise=-35dB:d=0.2','-f','null','-'],{signal})).toString();const spans=[];for(const m of sil.matchAll(/silence_start: ([0-9.]+)/g))spans.push({start:Number(m[1])});for(const m of sil.matchAll(/silence_end: ([0-9.]+)/g))spans.push({end:Number(m[1])});const sp=speechSpanFromSilence(spans,fitBounds[i+1]-fitBounds[i]);windows.push({t0:fitBounds[i],t1:fitBounds[i+1],hasSpeech:sp.end-sp.start>0.15});}

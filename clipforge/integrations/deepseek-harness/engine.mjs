@@ -1486,12 +1486,12 @@ function dialogueWindowCheck(windows) {
   }
   return errs;
 }
-function buildSingleGenPrompt({ shots, language, product, presenter, requirements, transitions }) {
+function buildSingleGenPrompt({ shots, language, product, presenter, requirements, transitions, environment }) {
   const langName = /^zh/i.test(language || "zh") ? "Chinese" : /^en/i.test(language || "en") ? "English" : language;
-  const nodes = shots.map((s) => `${s.i}. Shot ${s.i} ${s.t0.toFixed(2)}-${s.t1.toFixed(2)} sec: the presenter (Image 1) performs the reference shot action with the product (Image 2), slow natural motion with settle beat, only one person on screen. The presenter (Image 1, ${langName}) says: "${s.line}"`).join("\n");
+  const nodes = shots.map((s) => `${s.i}. Shot ${s.i} ${s.t0.toFixed(2)}-${s.t1.toFixed(2)} sec: ${s.action || "the presenter shows the product following the reference shot"}; slow natural motion with settle beat, only one person on screen. The presenter (Image 1, ${langName}) says: "${s.line}"`).join("\n");
   const tr = (transitions || []).map((t, k) => `- Cut ${k + 1} at ${t.at.toFixed(2)}s (Shot ${k + 1}\u2192Shot ${k + 2}): ${t.type}; condition: ${t.condition}; no dissolve unless specified, no whip, no black frame.`).join("\n");
   return `[Core Task]
-Generate a real-photography UGC product-promotion film in ONE continuous generation, single person full-frame (NO split-screen, NO diptych), referencing the presenter appearance in Image 1 (${presenter || "target presenter, the only person on screen"}) and the product in Image 2 (${JSON.stringify(product || {}).slice(0, 600)}). Scene/lighting follow the reference film environment. Keep reference shot order, rhythm and cuts.
+Generate a real-photography UGC product-promotion film in ONE continuous generation, single person full-frame (NO split-screen, NO diptych), referencing the presenter appearance in Image 1 (${presenter || "target presenter, the only person on screen"}) and the product in Image 2 (${JSON.stringify(product || {}).slice(0, 600)}). Scene/lighting EXACTLY: ${environment || "warm real interior matching the reference film"} (the model cannot see the reference video; this text is the only environment source). Keep reference shot order, rhythm and cuts.
 
 [Plot Summary]
 ${nodes}
@@ -1509,8 +1509,12 @@ ${tr}
 second person, split-screen, diptych, two panels, subtitles, captions, watermark, flicker, morphing transition, camera shake, fast motion, identity drift
 `;
 }
-function lintSingleGenPrompt(prompt, { shots, language }) {
+function lintSingleGenPrompt(prompt, { shots, language, environment }) {
   const errs = [];
+  if (!environment || environment.length < 10) errs.push("\u7F3A\u663E\u5F0F\u73AF\u5883\u63CF\u8FF0\uFF08\u6A21\u578B\u770B\u4E0D\u5230\u53C2\u8003\u89C6\u9891\uFF09");
+  for (const s of shots) {
+    if (!s.action || s.action.length < 10) errs.push(`Shot ${s.i} \u7F3A\u663E\u5F0F\u52A8\u4F5C\u63CF\u8FF0`);
+  }
   const body = prompt.split(/\[Negative Prompts\]/i)[0].replace(/no\s+(split[- ]screen|diptych|two panels)/gi, "");
   if (/split[- ]screen|diptych|two panels|both panels|分屏|双\s*panel/i.test(body)) errs.push("\u5355\u4EBA\u4EFB\u52A1\u7981\u6B62\u5206\u5C4F/\u53CCpanel");
   if (/生成静音|generate silent|model stays silent|后期混.*口播|TTS/i.test(prompt)) errs.push("\u51FA\u955C\u53E3\u64AD\u5FC5\u987B\u539F\u751F\u5BF9\u53E3\u578B");
@@ -2171,13 +2175,22 @@ ${shotTable}` }], signal);
       job.replicateSellingPoints = linesResp?.sellingPoints || [];
       job.replicateLines = lines;
       if (seconds <= 30 && !p.multiGen) {
-        const shots = bounds.slice(0, -1).map((t, i) => ({ i: i + 1, t0: t, t1: bounds[i + 1], line: lines[i].text }));
+        const framesDir = join5(dir, "rep-frames");
+        await mkdir2(framesDir, { recursive: true });
+        const mids = bounds.slice(0, -1).map((t, i) => (t + bounds[i + 1]) / 2);
+        for (let i = 0; i < mids.length; i++) await runMedia(r.ffmpeg, ["-v", "error", "-y", "-ss", mids[i].toFixed(2), "-i", refPath, "-frames:v", "1", join5(framesDir, `f${i + 1}.jpg`)], { signal });
+        const visContent = [{ type: "text", text: `\u53C2\u8003\u89C6\u9891\u5171 ${mids.length} \u4E2A\u955C\u5934\u7684\u4EE3\u8868\u5E27\u3002\u53EA\u8F93\u51FA JSON {"environment":"\u573A\u666F/\u5149\u7EBF/\u9648\u8BBE\u7684\u663E\u5F0F\u82F1\u6587\u63CF\u8FF0\uFF08\u6A21\u578B\u770B\u4E0D\u5230\u53C2\u8003\u89C6\u9891\uFF0C\u6B64\u6587\u672C\u662F\u552F\u4E00\u73AF\u5883\u6765\u6E90\uFF09","actions":["\u6BCF\u955C\u4EBA\u7269\u4E0E\u5546\u54C1\u7684\u5177\u4F53\u52A8\u4F5C\u82F1\u6587\u63CF\u8FF0\uFF0C\u542B\u5546\u54C1\u72B6\u6001\uFF08\u76D2/\u76D6/\u6301\u63E1\uFF09"]}\u3002\u5E27\u987A\u5E8F=\u955C\u5934\u987A\u5E8F\u3002` }];
+        for (let i = 0; i < mids.length; i++) visContent.push({ type: "image_url", image_url: { url: await this.visionImage(join5(framesDir, `f${i + 1}.jpg`)) } });
+        const vis = await this.ask(c, visContent, signal);
+        const environment = typeof vis?.environment === "string" ? vis.environment : "";
+        const actions = Array.isArray(vis?.actions) ? vis.actions : [];
+        const shots = bounds.slice(0, -1).map((t, i) => ({ i: i + 1, t0: t, t1: bounds[i + 1], line: lines[i].text, action: actions[i] || "" }));
         const transitionSkill = readFileSync(new URL("./skills/ai-transition-prompts/SKILL.md", import.meta.url), "utf8");
         const trResp = await this.ask(c, [{ type: "text", text: `\u6309\u4EE5\u4E0B ai-transition-prompts \u6280\u80FD\u4E3A\u672C\u590D\u523B\u7247\u6BCF\u4E2A\u5207\u70B9\u8FB9\u754C\u8BBE\u8BA1\u8F6C\u573A\u7C7B\u578B\u4E0E\u5207\u70B9\u6761\u4EF6\uFF08\u53C2\u8003\u7247\u4E3A\u5E72\u51C0\u786C\u5207\u65F6\u7528 clean hard cut+\u52A8\u4F5C\u843D\u7A33/\u4E3B\u4F53\u5B9A\u683C\u6761\u4EF6\uFF1B\u4EC5\u5F53\u53C2\u8003\u786E\u6709\u906E\u6321/\u7529\u955C/\u58F0\u97F3\u8F6C\u573A\u624D\u7528\u5BF9\u5E94\u7C7B\u578B\uFF09\u3002\u8FB9\u754C\uFF1A${bounds.slice(1, -1).map((t, k) => `${t.toFixed(2)}s (Shot ${k + 1}\u2192Shot ${k + 2})`).join("; ") || "\u65E0"}\u3002\u53EA\u8F93\u51FA JSON {"transitions":[{"at":0,"type":"clean hard cut","condition":"..."}]}\u3002\u6280\u80FD\uFF1A${transitionSkill.slice(0, 6e3)}` }], signal);
         const transitions = Array.isArray(trResp?.transitions) && trResp.transitions.length ? trResp.transitions : bounds.slice(1, -1).map((t) => ({ at: t, type: "clean hard cut", condition: "previous shot action settled, product as visual subject, same light and product state" }));
-        let prompt = buildSingleGenPrompt({ shots, language: p.language, product: job.product, presenter: p.presenter, requirements: p.requirements, transitions });
+        let prompt = buildSingleGenPrompt({ shots, language: p.language, product: job.product, presenter: p.presenter, requirements: p.requirements, transitions, environment });
         prompt = await this.optimizeWan3Prompt(c, { ...job, nativePrompt: prompt }, signal);
-        const lint = lintSingleGenPrompt(prompt, { shots, language: p.language });
+        const lint = lintSingleGenPrompt(prompt, { shots, language: p.language, environment });
         if (lint.length) throw new Error("\u6574\u7247\u63D0\u793A\u8BCD\u95F8\u95E8 FAIL: " + lint.join("; "));
         await writeFile4(join5(dir, "replicate-single.txt"), prompt);
         if (p.dryRun) {
@@ -2213,18 +2226,11 @@ ${shotTable}` }], signal);
           const bgm2 = p.bgmPath && existsSync3(p.bgmPath) ? p.bgmPath : null;
           if (bgm2) await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-i", bgm2, "-filter_complex", `[0:a]atrim=0:${need},volume=1.0[v];[1:a]atrim=0:${need},afade=t=out:st=${(need - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]`, "-map", "[a]", "-c:a", "aac", "-b:a", "192k", audio2], { signal });
           else await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-af", `atrim=0:${need},loudnorm=I=-14:TP=-3:LRA=11`, "-c:a", "aac", "-b:a", "192k", audio2], { signal });
-          const projDir2 = join5(dir, "openmotion", "projects", projectId);
-          await mkdir2(join5(projDir2, "assets"), { recursive: true });
-          await copyFile(graded, join5(projDir2, "assets", "shot1.mp4"));
-          await copyFile(audio2, join5(projDir2, "assets", "audio.m4a"));
-          await writeFile4(join5(projDir2, "index.html"), composeReplicateIndex([0, need], need));
-          const cur2 = await client.tool("openmotion_get_project", { projectId }, 12e4);
-          const ex2 = await client.tool("openmotion_export_request", { action: "request", projectId, requestId: job.jobId + "-single-export", audio: "required", expectedRevision: cur2.revision, versionId: cur2.currentVersionId }, 6e5);
-          const outcome2 = await this.awaitOpenMotionExport(client, dir, projectId, ex2.job?.id || ex2.id, signal);
-          if (!outcome2.done) throw new Error("OpenMotion \u5BFC\u51FA\u5931\u8D25\uFF1A" + (outcome2.diagnostics || "").slice(0, 400));
+          const out2 = join5(dir, "replicate.mp4");
+          await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", graded, "-i", audio2, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "copy", "-movflags", "+faststart", out2], { signal });
           const werr2 = dialogueWindowCheck([{ t0: 0, t1: need, hasSpeech: span.end - span.start > 0.15 }]);
           if (werr2.length) throw new Error("\u53F0\u8BCD\u7A97\u95F8\u95E8 FAIL\uFF1A" + werr2.join("; "));
-          return { videoPath: outcome2.videoPath, exportJob: outcome2.exportJob, singleGen: true };
+          return { videoPath: out2, exportJob: null, singleGen: true };
         }
       }
       const clips = [], trims = [];
@@ -2282,15 +2288,11 @@ ${shotTable}` }], signal);
       const bgm = p.bgmPath && existsSync3(p.bgmPath) ? p.bgmPath : null;
       if (bgm) await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", dlg, "-i", bgm, "-filter_complex", `[0:a]atrim=0:${fitBounds[fitBounds.length - 1]},volume=1.0[v];[1:a]atrim=0:${fitBounds[fitBounds.length - 1]},afade=t=out:st=${(fitBounds[fitBounds.length - 1] - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]`, "-map", "[a]", "-c:a", "aac", "-b:a", "192k", audio], { signal });
       else await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", dlg, "-af", `atrim=0:${fitBounds[fitBounds.length - 1]},loudnorm=I=-14:TP=-3:LRA=11`, "-c:a", "aac", "-b:a", "192k", audio], { signal });
-      const projDir = join5(dir, "openmotion", "projects", projectId);
-      await mkdir2(join5(projDir, "assets"), { recursive: true });
-      for (let i = 0; i < clips.length; i++) await copyFile(clips[i], join5(projDir, "assets", `shot${i + 1}.mp4`));
-      await copyFile(audio, join5(projDir, "assets", "audio.m4a"));
-      await writeFile4(join5(projDir, "index.html"), composeReplicateIndex(fitBounds, fitBounds[fitBounds.length - 1]));
-      const cur = await client.tool("openmotion_get_project", { projectId }, 12e4);
-      const ex = await client.tool("openmotion_export_request", { action: "request", projectId, requestId: job.jobId + "-live-export", audio: "required", expectedRevision: cur.revision, versionId: cur.currentVersionId }, 6e5);
-      const outcome = await this.awaitOpenMotionExport(client, dir, projectId, ex.job?.id || ex.id, signal);
-      if (!outcome.done) throw new Error("OpenMotion \u5BFC\u51FA\u5931\u8D25\uFF1A" + (outcome.diagnostics || "").slice(0, 400));
+      const listPath = join5(dir, "concat.txt");
+      await writeFile4(listPath, clips.map((c2, i) => `file '${c2}'`).join("\n"));
+      const out = join5(dir, "replicate.mp4");
+      await runMedia(r.ffmpeg, ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", listPath, "-i", audio, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "copy", "-movflags", "+faststart", out], { signal });
+      const outcome = { done: true, videoPath: out, exportJob: null };
       const outDur = Number(JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-show_entries", "format=duration", "-of", "json", outcome.videoPath], { signal })).toString()).format?.duration) || 0;
       const total = fitBounds[fitBounds.length - 1];
       if (Math.abs(outDur - total) > 0.05) throw new Error(`\u6210\u7247\u65F6\u957F ${outDur.toFixed(3)}s \u2260 \u7A97\u53E3\u548C ${total.toFixed(3)}s\uFF08\u7591\u4F3C\u4E22\u6BB5\uFF09`);
