@@ -77,7 +77,7 @@ test('buildSingleGenPrompt 整片五段+逐镜台词+转场段，lint 全过', a
   const p = buildSingleGenPrompt({ shots, language: 'zh', product: { title: '腕表' }, transitions, environment, outfit });
   assert.deepEqual(lintSingleGenPrompt(p, { shots, language: 'zh', environment, outfit }), []);
   assert.ok(lintSingleGenPrompt(p, { shots, language: 'zh', environment: '', outfit }).length);
-  assert.ok(lintSingleGenPrompt(p, { shots, language: 'zh', environment, outfit: '' }).length);
+  assert.deepEqual(lintSingleGenPrompt(p, { shots, language: 'zh', environment, outfit: '' }), []); // 未提供额外服装文字时采用目标角色图
   assert.ok(p.includes('[Transitions & Cuts]') && p.includes('Cut 3 at 8.36s'));
   assert.ok(p.includes('Hasselblad medium-format') && p.includes('hinge pivot'));
   assert.ok(p.includes('OVER-SMOOTH OR OVER-BRIGHT') && p.includes('pores') && p.includes('airbrushed skin'));
@@ -95,4 +95,67 @@ test('mergeCutClusters 转场burst保留首尾边界', async () => {
   assert.deepEqual(mergeCutClusters([5.37, 5.5, 5.57, 6.53, 6.97]), [5.37, 6.97]);
   assert.deepEqual(mergeCutClusters([1, 4.667, 8]), [1, 4.667, 8]);
   assert.deepEqual(mergeCutClusters([]), []);
+});
+
+test('全参考模式锁定角色穿搭，支持明确换装且禁止原片服装', async () => {
+  const {buildReferenceVideoPrompt, lintReferenceVideoPrompt}=await import('../replicate-live.mjs');
+  const shots=[{i:1,t0:0,t1:5,line:'戴上它，日常放松更方便。',action:'holds the product steadily then demonstrates its visible controls',framing:'medium shot, stationary camera'}];
+  for(const extra of [{personOutfit:'navy suit, white shirt'}, {outfitText:'user specified green jacket'}, {outfit:'red cotton shirt',map:{person:1,outfit:2,product:3,video:1}}]){
+    const args={shots,language:'zh',environment:'warm bedroom, directional window light',camera:'stationary medium shot with natural handheld sway',...extra};
+    const prompt=buildReferenceVideoPrompt(args);
+    assert.match(prompt,/clothing worn in \[Video 1\] is NOT a reference and must not be copied/);
+    assert.deepEqual(lintReferenceVideoPrompt(prompt,args),[]);
+    assert.ok(!prompt.includes('the woman from'));
+  }
+});
+
+test('真实打包引擎：分析逐次确认、缓存复用，失败不自动重试', async()=>{
+  const {NativeEngine}=await import('../engine.mjs');let calls=0;
+  const engine=new NativeEngine({fetchImpl:async()=>{calls++;return new Response(JSON.stringify({choices:[{message:{content:'{"ok":true}'}}]}),{status:200});}});
+  const job={input:{adMode:'replicate'}};
+  const c={llm:{model:'fixture',baseUrl:'https://example.invalid',apiKey:'test'},usageJob:job,persistUsage:async()=>{}};
+  const content=[{type:'text',text:'识别目标角色穿搭'}];
+  await assert.rejects(engine.ask(c,content),{code:'REPLICATE_APPROVAL_REQUIRED'});assert.equal(calls,0);
+  job.approvedCallId=job.pendingApproval.id;delete job.pendingApproval;
+  assert.deepEqual(await engine.ask(c,content),{ok:true});assert.equal(calls,1);
+  assert.deepEqual(await engine.ask(c,content),{ok:true});assert.equal(calls,1);
+  const other=[{type:'text',text:'另一项分析'}];await assert.rejects(engine.ask(c,other),{code:'REPLICATE_APPROVAL_REQUIRED'});
+  job.approvedCallId=job.pendingApproval.id;delete job.pendingApproval;
+  engine.fetch=async()=>{calls++;return new Response('{"message":"failed"}',{status:500});};
+  await assert.rejects(engine.ask(c,other),/HTTP 500/);assert.equal(calls,2);
+  await assert.rejects(engine.ask(c,other),{code:'REPLICATE_APPROVAL_REQUIRED'});assert.equal(calls,2);
+});
+
+test('实际提交体保留原片视频输入，强制720P/adaptive/原生音频',async()=>{
+ const {NativeEngine}=await import('../engine.mjs');let body,headers;
+ const engine=new NativeEngine({fetchImpl:async(_url,req)=>{body=JSON.parse(req.body);headers=req.headers;return new Response('{"output":{"task_id":"mock-task"}}');}});
+ engine.dataImage=async path=>'data:image/png;base64,'+path;
+ const c={referenceSetMode:'off',video:{model:'wan3.0-video-prime',baseUrl:'https://example.invalid',apiKey:'test',options:{audio:false,resolution:'1080P',prompt_extend:true}}};
+ const job={input:{adMode:'replicate',durationSec:10},images:[{id:1,path:'character'},{id:2,path:'product'}],referenceVideoUrl:'oss://silent-reference.mp4',videoRatio:'adaptive',nativePrompt:'approved prompt'};
+ assert.equal(await engine.submit(c,job),'mock-task');
+ assert.equal(body.model,'wan3.0-video-prime');assert.equal(body.parameters.resolution,'720P');assert.equal(body.parameters.audio,true);assert.equal(body.parameters.ratio,'adaptive');assert.equal(body.parameters.prompt_extend,false);
+ assert.deepEqual(body.input.media.map(x=>x.type),['reference_image','reference_image','reference_video']);assert.equal(headers['X-DashScope-OssResourceResolve'],'enable');
+});
+
+test('顺序与双向语检拦住末段93%命中却额外填词的漏检',async()=>{
+ const {dialogueMatchScore}=await import('../replicate-live.mjs');
+ assert.equal(dialogueMatchScore(['a','b','c'],['a','b','c']).pass,true);
+ assert.equal(dialogueMatchScore(['a','b','c'],['c','b','a']).pass,false);
+ assert.equal(dialogueMatchScore(['a','b','c'],['a','b','c','x','x']).pass,false);
+ assert.equal(dialogueMatchScore(['a','b','c'],['a','b','c','a','b','c']).pass,false);
+ assert.equal(dialogueMatchScore(['one'],['someone']).pass,false);
+ assert.equal(dialogueMatchScore([],[]).pass,false);
+});
+
+test('本地ASR预算排除尾部音乐并合并重叠语音窗',async()=>{
+ const {speechBudgetPlan,speechBudgetCheck,speechChunksFromTranscript}=await import('../replicate-live.mjs');
+ const chunks=speechChunksFromTranscript('CHUNKS reference.mp4 [[0,5.6,"voice"],[5.6,13.32,"voice"]]\n');
+ const plan=speechBudgetPlan([0,5.37,6.97,14.867],[],'zh',{speechChunks:chunks});
+ assert.deepEqual(plan.map(w=>w.targetChars),[16,5,19]);assert.equal(plan[2].speechEnd,13.32);
+ assert.equal(speechBudgetPlan([0,5],[],'zh',{speechChunks:[[0,3,'a'],[2,4,'b']]} )[0].refSpeechSpan,4);
+ assert.ok(speechBudgetCheck([{...plan[0],line:'每天一粒软糖，补够营养'}],'zh').errs.length);
+ assert.deepEqual(speechBudgetCheck([{...plan[0],line:'这是拜耳的男士软糖，嚼着吃很方便'}],'zh').errs,[]);
+ assert.ok(speechBudgetCheck([{...plan[0],line:''}],'zh').errs.length);
+ assert.ok(speechBudgetCheck([{...plan[1],mouthVisible:false,line:'这段话太长太长根本念不完'}],'zh').errs.length);
+ assert.throws(()=>speechChunksFromTranscript('CHUNKS ref.mp4 []'),/未识别/);
 });
