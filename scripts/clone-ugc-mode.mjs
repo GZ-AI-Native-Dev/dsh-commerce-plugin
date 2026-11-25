@@ -25,7 +25,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
-import { fitShotWindow, speechSpanFromSilence, buildSingleGenPrompt } from '../clipforge/integrations/deepseek-harness/replicate-live.mjs';
+import { fitShotWindow, speechSpanFromSilence, buildSingleGenPrompt, lookBand, gradePlanFor } from '../clipforge/integrations/deepseek-harness/replicate-live.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 ? process.argv[i + 1] : d; };
 const REF = resolve(arg('ref') || ''), CHAR = resolve(arg('character') || ''), PROD = resolve(arg('product') || '');
@@ -62,7 +62,8 @@ const cutData = hfJson(`measure cuts "${REF}"`);
 let cuts = (cutData.cuts || []).map(c => c.t).filter((t, i, a) => i === 0 || t - a[i - 1] > 0.25);
 const look = hfJson(`measure look "${REF}"`);          // 光线/环境指纹（warmth/contrast/saturation），质检对齐基准
 const audioRaw = hf(`audio "${REF}"`);                  // 节奏（onset/hits/loudness），节拍锚定
-const bounds = [0, ...cuts, dur];
+const boundsArg = arg('bounds', '');
+const bounds = boundsArg ? boundsArg.split(',').map(Number) : [0, ...cuts, dur];
 const shots = bounds.slice(0, -1).map((t, i) => ({ i: i + 1, t0: t, t1: bounds[i + 1] }));
 console.log(`[clone] 参考 ${dur.toFixed(2)}s ${fps}fps ${refW}x${refH} | shots=${shots.length} cuts=${cuts.map(c => c.toFixed(3)).join(',')}`);
 console.log(`[clone] 光线指纹 warmth=${look.warmth} contrast=${look.contrast} saturation=${look.saturation}（环境对齐基准）`);
@@ -124,9 +125,14 @@ console.log(`[clone] 台词（${LANGUAGE}，付费提交前须用户零成本确
 // ===== 4.8) 整片一次生成（≤30s 默认，口播模式同款免疫：无接缝/无拼接/无裁剪截断）；--multi 强制拆段 =====
 if (dur <= 30 && !process.argv.includes('--multi')) {
   mkdirSync(WORK, { recursive: true });
-  const shotsP = shots.map(s => ({ i: s.i, t0: s.t0, t1: s.t1, line: lineFor(s.i) }));
+  const sceneFile = arg('scene', '');
+  if (!sceneFile) { console.error('[clone] 整片路径须 --scene <json>（{environment, actions:[{shot,action}]}，agent 依规则8目检参考后显式撰写；模型看不到参考视频）'); process.exit(2); }
+  const scene = JSON.parse(readFileSync(sceneFile, 'utf8'));
+  if (!scene.environment || scene.environment.length < 10) { console.error('[clone] scene.environment 缺显式环境描述'); process.exit(2); }
+  const shotsP = shots.map(s => ({ i: s.i, t0: s.t0, t1: s.t1, line: lineFor(s.i), action: (scene.actions || []).find(a => Number(a.shot) === s.i)?.action || '' }));
+  if (shotsP.some(s => !s.action || s.action.length < 10)) { console.error('[clone] scene.actions 须逐镜显式动作描述'); process.exit(2); }
   const transitions = bounds.slice(1, -1).map(t => ({ at: t, type: 'clean hard cut', condition: 'previous shot action settled, product as visual subject, same light and product state' }));
-  const prompt = buildSingleGenPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter: arg('presenter', ''), requirements: arg('requirements', ''), transitions });
+  const prompt = buildSingleGenPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter: arg('presenter', ''), requirements: arg('requirements', ''), transitions, environment: scene.environment });
   const pf = join(WORK, 'prompts-single.txt'); writeFileSync(pf, prompt);
   try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict --single-person --lipsync`); } catch (e) { console.error('[gate] FAIL single-gen', String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
   console.log('[clone] 整片一次生成路径：提示词过闸（wan3-pe 五段+ai-transition 转场段+逐字台词）');
@@ -141,12 +147,16 @@ if (dur <= 30 && !process.argv.includes('--multi')) {
   const rawS = join(OMs, 'assets', 'single-raw.mp4'); const vr = await fetch(url); writeFileSync(rawS, Buffer.from(await vr.arrayBuffer()));
   const rl = hfJson(`measure look "${rawS}"`); const g = { c: 1.1, s: 1.1, b: Number(((look.luma - ((rl.luma - 128) * 1.1 + 128)) / 290).toFixed(3)), temp: rl.warmth < look.warmth - 12 ? 4800 : rl.warmth > look.warmth + 12 ? 8000 : 6500 };
   const clipS = join(OMs, 'assets', 'shot1.mp4');
-  sh(`ffmpeg -v error -y -i "${rawS}" -t ${dur.toFixed(3)} -vf "eq=contrast=${g.c}:brightness=${g.b}:saturation=${g.s},colortemperature=temperature=${g.temp}:pl=1,${N}" -an -c:v libx264 -crf 18 "${clipS}"`);
+  const gradeS = (gg) => sh(`ffmpeg -v error -y -i "${rawS}" -t ${dur.toFixed(3)} -vf "eq=contrast=${gg.c}:brightness=${gg.b}:saturation=${gg.s},colortemperature=temperature=${gg.temp}:pl=1,${N}" -an -c:v libx264 -crf 18 "${clipS}"`);
+  gradeS(g);
+  let band = lookBand(hfJson(`measure look "${clipS}"`), look);
+  if (band.length) { const g2 = gradePlanFor(rl, look); gradeS(g2); band = lookBand(hfJson(`measure look "${clipS}"`), look); }
+  if (band.length) { console.error('[clone] 整片级化带闸 FAIL:', band.join('; ')); process.exit(1); }
   const audioS = join(OMs, 'assets', 'audio.m4a');
   if (BGM) sh(`ffmpeg -v error -y -i "${rawS}" -i "${BGM}" -filter_complex "[0:a]atrim=0:${dur},volume=1.0[v];[1:a]atrim=0:${dur},afade=t=out:st=${(dur - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]" -map "[a]" -c:a aac -b:a 192k "${audioS}"`);
   else sh(`ffmpeg -v error -y -i "${rawS}" -af "atrim=0:${dur},loudnorm=I=-14:TP=-3:LRA=11" -c:a aac -b:a 192k "${audioS}"`);
   writeFileSync(join(OMs, 'index.html'), `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#000}#main{position:relative;width:${W}px;height:${H}px;overflow:hidden}video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style></head><body><div id="main" data-composition-id="main" data-no-timeline data-start="0" data-duration="${dur.toFixed(3)}" data-width="${W}" data-height="${H}" data-fps="30"><video id="s1" class="clip" src="assets/shot1.mp4" data-start="0" data-duration="${dur.toFixed(3)}" data-track-index="1" data-track-kind="video" muted playsinline></video><audio id="soundtrack" class="clip" src="assets/audio.m4a" data-start="0" data-duration="${dur.toFixed(3)}" data-track-index="0" data-track-kind="audio"></audio></div></body></html>`);
-  sh(`cd /root/video-make/openmotion && MOTION_BROWSER_PATH=${BR} PUPPETEER_EXECUTABLE_PATH=${BR} CHROME_PATH=${BR} node ${HF} render "${OMs}" -f 30 -o "${OUT}" --quiet`);
+  sh(`ffmpeg -v error -y -i "${clipS}" -i "${audioS}" -map 0:v:0 -map 1:a:0 -c:v copy -c:a copy -movflags +faststart "${OUT}"`);
   try { sh(`cd /root/video-make && node scripts/gate-dialogue.mjs "${OUT}" "${SCRIPT_FILE}" "${shots.map(s => s.t0.toFixed(3)).concat(shots[shots.length - 1].t1.toFixed(3)).join(',')}" --lang ${LANGUAGE}`); } catch (e) { console.error('[clone] 台词闸门 FAIL（整片语音与参考窗错位）：改用 --multi 拆段路径', String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
   console.log('[clone] DELIVERED(single-gen)', OUT); process.exit(0);
 }
@@ -273,8 +283,9 @@ if (!KEEP_PROD_ORIG) { let acc = 0; for (const p of paidPlan) { const s = shots.
   console.log('[clone] 音轨=原生对白拼接' + (BGM ? '+BGM bed' : '') + '（口型同步，无参考原声/无TTS）');
 }
 writeFileSync(join(OM, 'index.html'), buildIndex());
-sh(`cd /root/video-make/openmotion && MOTION_BROWSER_PATH=${BR} PUPPETEER_EXECUTABLE_PATH=${BR} CHROME_PATH=${BR} node ${HF} render "${OM}" -f 30 -o "${OUT}" --quiet`);
-console.log('[clone] 组装渲染完成:', OUT);
+writeFileSync(join(OM, 'concat.txt'), shots.map(s => `file 'assets/s${s.i}.mp4'`).join('\n'));
+sh(`ffmpeg -v error -y -f concat -safe 0 -i "${join(OM, 'concat.txt')}" -i "${join(OM, 'assets', 'audio.m4a')}" -map 0:v:0 -map 1:a:0 -c:v copy -c:a copy -movflags +faststart "${OUT}"`);
+console.log('[clone] 组装完成(ffmpeg copy mux，保级化原质):', OUT);
 
 // ===== 9) 成片质量核对：OpenMotion 原生（diff SSIM 保真 + look 光线对齐 + frames 视觉图），替代 ffmpeg+PIL =====
 try {
