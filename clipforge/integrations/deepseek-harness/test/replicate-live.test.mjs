@@ -89,3 +89,10 @@ test('buildSingleGenPrompt 整片五段+逐镜台词+转场段，lint 全过', a
   const bad = p.replace(/^- Cut 2 .*$/m, '');
   assert.ok(lintSingleGenPrompt(bad, { shots, language: 'zh', environment, outfit }).length);
 });
+
+test('mergeCutClusters 转场burst保留首尾边界', async () => {
+  const { mergeCutClusters } = await import('../replicate-live.mjs');
+  assert.deepEqual(mergeCutClusters([5.37, 5.5, 5.57, 6.53, 6.97]), [5.37, 6.97]);
+  assert.deepEqual(mergeCutClusters([1, 4.667, 8]), [1, 4.667, 8]);
+  assert.deepEqual(mergeCutClusters([]), []);
+});
