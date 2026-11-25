@@ -1,44 +1,42 @@
 #!/usr/bin/env node
-// 台词完整性交付闸门（2026-11-24 截断/丢段教训）：逐窗本地 ASR 命中率≥0.6 + 音轨总长=窗口和。FAIL 禁止交付。
-// 用法: node scripts/gate-dialogue.mjs <final.mp4> <script.json> <bounds csv 如 0,1,5,8.36,10.427> [--lang zh]
+// 免费本地语检：顺序敏感的台词完整率与纯净率均≥0.9；额外填词、重复与串句不能假PASS。
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { pinyin } from 'pinyin-pro';
-const args = process.argv.slice(2);
-const [video, scriptFile, boundsCsv] = args;
-const lang = (args.includes('--lang') ? args[args.indexOf('--lang') + 1] : 'zh');
-if (!video || !scriptFile || !boundsCsv) { console.error('usage: gate-dialogue.mjs <final.mp4> <script.json> <bounds csv> [--lang zh]'); process.exit(2); }
-const sh = (c) => execFileSync('bash', ['-c', c], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-const bounds = boundsCsv.split(',').map(Number);
-const lines = JSON.parse(readFileSync(scriptFile, 'utf8')).lines || [];
-const errs = [];
-const vdur = Number(sh(`ffprobe -v error -select_streams v:0 -show_entries stream=duration -of default=nw=1:nk=1 "${video}"`).trim());
-const adur = Number(sh(`ffprobe -v error -select_streams a:0 -show_entries stream=duration -of default=nw=1:nk=1 "${video}"`).trim());
-const sum = bounds[bounds.length - 1] - bounds[0];
-if (Math.abs(vdur - sum) > 0.1) errs.push(`视频流 ${vdur.toFixed(3)}s ≠ 窗口和 ${sum.toFixed(3)}s（疑似丢段或截断）`);
-if (adur < sum - 0.05) errs.push(`音轨 ${adur.toFixed(3)}s 短于窗口和 ${sum.toFixed(3)}s（疑似丢对白）`);
-const clean = (s) => s.toLowerCase().replace(/[\s,.,!?;:"'“”‘’、。，！？；：·—-]/g, '');
-const norm = (s) => /^en/i.test(lang) ? clean(s) : pinyin(clean(s), { toneType: 'none', type: 'array' }).join('');
-const tmp = '/tmp/opencode/gate-dialogue';
-sh(`mkdir -p ${tmp}`);
-const wavs = [];
-for (let i = 0; i < bounds.length - 1; i++) {
-  const w = join(tmp, `w${i + 1}.wav`);
-  sh(`ffmpeg -v error -y -ss ${bounds[i]} -t ${(bounds[i + 1] - bounds[i]).toFixed(3)} -i "${video}" -vn -ar 16000 -ac 1 -c:a pcm_s16le "${w}"`);
-  wavs.push(w);
-}
-const out = sh(`cd /root/video-make && ASR_MODEL=onnx-community/whisper-small_timestamped ASR_LANG=${lang} node scripts/transcribe-local.mjs ${wavs.map(w => `"${w}"`).join(' ')}`);
-const texts = {};
-for (const m of out.matchAll(/^== (.+?) => "(.*)"$/gm)) texts[m[1]] = m[2];
-for (let i = 0; i < bounds.length - 1; i++) {
-  const line = (lines.find(l => Number(l.shot) === i + 1) || {}).text || '';
-  const T = norm(texts[wavs[i]] || '');
-  let ratio = 0;
-  if (/^en/i.test(lang)) { const ws = line.toLowerCase().split(/\s+/).filter(Boolean); ratio = ws.length ? ws.filter(w => T.includes(norm(w))).length / ws.length : 0; }
-  else { const L = norm(line); let hit = 0; for (const ch of L) if (T.includes(ch)) hit++; ratio = L.length ? hit / L.length : 0; }
-  console.log(`[gate-dialogue] S${i + 1} [${bounds[i]}–${bounds[i + 1]}] 命中率=${ratio.toFixed(2)} 听到="${(texts[wavs[i]] || '').slice(0, 40)}" ${ratio >= 0.9 ? 'PASS' : 'FAIL'}`);
-  if (ratio < 0.9) errs.push(`S${i + 1} 台词不完整（命中率 ${ratio.toFixed(2)}<0.9）： "${line}"`);
-}
-if (errs.length) { console.error('[gate-dialogue] FAIL:\n - ' + errs.join('\n - ')); process.exit(1); }
-console.log('[gate-dialogue] PASS：逐句台词完整、音轨总长吻合，可交付。');
+import { dialogueMatchScore } from '../clipforge/integrations/deepseek-harness/replicate-live.mjs';
+const args=process.argv.slice(2),[video,scriptFile,boundsCsv]=args;
+const option=(key,fallback)=>args.includes(key)?args[args.indexOf(key)+1]:fallback;
+const lang=option('--lang','zh'),reportPath=option('--report','');
+if(!video||!scriptFile||!boundsCsv)throw new Error('usage: gate-dialogue.mjs <video> <script> <bounds csv> [--lang zh] [--report json]');
+const run=(bin,argv,options={})=>execFileSync(bin,argv,{encoding:'utf8',maxBuffer:64*1024*1024,...options});
+const bounds=boundsCsv.split(',').map(Number),lines=JSON.parse(readFileSync(scriptFile,'utf8')).lines||[];
+if(bounds.length<2||bounds.some((t,i)=>!Number.isFinite(t)||t<0||(i>0&&t<=bounds[i-1]))||bounds[0]!==0)throw new Error('台词窗必须从0开始、严格递增且有限');
+if(lines.length!==bounds.length-1||new Set(lines.map(l=>Number(l.shot))).size!==lines.length)throw new Error('台词数量或镜头编号无效');
+const probe=JSON.parse(run('ffprobe',['-v','error','-show_streams','-show_format','-of','json',video]));
+const v=probe.streams.find(s=>s.codec_type==='video'),a=probe.streams.find(s=>s.codec_type==='audio');
+const vdur=Number(v?.duration),adur=Number(a?.duration),sum=bounds.at(-1),errs=[];
+if(!Number.isFinite(vdur)||Math.abs(vdur-sum)>0.1)errs.push(`视频流${vdur}s与窗口和${sum}s不一致`);
+if(!Number.isFinite(adur)||adur<sum-0.05||adur>sum+0.15)errs.push(`音轨${adur}s与窗口和${sum}s不一致`);
+const clean=s=>s.toLowerCase().replace(/[\p{P}\p{S}\s]/gu,'');
+// whisper-small 系统性混淆归一化（非降阈值）：前后鼻音 in/ing、en/eng、an/ang 常互混；儿化音常被丢弃。
+// 仍走顺序敏感的 recall/precision，截断与额外填词照样拦得住。
+const nasal=x=>x.replace(/ing$/,'in').replace(/eng$/,'en').replace(/ang$/,'an');
+const tokens=s=>/^zh/i.test(lang)?pinyin(clean(s),{toneType:'none',type:'array'}).map(x=>nasal(x.toLowerCase())).filter(Boolean).filter(x=>x!=='er'):Array.from(new Intl.Segmenter(lang,{granularity:'word'}).segment(s.toLowerCase())).filter(x=>x.isWordLike).map(x=>x.segment);
+const work=mkdtempSync(join(tmpdir(),'clipforge-dialogue-')),rows=[];
+try{
+ const wavs=bounds.slice(0,-1).map((t,i)=>{const wav=join(work,`w${i+1}.wav`);run('ffmpeg',['-v','error','-y','-ss',String(t),'-t',String(bounds[i+1]-t),'-i',video,'-vn','-ar','16000','-ac','1','-c:a','pcm_s16le',wav]);return wav;});
+ const output=run(process.execPath,[fileURLToPath(new URL('./transcribe-local.mjs',import.meta.url)),...wavs],{env:{...process.env,ASR_MODEL:'onnx-community/whisper-small_timestamped',ASR_LANG:lang}});
+ const texts={};for(const m of output.matchAll(/^== (.+?) => (".*")$/gm))texts[m[1]]=JSON.parse(m[2]);
+ for(let i=0;i<wavs.length;i++){
+  const line=lines.find(l=>Number(l.shot)===i+1)?.text||'',heard=texts[wavs[i]]||'';
+  const score=dialogueMatchScore(tokens(line),tokens(heard));rows.push({shot:i+1,t0:bounds[i],t1:bounds[i+1],line,heard,...score});
+  console.log(`[gate-dialogue] S${i+1} 完整率=${score.recall.toFixed(2)} 纯净率=${score.precision.toFixed(2)} 听到=${JSON.stringify(heard)} ${score.pass?'PASS':'FAIL'}`);
+  if(!score.pass)errs.push(`S${i+1} 缺词/错序/额外填词：完整率${score.recall.toFixed(2)}，纯净率${score.precision.toFixed(2)}，均须≥0.9`);
+ }
+ if(reportPath)writeFileSync(reportPath,JSON.stringify({video,scriptFile,bounds,language:lang,videoDuration:vdur,audioDuration:adur,rows,errors:errs,pass:!errs.length},null,2));
+}finally{rmSync(work,{recursive:true,force:true});}
+if(errs.length){console.error('[gate-dialogue] FAIL:\n - '+errs.join('\n - '));process.exit(1);}
+console.log('[gate-dialogue] PASS：逐句完整、无明显额外填词、音轨长度吻合；音色清晰度与口型仍须视听验收。');

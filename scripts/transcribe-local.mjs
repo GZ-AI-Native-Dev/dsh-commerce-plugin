@@ -10,7 +10,7 @@ env.allowLocalModels = false;
 env.allowRemoteModels = true;
 const t = await pipeline('automatic-speech-recognition', process.env.ASR_MODEL || 'onnx-community/whisper-tiny_timestamped', { device: 'cpu', dtype: 'q8' });
 for (const f of process.argv.slice(2)) {
-  const buf = execFileSync('bash', ['-c', `ffmpeg -nostdin -v error -i "${f}" -t 120 -vn -ar 16000 -ac 1 -f f32le pipe:1`], { maxBuffer: 64 * 1024 * 1024 });
+  const buf = execFileSync('ffmpeg', ['-nostdin','-v','error','-i',f,'-t','120','-vn','-ar','16000','-ac','1','-f','f32le','pipe:1'], { maxBuffer: 64 * 1024 * 1024 });
   const audio = new Float32Array(buf.buffer, buf.byteOffset, buf.length / 4);
   const r = await t(audio, { language: process.env.ASR_LANG || null, task: 'transcribe', return_timestamps: true });
   if (process.env.ASR_TIMESTAMPS) console.log('CHUNKS', f, JSON.stringify((r.chunks || []).map(c => [c.timestamp[0], c.timestamp[1], c.text])));

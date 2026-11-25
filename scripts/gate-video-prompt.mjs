@@ -142,11 +142,11 @@ if (strict) {
 if (wan3pe) {
   const core = section('Core Task', '核心任务') || '';
   const imgs = (core.match(/Image \d/g) || []).length;
-  if (imgs < 2) errs.push('wan3-pe: [Core Task] 素材绑定不足（须人物/商品各自单独绑定）');
-  if (!/(face|hair|identity|appearance)[^.]{0,80}(only|ONLY|lock|referenc)|(only|ONLY)[^.]{0,40}(face|hair)/i.test(core)) errs.push('wan3-pe: 人物绑定缺采用范围（face/hair identity only 等）');
-  if (!/(product|structure|material|color|dial|bezel|bracelet)/i.test(core)) errs.push('wan3-pe: 商品绑定缺采用范围（结构/材质/颜色等）');
-  if (!/Hasselblad medium-format/.test(text)) errs.push('wan3-pe: 缺哈苏写实风格条款（规则14）');
-  if (!/hinge pivot|physics/i.test(text)) errs.push('wan3-pe: 缺动作物理条款（规则14）');
+  if (imgs < 2) errors.push('wan3-pe: [Core Task] 素材绑定不足（须人物/商品各自单独绑定）');
+  if (!/(face|hair|identity|appearance)[^.]{0,80}(only|ONLY|lock|referenc)|(only|ONLY)[^.]{0,40}(face|hair)/i.test(core)) errors.push('wan3-pe: 人物绑定缺采用范围（face/hair identity only 等）');
+  if (!/(product|structure|material|color|dial|bezel|bracelet)/i.test(core)) errors.push('wan3-pe: 商品绑定缺采用范围（结构/材质/颜色等）');
+  if (!/Hasselblad medium-format/.test(text)) errors.push('wan3-pe: 缺哈苏写实风格条款（规则14）');
+  if (!/hinge pivot|physics/i.test(text)) errors.push('wan3-pe: 缺动作物理条款（规则14）');
 }
 // 口型硬断言（2026-11-24 教训：静音生成+后期混 TTS 口播，口型必然对不上）
 if (lipsync) {
