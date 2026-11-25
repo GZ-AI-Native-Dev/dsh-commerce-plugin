@@ -2532,6 +2532,24 @@ ${shotTable}` }], signal);
           const trOrig = (promptOrig.match(/\[Transitions & Cuts\][\s\S]*?(?=\[Negative Prompts\])/) || [""])[0];
           prompt = prompt.replace("[Negative Prompts]", trOrig + "\n[Negative Prompts]");
         }
+        // reference_video 专用回灌：PE 重整常把「完整保留原片/只替换人物/身份锁/发型锁/
+        // 禁凭空痣雀斑/口型不采纳原片/跨切点状态锁/反填充」整段删除（实测一次全丢）。
+        // 这些是硬约束，缺任一即整段 [Core Task] 用重整前原文还原，不依赖 LLM 承诺。
+        if (refVideoMode) {
+          const need = [/keep everything from/i, /Replace only/i, /must not appear/i, /do NOT restyle the hair/i, /Do NOT invent freckles/, /DO NOT COPY THE MOUTH/, /CUT STATE LOCK/, /SPEAK ONLY THE WRITTEN LINE/];
+          if (need.some((re) => !re.test(prompt))) {
+            const coreOrig = (promptOrig.match(/\[Core Task\][\s\S]*?(?=\[Plot Summary\])/) || [""])[0];
+            const coreNew = (prompt.match(/\[Core Task\][\s\S]*?(?=\[Plot Summary\])/) || [""])[0];
+            if (coreOrig && coreNew) prompt = prompt.replace(coreNew, coreOrig);
+          }
+          // 转场段按边界数校验，不足即整段还原（PE 可能改段名或删行）
+          const trNew = (prompt.match(/\[Transitions & Cuts\][\s\S]*?(?=\[Negative Prompts\])/) || [""])[0];
+          const needCuts = Math.max(0, shots.length - 1);
+          if ((trNew.match(/^- Cut /gm) || []).length < needCuts) {
+            const trOrig = (promptOrig.match(/\[Transitions & Cuts\][\s\S]*?(?=\[Negative Prompts\])/) || [""])[0];
+            if (trOrig) prompt = trNew ? prompt.replace(trNew, trOrig) : prompt.replace("[Negative Prompts]", trOrig + "\n[Negative Prompts]");
+          }
+        }
         const plotOrig = (promptOrig.match(/\[Plot Summary\][\s\S]*?(?=\[Audio Style\])/) || [""])[0];
         const plotNew = (prompt.match(/\[Plot Summary\][\s\S]*?(?=\[Audio Style\])/) || [""])[0];
         if ((plotNew.match(/FRAMING\/CAMERA:/g) || []).length < shots.length) prompt = prompt.replace(plotNew, plotOrig);
