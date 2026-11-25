@@ -1,25 +1,20 @@
-## 复刻爆款（TopView 式克隆）标准化管线 v2
+## 复刻爆款视频：当前插件执行约定
 
-脚本：`/root/video-make/scripts/clone-ugc-mode.mjs`。对标 topview.ai/ai-video-clone：输入①带货参考视频、②目标角色图、③目标商品图，输出同 hook/切点/光线/环境/开箱时序的高质量克隆新片（非原片复制）。**固化自 2026-11-24 心形项链 8 镜头精确复刻（8/8 一次成功）的全部经验**，确保之后复刻爆款稳定产出高质量结果。
+输入参考视频、目标角色图、目标商品图即可开始准备。此入口直接采用用户原图，不启用其他广告模式的自动图片翻译/精修；需要精修时须单独完成逐次费用确认和客户图片确认后再作为素材输入。`images` 默认图1=角色、图2=商品；显式编号优先，角色、商品、可选服装图编号必须互不重复。上传顺序不确定时须明确绑定。
 
-流水线阶段（按执行顺序，前 6 步零付费；分析/质检全部走 **OpenMotion(hyperframes) 原生**，不重复造轮子）：
+- 固定 Wan 3.0 `wan3.0-video*` + `reference_video`：原视频直接作为运动参考输入，保留场景、光线、运镜和节奏；只替换目标人物及商品，商品操作适配真实用法。旧面板的 motion 设置不再改变复刻模式。
+- 所有复刻穿搭默认逐件锁定目标角色图，包括款式、颜色、材质、鞋和配饰。原视频服装不作为参考。只有用户明确指定服装图/文字才覆盖。
+- 720P、adaptive、audio:true、prompt_extend:false；原片1–15秒，≥16fps，单边240–4096，≤100MB，参考+输出≤30秒。超限停止并要求明确裁窗，不静默截断。
+- 原视频剥离音轨后上传；新商品逐句台词进入提示词，原生对口型，单人整幅、无字幕。复用 wan3-pe、ai-transition-prompts 和项目提示词闸门。
+- 所有付费分析和视频请求逐次暂停到 `awaiting_approval`，status 展示 `pendingApproval`（模型、用途、次数、费用；无可核实单价时明确未知）。用户同意该请求后才以其 `approvalId` 调用 resume。分析结果持久化缓存，失败不自动重试。视频确认同时展示逐字台词、素材映射与参考+输出计费秒数。
+- 视频流 copy 封装，不调色、不缩放。画幅、曝光、色调漂移及异常切换不过则停止。成片先写 `REJECTED-replicate.mp4`，本地逐窗 ASR 台词闸门通过才改为交付文件。
+- BGM 仅混入本地免费音轨（`bgmPath`），不使用参考原声；未配置时明确记录 warnings，不能宣称完整音乐版已完成。
 
-1. **参考片分析（OpenMotion 原生）**：`measure probe`（尺寸/帧率/时长，替代 ffprobe）+ `measure cuts`（**帧间差**切点检测，比 ffmpeg scene 分更准，抓 0.47s 短过场镜，直接给 cuts+shots 边界）+ `measure look`（光线/环境指纹 warmth/contrast/saturation，环境对齐基准）+ `audio`（节奏 onset/hits/loudness，节拍锚定组装）。
-2. **画幅自动对齐参考**：探测参考宽高比，`auto` 默认 16:9 源→16:9 出、9:16 源→9:16 出、近方→1:1（不再默认 9:16 导致横屏参考被裁）。
-3. **分析概览图**：`measure frames --every=0.5`（每 0.5s 一帧概览图，替代 ffmpeg+PIL 接触表），供人工/助手逐镜头映射动作·光线·环境·景别。
-4. **逐镜头分类（measure face 优化采样）**：`measure face` **逐镜头内部检测**（`--start/--end` 避开切点边界 0.15s 串扰 + 自适应采样数）。face 检测有**假阳性**（手部/盒子误检为脸）与**假阴性**（低头漏检——开箱视频人全程低头看盒子，正脸级联漏掉），故只作顾问信息 + 正脸 likeness 评分，**不用于自动分类**；分类用质量保底默认（角色镜），`--product-shots` 显式标商品特写、`--keep-product-original` 例外，避免丢角色或误注入角色。
-5. **提示词 + 闸门**：逐镜头 wan3-pe 五段提示词 + 任务级 `[转场与切点]` 文档（**mm:ss 时间戳**，整数/小数秒过不了闸门），全部 `gate-video-prompt.mjs --strict` PASS 才允许提交。
-6. **免费骨架预览先行**：用原片按实测切点组装 OpenMotion 并渲染 `preview-orig.mp4`（零付费），先验证结构/时序/画幅再谈付费。
-7. **批量提交 + 并行轮询**（仅 `--confirm` 且已获逐次同意）：先批量提交全部镜头拿 task_id，再并行轮询全部完成——比逐镜提交-轮询快，且一次看清失败面。媒体用 **base64 `reference_image`**（公网 URL 会踩平台内网中继坏点）。
-8. **精确裁剪 + 组装（防闪烁）**：每段生成 ≥2s（wan3 最短）后裁剪到实测切点时长；OpenMotion 多轨按切点拼接 + 参考原声 + 渲染交付。**超短镜头防闪烁双防线**——① 提示词层强制「主体保持单一稳定状态，全程不翻面、不切换、不换位，起幅=落幅同构图」；② 裁剪层用 **OpenMotion 原生 `hyperframes measure events`**（帧间差检测画面变化，翻面=最大幅度 change，幅度≥8、抖动仅 2–3，并直接给出翻面区间 onset+frames 跨度）检测生成段**内部子切换**（翻面/换位；`measure cuts` 与 ffmpeg scene 分对慢旋转过渡都会漏），裁剪窗口跨翻面时自动后移到 `flipEnd = onset + frames/fps` 的稳定段，并打印告警。2026-11-24 项链片 2–4s 闪烁即此问题（0.47s/1.10s 超短镜裁剪窗口横跨模型内部「托盒→翻面露卡」切换）。
-9. **成片质量核对（OpenMotion 原生）**：`diff`（克隆 vs 参考**逐帧 SSIM 保真评分**，worst moments/cuts/时长/声画同步）+ `look` 对比（光线对齐 Δwarmth/Δcontrast/Δsaturation，偏差超阈值提示调色）+ `frames`（成片视觉图）。替代 ffmpeg+PIL 接触表，客观评分不达标不交付。
+自然口播回归：预算优先读取 `transcribe-local.mjs` 的免费本地语音时间戳，排除尾部音乐；逐镜按目标字数 ±15% 写稿。`gate-dialogue.mjs` 使用顺序敏感的音节/词序列匹配，完整率、纯净率均须≥0.9，避免旧“词袋命中率”漏过填充音。ASR不能证明音色自然或口型正确，最终仍需视听验收。每个任务保存 `reproduction.json` 和提示词指纹，便于对照用户认可的视觉基准；不能承诺随机模型逐次完全一致。
 
-计费闸门（AGENTS.md 规则5）：默认 **dry-run** 只做分析+提示词+闸门+免费预览，零付费；仅 `--confirm` 且已获用户逐次同意才批量提交 r2v/ASR/TTS。失败不自动重试，先读 message/error_message 再决策。
+本地部署需要 OpenMotion 目录同级的 `scripts/gate-video-prompt.mjs`、`scripts/gate-dialogue.mjs` 及其本地 ASR 依赖。缺失时停止。插件源码变更后必须重建 `engine.mjs`，jobs 实际加载该打包文件。离线测试不代表生成画质或付费端到端验收；首次真实素材需逐次费用确认后验证。
 
-输出规格对齐插件口播(commerce)模式，可选：`--subtitles`（ASR+烧录）、`--tts --voice <id>`（配音替换原声）、`--language zh|en`、`--aspect auto|9:16|16:9|1:1`；默认保留参考原声、画幅自动对齐参考。区别于口播模式：输入为**上传的爆款参考视频 + 目标角色图 + 目标商品图**（而非商品链接/纯脚本）。
-
-用法：`node scripts/clone-ugc-mode.mjs --ref <video> --character <角色图> --product <商品图> [--out <mp4>] [--confirm] [--product-shots 1,3] [--keep-product-original] [--subtitles] [--tts --voice Cherry] [--language zh] [--aspect auto]`。
-
+以下为历史工程能力说明；与以上约定冲突的旧参考原声、调色、文字复刻、拆段回退做法均不适用于当前复刻入口。
 
 ## 复制爆款：标准化细节复刻流水线（SOP）
 

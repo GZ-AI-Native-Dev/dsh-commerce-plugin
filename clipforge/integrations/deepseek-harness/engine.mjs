@@ -8,7 +8,7 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
-// openmotion.mjs
+// clipforge/integrations/deepseek-harness/openmotion.mjs
 var openmotion_exports = {};
 __export(openmotion_exports, {
   OpenMotionClient: () => OpenMotionClient
@@ -18,7 +18,7 @@ import { existsSync as existsSync2 } from "node:fs";
 import { join as join4 } from "node:path";
 var sleep, OpenMotionClient;
 var init_openmotion = __esm({
-  "openmotion.mjs"() {
+  "clipforge/integrations/deepseek-harness/openmotion.mjs"() {
     "use strict";
     sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     OpenMotionClient = class {
@@ -162,24 +162,24 @@ var init_openmotion = __esm({
   }
 });
 
-// native-engine.mjs
+// clipforge/integrations/deepseek-harness/native-engine.mjs
 import { requestOptions as requestOptions2, resolveRuntimeOptions as resolveRuntimeOptions2, timedSignal as timedSignal2 } from "./runtime-options.mjs";
 
-// reference-set.mjs
+// clipforge/integrations/deepseek-harness/reference-set.mjs
 import { readFile as readFile2, writeFile as writeFile2 } from "node:fs/promises";
 import { join as join2 } from "node:path";
 
-// reference-images.mjs
+// clipforge/integrations/deepseek-harness/reference-images.mjs
 import { requestOptions } from "./runtime-options.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-// model-config-check.mjs
+// clipforge/integrations/deepseek-harness/model-config-check.mjs
 function requireConnection(c, label) {
   for (const key of ["model", "baseUrl", "apiKey"]) if (!c?.[key]) throw new Error(`${label}\u7F3A\u5C11\u914D\u7F6E\uFF1A${key}`);
 }
 
-// reference-images.mjs
+// clipforge/integrations/deepseek-harness/reference-images.mjs
 var MB = 1024 * 1024;
 async function editReference(engine, connection, sourcePath, prompt, signal) {
   requireConnection(connection, "\u56FE\u50CF\u7F16\u8F91\u6A21\u578B");
@@ -274,7 +274,7 @@ async function refineReference(engine, c, job, image, signal) {
   return { ...results[0], ...results.length > 1 ? { additionalReferences: results.slice(1) } : {} };
 }
 
-// reference-set.mjs
+// clipforge/integrations/deepseek-harness/reference-set.mjs
 var roles = ["product-views", "product-detail", "product-kit", "presenter-product", "usage-scene"];
 function recordDegradation(c, job, stage, error) {
   let reason = String(error?.message || error).slice(0, 600);
@@ -441,19 +441,19 @@ async function prepareReferenceSet(engine, c, job, signal, persist = async () =>
   return [...job.referenceOutputs].sort((a, b) => a.id - b.id);
 }
 
-// native-engine.mjs
+// clipforge/integrations/deepseek-harness/native-engine.mjs
 import { mkdir as mkdir2, readFile as readFile3, writeFile as writeFile4, rename, stat, rm as rm2, readdir, copyFile, chmod } from "node:fs/promises";
 import { createWriteStream, createReadStream, readFileSync, existsSync as existsSync3 } from "node:fs";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { join as join5, basename, dirname as dirname2 } from "node:path";
 import { pathToFileURL } from "node:url";
-import { randomUUID as randomUUID2 } from "node:crypto";
+import { randomUUID as randomUUID2, createHash as createHash2 } from "node:crypto";
 import { spawn as spawn2 } from "node:child_process";
 import { setTimeout as delay2 } from "node:timers/promises";
 import { prepareNativeRuntime } from "./native-runtime.mjs";
 
-// agent-browser.mjs
+// clipforge/integrations/deepseek-harness/agent-browser.mjs
 import { resolveRuntimeOptions, timedSignal } from "./runtime-options.mjs";
 import { chromium } from "playwright";
 import { existsSync } from "node:fs";
@@ -464,7 +464,7 @@ import { createRequire } from "node:module";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
-// ../../src/lib/ssrf-guard.ts
+// clipforge/src/lib/ssrf-guard.ts
 import { lookup } from "dns/promises";
 import net from "net";
 function isBlockedIp(ip) {
@@ -529,7 +529,7 @@ async function safeFetch(url, init = {}, maxRedirects = 4) {
   throw new Error("\u91CD\u5B9A\u5411\u6B21\u6570\u8FC7\u591A");
 }
 
-// ../../src/lib/tiktok-agent-browser.ts
+// clipforge/src/lib/tiktok-agent-browser.ts
 var TIKTOK_EXTRACT_JS = `(() => {
   const out = { ok: false, challenged: false, productId: '', title: '', priceText: null, description: null, gallery: [], detail: [], sku: [] };
   out.productId = (location.pathname.match(/\\/(\\d+)\\/?$/) || [])[1] || '';
@@ -787,7 +787,7 @@ var ALI1688_EXTRACT_JS = `(() => {
 `;
 var scrapeQueue = Promise.resolve();
 
-// ../../src/lib/agent-browser-scrape.ts
+// clipforge/src/lib/agent-browser-scrape.ts
 var REAL_CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
 var MAX_BROWSER_IMAGES = 60;
 var KNOWN_CDN_SUFFIXES = [
@@ -946,7 +946,7 @@ var UNIVERSAL_EXTRACT_JS = `(() => {
   return JSON.stringify(out);
 })()`;
 
-// agent-browser.mjs
+// clipforge/integrations/deepseek-harness/agent-browser.mjs
 var run = promisify(execFile);
 var installation;
 async function launch(runtime = resolveRuntimeOptions()) {
@@ -1051,7 +1051,7 @@ async function scrapeProductViaAgentBrowser(url, { signal, timeoutMs, runtime, m
   }
 }
 
-// languages.json with { type: 'json' }
+// clipforge/integrations/deepseek-harness/languages.json
 var languages_default = [
   {
     locale: "zh-CN",
@@ -1335,7 +1335,7 @@ var languages_default = [
   }
 ];
 
-// ../../src/lib/image-translation.ts
+// clipforge/src/lib/image-translation.ts
 import { createHash } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 var IMAGE_TRANSLATION_MAX_RPM = 60;
@@ -1363,7 +1363,7 @@ async function queuedTranslation(key, region, signal, operation) {
   return result;
 }
 
-// replicate-live.mjs
+// clipforge/integrations/deepseek-harness/replicate-live.mjs
 var HASSELBLAD_STYLE = "Hasselblad medium-format photographic realism: SKIN MUST NOT BE OVER-SMOOTH OR OVER-BRIGHT \u2014 visible pores and micro-texture at 100% view, natural subsurface scattering, subtle real-skin variation (faint redness/blemishes/uneven tone), matte-satin skin sheen with specular highlights only on naturally oily zones, natural face exposure matching scene light (never brightened/airbrushed/beauty-filtered); real 80mm f/2.8 lens character with organic depth-of-field falloff and slight vignette, fine film grain, Hasselblad natural color science with gentle highlight rolloff, physical light falloff, real fabric weave and wrinkles, subtle handheld micro-motion, natural motion blur on moving hands and objects; NOT plastic/waxy/porcelain skin, NOT CG-smooth surfaces, NOT over-sharpened, NOT render-like uniform lighting.";
 var LIGHT_REALISM = "ENVIRONMENT LIGHT MUST NOT BE OVER-BRIGHT: natural indoor exposure matching the reference film measured level (medium-low key), directional window light with physical falloff, retained shadow detail and texture in walls/bedding, gentle highlight rolloff, no flood-filled bright ambient, no HDR over-lit look, no blown highlights; exposure stays consistent across shots.";
 var ACTION_PHYSICS = "All object motion obeys physics: box lid rotates continuously on its visible hinge pivot (never detached or floating), tissue paper crumples and deforms continuously while held by the same hand (never teleports between hands), fingers never intersect solid edges, grip and contact points stay continuous, eased start/stop with natural motion blur; one main action per beat, no morphing or teleporting; OBJECT PERMANENCE: once the tissue paper is revealed it remains visible in every subsequent frame until explicitly placed down on the bed beside the box (tissue trajectory: inside box under lid -> lifted out by left hand -> held left of box -> placed on bed and stays); no object may vanish or appear between frames.";
@@ -1380,7 +1380,7 @@ function buildReplicateShotPrompt({ i, t0, t1, line, language, product, presente
   const langName = /^zh/i.test(language || "zh") ? "Chinese" : /^en/i.test(language || "en") ? "English" : language;
   const face = true;
   return `[Core Task]
-Generate a real-photography UGC product-promotion video, single person full-frame (NO split-screen, NO diptych), referencing ONLY the face/hair identity of the presenter in Image 1 (${presenter || "target presenter, the only person on screen"}); CLOTHING FOLLOWS THE REFERENCE FILM, NOT Image 1: ${outfit || "as described in requirements"} and the product in Image 2 (${JSON.stringify(product || {}).slice(0, 600)}). Scene and lighting follow the reference film environment. ${HASSELBLAD_STYLE} ${LIGHT_REALISM} ${ACTION_PHYSICS} This is shot ${i}.
+Generate a real-photography UGC product-promotion video, single person full-frame (NO split-screen, NO diptych), referencing ONLY the face/hair identity of the presenter in Image 1 (${presenter || "target presenter, the only person on screen"}); CLOTHING FOLLOWS THE TARGET CHARACTER IMAGE, NOT the reference film: ${outfit || "exactly the outfit worn by the presenter in Image 1, every visible piece locked from that image"} and the product in Image 2 (${JSON.stringify(product || {}).slice(0, 600)}). Scene and lighting follow the reference film environment. ${HASSELBLAD_STYLE} ${LIGHT_REALISM} ${ACTION_PHYSICS} This is shot ${i}.
 
 [Plot Summary]
 1. Shot ${i} ${t0.toFixed(2)}-${t1.toFixed(2)} sec: the presenter demonstrates/open/shows the product following the reference shot action; FRAMING/CAMERA: ${framing || "match reference shot size"}; slow natural motion with a settle beat, no identity switch, no second person. The presenter (Image 1, ${langName}) says: "${line}"
@@ -1497,10 +1497,10 @@ function dialogueWindowCheck(windows) {
 }
 function buildSingleGenPrompt({ shots, language, product, presenter, requirements, transitions, environment, outfit }) {
   const langName = /^zh/i.test(language || "zh") ? "Chinese" : /^en/i.test(language || "en") ? "English" : language;
-  const nodes = shots.map((s) => `${s.i}. Shot ${s.i} ${s.t0.toFixed(2)}-${s.t1.toFixed(2)} sec: ${s.action || "the presenter shows the product following the reference shot"}; FRAMING/CAMERA: ${s.framing || "match reference shot size"}; slow natural motion with settle beat, only one person on screen. The presenter (Image 1 face/hair, reference-film clothing, ${langName}) says starting at the shot start: "${s.line}"`).join("\n");
+  const nodes = shots.map((s) => `${s.i}. Shot ${s.i} ${s.t0.toFixed(2)}-${s.t1.toFixed(2)} sec: ${s.action || "the presenter shows the product following the reference shot"}; FRAMING/CAMERA: ${s.framing || "match reference shot size"}; slow natural motion with settle beat, only one person on screen. The presenter (Image 1 face/hair, target-character-image clothing, ${langName}) says at a natural pace: "${s.line}"`).join("\n");
   const tr = (transitions || []).map((t, k) => `- Cut ${k + 1} at ${t.at.toFixed(2)}s (Shot ${k + 1}\u2192Shot ${k + 2}): ${t.type}; condition: ${t.condition}; no dissolve unless specified, no whip, no black frame.`).join("\n");
   return `[Core Task]
-Generate a real-photography UGC product-promotion film in ONE continuous generation, single person full-frame (NO split-screen, NO diptych), referencing ONLY the face/hair identity of the presenter in Image 1 (${presenter || "target presenter, the only person on screen"}); CLOTHING FOLLOWS THE REFERENCE FILM, NOT Image 1: ${outfit || "as described in requirements"} and the product in Image 2 (${JSON.stringify(product || {}).slice(0, 600)}). Scene/lighting EXACTLY: ${environment || "warm real interior matching the reference film"} (the model cannot see the reference video; this text is the only environment source). Keep reference shot order, rhythm and cuts. ${HASSELBLAD_STYLE} ${LIGHT_REALISM} ${ACTION_PHYSICS}
+Generate a real-photography UGC product-promotion film in ONE continuous generation, single person full-frame (NO split-screen, NO diptych), referencing ONLY the face/hair identity of the presenter in Image 1 (${presenter || "target presenter, the only person on screen"}); CLOTHING FOLLOWS THE TARGET CHARACTER IMAGE, NOT the reference film: ${outfit || "exactly the outfit worn by the presenter in Image 1, every visible piece locked from that image"} and the product in Image 2 (${JSON.stringify(product || {}).slice(0, 600)}). Scene/lighting EXACTLY: ${environment || "warm real interior matching the reference film"} (the model cannot see the reference video; this text is the only environment source). Keep reference shot order, rhythm and cuts. ${HASSELBLAD_STYLE} ${LIGHT_REALISM} ${ACTION_PHYSICS}
 
 [Plot Summary]
 ${nodes}
@@ -1521,7 +1521,6 @@ second person, split-screen, diptych, two panels, subtitles, captions, watermark
 function lintSingleGenPrompt(prompt, { shots, language, environment, outfit }) {
   const errs = [];
   if (!environment || environment.length < 10) errs.push("\u7F3A\u663E\u5F0F\u73AF\u5883\u63CF\u8FF0\uFF08\u6A21\u578B\u770B\u4E0D\u5230\u53C2\u8003\u89C6\u9891\uFF09");
-  if (!outfit || outfit.length < 10) errs.push("\u7F3A\u663E\u5F0F\u7A7F\u7740\u63CF\u8FF0\uFF08\u987B\u5BF9\u9F50\u53C2\u8003\u7247\u670D\u88C5\uFF09");
   for (const s of shots) {
     if (!s.action || s.action.length < 10) errs.push(`Shot ${s.i} \u7F3A\u663E\u5F0F\u52A8\u4F5C\u63CF\u8FF0`);
     if (!s.framing || s.framing.length < 6) errs.push(`Shot ${s.i} \u7F3A\u955C\u5934\u8FDC\u8FD1/\u673A\u4F4D\u63CF\u8FF0`);
@@ -1582,8 +1581,217 @@ function mergeCutClusters(cuts) {
   }
   return out;
 }
+var REF_VIDEO_LIMITS = { maxClips: 5, maxClipSeconds: 15, maxTotalSeconds: 15, maxInputPlusOutput: 30, minFps: 16, minSide: 240, maxSide: 4096, maxMB: 100 };
+function referenceVideoBudget(refSeconds, outSeconds) {
+  const errs = [];
+  const L = REF_VIDEO_LIMITS;
+  if (!(refSeconds > 0)) errs.push("\u53C2\u8003\u89C6\u9891\u65F6\u957F\u65E0\u6548");
+  if (refSeconds > L.maxClipSeconds) errs.push(`\u53C2\u8003\u89C6\u9891 ${refSeconds.toFixed(2)}s \u8D85\u5355\u6BB5\u4E0A\u9650 ${L.maxClipSeconds}s\uFF0C\u987B\u5148\u88C1\u7A97\u5230 \u226415s`);
+  const out = Math.floor(Number(outSeconds));
+  if (!Number.isInteger(out) || out < 2 || out > 30) errs.push(`\u8F93\u51FA\u65F6\u957F\u987B\u4E3A 2\u201330 \u7684\u6574\u6570\u79D2\uFF08\u73B0 ${outSeconds}\uFF09`);
+  if (refSeconds + out > L.maxInputPlusOutput) errs.push(`\u53C2\u8003 ${refSeconds.toFixed(2)}s + \u8F93\u51FA ${out}s > ${L.maxInputPlusOutput}s\uFF08wan3 \u786C\u9650\uFF1A\u8F93\u5165\u89C6\u9891+\u8F93\u51FA\u89C6\u9891\u226430s\uFF09`);
+  return { errs, duration: out, billedSeconds: Number((refSeconds + out).toFixed(3)) };
+}
+function referenceMediaPlan({ person, personFace, outfit, product } = {}) {
+  const media = [];
+  const map = {};
+  const add = (slot) => {
+    map[slot] = media.filter((m) => m.type === "reference_image").length + 1;
+    media.push({ type: "reference_image", slot });
+  };
+  if (personFace) add("personFace");
+  if (person) add("person");
+  if (outfit) add("outfit");
+  if (product) add("product");
+  if (person || personFace || outfit || product) {
+    media.push({ type: "reference_video", slot: "reference" });
+    map.video = 1;
+  }
+  return { media, map };
+}
+var LIGHT_REFERENCE = "LIGHT, GRADE AND EXPOSURE MUST MATCH [Video 1] EXACTLY and MUST NOT BE OVER-BRIGHT: keep the reference measured key level, directional light with physical falloff, retained shadow detail and surface texture, gentle highlight rolloff, no flood-filled bright ambient, no HDR over-lit look, no blown highlights, no re-grading or beautifying; exposure stays consistent across the whole film.";
+var ACTION_PHYSICS_REFERENCE = "All object motion obeys physics and matches [Video 1] beat by beat: any hinged part rotates continuously on its visible hinge pivot (never detached or floating), held objects deform and travel continuously with the same hand (never teleport between hands), fingers never intersect solid edges, grip and contact points stay continuous, every hand always has five fingers, eased start/stop with natural motion blur; one main action per beat, no morphing or teleporting; OBJECT PERMANENCE: once an object is revealed it remains visible in every subsequent frame until explicitly placed down out of frame; no object may vanish or appear between frames.";
+function buildReferenceVideoPrompt({ shots, language, product, presenter, outfit, outfitText, personOutfit, keep, environment, camera, gestures, requirements, transitions, map, productDesc, identityAnchors }) {
+  const langName = /^zh/i.test(language || "zh") ? "Chinese" : /^en/i.test(language || "en") ? "English" : language;
+  const m = map || referenceMediaPlan({ person: true, outfit: !!outfit, product: true }).map;
+  const V = `[Video ${m.video || 1}]`;
+  const P = `[Image ${m.personFace || m.person || 1}]`;
+  const PS = m.personFace && m.person ? `[Image ${m.person}]` : "";
+  const O = m.outfit ? `[Image ${m.outfit}]` : "";
+  const D = `[Image ${m.product || (m.outfit ? 3 : 2)}]`;
+  const nodes = shots.map((s) => `${s.i}. Shot ${s.i} ${s.t0.toFixed(2)}-${s.t1.toFixed(2)} sec: ${s.action || "the presenter performs the same action as [Video 1] at this timecode"}; FRAMING/CAMERA: ${s.framing || "same shot size and camera as [Video 1] at this timecode"}; identical timing to ${V}, slow natural motion with a settle beat, only one person on screen. The presenter (${P} face/hair, ${langName}) says at a natural pace: "${s.line}"`).join("\n");
+  const tr = (transitions || []).map((t, k) => `- Cut ${k + 1} at ${t.at.toFixed(2)}s (Shot ${k + 1}\u2192Shot ${k + 2}): ${t.type}; condition: ${t.condition}; same cut point as ${V}; no dissolve unless specified, no whip, no black frame.`).join("\n");
+  const clothing = m.outfit ? `the garment in ${O} (${outfit}), locking garment structure, colour, material, neckline, strap width and length ONLY from ${O}` : outfitText ? `${outfitText}` : `the outfit worn by the target character in ${P}${personOutfit ? ` \u2014 ${personOutfit}` : ""}, locking every visible piece (garment, colour, style, material, footwear and accessories) ONLY from ${P}; the clothing worn in ${V} is NOT a reference and must not be copied`;
+  return `[Core Task]
+Recreate ${V} exactly as a photorealistic UGC product-promotion film, single person full-frame (NO split-screen, NO diptych). Keep everything from ${V} unchanged: ${environment || "the exact scene, set dressing and light of the reference film"}; the same light and colour grade; the exact same camera movements and timing (${camera || "the same shot sizes, camera moves and cut timing as the reference film"}); and especially the continuous hand and body gestures \u2014 ${gestures || "the same continuous hand and body gestures as the reference film"} \u2014 it must repeat the same continuous gestures as in ${V}, never stopping. REPLACE ONLY the presenter and product: the presenter is now the target character from ${P}, ${presenter || "the target presenter, the only person on screen"}. ${PS ? `${PS} is a multi-view sheet of the SAME ONE person (supplementary angles for hair structure and profile only); ${P} is the primary identity anchor and wins on any conflict, and its panels are different angles of that same one woman` : `If ${P} is a multi-view sheet, its panels are different angles of the SAME ONE person`}; generate exactly one instance of the presenter (NO sheet layout, NO two panels, NO diptych) and do not copy the background of either image. The person who appears in ${V} must not appear in the output: their face, hairstyle, hair colour, skin tone and body are fully replaced. Lock face/hair identity ONLY from ${P} \u2014 reproduce their exact face shape, brows, eye shape and iris colour, nose, lip shape and lip colour, and their exact hairstyle (parting, tie style, length, loose strands); do NOT restyle the hair, do NOT change hair colour or length. ${identityAnchors ? `Hard identity anchors, which must be visibly reproduced and outrank any generic face prior: ${identityAnchors}. ` : ""}Do NOT invent freckles, moles, scars or beauty marks that are absent from ${P}. The presenter wears ${clothing}, kept identical in every frame; the clothing worn in ${V} is NOT a reference and must not be copied. The product the presenter presents is now ${productDesc || JSON.stringify(product || {}).slice(0, 600)} from ${D}; lock its structure, material, colour and label ONLY from ${D}, stable and undistorted. Keep ${keep || "all props, set dressing and background elements that are not the replaced woman or product"} exactly as they appear in ${V}. Their face, their hairstyle and the product stay identical in every frame; every hand always has five fingers with natural nails; motion is smooth and continuous, matching ${V} beat by beat; no text, no logo, no watermark. ${HASSELBLAD_STYLE} ${LIGHT_REFERENCE} ${ACTION_PHYSICS_REFERENCE}
 
-// ../../src/lib/dashscope-upload.ts
+[Plot Summary]
+${nodes}
+
+[Audio Style]
+Native lip-synced ${langName} dialogue generated by the model (audio:true) across the whole film, continuous over cuts; natural room tone matching ${V}; no music in generation (BGM mixed in post); never reuse the original soundtrack or original speech of ${V}. Calm unhurried pace (~3 chars/s Chinese). ${ANTI_FILLER}
+
+[Camera & Core Constraints]
+Camera movement, shot size, shot order and cut timing follow ${V} beat by beat. Reference motion adoption EXCLUDES lips, tongue and jaw articulation: regenerate these only from the written dialogue, with native synchronized phonemes; only one person on screen; face, garment and product stay identical in every frame; every hand always has five fingers with natural nails; motion smooth and continuous; each shot ends settled for its cut; no added on-screen text, subtitle or watermark; preserve existing product labels from the product image. ${ANTI_FILLER} ${requirements || ""}
+
+[Transitions & Cuts]
+${tr}
+
+[Negative Prompts]
+second person, split-screen, diptych, two panels, subtitles, captions, watermark, logo text, flicker, morphing transition, identity drift, plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, detached floating lid, teleporting objects, vanishing tissue, disappearing objects, finger clipping, extra fingers, missing fingers, reused original soundtrack, re-graded color, changed camera timing
+`;
+}
+function lintReferenceVideoPrompt(prompt, { shots, language, environment, camera, map, outfit }) {
+  const errs = [];
+  const m = map || referenceMediaPlan({ person: true, outfit: !!outfit, product: true }).map;
+  const V = `[Video ${m.video || 1}]`;
+  if (!prompt.includes(V)) errs.push(`\u7F3A\u8FD0\u52A8\u53C2\u8003\u7ED1\u5B9A ${V}`);
+  if (!prompt.includes(`[Image ${m.personFace || m.person || 1}]`)) errs.push("\u7F3A\u4EBA\u7269\u7ED1\u5B9A [Image N]");
+  if (m.personFace && m.person && !prompt.includes(`[Image ${m.person}]`)) errs.push("\u7F3A\u4E09\u89C6\u56FE\u8865\u5145\u89D2\u5EA6\u7ED1\u5B9A [Image N]");
+  if (m.outfit && !prompt.includes(`[Image ${m.outfit}]`)) errs.push("\u7F3A\u670D\u88C5\u7ED1\u5B9A [Image N]");
+  if (!prompt.includes(`[Image ${m.product || (m.outfit ? 3 : 2)}]`)) errs.push("\u7F3A\u5546\u54C1\u7ED1\u5B9A [Image N]");
+  if (m.personFace && !/primary identity anchor/.test(prompt)) errs.push("\u7F3A\u4E3B\u8EAB\u4EFD\u951A\u58F0\u660E\uFF08\u6B63\u9762\u7279\u5199\u4F18\u5148\u4E8E\u4E09\u89C6\u56FE\uFF09");
+  if (!new RegExp(`keep everything from ${V.replace(/[[\]]/g, "\\$&")} unchanged`, "i").test(prompt)) errs.push("\u7F3A\u300C\u5B8C\u6574\u4FDD\u7559\u539F\u7247\u300D\u6761\u6B3E\uFF08\u573A\u666F/\u5149\u7EBF/\u8FD0\u955C/timing\uFF09");
+  if (!/Replace only/i.test(prompt)) errs.push("\u7F3A\u300C\u53EA\u66FF\u6362\u4EBA\u7269\u300D\u6761\u6B3E");
+  if (!/must not appear/i.test(prompt)) errs.push("\u7F3A\u8EAB\u4EFD\u9501\uFF1A\u539F\u7247\u4EBA\u7269\u5FC5\u987B\u5B8C\u5168\u6D88\u5931\uFF08\u4E0D\u5F97\u6CBF\u7528\u5176\u8138/\u53D1/\u80A4\u8272\uFF09");
+  if (!/do NOT restyle the hair/i.test(prompt)) errs.push("\u7F3A\u53D1\u578B\u9501\uFF08\u4E0D\u5F97\u6539\u624E\u6CD5/\u53D1\u8272/\u957F\u5EA6\uFF09");
+  if (!/Do NOT invent freckles/.test(prompt)) errs.push("\u7F3A\u300C\u4E0D\u5F97\u51ED\u7A7A\u6DFB\u52A0\u75E3/\u96C0\u6591\u300D\u6761\u6B3E");
+  if (!/SPEAK ONLY THE WRITTEN LINE/.test(prompt)) errs.push("\u7F3A\u53CD\u586B\u5145\u97F3\u6761\u6B3E\uFF08\u89C4\u521918\uFF1A\u53EA\u5FF5\u7ED9\u5B9A\u53F0\u8BCD\uFF0C\u7981 ad-lib/\u586B\u5145\u97F3\u8282\uFF09");
+  if (!/must not be copied|NOT a reference/.test(prompt)) errs.push("\u7F3A\u7A7F\u642D\u6765\u6E90\u58F0\u660E\uFF1A\u7A7F\u642D\u987B\u9501\u76EE\u6807\u89D2\u8272\u56FE\uFF0C\u539F\u7247\u670D\u88C5\u4E0D\u4F5C\u53C2\u8003");
+  if (!/outranks the reference mouth rhythm/.test(prompt)) errs.push("\u7F3A\u300C\u53F0\u8BCD\u4F18\u5148\u4E8E\u539F\u7247\u53E3\u578B\u8282\u594F\u300D\u58F0\u660E");
+  if (/cannot see the reference video|模型看不到参考视频/i.test(prompt)) errs.push("reference_video \u6A21\u5F0F\u6A21\u578B\u80FD\u770B\u89C1\u539F\u7247\uFF0C\u4E0D\u5F97\u6CBF\u7528\u65E7 r2v \u7684\u300C\u770B\u4E0D\u5230\u53C2\u8003\u89C6\u9891\u300D\u8868\u8FF0");
+  if (!environment || environment.length < 10) errs.push("\u7F3A\u663E\u5F0F\u73AF\u5883\u56DE\u8FF0\uFF08\u53CC\u4FDD\u9669\uFF0C\u539F\u7247\u4E3A\u6743\u5A01\uFF09");
+  if (!camera || camera.length < 10) errs.push("\u7F3A\u663E\u5F0F\u8FD0\u955C/timing \u56DE\u8FF0");
+  for (const s of shots) {
+    if (!s.action || s.action.length < 10) errs.push(`Shot ${s.i} \u7F3A\u663E\u5F0F\u52A8\u4F5C\u63CF\u8FF0`);
+    if (!s.framing || s.framing.length < 6) errs.push(`Shot ${s.i} \u7F3A\u955C\u5934\u8FDC\u8FD1/\u673A\u4F4D\u63CF\u8FF0`);
+  }
+  const body = prompt.split(/\[Negative Prompts\]/i)[0].replace(/no\s+(split[- ]screen|diptych|two panels)/gi, "");
+  if (/split[- ]screen|diptych|two panels|both panels|分屏|双\s*panel/i.test(body)) errs.push("\u5355\u4EBA\u4EFB\u52A1\u7981\u6B62\u5206\u5C4F/\u53CCpanel");
+  if (/生成静音|generate silent|model stays silent|后期混.*口播|TTS/i.test(prompt)) errs.push("\u51FA\u955C\u53E3\u64AD\u5FC5\u987B\u539F\u751F\u5BF9\u53E3\u578B");
+  const plot = (prompt.match(/\[Plot Summary\]([\s\S]*?)\[Audio Style\]/) || [])[1] || "";
+  for (const s of shots) {
+    const node = (plot.match(new RegExp(`Shot ${s.i} [\\s\\S]*?says[^"]*?"([^"]+)"`)) || [])[1];
+    if (!node) {
+      errs.push(`Shot ${s.i} \u7F3A\u9010\u5B57\u53F0\u8BCD`);
+      continue;
+    }
+    const d = densityCheck(node, s.t1 - s.t0, language);
+    if (d) errs.push(`Shot ${s.i}: ${d}`);
+  }
+  const tr = (prompt.match(/\[Transitions & Cuts\]([\s\S]*?)\[Negative Prompts\]/) || [])[1] || "";
+  const need = Math.max(0, shots.length - 1);
+  const got = (tr.match(/^- Cut /gm) || []).length;
+  if (got < need) errs.push(`\u8F6C\u573A\u8BBE\u8BA1 ${got}/${need} \u8FB9\u754C\u7F3A\u5931`);
+  if (!/audio:true|Native lip-synced/i.test(prompt)) errs.push("\u7F3A\u539F\u751F\u5BF9\u53E3\u578B\u58F0\u660E");
+  if (!/Hasselblad medium-format/.test(prompt)) errs.push("\u7F3A\u54C8\u82CF\u6444\u5F71\u5199\u5B9E\u98CE\u683C\u6761\u6B3E");
+  if (!/pores/.test(prompt) || !/OVER-SMOOTH OR OVER-BRIGHT/.test(prompt)) errs.push("\u7F3A\u76AE\u80A4\u4E0D\u8FC7\u6ED1\u4E0D\u8FC7\u4EAE\u6761\u6B3E");
+  if (!/airbrushed skin/.test(prompt)) errs.push("\u8D1F\u9762\u8BCD\u7F3A airbrushed/beauty-filter \u7C7B");
+  if (!/hinge pivot/.test(prompt)) errs.push("\u7F3A\u52A8\u4F5C\u7269\u7406\u81EA\u7136\u6027\u6761\u6B3E");
+  if (!/remains visible in every/.test(prompt)) errs.push("\u7F3A\u7269\u4F53\u6052\u5B58\u6761\u6B3E");
+  if (!/OVER-BRIGHT/.test(prompt) || !/flood-filled/.test(prompt)) errs.push("\u7F3A\u73AF\u5883\u5149\u4E0D\u8FC7\u4EAE\u6761\u6B3E");
+  return errs;
+}
+function lintReplicateAudioIsolation({ prompt, lines, media, refHasAudio, bgmPath }) {
+  const errs = [], warns = [];
+  const plot = (prompt.match(/\[Plot Summary\]([\s\S]*?)\[Audio Style\]/) || [])[1] || prompt;
+  for (const l of lines || []) {
+    const t = typeof l === "string" ? l : l && l.text || "";
+    if (!t) {
+      errs.push("\u53F0\u8BCD\u4E3A\u7A7A");
+      continue;
+    }
+    if (!plot.includes(t)) errs.push(`\u65B0\u5546\u54C1\u53F0\u8BCD\u672A\u9010\u5B57\u5165\u5267\u60C5\u6BB5\uFF1A"${t.slice(0, 24)}"`);
+  }
+  if (!/audio:true|Native lip-synced/i.test(prompt)) errs.push("\u7F3A\u539F\u751F\u5BF9\u53E3\u578B\u58F0\u660E\uFF08audio:true\uFF09");
+  if (!/never reuse the original soundtrack/i.test(prompt)) errs.push("\u97F3\u9891\u6BB5\u7F3A\u300C\u7981\u6B62\u590D\u7528\u53C2\u8003\u7247\u539F\u58F0/\u53F0\u8BCD\u300D\u58F0\u660E");
+  if (!/reused original soundtrack/i.test(prompt)) errs.push("\u8D1F\u9762\u8BCD\u7F3A reused original soundtrack");
+  if (/no music in generation/i.test(prompt) === false) warns.push("\u97F3\u9891\u6BB5\u672A\u58F0\u660E\u751F\u6210\u9636\u6BB5\u65E0\u97F3\u4E50\uFF08BGM \u5E94\u540E\u671F\u6DF7\uFF09");
+  if ((media || []).some((m) => m && m.type === "reference_audio")) errs.push("media \u542B reference_audio\uFF1A\u590D\u523B\u4E0D\u5F97\u8F93\u5165\u53C2\u8003\u97F3\u9891\uFF08\u9664\u975E\u7528\u6237\u663E\u5F0F\u8981\u6C42\u97F3\u8272\u53C2\u8003\u5E76\u540C\u610F\u8BA1\u8D39\uFF09");
+  if (refHasAudio !== false) errs.push("\u53C2\u8003\u89C6\u9891\u672A\u5265\u79BB\u97F3\u8F68\uFF1Awan3 \u4F1A\u628A\u539F\u7247\u539F\u58F0/BGM \u5E26\u8FDB\u6210\u7247\uFF08\u6587\u5B57\u7981\u4EE4\u62E6\u4E0D\u4F4F\uFF0C\u987B -an -c:v copy\uFF09");
+  if (!bgmPath) warns.push("\u672A\u63D0\u4F9B --bgm\uFF1A\u6210\u7247\u65E0 BGM\uFF08\u89C4\u52197 \u8981\u6C42\u6709 BGM\uFF1B\u53EA\u7528\u672C\u5730\u514D\u8D39\u97F3\u8F68\uFF0C\u7981\u590D\u7528\u53C2\u8003\u7247 BGM\uFF09");
+  return { errs, warns };
+}
+var ANTI_FILLER = "SPEAK ONLY THE WRITTEN LINE, VERBATIM, ONCE. Do NOT ad-lib, do NOT add extra words, syllables, filler vocalisation, humming, singing or repeated mumbling to fill the shot; do NOT stretch or slur the line to match the mouth movement of the reference film. Speak at a calm unhurried pace and finish the line cleanly; after the line ends, keep the mouth naturally closed or softly smiling and stay silent for the rest of the shot while the body and hands keep moving. The written line outranks the reference mouth rhythm: never invent speech that is not written here.";
+function speechBudgetCheck(windows, language) {
+  const errs = [], warns = [];
+  const zh = /^zh/i.test(language || "zh");
+  const rate = zh ? 3 : 2, cap = zh ? 5 : 2.8;
+  for (const w of windows || []) {
+    const id = w.shot ?? w.i;
+    const text = (w.line || "").trim();
+    if (!text) {
+      errs.push(`\u7A97${id} \u53F0\u8BCD\u4E3A\u7A7A`);
+      continue;
+    }
+    const units = zh ? (text.match(/[\u4e00-\u9fff]/g) || []).length : text.split(/\s+/).filter(Boolean).length;
+    const span = Math.max(0, Number(w.t1) - Number(w.t0));
+    const target = Number.isFinite(w.targetChars) ? w.targetChars : Math.min(Math.round((Number(w.refSpeechSpan) || 0) * rate), Math.floor(span * cap));
+    if (units > span * cap) {
+      errs.push(`\u7A97${id} \u53F0\u8BCD${units}\u8D85\u5BC6\u5EA6\u4E0A\u9650${Math.floor(span * cap)}`);
+      continue;
+    }
+    if (w.mouthVisible === false) continue;
+    if (target > 0 && (units < Math.ceil(target * 0.85) || units > Math.floor(target * 1.15))) errs.push(`\u7A97${id} \u53F0\u8BCD${units}\uFF0C\u76EE\u6807${target}\uFF0C\u987B\u5199\u5230${Math.ceil(target * 0.85)}\u2013${Math.floor(target * 1.15)}\uFF08\xB115%\uFF09\uFF0C\u907F\u514D\u8FC7\u77ED\u7559\u51FA\u542B\u6DF7\u586B\u5145\u97F3\u6216\u8FC7\u957F\u585E\u8BCD`);
+    if (w.timingSource !== "local_asr") warns.push(`\u7A97${id} \u9884\u7B97\u6765\u81EA\u975E\u9759\u97F3\u4F30\u8BA1\uFF0C\u80CC\u666F\u97F3\u4E50\u53EF\u80FD\u5F71\u54CD\u65F6\u957F\uFF1B\u5EFA\u8BAE\u4F7F\u7528\u672C\u5730ASR\u65F6\u95F4\u6233`);
+  }
+  return { errs, warns };
+}
+function silenceSpansFromDetect(silences, clipDur) {
+  const ev = [];
+  for (const m of silences || []) {
+    if (m.start != null) ev.push([m.start, "s"]);
+    if (m.end != null) ev.push([m.end, "e"]);
+  }
+  ev.sort((a, b) => a[0] - b[0]);
+  const out = [];
+  let depth = 0, last = 0;
+  for (const [t, k] of ev) {
+    if (k === "s") {
+      if (depth === 0) last = t;
+      depth++;
+    } else {
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) out.push([last, t]);
+    }
+  }
+  if (depth > 0) out.push([last, clipDur]);
+  return out;
+}
+function speechSpanInWindow(silenceSpans, t0, t1) {
+  let silent = 0;
+  for (const [s, e] of silenceSpans || []) silent += Math.max(0, Math.min(e, t1) - Math.max(s, t0));
+  return Math.max(0, t1 - t0 - silent);
+}
+function speechBudgetPlan(bounds, silenceSpans, language, { speechChunks } = {}) {
+  const zh = !/^en/i.test(language || "zh"), rate = zh ? 3 : 2, cap = zh ? 5 : 2.8;
+  const rows = [];
+  const intervals = speechChunks?.filter((c) => Number.isFinite(c[0]) && Number.isFinite(c[1]) && c[1] > c[0] && String(c[2] || "").trim()).map((c) => [c[0], c[1]]).sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  for (const interval of intervals || []) {
+    const last = merged.at(-1);
+    if (last && interval[0] <= last[1]) last[1] = Math.max(last[1], interval[1]);
+    else merged.push([...interval]);
+  }
+  for (let i = 0; i < bounds.length - 1; i++) {
+    const t0 = bounds[i], t1 = bounds[i + 1], span = t1 - t0;
+    const active = merged.map(([s, e]) => [Math.max(s, t0), Math.min(e, t1)]).filter(([s, e]) => e > s);
+    const refSpeechSpan = speechChunks ? active.reduce((n, [s, e]) => n + e - s, 0) : speechSpanInWindow(silenceSpans, t0, t1);
+    rows.push({ shot: i + 1, t0: Number(t0.toFixed(3)), t1: Number(t1.toFixed(3)), window: Number(span.toFixed(3)), refSpeechSpan: Number(refSpeechSpan.toFixed(3)), speechStart: active[0]?.[0] ?? t0, speechEnd: active.at(-1)?.[1] ?? t1, timingSource: speechChunks ? "local_asr" : "non_silent_estimate", targetChars: Math.min(Math.round(refSpeechSpan * rate), Math.floor(span * cap)), ceilingChars: Math.floor(span * cap), unit: zh ? "\u5B57" : "\u8BCD" });
+  }
+  return rows;
+}
+function speechChunksFromTranscript(text) {
+  const line = String(text).split("\n").find((x) => x.startsWith("CHUNKS "));
+  if (!line) throw new Error("\u672C\u5730ASR\u7F3A\u5C11CHUNKS\u65F6\u95F4\u6233");
+  const start = line.indexOf(" [[");
+  if (start < 0) throw new Error("\u672C\u5730ASR\u672A\u8BC6\u522B\u5230\u53C2\u8003\u8BED\u97F3");
+  const chunks = JSON.parse(line.slice(start + 1));
+  if (!chunks.length) throw new Error("\u672C\u5730ASR\u672A\u8BC6\u522B\u5230\u53C2\u8003\u8BED\u97F3");
+  return chunks;
+}
+
+// clipforge/src/lib/dashscope-upload.ts
 import { randomUUID } from "node:crypto";
 async function uploadTranslationImage(bytes, apiKey, region, model, signal, fetchImpl = fetch, baseUrl) {
   const host = region === "intl" ? "dashscope-intl" : "dashscope";
@@ -1608,7 +1816,7 @@ async function uploadTranslationImage(bytes, apiKey, region, model, signal, fetc
   return `oss://${key}`;
 }
 
-// ../../src/lib/ugc-plan.ts
+// clipforge/src/lib/ugc-plan.ts
 var WAN_OPTIMIZATION_RULES = `\u4E94\u6761\u4F18\u5316\u539F\u5219\uFF08\u751F\u6210\u4E0E\u5BA1\u6838\u90FD\u6267\u884C\uFF09\uFF1A
 1. \u6B63\u5411\u951A\u5B9A\u4F18\u5148\uFF1A\u5C06\u65E0BGM\u5B9A\u4E49\u4E3A\u7EAF\u7269\u7406\u73AF\u5883\u58F0\u7EAA\u5B9E\u97F3\u8F68\uFF0C\u53EA\u542B\u5177\u4F53\u73AF\u5883/\u52A8\u4F5C\u58F0\u4E0E\u4EBA\u58F0\uFF1B\u97F3\u8272\u5199\u660E\u786E\u97F3\u9AD8\u3001\u8D28\u611F\u3001\u8BED\u901F\u3002\u6C89\u9ED8\u6216\u5185\u5FC3OS\u7528\u773C\u795E\u3001\u547C\u5438\u3001\u4E0B\u988C\u5F20\u529B\u627F\u8F7D\u60C5\u7EEA\u3002
 2. \u6D88\u9664\u6B67\u4E49\uFF1A\u52A8\u4F5C\u3001\u97F3\u8F68\u3001\u4EBA\u7269\u8BBE\u5B9A\u4E0E\u53C2\u8003\u7ED1\u5B9A\u4E92\u76F8\u4E00\u81F4\uFF1Bdialogue\u4E3A\u5B9E\u9645\u53F0\u8BCD\uFF0Cdelivery\u533A\u5206on_camera / voiceover / inner_monologue\uFF0C\u540E\u4E24\u8005\u4E0D\u7528\u5F00\u53E3\u8BF4\u8BDD\u6216\u53E3\u578B\u540C\u6B65\u3002\u7528\u6237\u523B\u610F\u7684\u5916\u8C8C/\u97F3\u8272\u53CD\u5DEE\u5FC5\u987B\u4FDD\u7559\uFF0C\u4E0D\u64C5\u6539\u8EAB\u4EFD\u6216\u751F\u7406\u8BBE\u5B9A\uFF1B\u53EA\u4FEE\u590D\u975E\u523B\u610F\u51B2\u7A81\u3002
@@ -1761,7 +1969,7 @@ function compileUgcPrompt(plan, images, duration, language, packagingLock = "", 
   ].join("\n\n");
 }
 
-// product-images.mjs
+// clipforge/integrations/deepseek-harness/product-images.mjs
 import { open } from "node:fs/promises";
 import { isAbsolute } from "node:path";
 var MAX_IMAGE_BYTES = 20 * 1024 * 1024;
@@ -1822,7 +2030,7 @@ async function prepareImageInputs(images, readImage = readLocalImage, signal) {
   return result;
 }
 
-// native-engine.mjs
+// clipforge/integrations/deepseek-harness/native-engine.mjs
 var fashionSkill = readFileSync(new URL("./skills/clipforge-fashion-direction/SKILL.md", import.meta.url), "utf8").replace(/^---[\s\S]*?---\s*/, "");
 var wan3PeSkill = readFileSync(new URL("./skills/wan3-pe/SKILL.md", import.meta.url), "utf8").replace(/^---[\s\S]*?---\s*/, "");
 var MB2 = 1024 * 1024;
@@ -1864,10 +2072,10 @@ async function limited(response, max) {
   }
   return Buffer.concat(chunks);
 }
-async function runMedia(executable, args, { signal, cwd, timeoutMs = 0, maxBytes = 8 * MB2 } = {}) {
+async function runMedia(executable, args, { signal, cwd, timeoutMs = 0, maxBytes = 8 * MB2, env, captureStderr = false } = {}) {
   signal?.throwIfAborted();
   return new Promise((resolve, reject) => {
-    const child = spawn2(executable, args, { cwd, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn2(executable, args, { cwd, env, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
     const chunks = [];
     let size = 0, failed;
     const stop = () => {
@@ -1887,7 +2095,11 @@ async function runMedia(executable, args, { signal, cwd, timeoutMs = 0, maxBytes
         child.kill("SIGTERM");
       } else chunks.push(x);
     });
-    child.stderr.on("data", () => {
+    child.stderr.on("data", (x) => {
+      if (captureStderr && size + x.length <= maxBytes) {
+        size += x.length;
+        chunks.push(x);
+      }
     });
     const cleanup = () => {
       clearTimeout(timer);
@@ -1995,7 +2207,32 @@ var NativeEngine = class {
     await writeFile4(path, png);
     return { ...image, path, requestId: result.request_id };
   }
+  async approveReplicateCall(c, details) {
+    const job = c.usageJob;
+    if (job?.input?.adMode !== "replicate") return;
+    const id = createHash2("sha256").update(JSON.stringify(details)).digest("hex");
+    if (job.approvedCallId !== id) {
+      job.pendingApproval = { id, ...details, requests: 1, estimatedCost: details.estimatedCost || "\u5F53\u524D\u672A\u914D\u7F6E\u53EF\u6838\u5B9E\u5355\u4EF7\uFF0C\u8D39\u7528\u672A\u77E5\uFF1B\u987B\u5411\u7528\u6237\u660E\u786E\u8BF4\u660E\u540E\u9010\u6B21\u786E\u8BA4" };
+      await c.persistUsage?.();
+      const error = new Error("\u672C\u6B21\u4ED8\u8D39\u8BF7\u6C42\u7B49\u5F85\u7528\u6237\u786E\u8BA4");
+      error.code = "REPLICATE_APPROVAL_REQUIRED";
+      throw error;
+    }
+    delete job.approvedCallId;
+    await c.persistUsage?.();
+  }
   async ask(c, content, signal) {
+    const job = c.usageJob;
+    if (job?.input?.adMode !== "replicate") return this.askUncached(c, content, signal);
+    const key = createHash2("sha256").update(JSON.stringify({ model: c.llm.model, baseUrl: c.llm.baseUrl, options: c.llm.options, content })).digest("hex");
+    if (Object.hasOwn(job.replicateAnalysisCache || {}, key)) return job.replicateAnalysisCache[key];
+    await this.approveReplicateCall(c, { model: c.llm.model, purpose: content.find((x) => x.type === "text")?.text.slice(0, 180) || "\u7D20\u6750\u5206\u6790", requestHash: key });
+    const result = await this.askUncached(c, content, signal);
+    (job.replicateAnalysisCache ||= {})[key] = result;
+    await c.persistUsage?.();
+    return result;
+  }
+  async askUncached(c, content, signal) {
     requireConnection(c.llm, "\u811A\u672C/\u5BA1\u6838\u6A21\u578B");
     if (c.llm.protocol && c.llm.protocol !== "openai-chat") throw new Error("\u811A\u672C/\u5BA1\u6838\u63A5\u53E3\u534F\u8BAE\u9700\u4E3A openai-chat");
     const call = { stage: c.usageJob?.stage, model: c.llm.model, startedAt: (/* @__PURE__ */ new Date()).toISOString(), status: "submitted_or_unknown" };
@@ -2008,13 +2245,13 @@ var NativeEngine = class {
       try {
         res = await this.fetch(c.llm.baseUrl.replace(/\/$/, "") + (c.llm.endpoint || "/chat/completions"), { method: "POST", headers: { Authorization: `Bearer ${c.llm.apiKey}`, "Content-Type": "application/json" }, redirect: "error", ...requestOptions2(c.llm, signal), body: JSON.stringify({ ...c.llm.options, model: c.llm.model, messages: [{ role: "user", content }] }) });
       } catch (e) {
-        if (signal?.aborted || attempt >= 3) throw e;
+        if (c.usageJob?.input?.adMode === "replicate" || signal?.aborted || attempt >= 3) throw e;
         await new Promise((r) => setTimeout(r, 1e3 * 2 ** attempt));
         continue;
       }
       if (res.ok) break;
       const transient = [429, 500, 502, 503, 504].includes(res.status);
-      if (!transient || attempt >= 3) throw new Error(`\u811A\u672C\u6A21\u578B\u63A5\u53E3 HTTP ${res.status}\uFF1B${res.status === 401 ? "\u9274\u6743\u5931\u8D25\uFF0C\u8BF7\u5728\u5BF9\u5E94\u670D\u52A1\u5546\u91CD\u65B0\u7B7E\u53D1\u6216\u4FEE\u6B63 API Key\uFF08\u542B\u533A\u57DF/\u5DE5\u4F5C\u7A7A\u95F4\uFF09\uFF1B\u4E0D\u4F1A\u81EA\u52A8\u91CD\u8BD5" : "\u8BF7\u68C0\u67E5\u6A21\u578B\u540D\u79F0\u3001\u5730\u5740\u3001\u6743\u9650\u53CA\u89C6\u89C9\u80FD\u529B"}`);
+      if (c.usageJob?.input?.adMode === "replicate" || !transient || attempt >= 3) throw new Error(`\u811A\u672C\u6A21\u578B\u63A5\u53E3 HTTP ${res.status}\uFF1B${res.status === 401 ? "\u9274\u6743\u5931\u8D25\uFF0C\u8BF7\u5728\u5BF9\u5E94\u670D\u52A1\u5546\u91CD\u65B0\u7B7E\u53D1\u6216\u4FEE\u6B63 API Key\uFF08\u542B\u533A\u57DF/\u5DE5\u4F5C\u7A7A\u95F4\uFF09\uFF1B\u4E0D\u4F1A\u81EA\u52A8\u91CD\u8BD5" : "\u8BF7\u68C0\u67E5\u6A21\u578B\u540D\u79F0\u3001\u5730\u5740\u3001\u6743\u9650\u53CA\u89C6\u89C9\u80FD\u529B"}`);
       await new Promise((r) => setTimeout(r, 1e3 * 2 ** attempt));
     }
     const data = await res.json();
@@ -2023,6 +2260,7 @@ var NativeEngine = class {
     await c.persistUsage?.();
     const msg = data.choices?.[0]?.message;
     if (data.choices?.[0]?.finish_reason === "length") {
+      if (c.usageJob?.input?.adMode === "replicate") throw new Error("\u6A21\u578B\u8F93\u51FA\u622A\u65AD\uFF1B\u672C\u6B21\u8BF7\u6C42\u5DF2\u7ED3\u675F\uFF0C\u91CD\u8BD5\u987B\u91CD\u65B0\u786E\u8BA4\u8D39\u7528");
       const MARK = "__concise_retry__";
       if (content.some((x) => x.type === "text" && typeof x.text === "string" && x.text.includes(MARK))) throw new Error("\u811A\u672C\u6A21\u578B\u8F93\u51FA\u88AB token \u4E0A\u9650\u622A\u65AD\uFF0C\u8BF7\u5728\u811A\u672C/\u5BA1\u6838\u8BF7\u6C42\u53C2\u6570 JSON \u4E2D\u589E\u52A0 max_tokens");
       return this.ask(c, [...content, { type: "text", text: MARK + " \u4E0A\u6B21\u8F93\u51FA\u56E0\u957F\u5EA6\u88AB\u622A\u65AD\u3002\u8BF7\u5927\u5E45\u538B\u7F29\u5197\u4F59\u63CF\u8FF0\uFF0C\u53EA\u4FDD\u7559\u5FC5\u9700\u5B57\u6BB5\uFF0C\u91CD\u65B0\u8F93\u51FA\u5B8C\u6574\u7D27\u51D1 JSON\u3002" }], signal);
@@ -2151,7 +2389,23 @@ ${prompt}` }];
   async hfEvents(c, path) {
     return this.hfJson(c, ["measure", "events", path]);
   }
+  // wan3 reference_video 只接受公网 URL / OSS 临时 URL（视频不支持 base64）。官方临时上传（免费）→ oss://<key>。
+  async uploadTempFile(c, file, mime, ext, signal) {
+    const base = c.video.baseUrl.replace(/\/$/, "");
+    const pol = await (await this.fetch(base + "/uploads?action=getPolicy&model=" + encodeURIComponent(c.video.model), { headers: { Authorization: `Bearer ${c.video.apiKey}`, "Content-Type": "application/json" }, redirect: "error", ...requestOptions2(c.video, signal) })).json();
+    const d = pol?.data;
+    if (!d?.upload_host || !d?.upload_dir) throw new Error("\u53C2\u8003\u89C6\u9891\u4E34\u65F6\u4E0A\u4F20 policy \u83B7\u53D6\u5931\u8D25");
+    const key = `${d.upload_dir.replace(/\/$/, "")}/${randomUUID2()}.${ext}`;
+    const form = new FormData();
+    for (const [n, v] of Object.entries({ OSSAccessKeyId: d.oss_access_key_id, Signature: d.signature, policy: d.policy, "x-oss-object-acl": d.x_oss_object_acl, "x-oss-forbid-overwrite": d.x_oss_forbid_overwrite, key, success_action_status: "200" })) form.append(n, v);
+    form.append("file", new Blob([new Uint8Array(await readFile3(file))], { type: mime }), basename(file));
+    const up = await this.fetch(d.upload_host, { method: "POST", body: form, redirect: "error", ...requestOptions2(c.video, signal) });
+    if (!up.ok) throw new Error("\u53C2\u8003\u89C6\u9891\u4E34\u65F6\u4E0A\u4F20\u5931\u8D25 HTTP " + up.status);
+    return `oss://${key}`;
+  }
   async replicateLive(c, job, signal) {
+    if (!/^wan3\.0-video/.test(c.video.model || "")) throw new Error("\u590D\u523B\u7206\u6B3E\u89C6\u9891\u5FC5\u987B\u914D\u7F6E wan3.0-video \u7CFB\u5217\u6A21\u578B");
+    if (job.input.replicateMode !== "reference_video") throw new Error("\u590D\u523B\u7206\u6B3E\u89C6\u9891\u5FC5\u987B\u4F7F\u7528 reference_video \u5168\u53C2\u8003\u6A21\u5F0F");
     const { OpenMotionClient: OpenMotionClient2 } = await Promise.resolve().then(() => (init_openmotion(), openmotion_exports));
     if (!c.openmotion?.dir) throw new Error("\u672A\u914D\u7F6E openmotionDir\uFF08OpenMotion \u4ED3\u5E93\u8DEF\u5F84\uFF09");
     const dir = this.directory(c, job);
@@ -2160,6 +2414,8 @@ ${prompt}` }];
     await client.start();
     try {
       const p = job.input;
+      const ids = [p.presenterReferenceId || 1, p.productReferenceId || 2, ...p.outfitReferenceId ? [p.outfitReferenceId] : []];
+      if (new Set(ids).size !== ids.length || ids.some((id) => !job.images.some((x) => x.id === id))) throw new Error("\u590D\u523B\u9700\u8981\u72EC\u7ACB\u7684\u76EE\u6807\u89D2\u8272\u56FE\u4E0E\u5546\u54C1\u56FE\uFF1B\u9ED8\u8BA4\u56FE1\u89D2\u8272\u3001\u56FE2\u5546\u54C1\uFF0C\u670D\u88C5\u56FE\u53EF\u9009\u4E14\u7F16\u53F7\u4E0D\u5F97\u91CD\u590D");
       const r = await this.runtime();
       const refPath = join5(dir, "reference.mp4");
       if (!existsSync3(refPath)) {
@@ -2189,61 +2445,114 @@ ${prompt}` }];
       if (!projectId) throw new Error("OpenMotion \u672A\u8FD4\u56DE\u5DE5\u7A0B\u7F16\u53F7");
       job.openmotionProjectId = projectId;
       const probe = JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-show_format", "-show_streams", "-of", "json", refPath], { signal })).toString());
-      const seconds = Math.min(Number(probe.format?.duration) || p.durationSec, p.durationSec + 10);
+      const seconds = Number(probe.format?.duration);
+      if (!Number.isFinite(seconds) || seconds <= 0) throw new Error("\u53C2\u8003\u89C6\u9891\u65F6\u957F\u65E0\u6548");
+      if (p.replicateMode === "reference_video") {
+        const budget = referenceVideoBudget(seconds, Math.round(seconds));
+        if (budget.errs.length) throw new Error(budget.errs.join("; "));
+        const v = probe.streams?.find((x) => x.codec_type === "video");
+        const [fn, fd] = String(v?.avg_frame_rate || "0/1").split("/").map(Number);
+        if (!v || fn / fd < 16 || Math.min(v.width, v.height) < 240 || Math.max(v.width, v.height) > 4096 || (await stat(refPath)).size > 100 * 1024 * 1024) throw new Error("\u53C2\u8003\u89C6\u9891\u89C4\u683C\u4E0D\u5408\u683C\uFF1A\u226516fps\u3001\u5355\u8FB9240\u20134096\u3001\u2264100MB");
+      }
       const vs = (probe.streams || []).find((x) => x.codec_type === "video");
       const refW = vs?.width || 1280, refH = vs?.height || 720;
       const ratio = refW / refH > 1.2 ? "16:9" : refW / refH < 0.85 ? "9:16" : "1:1";
-      const sceneCands = [];
-      try {
-        const meta = (await runMedia(r.ffmpeg, ["-v", "info", "-i", refPath, "-vf", "select='gt(scene,0.05)',metadata=print:file=-", "-an", "-f", "null", "-"], { signal })).toString();
-        for (const m of meta.matchAll(/pts_time:([0-9.]+)\s*\nlavfi\.scene_score=([0-9.]+)/g)) {
-          const t = Number(m[1]), sc = Number(m[2]);
-          if (t > 0.2 && t < seconds - 0.2) sceneCands.push({ t, s: sc });
-        }
-      } catch {
-      }
-      let cuts = [];
-      for (const cd of sceneCands) {
-        if (cd.s >= 0.25 && (!cuts.length || cd.t - cuts[cuts.length - 1] > 0.3)) cuts.push(cd.t);
-      }
+      const measuredCuts = await this.hfJson(c, ["measure", "cuts", refPath]);
+      let cuts = (measuredCuts.cuts || []).map((x) => x.t).filter((t) => t > 0.2 && t < seconds - 0.2);
       cuts = mergeCutClusters(cuts);
       const bounds = [0, ...cuts, seconds];
       const shotTable = bounds.slice(0, -1).map((st, i) => `\u955C\u5934${i + 1}: ${st.toFixed(2)}\u2013${bounds[i + 1].toFixed(2)}s (\u65F6\u957F ${(bounds[i + 1] - st).toFixed(2)}s)`).join("\n");
       const refLook = await this.hfLook(c, refPath);
-      const linesResp = await this.ask(c, [{ type: "text", text: `\u4F60\u662F\u5E26\u8D27\u53E3\u64AD\u7F16\u5267\u3002\u628A\u5546\u54C1\u5356\u70B9\u8F6C\u5316\u4E3A\u7528\u6237\u53EF\u611F\u77E5\u7684\u5229\u76CA\u70B9\uFF08\u4E0D\u8BF4\u53C2\u6570\u8BF4\u4F53\u9A8C\u3001\u53E3\u8BED\u5316\uFF09\uFF0C\u4E3A\u6BCF\u4E2A\u955C\u5934\u5199\u4E00\u53E5\u89D2\u8272\u5BF9\u955C\u8BF4\u7684\u8BDD\u3002\u8BED\u8A00 ${p.language}\u3002\u5199\u4F5C\u76EE\u6807\u8BED\u901F\u4E0E\u53E3\u64AD\u6A21\u5F0F\u540C\u6B3E\uFF1A\u4E2D\u6587\u22483\u5B57/\u79D2\u3001\u82F1\u6587\u22482\u8BCD/\u79D2\uFF08\u7559\u6A21\u578B\u8BED\u901F\u4F59\u91CF\uFF09\uFF1B\u786C\u4E0A\u9650\u4E2D\u65875\u5B57/\u79D2\u3001\u82F1\u65872.8\u8BCD/\u79D2\uFF1B\u6BCF\u955C\u5B57\u6570\u4E0A\u9650\uFF08\u542B\u6807\u70B9\uFF09\uFF1A` + bounds.slice(0, -1).map((t, i) => `S${i + 1}\u2264${Math.floor((bounds[i + 1] - t) * 5)}\u5B57`).join("\u3001") + `\u3002\u955C\u5934\u8868\uFF1A
+      const silRef = probe.streams.some((x) => x.codec_type === "audio") ? (await runMedia(r.ffmpeg, ["-i", refPath, "-af", "silencedetect=noise=-35dB:d=0.25", "-f", "null", "-"], { signal })).toString() : "";
+      const silRefArr = [];
+      for (const m of silRef.matchAll(/silence_start: ([0-9.]+)/g)) silRefArr.push({ start: Number(m[1]) });
+      for (const m of silRef.matchAll(/silence_end: ([0-9.]+)/g)) silRefArr.push({ end: Number(m[1]) });
+      if (!job.referenceSpeechChunks && probe.streams.some((x) => x.codec_type === "audio")) {
+        const localAsr = join5(c.openmotion.dir, "..", "scripts", "transcribe-local.mjs");
+        const transcript = (await runMedia(process.execPath, [localAsr, refPath], { signal, env: { ...process.env, ASR_LANG: "", ASR_TIMESTAMPS: "1", ASR_MODEL: "onnx-community/whisper-small_timestamped" } })).toString();
+        job.referenceSpeechChunks = speechChunksFromTranscript(transcript);
+        await writeFile4(join5(dir, "reference-asr.txt"), transcript);
+        await c.persistUsage?.();
+      }
+      const speechBudget = speechBudgetPlan(bounds, silenceSpansFromDetect(silRefArr, seconds), p.language, { speechChunks: job.referenceSpeechChunks });
+      job.speechBudget = speechBudget;
+      const budgetText = speechBudget.map((x) => `S${x.shot} \u76EE\u6807${x.targetChars}${x.unit}\uFF08\u539F\u7247\u8BED\u97F3${x.refSpeechSpan}s\uFF1B\u4E0A\u9650${x.ceilingChars}${x.unit}\uFF09`).join("\u3001");
+      const prodImg = job.images.find((x) => x.id === (p.productReferenceId || 2)) || job.images[0];
+      let productFacts = null;
+      if (prodImg) {
+        try {
+          productFacts = await this.ask(c, [{ type: "text", text: '\u8FD9\u662F\u76EE\u6807\u5546\u54C1\u56FE\u3002\u9010\u5B57\u8BFB\u51FA\u53EF\u89C1\u6587\u5B57\uFF0C\u4E0D\u731C\u6D4B\u4E0D\u8865\u5168\u3002\u53EA\u8F93\u51FA JSON {"brand":"\u54C1\u724C","name":"\u4EA7\u54C1\u540D","visible_text":["\u53EF\u89C1\u6587\u5B57\u539F\u6587"],"category":"\u54C1\u7C7B","usage":"\u8BE5\u5546\u54C1\u7684\u6B63\u786E\u4F7F\u7528/\u4F69\u6234/\u64CD\u4F5C\u65B9\u5F0F\uFF08\u4F9D\u56FE\u53EF\u89C1\u5F62\u6001\u5224\u65AD\uFF09","specs":["\u89C4\u683C\u7C7B\u539F\u6587"],"unclear":["\u770B\u4E0D\u6E05\u7684"]}' }, { type: "image_url", image_url: { url: await this.visionImage(prodImg.path) } }], signal);
+        } catch (e) {
+          throw e;
+        }
+      }
+      const usageNotes = [p.productUsageNotes || "", productFacts?.usage || ""].filter(Boolean).join(" ");
+      job.productFacts = productFacts;
+      job.productUsageNotes = usageNotes;
+      const linesResp = await this.ask(c, [{ type: "text", text: `\u4F60\u662F\u5E26\u8D27\u53E3\u64AD\u7F16\u5267\u3002\u628A\u5546\u54C1\u5356\u70B9\u8F6C\u5316\u4E3A\u7528\u6237\u53EF\u611F\u77E5\u7684\u5229\u76CA\u70B9\uFF08\u4E0D\u8BF4\u53C2\u6570\u8BF4\u4F53\u9A8C\u3001\u53E3\u8BED\u5316\uFF09\uFF0C\u4E3A\u6BCF\u4E2A\u955C\u5934\u5199\u4E00\u53E5\u89D2\u8272\u5BF9\u955C\u8BF4\u7684\u8BDD\u3002\u8BED\u8A00 ${p.language}\u3002\u5199\u4F5C\u76EE\u6807\u8BED\u901F\u4E0E\u53E3\u64AD\u6A21\u5F0F\u540C\u6B3E\uFF1A\u4E2D\u6587\u22483\u5B57/\u79D2\u3001\u82F1\u6587\u22482\u8BCD/\u79D2\uFF08\u7559\u6A21\u578B\u8BED\u901F\u4F59\u91CF\uFF09\uFF1B\u786C\u4E0A\u9650\u4E2D\u65875\u5B57/\u79D2\u3001\u82F1\u65872.8\u8BCD/\u79D2\uFF1B**\u6BCF\u955C\u5FC5\u987B\u5199\u5230\u76EE\u6807\u5B57\u6570\uFF08\u4E0D\u662F\u53EA\u4F4E\u4E8E\u4E0A\u9650\uFF09**\uFF1A\u76EE\u6807\u5B57\u6570\u6309\u539F\u7247\u8BE5\u7A97\u5B9E\u6D4B\u53E3\u578B\u8BED\u97F3\u65F6\u957F\u7B97\u51FA\uFF0C\u5199\u77ED\u4E86\u6A21\u578B\u4F1A\u4E3A\u5BF9\u9F50\u539F\u7247\u53E3\u578B\u8865 ad-lib \u586B\u5145\u97F3\u3001\u628A\u53F0\u8BCD\u6DF9\u6CA1\u6210\u542B\u6DF7\u97F3\u3002\u6BCF\u955C\u9884\u7B97\uFF08\u4E0D\u542B\u6807\u70B9\uFF09\uFF1A${budgetText}\u3002\u9010\u53E5\u5B57\u6570\u987B\u843D\u5728\u76EE\u6807\u7684 \xB115% \u5185\u4E14\u4E0D\u8D85\u8FC7\u4E0A\u9650\u3002\u955C\u5934\u8868\uFF1A
 ${shotTable}
-\u5546\u54C1\uFF1A${JSON.stringify(job.product || {})}\u3002\u53EA\u8F93\u51FA JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}\uFF0Clines \u987B\u8986\u76D6\u5168\u90E8\u955C\u5934\u3002` }], signal);
+\u5546\u54C1\uFF1A${JSON.stringify(job.product || {})}
+\u3010\u5546\u54C1\u9010\u5B57\u4E8B\u5B9E\uFF08\u4E0D\u5F97\u865A\u6784\u529F\u6548/\u4EF7\u683C/\u53C2\u6570\uFF0C\u6BCF\u4EFD\u7528\u91CF/\u7C92\u6570/\u6863\u4F4D\u6570\u987B\u4E0E\u6B64\u4E00\u81F4\uFF09\u3011${JSON.stringify(productFacts || {})}
+\u3010\u6B63\u786E\u7528\u6CD5\u3011${usageNotes || "\u672A\u63D0\u4F9B"}\u3002\u53EA\u8F93\u51FA JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}\uFF0Clines \u987B\u8986\u76D6\u5168\u90E8\u955C\u5934\u3002` }], signal);
       let lines = Array.isArray(linesResp?.lines) ? linesResp.lines : [];
       const densityErrs = () => bounds.slice(0, -1).map((st, i) => densityCheck(lines[i]?.text || "", bounds[i + 1] - st, p.language)).filter(Boolean);
-      if (lines.length !== bounds.length - 1 || densityErrs().length) {
-        const retry = await this.ask(c, [{ type: "text", text: `\u4E0A\u6B21\u53E3\u64AD\u53F0\u8BCD\u4E0D\u5408\u683C\uFF1A${JSON.stringify({ count: lines.length, need: bounds.length - 1, errs: densityErrs() })}\u3002\u91CD\u5199\uFF1A\u8986\u76D6\u5168\u90E8 ${bounds.length - 1} \u4E2A\u955C\u5934\u3001\u9010\u53E5\u6EE1\u8DB3\u5199\u4F5C\u8BED\u901F\uFF08\u4E2D\u6587\u22483\u5B57/s\u3001\u82F1\u6587\u22482\u8BCD/s\uFF0C\u786C\u4E0A\u96505/2.8\uFF09\u3001\u53E3\u8BED\u5316\u5229\u76CA\u70B9\u3002\u53EA\u8F93\u51FA JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}\u3002\u955C\u5934\u8868\uFF1A
+      const budgetErrs = () => speechBudgetCheck(speechBudget.map((x) => ({ ...x, line: lines[x.shot - 1]?.text || "" })), p.language).errs;
+      if (lines.length !== bounds.length - 1 || densityErrs().length || budgetErrs().length) {
+        const retry = await this.ask(c, [{ type: "text", text: `\u4E0A\u6B21\u53E3\u64AD\u53F0\u8BCD\u4E0D\u5408\u683C\uFF1A${JSON.stringify({ count: lines.length, need: bounds.length - 1, errs: [...densityErrs(), ...budgetErrs()] })}\u3002\u91CD\u5199\uFF1A\u8986\u76D6\u5168\u90E8 ${bounds.length - 1} \u4E2A\u955C\u5934\u3001\u53E3\u8BED\u5316\u5229\u76CA\u70B9\u3001**\u9010\u53E5\u5199\u5230\u76EE\u6807\u5B57\u6570**\uFF08${budgetText}\uFF1B\u5199\u77ED\u4E86\u6A21\u578B\u4F1A\u8865 ad-lib \u586B\u5145\u97F3\u6DF9\u6CA1\u53F0\u8BCD\uFF09\uFF0C\u5B57\u6570\u843D\u5728\u76EE\u6807 \xB115% \u5185\u4E14\u4E0D\u8D85\u4E0A\u9650\u3002\u53EA\u8F93\u51FA JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}\u3002\u955C\u5934\u8868\uFF1A
 ${shotTable}` }], signal);
         lines = Array.isArray(retry?.lines) ? retry.lines : [];
       }
-      if (lines.length !== bounds.length - 1 || densityErrs().length) throw new Error("\u53E3\u64AD\u53F0\u8BCD\u95F8\u95E8 FAIL\uFF1A" + (densityErrs().join("; ") || "\u955C\u5934\u8986\u76D6\u4E0D\u5168"));
+      if (lines.length !== bounds.length - 1 || densityErrs().length || budgetErrs().length) throw new Error("\u53E3\u64AD\u53F0\u8BCD\u95F8\u95E8 FAIL\uFF1A" + ([...densityErrs(), ...budgetErrs()].join("; ") || "\u955C\u5934\u8986\u76D6\u4E0D\u5168"));
       job.replicateSellingPoints = linesResp?.sellingPoints || [];
       job.replicateLines = lines;
       if (seconds <= 30 && !p.multiGen) {
+        const refVideoMode = p.replicateMode === "reference_video";
         const framesDir = join5(dir, "rep-frames");
         await mkdir2(framesDir, { recursive: true });
         const mids = bounds.slice(0, -1).map((t, i) => (t + bounds[i + 1]) / 2);
+        const verifyTimes = [seconds * 0.1, seconds * 0.5, seconds * 0.9];
+        for (let i = 0; i < verifyTimes.length; i++) await runMedia(r.ffmpeg, ["-v", "error", "-y", "-ss", String(verifyTimes[i]), "-i", refPath, "-frames:v", "1", join5(framesDir, `verify${i}.jpg`)], { signal });
         for (let i = 0; i < mids.length; i++) await runMedia(r.ffmpeg, ["-v", "error", "-y", "-ss", mids[i].toFixed(2), "-i", refPath, "-frames:v", "1", join5(framesDir, `f${i + 1}.jpg`)], { signal });
-        const visContent = [{ type: "text", text: `\u53C2\u8003\u89C6\u9891\u5171 ${mids.length} \u4E2A\u955C\u5934\u7684\u4EE3\u8868\u5E27\u3002\u53EA\u8F93\u51FA JSON {"environment":"\u573A\u666F/\u5149\u7EBF/\u9648\u8BBE\u7684\u663E\u5F0F\u82F1\u6587\u63CF\u8FF0\uFF08\u6A21\u578B\u770B\u4E0D\u5230\u53C2\u8003\u89C6\u9891\uFF0C\u6B64\u6587\u672C\u662F\u552F\u4E00\u73AF\u5883\u6765\u6E90\uFF09","outfit":"\u53C2\u8003\u7247\u4EBA\u7269\u670D\u88C5\u7684\u663E\u5F0F\u82F1\u6587\u63CF\u8FF0\uFF08\u542B\u5185\u642D/\u914D\u9970\uFF1B\u6210\u7247\u670D\u88C5\u5BF9\u9F50\u53C2\u8003\u7247\u800C\u975E\u89D2\u8272\u56FE\uFF09","actions":["\u6BCF\u955C\u4EBA\u7269\u4E0E\u5546\u54C1\u7684\u5177\u4F53\u52A8\u4F5C\u82F1\u6587\u63CF\u8FF0\uFF0C\u542B\u52A8\u4F5C\u62CD\u65F6\u957F\u4E0E\u5546\u54C1\u72B6\u6001\uFF08\u76D2/\u76D6/\u68C9\u7EB8/\u6301\u63E1\uFF09"],"framings":["\u6BCF\u955C\u955C\u5934\u8FDC\u8FD1/\u673A\u4F4D\u82F1\u6587\u63CF\u8FF0\uFF08medium/waist-up/close-up/macro\u3001\u56FA\u5B9A\u6216\u624B\u6301\u3001\u4FEF\u4EF0\uFF09"]}\u3002\u5E27\u987A\u5E8F=\u955C\u5934\u987A\u5E8F\u3002` }];
+        const visContent = [{ type: "text", text: refVideoMode ? `\u53C2\u8003\u89C6\u9891\u5171 ${mids.length} \u4E2A\u955C\u5934\u7684\u4EE3\u8868\u5E27\u3002\u672C\u6B21\u4E3A reference_video \u5168\u53C2\u8003\u6A21\u5F0F\uFF1A\u539F\u7247\u4F1A\u4F5C\u4E3A [Video 1] \u76F4\u63A5\u8F93\u5165\u6A21\u578B\uFF0C\u6A21\u578B\u80FD\u770B\u89C1\u539F\u7247\uFF0C\u539F\u7247\u662F\u573A\u666F/\u5149\u7EBF/\u8FD0\u955C/timing \u7684\u6743\u5A01\u6765\u6E90\uFF1B\u4F60\u7684\u6587\u5B57\u662F\u663E\u5F0F\u56DE\u8FF0\uFF08\u53CC\u4FDD\u9669\uFF09\u3002\u53EA\u8F93\u51FA JSON {"environment":"\u9010\u6BB5\u573A\u666F/\u5149\u7EBF/\u9648\u8BBE\u7684\u663E\u5F0F\u82F1\u6587\u63CF\u8FF0","camera":"\u9010\u6BB5\u673A\u4F4D/\u666F\u522B/\u8FD0\u955C\u4E0E timing \u7684\u663E\u5F0F\u82F1\u6587\u63CF\u8FF0","gestures":"\u5168\u7A0B\u624B\u90E8\u4E0E\u8EAB\u4F53\u624B\u52BF\u8282\u594F\u7684\u663E\u5F0F\u82F1\u6587\u63CF\u8FF0\uFF08\u542B\u906E\u6321\u955C\u5934\u7684\u624B\u90E8\u52A8\u4F5C\uFF09","keep":"\u987B\u539F\u6837\u4FDD\u7559\u7684\u80CC\u666F/\u9648\u8BBE/\u9053\u5177/\u8F6C\u573A\u672C\u8EAB\u6E05\u5355\uFF08\u4E0D\u542B\u670D\u88C5\uFF1A\u7A7F\u642D\u9501\u76EE\u6807\u89D2\u8272\u56FE\uFF09","actions":["\u6BCF\u955C\u4EBA\u7269\u4E0E\u5546\u54C1\u7684\u5177\u4F53\u52A8\u4F5C\u82F1\u6587\u63CF\u8FF0\uFF0C\u542B\u5546\u54C1\u72B6\u6001\u4E0E\u6301\u63E1\u65B9\u5F0F"],"framings":["\u6BCF\u955C\u955C\u5934\u8FDC\u8FD1/\u673A\u4F4D\u82F1\u6587\u63CF\u8FF0\uFF08medium/waist-up/close-up/macro\u3001\u56FA\u5B9A\u6216\u624B\u6301\u3001\u4FEF\u4EF0\uFF09"]}\u3002\u5E27\u987A\u5E8F=\u955C\u5934\u987A\u5E8F\u3002
+\u3010\u76EE\u6807\u5546\u54C1\u3011${JSON.stringify(productFacts || job.product || {})}
+\u3010\u76EE\u6807\u5546\u54C1\u6B63\u786E\u7528\u6CD5\u3011${usageNotes || "\u672A\u63D0\u4F9B"}
+**\u5546\u54C1\u4EA4\u4E92\u5FC5\u987B\u6539\u6210\u76EE\u6807\u5546\u54C1\u7684\u771F\u5B9E\u7528\u6CD5**\uFF1A\u53C2\u8003\u7247\u5546\u54C1\u4E0E\u76EE\u6807\u5546\u54C1\u5F80\u5F80\u4E0D\u540C\u7C7B\uFF08\u5982\u53C2\u8003\u7247\u662F\u624B\u6301\u9762\u90E8\u4EEA\u5728\u8138\u4E0A\u6EDA\u3001\u76EE\u6807\u5546\u54C1\u662F\u6302\u9888\u6309\u6469\u4EEA\uFF09\uFF0C\u7167\u642C\u539F\u52A8\u4F5C\u4F1A\u662F\u9519\u8BEF\u7528\u6CD5\uFF1B\u4FDD\u7559\u539F\u7247\u573A\u666F/\u5149\u7EBF/\u673A\u4F4D/\u8282\u594F/\u624B\u52BF\u97F5\u5F8B\uFF0C\u53EA\u628A\u5546\u54C1\u4EA4\u4E92\u9002\u914D\u6B63\u786E\u3002actions \u91CC\u987B\u5199\u660E\u76EE\u6807\u5546\u54C1\u7684\u6301\u63E1/\u4F69\u6234\u65B9\u5F0F\u4E0E\u72B6\u6001\u3002` : `\u53C2\u8003\u89C6\u9891\u5171 ${mids.length} \u4E2A\u955C\u5934\u7684\u4EE3\u8868\u5E27\u3002\u53EA\u8F93\u51FA JSON {"environment":"\u573A\u666F/\u5149\u7EBF/\u9648\u8BBE\u7684\u663E\u5F0F\u82F1\u6587\u63CF\u8FF0\uFF08\u6A21\u578B\u770B\u4E0D\u5230\u53C2\u8003\u89C6\u9891\uFF0C\u6B64\u6587\u672C\u662F\u552F\u4E00\u73AF\u5883\u6765\u6E90\uFF09","actions":["\u6BCF\u955C\u4EBA\u7269\u4E0E\u5546\u54C1\u7684\u5177\u4F53\u52A8\u4F5C\u82F1\u6587\u63CF\u8FF0\uFF0C\u542B\u52A8\u4F5C\u62CD\u65F6\u957F\u4E0E\u5546\u54C1\u72B6\u6001\uFF08\u76D2/\u76D6/\u68C9\u7EB8/\u6301\u63E1\uFF09"],"framings":["\u6BCF\u955C\u955C\u5934\u8FDC\u8FD1/\u673A\u4F4D\u82F1\u6587\u63CF\u8FF0\uFF08medium/waist-up/close-up/macro\u3001\u56FA\u5B9A\u6216\u624B\u6301\u3001\u4FEF\u4EF0\uFF09"]}\u3002\u5E27\u987A\u5E8F=\u955C\u5934\u987A\u5E8F\u3002` }];
         for (let i = 0; i < mids.length; i++) visContent.push({ type: "image_url", image_url: { url: await this.visionImage(join5(framesDir, `f${i + 1}.jpg`)) } });
+        visContent.push({ type: "text", text: "\u8865\u5145\u539F\u724710%/50%/90%\u5185\u5BB9\u6838\u9A8C\u5E27\uFF1A\u6838\u5BF9\u5546\u54C1/\u6784\u56FE/\u73AF\u5883\u5149\u7EBF\uFF1B\u82E5\u5206\u5C4F\u591A\u4EBA\uFF0C\u8F93\u51FA\u5FC5\u987B\u964D\u7EA7\u4E3A\u5355\u4EBA\u6574\u5E45\u3002" });
+        for (let i = 0; i < 3; i++) visContent.push({ type: "image_url", image_url: { url: await this.visionImage(join5(framesDir, `verify${i}.jpg`)) } });
         let vis = await this.ask(c, visContent, signal);
         if ((vis?.actions || []).length < mids.length || (vis?.framings || []).length < mids.length) {
           vis = await this.ask(c, [...visContent, { type: "text", text: `\u4E0A\u6B21\u8F93\u51FA actions/framings \u6570\u91CF\u4E0D\u8DB3\uFF08\u987B\u5404 ${mids.length} \u6761\uFF0C\u9010\u955C\u5BF9\u5E94\uFF09\u3002\u91CD\u65B0\u53EA\u8F93\u51FA JSON\uFF0Cactions \u4E0E framings \u5404 ${mids.length} \u6761\u3002` }], signal);
         }
         if ((vis?.actions || []).length < mids.length || (vis?.framings || []).length < mids.length) throw new Error("vision \u516D\u7EF4\u62BD\u53D6\u6570\u91CF\u4E0D\u8DB3\uFF0C\u505C\u62A5");
         const environment = typeof vis?.environment === "string" ? vis.environment : "";
-        const outfit = typeof vis?.outfit === "string" ? vis.outfit : "";
+        const outfit = p.outfitDescription || `exactly the outfit worn by the target character in Image ${p.presenterReferenceId || 1}, locking every visible garment, colour, material and accessory; never copy clothing from the reference film`;
         const actions = Array.isArray(vis?.actions) ? vis.actions : [];
         const framings = Array.isArray(vis?.framings) ? vis.framings : [];
+        const camera = typeof vis?.camera === "string" ? vis.camera : "";
+        const gestures = typeof vis?.gestures === "string" ? vis.gestures : "";
+        const keep = typeof vis?.keep === "string" ? vis.keep : "";
         const shots = bounds.slice(0, -1).map((t, i) => ({ i: i + 1, t0: t, t1: bounds[i + 1], line: lines[i].text, action: actions[i] || "", framing: framings[i] || "" }));
         const transitionSkill = readFileSync(new URL("./skills/ai-transition-prompts/SKILL.md", import.meta.url), "utf8");
         const trResp = await this.ask(c, [{ type: "text", text: `\u6309\u4EE5\u4E0B ai-transition-prompts \u6280\u80FD\u4E3A\u672C\u590D\u523B\u7247\u6BCF\u4E2A\u5207\u70B9\u8FB9\u754C\u8BBE\u8BA1\u8F6C\u573A\u7C7B\u578B\u4E0E\u5207\u70B9\u6761\u4EF6\uFF08\u53C2\u8003\u7247\u4E3A\u5E72\u51C0\u786C\u5207\u65F6\u7528 clean hard cut+\u52A8\u4F5C\u843D\u7A33/\u4E3B\u4F53\u5B9A\u683C\u6761\u4EF6\uFF1B\u4EC5\u5F53\u53C2\u8003\u786E\u6709\u906E\u6321/\u7529\u955C/\u58F0\u97F3\u8F6C\u573A\u624D\u7528\u5BF9\u5E94\u7C7B\u578B\uFF09\u3002\u8FB9\u754C\uFF1A${bounds.slice(1, -1).map((t, k) => `${t.toFixed(2)}s (Shot ${k + 1}\u2192Shot ${k + 2})`).join("; ") || "\u65E0"}\u3002\u53EA\u8F93\u51FA JSON {"transitions":[{"at":0,"type":"clean hard cut","condition":"..."}]}\u3002\u6280\u80FD\uFF1A${transitionSkill.slice(0, 6e3)}` }], signal);
         const transitions = Array.isArray(trResp?.transitions) && trResp.transitions.length ? trResp.transitions : bounds.slice(1, -1).map((t) => ({ at: t, type: "clean hard cut", condition: "previous shot action settled, product as visual subject, same light and product state" }));
-        let prompt = buildSingleGenPrompt({ shots, language: p.language, product: job.product, presenter: p.presenter, requirements: p.requirements, transitions, environment, outfit });
+        let refMap = null, refBudget = null, personOutfit = "", identityAnchors = "";
+        if (refVideoMode) {
+          const pImg = job.images.find((x) => x.id === (p.presenterReferenceId || 1)) || job.images[0];
+          if (pImg) {
+            const cd = await this.ask(c, [{ type: "text", text: '\u8FD9\u662F\u76EE\u6807\u89D2\u8272\u8BBE\u5B9A\u56FE\u3002\u53EA\u8F93\u51FA JSON {"identity":"\u82F1\u6587\u4EBA\u7269\u8EAB\u4EFD\u63CF\u8FF0\uFF08\u5E74\u9F84\u6BB5/\u65CF\u88D4/\u6027\u522B/\u53D1\u578B\u5206\u7F1D\u624E\u6CD5\u957F\u5EA6\u53D1\u8272/\u8138\u578B/\u7709/\u773C\u578B\u77B3\u8272/\u9F3B/\u5507/\u80A4\u8272\uFF1B\u53EA\u5199\u771F\u5B9E\u53EF\u89C1\u7279\u5F81\uFF0C\u7981\u6DFB\u52A0\u56FE\u91CC\u6CA1\u6709\u7684\u75E3\u6216\u96C0\u6591\uFF09","outfit":"\u82F1\u6587\u670D\u88C5\u5B8C\u6574\u63CF\u8FF0\uFF0C\u9010\u4EF6\u5199\u5168\u4E0A\u88C5/\u5916\u5957/\u886C\u886B/\u9886\u5E26/\u88E4/\u978B/\u914D\u9970\u7684\u989C\u8272\u6B3E\u5F0F\u6750\u8D28\u7EC6\u8282\uFF1B\u65E0\u670D\u88C5\u5219 none","identity_anchors":"\u82F1\u6587\u786C\u951A\u70B9\uFF1A\u6700\u53EF\u8FA8\u8BC6\u76843-5\u4E2A\u9762\u90E8\u7279\u5F81\uFF0C\u7CBE\u786E\u53EF\u6E32\u67D3","multi_view":true/false}' }, { type: "image_url", image_url: { url: await this.visionImage(pImg.path) } }], signal);
+            if (typeof cd?.outfit === "string" && cd.outfit && cd.outfit !== "none") personOutfit = cd.outfit;
+            if (typeof cd?.identity === "string" && cd.identity.length > 40 && !p.presenter) job.presenter = cd.identity;
+            if (typeof cd?.identity_anchors === "string") identityAnchors = cd.identity_anchors;
+          }
+        }
+        let prompt = refVideoMode ? (() => {
+          refBudget = referenceVideoBudget(seconds, Math.round(seconds));
+          if (refBudget.errs.length) throw new Error("reference_video \u9884\u7B97\u95F8\u95E8 FAIL: " + refBudget.errs.join("; "));
+          refMap = { person: p.presenterReferenceId || 1, product: p.productReferenceId || (p.outfitReferenceId ? 3 : 2), video: 1 };
+          if (p.outfitReferenceId) refMap.outfit = p.outfitReferenceId;
+          return buildReferenceVideoPrompt({ shots, language: p.language, product: job.product, presenter: p.presenter || job.presenter, outfit: p.outfitReferenceId ? p.outfitDescription || "" : "", outfitText: p.outfitReferenceId ? "" : p.outfitDescription || "", personOutfit, identityAnchors, keep, environment, camera, gestures, requirements: p.requirements, transitions, map: refMap });
+        })() : buildSingleGenPrompt({ shots, language: p.language, product: job.product, presenter: p.presenter, requirements: p.requirements, transitions, environment, outfit });
         const promptOrig = prompt;
         prompt = await this.optimizeWan3Prompt(c, { ...job, nativePrompt: prompt }, signal);
         const miss = [];
@@ -2258,16 +2567,52 @@ ${shotTable}` }], signal);
         const plotOrig = (promptOrig.match(/\[Plot Summary\][\s\S]*?(?=\[Audio Style\])/) || [""])[0];
         const plotNew = (prompt.match(/\[Plot Summary\][\s\S]*?(?=\[Audio Style\])/) || [""])[0];
         if ((plotNew.match(/FRAMING\/CAMERA:/g) || []).length < shots.length) prompt = prompt.replace(plotNew, plotOrig);
-        const lint = lintSingleGenPrompt(prompt, { shots, language: p.language, environment, outfit });
-        if (lint.length) throw new Error("\u6574\u7247\u63D0\u793A\u8BCD\u95F8\u95E8 FAIL: " + lint.join("; "));
-        await writeFile4(join5(dir, "replicate-single.txt"), prompt);
+        const lint = refVideoMode ? lintReferenceVideoPrompt(prompt, { shots, language: p.language, environment, camera, map: refMap, outfit: p.outfitReferenceId ? p.outfitDescription || "" : "" }) : lintSingleGenPrompt(prompt, { shots, language: p.language, environment, outfit });
+        if (lint.length) throw new Error((refVideoMode ? "reference_video" : "\u6574\u7247") + "\u63D0\u793A\u8BCD\u95F8\u95E8 FAIL: " + lint.join("; "));
+        const isoMedia = [...job.images.map(() => ({ type: "reference_image" })), ...refVideoMode ? [{ type: "reference_video" }] : []];
+        const iso = lintReplicateAudioIsolation({ prompt, lines, media: isoMedia, refHasAudio: refVideoMode ? p.replicateRefKeepAudio ? true : false : false, bgmPath: p.bgmPath && existsSync3(p.bgmPath) ? p.bgmPath : "" });
+        if (iso.errs.length) throw new Error("\u97F3\u9891\u9694\u79BB\u95F8\u95E8 FAIL\uFF08\u89C4\u521917\uFF09: " + iso.errs.join("; "));
+        job.warnings = [.../* @__PURE__ */ new Set([...job.warnings || [], ...iso.warns])];
+        for (const w of iso.warns) console.log("[replicate] \u6CE8\u610F:", w);
+        const promptPath = join5(dir, refVideoMode ? "replicate-reference-video.txt" : "replicate-single.txt");
+        await writeFile4(promptPath, prompt);
+        await writeFile4(join5(dir, "script.json"), JSON.stringify({ lines }, null, 2));
+        await writeFile4(join5(dir, "speech-budget.json"), JSON.stringify(speechBudget, null, 2));
+        const gateRoot = join5(c.openmotion.dir, "..", "scripts");
+        if (!existsSync3(join5(gateRoot, "gate-video-prompt.mjs")) || !existsSync3(join5(gateRoot, "gate-dialogue.mjs"))) throw new Error("\u7F3A\u5C11\u9879\u76EE\u63D0\u793A\u8BCD/\u53F0\u8BCD\u95F8\u95E8\u811A\u672C\uFF1B\u8BF7\u90E8\u7F72\u5230 OpenMotion \u540C\u7EA7 scripts \u76EE\u5F55");
+        await runMedia(process.execPath, [join5(gateRoot, "gate-video-prompt.mjs"), promptPath, "--strict", "--wan3pe", "--lipsync", "--single-person"], { signal });
+        if (refVideoMode) {
+          job.referenceVideoMap = refMap;
+          job.referenceVideoBudget = refBudget;
+        }
+        const reproduction = { model: c.video.model, mode: p.replicateMode, parameters: { resolution: "720P", ratio: "adaptive", audio: true, prompt_extend: false, duration: refBudget?.duration }, reference: { sha256: createHash2("sha256").update(await readFile3(refPath)).digest("hex"), audioStripped: true }, images: await Promise.all(job.images.map(async (x) => ({ id: x.id, sha256: createHash2("sha256").update(await readFile3(x.path)).digest("hex") }))), map: refMap, bounds, lines, scene: { environment, camera, gestures, keep, actions, framings, transitions }, speechBudget, promptSha256: createHash2("sha256").update(prompt).digest("hex"), visualPolicy: "target character and clothing; reference scene/camera/body motion; mouth articulation follows new dialogue", validation: "Not a guarantee of stochastic output; compare the candidate and run dialogue gates before delivery" };
+        await writeFile4(join5(dir, "reproduction.json"), JSON.stringify(reproduction, null, 2));
+        job.reproductionPath = join5(dir, "reproduction.json");
         if (p.dryRun) {
           job.openmotionPrepared = { revision: null, versionId: null };
           return { videoPath: null, prepared: true };
         }
-        const taskId = await this.submit(c, { ...job, input: { ...job.input, durationSec: Math.ceil(seconds), aspectRatio: ratio }, nativePrompt: prompt }, signal);
-        job.submissionStarted = true;
-        const url = await this.poll(c, taskId, signal);
+        let refVideoUrl = null;
+        if (refVideoMode) {
+          let upPath = refPath;
+          if (!p.replicateRefKeepAudio) {
+            upPath = join5(dir, "reference-video-only.mp4");
+            await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", refPath, "-an", "-c:v", "copy", upPath], { signal });
+          }
+          refVideoUrl = await this.uploadTempFile(c, upPath, "video/mp4", "mp4", signal);
+          job.referenceVideoUrl = refVideoUrl;
+          job.referenceAudioStripped = !p.replicateRefKeepAudio;
+        }
+        if (!c.videoGenerationEnabled) throw new Error("\u89C6\u9891\u6A21\u578B\u8C03\u7528\u672A\u5F00\u542F");
+        if (!job.videoTaskId) {
+          await this.approveReplicateCall(c, { model: c.video.model, purpose: "\u751F\u6210\u590D\u523B\u89C6\u9891\uFF1B\u786E\u8BA4\u9010\u5B57\u53F0\u8BCD\u4E0E\u7D20\u6750\u6620\u5C04", lines, mediaMap: refMap, billedSeconds: refBudget?.billedSeconds, promptHash: createHash2("sha256").update(prompt).digest("hex") });
+          if (job.submissionStarted) throw new Error("\u63D0\u4EA4\u7ED3\u679C\u4E0D\u786E\u5B9A\uFF0C\u7981\u6B62\u91CD\u590D\u63D0\u4EA4");
+          job.submissionStarted = true;
+          await c.persistUsage?.();
+          job.videoTaskId = await this.submit(c, { ...job, input: { ...job.input, durationSec: refVideoMode ? refBudget.duration : Math.ceil(seconds), aspectRatio: ratio }, nativePrompt: prompt, ...refVideoMode ? { referenceVideoUrl: refVideoUrl, videoRatio: "adaptive" } : {} }, signal);
+          await c.persistUsage?.();
+        }
+        const url = await this.poll(c, job.videoTaskId, signal);
         const rawPath = join5(dir, "replicate-single-raw.mp4");
         const resp = await this.download(url, { ...requestOptions2(c.video, signal, "downloadTimeoutMs") });
         if (!resp.ok || !resp.body) throw new Error("\u6574\u7247 raw \u4E0B\u8F7D\u5931\u8D25");
@@ -2280,27 +2625,34 @@ ${shotTable}` }], signal);
         for (const m of silS.matchAll(/silence_start: ([0-9.]+)/g)) sils.push({ start: Number(m[1]) });
         for (const m of silS.matchAll(/silence_end: ([0-9.]+)/g)) sils.push({ end: Number(m[1]) });
         const span = speechSpanFromSilence(sils, rawDur);
-        const need = Math.min(seconds, rawDur);
+        const need = rawDur;
         const rawLook = await this.hfLook(c, rawPath);
         const expErrs = exposureGate(await this.hfJson(c, ["measure", "look", rawPath, "--start=0", "--end=" + need.toFixed(3)]), refLook);
         if (expErrs.length) throw new Error("\u66DD\u5149\u95F8\u95E8 FAIL: " + expErrs.join("; "));
         const graded = join5(dir, "replicate-single-clip.mp4");
-        await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-t", need.toFixed(3), "-vf", `scale=${ratio === "9:16" ? 720 : ratio === "1:1" ? 1080 : 1280}:${ratio === "9:16" ? 1280 : ratio === "1:1" ? 1080 : 720}:force_original_aspect_ratio=decrease,pad=${ratio === "9:16" ? 720 : ratio === "1:1" ? 1080 : 1280}:${ratio === "9:16" ? 1280 : ratio === "1:1" ? 1080 : 720}:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1`, "-an", "-c:v", "libx264", "-crf", "16", "-preset", "slow", graded], { signal });
+        const rawProbe = JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-show_streams", "-of", "json", rawPath], { signal })).toString());
+        const rawV = rawProbe.streams?.find((x) => x.codec_type === "video");
+        if (!rawV || Math.abs(rawV.width / rawV.height - refW / refH) > 0.02) throw new Error("\u539F\u7247\u753B\u5E45\u4E0D\u5339\u914D\uFF0C\u7981\u6B62\u81EA\u52A8\u7F29\u653E");
+        await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-an", "-c:v", "copy", graded], { signal });
         const gl = await this.hfLook(c, graded);
         const band = toneDrift(gl, await this.hfJson(c, ["measure", "look", rawPath, "--start=0", "--end=" + need.toFixed(3)]));
-        if (big.length || span.end > need + 0.05 || band.length) {
-          if (!p.allowFallbackMulti) throw new Error("\u6574\u7247 QC \u672A\u8FC7\uFF08" + JSON.stringify({ big: big.map((e) => e.t), speechEnd: span.end, need, band }) + "\uFF09\uFF1B\u56DE\u9000\u62C6\u6BB5\u987B\u7528\u6237\u786E\u8BA4\uFF08input.allowFallbackMulti=true\uFF09");
+        if (big.some((e) => !cuts.some((t) => Math.abs(t - e.t) < 0.25)) || span.end > need + 0.05 || band.length) {
+          if (refVideoMode || !p.allowFallbackMulti) throw new Error("\u6574\u7247 QC \u672A\u8FC7\uFF08" + JSON.stringify({ big: big.map((e) => e.t), speechEnd: span.end, need, band }) + "\uFF09\uFF1B\u56DE\u9000\u62C6\u6BB5\u987B\u7528\u6237\u786E\u8BA4\uFF08input.allowFallbackMulti=true\uFF09");
           console.log("[replicate] \u6574\u7247 QC \u672A\u8FC7\uFF0C\u7ECF\u786E\u8BA4\u56DE\u9000\u62C6\u6BB5");
         } else {
           const audio2 = join5(dir, "replicate-audio.m4a");
           const bgm2 = p.bgmPath && existsSync3(p.bgmPath) ? p.bgmPath : null;
           if (bgm2) await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-i", bgm2, "-filter_complex", `[0:a]atrim=0:${need},volume=1.0[v];[1:a]atrim=0:${need},afade=t=out:st=${(need - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]`, "-map", "[a]", "-c:a", "aac", "-b:a", "192k", audio2], { signal });
           else await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-af", `atrim=0:${need},loudnorm=I=-14:TP=-3:LRA=11`, "-c:a", "aac", "-b:a", "192k", audio2], { signal });
-          const out2 = join5(dir, "replicate.mp4");
+          const out2 = join5(dir, "REJECTED-replicate.mp4");
           await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", graded, "-i", audio2, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "copy", "-movflags", "+faststart", out2], { signal });
           const werr2 = dialogueWindowCheck([{ t0: 0, t1: need, hasSpeech: span.end - span.start > 0.15 }]);
           if (werr2.length) throw new Error("\u53F0\u8BCD\u7A97\u95F8\u95E8 FAIL\uFF1A" + werr2.join("; "));
-          return { videoPath: out2, exportJob: null, singleGen: true };
+          const deliveryBounds = [...bounds.slice(0, -1), need];
+          await runMedia(process.execPath, [join5(gateRoot, "gate-dialogue.mjs"), out2, join5(dir, "script.json"), deliveryBounds.join(","), "--lang", p.language.split("-")[0]], { signal });
+          const deliverable = join5(dir, "replicate.mp4");
+          await rename(out2, deliverable);
+          return { videoPath: deliverable, exportJob: null, singleGen: true };
         }
       }
       const clips = [], trims = [];
@@ -2426,7 +2778,15 @@ ${shotTable}` }], signal);
       }
       const r = await this.runtime();
       const probe = JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-show_format", "-of", "json", refPath], { signal })).toString());
-      const seconds = Math.min(Number(probe.format?.duration) || p.durationSec, p.durationSec + 10);
+      const seconds = Number(probe.format?.duration);
+      if (!Number.isFinite(seconds) || seconds <= 0) throw new Error("\u53C2\u8003\u89C6\u9891\u65F6\u957F\u65E0\u6548");
+      if (p.replicateMode === "reference_video") {
+        const budget = referenceVideoBudget(seconds, Math.round(seconds));
+        if (budget.errs.length) throw new Error(budget.errs.join("; "));
+        const v = probe.streams?.find((x) => x.codec_type === "video");
+        const [fn, fd] = String(v?.avg_frame_rate || "0/1").split("/").map(Number);
+        if (!v || fn / fd < 16 || Math.min(v.width, v.height) < 240 || Math.max(v.width, v.height) > 4096 || (await stat(refPath)).size > 100 * 1024 * 1024) throw new Error("\u53C2\u8003\u89C6\u9891\u89C4\u683C\u4E0D\u5408\u683C\uFF1A\u226516fps\u3001\u5355\u8FB9240\u20134096\u3001\u2264100MB");
+      }
       let cuts = [];
       const sceneCands = [];
       try {
@@ -2983,10 +3343,13 @@ ${issues.join("\n")}` : "";
   async submit(c, job, signal) {
     assertReferenceSetReady(job.images, { requireEdited: c.referenceSetMode === "on", model: c.imageRefinement?.model, allowOriginals: c.referenceSetMode === "off" || c.imageRefinement?.enabled === false || c.referenceSetMode !== "on" && c.referenceFailurePolicy === "fallback" });
     const { audioEnabled, negativePrompt, aspectRatio, ...options } = c.video.options || {};
+    if (options.resolution === void 0) options.resolution = c.preferences?.videoResolution || "720P";
     const parameters = { ...options, ...audioEnabled !== void 0 && options.audio === void 0 ? { audio: audioEnabled } : {}, ...negativePrompt !== void 0 && options.negative_prompt === void 0 ? { negative_prompt: negativePrompt } : {}, duration: job.input.durationSec, ratio: job.input.aspectRatio || "9:16", prompt_extend: false };
     const media = [];
     for (const image of job.images) media.push({ type: "reference_image", url: await this.dataImage(image.path) });
-    const res = await this.fetch(c.video.baseUrl.replace(/\/$/, "") + (c.video.endpoint || "/services/aigc/video-generation/video-synthesis"), { method: "POST", headers: { Authorization: `Bearer ${c.video.apiKey}`, "Content-Type": "application/json", "X-DashScope-Async": "enable" }, redirect: "error", ...requestOptions2(c.video, signal), body: JSON.stringify({ model: c.video.model, input: { prompt: job.wan3Prompt || job.nativePrompt, media }, parameters }) });
+    if (job.referenceVideoUrl) media.push({ type: "reference_video", url: job.referenceVideoUrl });
+    const ossResolve = job.referenceVideoUrl && job.referenceVideoUrl.startsWith("oss://");
+    const res = await this.fetch(c.video.baseUrl.replace(/\/$/, "") + (c.video.endpoint || "/services/aigc/video-generation/video-synthesis"), { method: "POST", headers: { Authorization: `Bearer ${c.video.apiKey}`, "Content-Type": "application/json", "X-DashScope-Async": "enable", ...ossResolve ? { "X-DashScope-OssResourceResolve": "enable" } : {} }, redirect: "error", ...requestOptions2(c.video, signal), body: JSON.stringify({ model: c.video.model, input: { prompt: job.wan3Prompt || job.nativePrompt, media }, parameters: { ...parameters, ...job.input.adMode === "replicate" ? { audio: true, resolution: "720P", prompt_extend: false } : {}, ...job.videoRatio ? { ratio: job.videoRatio } : {} } }) });
     if (!res.ok) throw new Error(`\u89C6\u9891\u63D0\u4EA4\u63A5\u53E3 HTTP ${res.status}\uFF1B\u8BF7\u68C0\u67E5\u914D\u7F6E\uFF0C\u672A\u81EA\u52A8\u91CD\u8BD5`);
     const data = await res.json();
     if (!data.output?.task_id) throw new Error("\u89C6\u9891\u63A5\u53E3\u672A\u8FD4\u56DE\u4EFB\u52A1\u56DE\u6267\uFF0C\u4E0D\u81EA\u52A8\u91CD\u8BD5");
@@ -3074,6 +3437,7 @@ ${s.dialogue.replace(/<[^>]*>|\r|\n/g, " ")}
 export {
   COLOR_TAGS,
   NativeEngine,
+  buildReferenceVideoPrompt,
   buildReplicateShotPrompt,
   buildSingleGenPrompt,
   composeReplicateIndex,
@@ -3081,11 +3445,14 @@ export {
   dialogueWindowCheck,
   fitShotWindow,
   gradePlanFor,
+  lintReferenceVideoPrompt,
   lintReplicatePrompt,
   lintSingleGenPrompt,
   lookBand,
   parseModelJson,
   pickStableStartFromEvents,
+  referenceMediaPlan,
+  referenceVideoBudget,
   runMedia,
   sampleShowcaseFiles,
   scrapeProductViaAgentBrowser,
