@@ -22,13 +22,25 @@
 //     [--language zh|en|th|...] [--aspect auto|9:16|16:9|1:1]
 //   口播与插件口播模式同款：模型判卖点→利益点台词（--script，零成本确认）→指定语言逐字入提示词→audio:true 原生对口型→无字幕。
 //   --subtitles/--tts 已废弃（复刻强制无字幕；TTS 后期配音必坏口型，规则10）。
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { join, resolve, basename } from 'node:path';
-import { fitShotWindow, speechSpanFromSilence, buildSingleGenPrompt, toneDrift, COLOR_TAGS, exposureGate } from '../clipforge/integrations/deepseek-harness/replicate-live.mjs';
+import { fitShotWindow, speechSpanFromSilence, buildSingleGenPrompt, toneDrift, COLOR_TAGS, exposureGate, exposureGateBackground, EXPOSURE_BG_REGION, referenceVideoBudget, referenceMediaPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt, lintReplicateAudioIsolation, speechBudgetPlan, silenceSpansFromDetect, speechBudgetCheck, speechChunksFromTranscript } from '../clipforge/integrations/deepseek-harness/replicate-live.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 ? process.argv[i + 1] : d; };
 const REF = resolve(arg('ref') || ''), CHAR = resolve(arg('character') || ''), PROD = resolve(arg('product') || '');
+// reference_video 全参考模式：原片直接作运动参考输入（wan3 能看见原片），仅替换人物/服装/商品。
+// --mode 默认 reference-video；穿搭锁目标角色图（非原片、非自由）；素材编号按 media 顺序显式打印。
+const MODE = arg('mode', 'reference-video'); // 固化工作流：复制爆款默认走 wan3 reference_video 全参考
+const OUTFIT = arg('outfit', '') ? resolve(arg('outfit')) : '';
+// 穿搭锁【目标角色图】（永久要求）：--outfit 专用服装图 > --outfit-text 文字 > 目标角色图里的服装（--auto-presenter 自动识别）；原片服装不作参考
+const OUTFIT_TEXT = arg('outfit-text', '');
+// 正面脸部特写作主身份锚（比三视图拼版更干净的身份信号）；三视图降为补充角度
+const CHAR_FACE = arg('character-face', '') ? resolve(arg('character-face')) : '';
+const ID_ANCHORS = arg('identity-anchors', '');
+const REF_TRIM = arg('ref-trim', '');
+if (!['motion', 'reference-video'].includes(MODE)) { console.error('--mode 仅支持 motion | reference-video'); process.exit(2); }
 const OUT = arg('out', '/root/video-make/krea2-edit/clone-ugc-out.mp4');
 const CONFIRM = process.argv.includes('--confirm');
 const KEEP_PROD_ORIG = process.argv.includes('--keep-product-original');
@@ -63,6 +75,39 @@ const BASE = env.CLIPFORGE_VIDEO_BASE_URL, MODEL = env.CLIPFORGE_VIDEO_MODEL;
 const WORK = '/tmp/opencode/clone-mode'; mkdirSync(WORK, { recursive: true });
 const sh = (cmd) => execFileSync('bash', ['-c', cmd], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 const b64 = (p) => 'data:image/png;base64,' + readFileSync(p).toString('base64');
+// 人物身份描述必须来自对 [Image 1] 的实际识别，禁止手写/沿用其他任务的描述
+// （2026-11-25 教训：presenter 误抄巴黎时尚片的「低束发髻+小痣」，与设定图半扎半披长直发不符，成片 clearly_different）。
+// --auto-presenter 走 vision（付费，须规则5逐次同意）；CN endpoint + Rickie key（intl 对该 key 401）。
+async function describePresenter(imgPath) {
+  const key = process.env.DASHSCOPE_API_KEY_Rickie;
+  if (!key) throw new Error('--auto-presenter 需环境变量 DASHSCOPE_API_KEY_Rickie');
+  const b64img = 'data:image/png;base64,' + readFileSync(imgPath).toString('base64');
+  const content = [{ type: 'text', text: '这是目标角色设定图（可能是同一人的多视角三视图）。只输出 JSON {"identity":"一段英文人物身份描述，精确到：年龄段/族裔/性别、发型（分缝/扎法/长度/发色/碎发位置）、脸型、眉形、眼型与瞳色与双眼皮、鼻、唇形与唇色、肤色。只写图里真实可见的特征，禁止添加图里没有的痣/雀斑/疤痕；不要描述背景与拼版布局。","outfit":"英文服装完整描述：逐件写全上装/外套/衬衫/领带/裤/鞋/配饰的颜色、款式、材质与细节（含全身视图里可见的）；图里无服装则写 none","marks":"图中可见的痣/疤/雀斑位置，无则 none","multi_view":"true/false，是否多视角同一人"}' }, { type: 'image_url', image_url: { url: b64img } }];
+  const r = await fetch('https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'qwen3-vl-plus', messages: [{ role: 'user', content }] }) });
+  if (!r.ok) throw new Error('vision HTTP ' + r.status);
+  const d = await r.json();
+  const txt = d?.choices?.[0]?.message?.content || '';
+  const m = txt.match(/\{[\s\S]*\}/); if (!m) throw new Error('vision 未返回 JSON');
+  const j = JSON.parse(m[0]);
+  if (!j.identity || j.identity.length < 40) throw new Error('vision 身份描述过短，停报');
+  console.log('[refvideo] 身份识别 marks=' + (j.marks || 'none') + ' multi_view=' + j.multi_view);
+  console.log('[refvideo] 目标角色服装（穿搭锁定源）:', (j.outfit || 'none').slice(0, 150));
+  return { identity: j.identity + (j.multi_view === true || j.multi_view === 'true' ? ' (the sheet shows multiple angles of this same one person)' : ''), outfit: (j.outfit && j.outfit !== 'none') ? j.outfit : '' };
+}
+
+// wan3 reference_video 只接受公网 URL 或 OSS 临时 URL（视频不支持 base64）。走官方临时上传（免费）：
+// getPolicy → OSS 表单直传 → oss://<key>，提交时带 X-DashScope-OssResourceResolve: enable。
+async function uploadTempUrl(file, mime, ext) {
+  const pol = await (await fetch(BASE.replace(/\/$/, '') + '/uploads?action=getPolicy&model=' + encodeURIComponent(MODEL), { headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' } })).json();
+  const d = pol?.data; if (!d?.upload_host || !d?.upload_dir) throw new Error('临时上传 policy 获取失败: ' + JSON.stringify(pol).slice(0, 200));
+  const key = `${d.upload_dir.replace(/\/$/, '')}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const form = new FormData();
+  for (const [n, v] of Object.entries({ OSSAccessKeyId: d.oss_access_key_id, Signature: d.signature, policy: d.policy, 'x-oss-object-acl': d.x_oss_object_acl, 'x-oss-forbid-overwrite': d.x_oss_forbid_overwrite, key, success_action_status: '200' })) form.append(n, v);
+  form.append('file', new Blob([new Uint8Array(readFileSync(file))], { type: mime }), basename(file));
+  const up = await fetch(d.upload_host, { method: 'POST', body: form });
+  if (!up.ok) throw new Error('临时上传失败 HTTP ' + up.status);
+  return `oss://${key}`;
+}
 const HF = '/root/video-make/openmotion/node_modules/hyperframes/bin/hyperframes.mjs';
 const BR = '/root/.cache/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-linux64/chrome-headless-shell';
 
@@ -134,6 +179,133 @@ const lineFor = (i) => (SCRIPT.lines.find(l => Number(l.shot) === i) || {}).text
 for (const s of shots) if (!lineFor(s.i)) { console.error(`[clone] 镜头${s.i} 缺台词（口播须连续覆盖全片；商品镜用画外同说话人）`); process.exit(2); }
 console.log(`[clone] 卖点（模型判断）: ${(SCRIPT.sellingPoints || []).join(' / ')}`);
 console.log(`[clone] 台词（${LANGUAGE}，付费提交前须用户零成本确认）:`, SCRIPT.lines.map(l => `S${l.shot}: ${l.text}`).join(' | '));
+// ===== 4.7) reference_video 全参考模式（wan3 能看见原片）：原片作运动参考，仅替换人物/服装/商品 =====
+if (MODE === 'reference-video') {
+  const sceneFile = arg('scene', '');
+  if (!sceneFile) { console.error('[refvideo] 须 --scene <json>（{environment, camera, gestures, keep, actions:[{shot,action}], framings:[{shot,framing}]}；依目检参考片显式撰写，原片为权威、文字为双保险）'); process.exit(2); }
+  const scene = JSON.parse(readFileSync(sceneFile, 'utf8'));
+  for (const k of ['environment', 'camera']) if (!scene[k] || scene[k].length < 10) { console.error(`[refvideo] scene.${k} 缺显式描述（≥10 字符）`); process.exit(2); }
+  // 参考片规格硬闸（wan3：单段 1–15s、≥16fps、单边 240–4096、≤100MB）
+  let refFile = REF, refSec = dur;
+  if (REF_TRIM) {
+    const [a, b] = REF_TRIM.split(',').map(Number);
+    if (!(b > a)) { console.error('[refvideo] --ref-trim 须 start,end 且 end>start'); process.exit(2); }
+    refFile = join(WORK, 'ref-trim.mp4');
+    sh(`ffmpeg -v error -y -ss ${a.toFixed(3)} -to ${b.toFixed(3)} -i "${REF}" -c:v libx264 -crf 16 -preset slow -c:a aac -b:a 192k "${refFile}"`);
+    refSec = Number(sh(`ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "${refFile}"`).trim());
+    console.log(`[refvideo] 参考裁窗 ${a}-${b}s → ${refSec.toFixed(3)}s`);
+  }
+  // 【上游修复·规则18】剥离音轨【之前】先实测原片每窗语音时长 → 给出台词【目标字数】驱动写作。
+  // 原缺陷：写台词只给「窗长×5」上限、无目标 → 短句 → 口型音节差额 → 模型补 ad-lib 填充音淹没台词。
+  const silOut = sh(`ffmpeg -i "${refFile}" -af silencedetect=noise=-35dB:d=0.25 -f null - 2>&1`);
+  const silArr = []; for (const m of silOut.matchAll(/silence_start: ([0-9.]+)/g)) silArr.push({ start: Number(m[1]) }); for (const m of silOut.matchAll(/silence_end: ([0-9.]+)/g)) silArr.push({ end: Number(m[1]) });
+  const transcript=execFileSync(process.execPath,[resolve('scripts/transcribe-local.mjs'),refFile],{encoding:'utf8',maxBuffer:64*1024*1024,env:{...process.env,ASR_LANG:'',ASR_TIMESTAMPS:'1',ASR_MODEL:'onnx-community/whisper-small_timestamped'}});
+  const speechChunks=speechChunksFromTranscript(transcript);
+  const speechBudget = speechBudgetPlan(bounds, silenceSpansFromDetect(silArr, refSec), LANGUAGE,{speechChunks});
+  writeFileSync(join(WORK, 'speech-budget.json'), JSON.stringify(speechBudget, null, 2));
+  console.log('[refvideo] 台词写作预算（按原片实测口型语音时长，不是窗长上限）:');
+  for (const r of speechBudget) console.log(`  S${r.shot} ${r.t0}-${r.t1}s | 原片语音 ${r.refSpeechSpan}s | 目标 ${r.targetChars}${r.unit}（上限 ${r.ceilingChars}${r.unit}）`);
+  if (process.argv.includes('--budget-only')) { console.log('[refvideo] --budget-only：仅产出写作预算，未发起任何付费请求 →', join(WORK, 'speech-budget.json')); process.exit(0); }
+
+  const speechCheck=speechBudgetCheck(speechBudget.map(w=>({...w,line:lineFor(w.shot),mouthVisible:!/covered lens|no face|full-frame blur/i.test(scene.framings?.find(f=>Number(f.shot)===w.shot)?.framing||'')})),LANGUAGE);
+  if(speechCheck.errs.length){console.error('[refvideo] 台词须按本次实测预算重写：'+speechCheck.errs.join('; '));process.exit(2);}
+
+  // wan3 reference_video 会把原片音轨一并当参考 → 原声泄漏进成片（2026-11-25 实测：中文台词被原片英文原声覆盖）。
+  // 运动参考只需要画面，故默认剥离原片音轨后再上传；--ref-keep-audio 仅用于确需原声的场景（不推荐）。
+  if (!process.argv.includes('--ref-keep-audio')) {
+    const muted = join(WORK, 'ref-video-only.mp4');
+    sh(`ffmpeg -v error -y -i "${refFile}" -an -c:v copy "${muted}"`);
+    refFile = muted;
+    console.log('[refvideo] 已剥离原片音轨（防原声泄漏；运动参考只用画面）');
+  }
+  const specErrs = [];
+  if (refSec > 15) specErrs.push(`参考 ${refSec.toFixed(2)}s > 15s 单段上限（用 --ref-trim start,end 裁窗）`);
+  if (fps < 16) specErrs.push(`参考 ${fps}fps < 16fps 下限`);
+  if (Math.min(refW, refH) < 240 || Math.max(refW, refH) > 4096) specErrs.push(`参考 ${refW}x${refH} 超出单边 240–4096`);
+  if (readFileSync(refFile).length > 100 * 1024 * 1024) specErrs.push('参考文件 > 100MB');
+  if (specErrs.length) { console.error('[refvideo] 参考规格闸门 FAIL:', specErrs.join('; ')); process.exit(1); }
+  const outDur = Number(arg('duration', String(Math.round(refSec))));
+  const budget = referenceVideoBudget(refSec, outDur);
+  if (budget.errs.length) { console.error('[refvideo] 预算闸门 FAIL:', budget.errs.join('; ')); process.exit(1); }
+  const plan = referenceMediaPlan({ person: true, personFace: !!CHAR_FACE, outfit: !!OUTFIT, product: true });
+  const map = plan.map;
+  console.log(`[refvideo] 素材映射（media 顺序即编号）: ${plan.media.map(m => m.type === 'reference_video' ? `[Video ${map.video}]=原片运动参考` : `[Image ${map[m.slot]}]=${{ person: '人物三视图(补充角度)', personFace: '人物正面特写(主身份锚)', outfit: '服装(仅款式/颜色/材质/长度)', product: '商品(仅结构/材质/颜色/标签)' }[m.slot]}`).join(' | ')}`);
+  console.log(`[refvideo] 预算: 参考 ${refSec.toFixed(3)}s + 输出 ${budget.duration}s = 计费 ${budget.billedSeconds}s（参考视频计费）；ratio=adaptive 保原片画幅`);
+  let presenter = arg('presenter', ''), personOutfit = arg('person-outfit', '');
+  if (process.argv.includes('--auto-presenter')) { console.log('[refvideo] --auto-presenter：vision 识别角色图身份+服装（付费已含本次同意）'); const d = await describePresenter(CHAR); presenter = d.identity; if (!personOutfit) personOutfit = d.outfit; }
+  if (!presenter || presenter.length < 40) { console.error('[refvideo] 人物身份描述缺失或过短（须≥40字符，精确到发型扎法/长度/分缝/脸型/眉/眼/鼻/唇/肤色）。用 --auto-presenter 从角色图实际识别，或 --presenter 手写准确描述；禁止沿用其他任务的描述。'); process.exit(2); }
+  console.log('[refvideo] 人物身份锁:', presenter.slice(0, 160) + (presenter.length > 160 ? '…' : ''));
+  const shotsP = shots.map(s => ({ i: s.i, t0: s.t0, t1: s.t1, line: lineFor(s.i), action: (scene.actions || []).find(a => Number(a.shot) === s.i)?.action || '', framing: (scene.framings || []).find(a => Number(a.shot) === s.i)?.framing || '' }));
+  if (shotsP.some(s => !s.action || s.action.length < 10)) { console.error('[refvideo] scene.actions 须逐镜显式动作描述'); process.exit(2); }
+  if (shotsP.some(s => !s.framing || s.framing.length < 6)) { console.error('[refvideo] scene.framings 须逐镜镜头远近/机位描述'); process.exit(2); }
+  const transitions = (scene.transitions && scene.transitions.length === bounds.length - 2) ? scene.transitions : bounds.slice(1, -1).map(t => ({ at: t, type: 'clean hard cut', condition: 'previous shot action settled, product as visual subject, same light and product state' }));
+  let prompt = buildReferenceVideoPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter, personOutfit, identityAnchors: ID_ANCHORS || scene.identityAnchors || '', outfit: OUTFIT ? (scene.outfit || '') : '', outfitText: OUTFIT ? '' : (OUTFIT_TEXT || scene.outfit || ''), keep: scene.keep || '', environment: scene.environment, camera: scene.camera, gestures: scene.gestures || '', requirements: arg('requirements', ''), transitions, map });
+  const lint = lintReferenceVideoPrompt(prompt, { shots: shotsP, language: LANGUAGE, environment: scene.environment, camera: scene.camera, map, outfit: OUTFIT ? (scene.outfit || '') : '', outfitText: OUTFIT ? '' : (OUTFIT_TEXT || scene.outfit || '') });
+  if (lint.length) { console.error('[refvideo] 提示词 lint FAIL:', lint.join('; ')); process.exit(1); }
+  if (PE) { console.log('[refvideo] --pe：Xcoder 按 wan3-pe skill 优化（计费已含本次同意）'); prompt = await peOptimize(prompt); }
+  // 规则17 音频隔离硬闸（提交前）：新商品台词入词 + 参考视频已剥音轨 + 无 reference_audio
+  const isoMedia = plan.media.map(m => ({ type: m.type }));
+  const iso = lintReplicateAudioIsolation({ prompt, lines: SCRIPT.lines, media: isoMedia, refHasAudio: process.argv.includes('--ref-keep-audio') ? true : false, bgmPath: BGM });
+  if (iso.errs.length) { console.error('[refvideo] 音频隔离闸门 FAIL（规则17）:', iso.errs.join('; ')); process.exit(1); }
+  for (const w of iso.warns) console.log('[refvideo] 注意:', w);
+  const pf = join(WORK, 'prompts-reference-video.txt'); writeFileSync(pf, prompt);
+  const archive=resolve(OUT+'.reproduction');mkdirSync(archive,{recursive:true});writeFileSync(join(archive,'prompt.txt'),prompt);writeFileSync(join(archive,'script.json'),JSON.stringify(SCRIPT,null,2));writeFileSync(join(archive,'reproduction.json'),JSON.stringify({model:MODEL,parameters:{resolution:arg('resolution','720P'),duration:budget.duration,ratio:'adaptive',audio:true,prompt_extend:false},assets:[REF,CHAR,PROD,...(CHAR_FACE?[CHAR_FACE]:[]),...(OUTFIT?[OUTFIT]:[])].map(path=>({path,sha256:createHash('sha256').update(readFileSync(path)).digest('hex')})),map,bounds,scene,speechBudget,promptSha256:createHash('sha256').update(prompt).digest('hex'),stateAtSnapshot:'prepared'},null,2));
+  try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict --single-person --lipsync --wan3pe`); } catch (e) { console.error('[gate] FAIL reference-video', String(e.stdout || e.message).slice(0, 400)); process.exit(1); }
+  console.log('[refvideo] 提示词过闸（wan3-pe 五段 + ai-transition 转场段 + 逐字台词 + 三处素材绑定）:', pf);
+  if (!CONFIRM && !process.argv.includes('--assemble-only')) { console.log(`[refvideo] DRY-RUN：未发起任何付费请求。确认后加 --confirm 提交（计费 ${budget.billedSeconds}s）。`); process.exit(0); }
+  const OMv = join(WORK, 'om-refvideo-' + basename(OUT).replace(/\.mp4$/, '')); mkdirSync(join(OMv, 'assets'), { recursive: true });
+  const rawV = join(OMv, 'assets', 'refvideo-raw.mp4');
+  const ASSEMBLE_ONLY = process.argv.includes('--assemble-only');
+  if (ASSEMBLE_ONLY) {
+    if (!existsSync(rawV)) { console.error('[refvideo] --assemble-only 需已有 raw:', rawV); process.exit(2); }
+    console.log('[refvideo] assemble-only：复用已有 raw，零付费请求', rawV);
+  } else {
+  const refUrl = /^https?:\/\//i.test(arg('ref-url', '')) ? arg('ref-url') : await uploadTempUrl(refFile, 'video/mp4', 'mp4');
+  console.log('[refvideo] 参考视频 URL:', refUrl.slice(0, 60) + '…');
+  const media = [...(CHAR_FACE ? [{ type: 'reference_image', url: b64(CHAR_FACE) }] : []), { type: 'reference_image', url: b64(CHAR) }];
+  if (OUTFIT) media.push({ type: 'reference_image', url: b64(OUTFIT) });
+  media.push({ type: 'reference_image', url: b64(PROD) }, { type: 'reference_video', url: refUrl });
+  const body = { model: MODEL, input: { prompt, media }, parameters: { resolution: arg('resolution', '720P'), duration: budget.duration, ratio: 'adaptive', audio: true, prompt_extend: false } };
+  const res = await fetch(BASE + '/services/aigc/video-generation/video-synthesis', { method: 'POST', headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', 'X-DashScope-Async': 'enable', ...(refUrl.startsWith('oss://') ? { 'X-DashScope-OssResourceResolve': 'enable' } : {}) }, body: JSON.stringify(body) });
+  const d0 = await res.json(); const tid = d0?.output?.task_id;
+  if (!tid) { console.error('[refvideo] SUBMIT FAILED（不自动重提）', JSON.stringify(d0).slice(0, 400)); process.exit(1); }
+  console.log('[refvideo] submitted', tid);
+  let url = null;
+  while (!url) { await new Promise(r => setTimeout(r, 8000)); const t = await (await fetch(BASE + '/tasks/' + tid, { headers: { Authorization: `Bearer ${KEY}` } })).json(); const st = t?.output?.task_status; if (st === 'SUCCEEDED') url = t.output.video_url || t.output.results?.[0]?.url; else if (st === 'FAILED' || st === 'UNKNOWN') { console.error('[refvideo] TASK FAILED（读 message 再决策，不自动重提）', JSON.stringify(t).slice(0, 500)); process.exit(1); } }
+  writeFileSync(rawV, Buffer.from(await (await fetch(url)).arrayBuffer()));
+  }
+  const outSec = Number(sh(`ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "${rawV}"`).trim());
+  console.log(`[refvideo] raw ${outSec.toFixed(3)}s`);
+  // 曝光闸门测【背景主导区域】而非全局：换人物/服装会合法改变全局 luma（规则20）。
+  const bgDir = join(OMv, 'bg'); mkdirSync(bgDir, { recursive: true });
+  const bgLook = (src, tag) => { const f = join(bgDir, tag + '.mp4'); sh(`ffmpeg -v error -y -i "${src}" -vf "crop=iw:ih*${EXPOSURE_BG_REGION.top}:0:0" -an -c:v libx264 -crf 12 "${f}"`); return hfJson(`measure look "${f}"`); };
+  const refBg = bgLook(refFile, 'ref'), rawBg = bgLook(rawV, 'out');
+  const globalRaw = hfJson(`measure look "${rawV}"`);
+  console.log(`[refvideo] 曝光判定：背景带 luma 参考 ${refBg.luma} vs 复刻 ${rawBg.luma}（Δ${(rawBg.luma - refBg.luma).toFixed(1)}）；全局 luma ${look.luma}→${globalRaw.luma} 仅作 advisory（换服装/人物会合法改变全局亮度）`);
+  const expErrs = exposureGateBackground(rawBg, refBg);
+  if (expErrs.length) { console.error('[refvideo] 背景曝光闸门 FAIL:', expErrs.join('; '), '（不自动重提；改提示词光线条款后重新确认计费）'); process.exit(1); }
+  const clipV = join(OMv, 'assets', 'shot1.mp4');
+  // adaptive 已保原片画幅 → 无需缩放/重编码，直接 copy 封装（零调色、零漂移）。
+  // 仅当 raw 比例偏离原片时才停报（不自动缩放/调色，避免引入 luma/contrast 漂移）。
+  const rp = JSON.parse(sh(`ffprobe -v error -show_streams -of json "${rawV}"`));
+  const rv = (rp.streams || []).find(x => x.codec_type === 'video');
+  const rawAR = rv.width / rv.height, refAR = refW / refH;
+  if (Math.abs(rawAR - refAR) > 0.02) { console.error(`[refvideo] 画幅闸门 FAIL: raw ${rv.width}x${rv.height}(${rawAR.toFixed(4)}) 偏离原片 ${refW}x${refH}(${refAR.toFixed(4)})；不自动缩放/调色，请检查 ratio 参数后重新确认计费`); process.exit(1); }
+  sh(`ffmpeg -v error -y -i "${rawV}" -an -c:v copy "${clipV}"`);
+  const band = toneDrift(hfJson(`measure look "${clipV}"`), hfJson(`measure look "${rawV}"`));
+  if (band.length) { console.error('[refvideo] wan3 原质闸门 FAIL:', band.join('; ')); process.exit(1); }
+  console.log(`[refvideo] 画幅 ${rv.width}x${rv.height} 保原片比例，copy 封装零重编码（色调取 wan3 原生结果）`);
+  const audioV = join(OMv, 'assets', 'audio.m4a');
+  if (BGM) sh(`ffmpeg -v error -y -i "${rawV}" -i "${BGM}" -filter_complex "[0:a]volume=1.0[v];[1:a]atrim=0:${outSec},afade=t=out:st=${(outSec - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]" -map "[a]" -c:a aac -b:a 192k "${audioV}"`);
+  else sh(`ffmpeg -v error -y -i "${rawV}" -af "loudnorm=I=-14:TP=-3:LRA=11" -c:a aac -b:a 192k "${audioV}"`);
+  const staged = join(OMv, 'staged.mp4');
+  sh(`ffmpeg -v error -y -i "${clipV}" -i "${audioV}" -map 0:v:0 -map 1:a:0 -c:v copy -c:a copy -movflags +faststart "${staged}"`);
+  const vBounds = shots.map(s => s.t0).concat(outSec).map(x => Number(x).toFixed(3)).join(',');
+  try { sh(`cd /root/video-make && node scripts/gate-dialogue.mjs "${staged}" "${SCRIPT_FILE}" "${vBounds}" --lang ${LANGUAGE}`); } catch (e) { console.error('[refvideo] 台词闸门 FAIL，禁止交付（成片留在隔离路径，未落到 --out）:', staged, String(e.stdout || e.message).slice(0, 400)); process.exit(1); }
+  sh(`cp "${staged}" "${OUT}"`);
+  console.log('[refvideo] DELIVERED', OUT, `| 计费 ${budget.billedSeconds}s | lang=${LANGUAGE} subtitles=false tts=false`);
+  process.exit(0);
+}
 
 // ===== 4.8) 整片一次生成（≤30s 默认，口播模式同款免疫：无接缝/无拼接/无裁剪截断）；--multi 强制拆段 =====
 if (dur <= 30 && !process.argv.includes('--multi') && !arg('prompts-dir', '')) {
@@ -144,11 +316,10 @@ if (dur <= 30 && !process.argv.includes('--multi') && !arg('prompts-dir', '')) {
   if (!scene.environment || scene.environment.length < 10) { console.error('[clone] scene.environment 缺显式环境描述'); process.exit(2); }
   const shotsP = shots.map(s => ({ i: s.i, t0: s.t0, t1: s.t1, line: lineFor(s.i), action: (scene.actions || []).find(a => Number(a.shot) === s.i)?.action || '', framing: (scene.framings || []).find(a => Number(a.shot) === s.i)?.framing || '' }));
   if (shotsP.some(s => !s.action || s.action.length < 10)) { console.error('[clone] scene.actions 须逐镜显式动作描述'); process.exit(2); }
-  if (!scene.outfit || scene.outfit.length < 10) { console.error('[clone] scene.outfit 须显式穿着描述（对齐参考片）'); process.exit(2); }
   if (shotsP.some(s => !s.framing || s.framing.length < 6)) { console.error('[clone] scene.framings 须逐镜镜头远近/机位描述'); process.exit(2); }
   const transitions = bounds.slice(1, -1).map(t => ({ at: t, type: 'clean hard cut', condition: 'previous shot action settled, product as visual subject, same light and product state' }));
   const promptFile = arg('prompt', '');
-  const prompt = promptFile ? readFileSync(promptFile, 'utf8') : buildSingleGenPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter: arg('presenter', ''), requirements: arg('requirements', ''), transitions, environment: scene.environment, outfit: scene.outfit });
+  let prompt = promptFile ? readFileSync(promptFile, 'utf8') : buildSingleGenPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter: arg('presenter', ''), requirements: arg('requirements', ''), transitions, environment: scene.environment, outfit: scene.outfit });
   if (PE) { console.log('[clone] --pe：Xcoder 按 wan3-pe skill 优化（计费已含本次同意）'); prompt = await peOptimize(prompt); }
   const pf = join(WORK, 'prompts-single.txt'); writeFileSync(pf, prompt);
   try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict --single-person --lipsync --wan3pe`); } catch (e) { console.error('[gate] FAIL single-gen', String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
@@ -343,5 +514,4 @@ try {
   }
 } catch (e) { console.log('[clone] 口播核验失败（不阻断交付，须人工听检）:', String(e.message).slice(0, 160)); }
 try { sh(`cd /root/video-make && node scripts/gate-dialogue.mjs "${OUT}" "${SCRIPT_FILE}" "${shots.map(s => s.t0.toFixed(3)).concat(shots[shots.length - 1].t1.toFixed(3)).join(',')}" --lang ${LANGUAGE}`); } catch (e) { console.error('[clone] 台词闸门 FAIL，禁止交付:', String(e.stdout || e.message).slice(0, 400)); process.exit(1); }
-try { sh(`cd /root/video-make && node scripts/gate-dialogue.mjs "${OUT}" "${SCRIPT_FILE}" "${shots.map(s => s.t0.toFixed(3)).concat(shots[shots.length - 1].t1.toFixed(3)).join(',')}" --lang ${LANGUAGE}`); } catch (e) { console.error('[clone] 台词闸门 FAIL，禁止交付:', String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
 console.log('[clone] DELIVERED', OUT, `| aspect=${AR} subtitles=false tts=false lang=${LANGUAGE}`);
