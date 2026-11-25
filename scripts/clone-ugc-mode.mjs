@@ -292,6 +292,8 @@ for (const p of paidPlan) {
   if (flips.length) console.log(`[clone] shot ${p.shot}: 段内翻面@${flips[0].toFixed(2)}s(幅度${amp})，裁剪起点=${start.toFixed(2)}s${ok ? '' : '（无≥需求时长的稳定段，取首段仍可能闪，建议重生成或缩短该镜）'}`);
 }
 const DRIFT_CAP = Number(arg('drift-cap', '0.15'));
+// 索引切点按实测 clip 时长重算（fps 取整下舍致 index≠实际）
+if (!KEEP_PROD_ORIG) { let acc = 0; for (const p of paidPlan) { const sh0 = shots.find(x => x.i === p.shot); const cd = Number(sh(`ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "${join(OM, 'assets', `s${p.shot}.mp4`)}"`).trim()); sh0.t0 = acc; acc = Number((acc + cd).toFixed(3)); sh0.t1 = acc; } dur = acc; }
 if (driftTotal > probe.duration * DRIFT_CAP) { console.error(`[clone] 台词扩窗总漂移 ${driftTotal.toFixed(2)}s 超参考时长15%，须缩句或重生成`); process.exit(1); }
 if (!KEEP_PROD_ORIG) { let acc = 0; for (const p of paidPlan) { const s = shots.find(x => x.i === p.shot); s.t0 = acc; acc = Number((acc + trims[p.shot].need).toFixed(3)); s.t1 = acc; } dur = acc; }
 // 口播模式同款音轨：原生对白按视频同窗口裁剪拼接（保口型同步）+ 可选 BGM bed（--bgm，免费本地音乐）；不用参考原声、不 TTS。
