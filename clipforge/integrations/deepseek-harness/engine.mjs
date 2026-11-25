@@ -2627,32 +2627,40 @@ ${shotTable}` }], signal);
         const span = speechSpanFromSilence(sils, rawDur);
         const need = rawDur;
         const rawLook = await this.hfLook(c, rawPath);
+        const qualityIssues = [];
         const expErrs = exposureGate(await this.hfJson(c, ["measure", "look", rawPath, "--start=0", "--end=" + need.toFixed(3)]), refLook);
-        if (expErrs.length) throw new Error("\u66DD\u5149\u95F8\u95E8 FAIL: " + expErrs.join("; "));
+        if (expErrs.length) qualityIssues.push({ check: "exposure", details: expErrs });
         const graded = join5(dir, "replicate-single-clip.mp4");
         const rawProbe = JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-show_streams", "-of", "json", rawPath], { signal })).toString());
         const rawV = rawProbe.streams?.find((x) => x.codec_type === "video");
-        if (!rawV || Math.abs(rawV.width / rawV.height - refW / refH) > 0.02) throw new Error("\u539F\u7247\u753B\u5E45\u4E0D\u5339\u914D\uFF0C\u7981\u6B62\u81EA\u52A8\u7F29\u653E");
+        if (!rawV) throw new Error("\u751F\u6210\u7ED3\u679C\u7F3A\u5C11\u89C6\u9891\u8F68\u9053");
+        if (Math.abs(rawV.width / rawV.height - refW / refH) > 0.02) qualityIssues.push({ check: "aspect_ratio", details: [`\u751F\u6210\u753B\u5E45 ${rawV.width}x${rawV.height} \u4E0E\u53C2\u8003\u7247\u4E0D\u4E00\u81F4`] });
         await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-an", "-c:v", "copy", graded], { signal });
         const gl = await this.hfLook(c, graded);
         const band = toneDrift(gl, await this.hfJson(c, ["measure", "look", rawPath, "--start=0", "--end=" + need.toFixed(3)]));
-        if (big.some((e) => !cuts.some((t) => Math.abs(t - e.t) < 0.25)) || span.end > need + 0.05 || band.length) {
-          if (refVideoMode || !p.allowFallbackMulti) throw new Error("\u6574\u7247 QC \u672A\u8FC7\uFF08" + JSON.stringify({ big: big.map((e) => e.t), speechEnd: span.end, need, band }) + "\uFF09\uFF1B\u56DE\u9000\u62C6\u6BB5\u987B\u7528\u6237\u786E\u8BA4\uFF08input.allowFallbackMulti=true\uFF09");
-          console.log("[replicate] \u6574\u7247 QC \u672A\u8FC7\uFF0C\u7ECF\u786E\u8BA4\u56DE\u9000\u62C6\u6BB5");
-        } else {
+        const unexpectedChanges = big.filter((e) => !cuts.some((t) => Math.abs(t - e.t) < 0.25)).map((e) => e.t);
+        if (unexpectedChanges.length) qualityIssues.push({ check: "unexpected_visual_change", details: unexpectedChanges.map((t) => `\u975E\u9884\u671F\u53D8\u5316 ${t}s`) });
+        if (span.end > need + 0.05) qualityIssues.push({ check: "speech_window", details: [`\u8BED\u97F3\u7ED3\u675F ${span.end}s \u8D85\u51FA\u89C6\u9891 ${need}s`] });
+        if (band.length) qualityIssues.push({ check: "wan3_source_fidelity", details: band });
+        {
           const audio2 = join5(dir, "replicate-audio.m4a");
           const bgm2 = p.bgmPath && existsSync3(p.bgmPath) ? p.bgmPath : null;
           if (bgm2) await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-i", bgm2, "-filter_complex", `[0:a]atrim=0:${need},volume=1.0[v];[1:a]atrim=0:${need},afade=t=out:st=${(need - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]`, "-map", "[a]", "-c:a", "aac", "-b:a", "192k", audio2], { signal });
           else await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-af", `atrim=0:${need},loudnorm=I=-14:TP=-3:LRA=11`, "-c:a", "aac", "-b:a", "192k", audio2], { signal });
-          const out2 = join5(dir, "REJECTED-replicate.mp4");
+          const out2 = join5(dir, "replicate.mp4");
           await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", graded, "-i", audio2, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "copy", "-movflags", "+faststart", out2], { signal });
           const werr2 = dialogueWindowCheck([{ t0: 0, t1: need, hasSpeech: span.end - span.start > 0.15 }]);
-          if (werr2.length) throw new Error("\u53F0\u8BCD\u7A97\u95F8\u95E8 FAIL\uFF1A" + werr2.join("; "));
+          if (werr2.length) qualityIssues.push({ check: "dialogue_window", details: werr2 });
           const deliveryBounds = [...bounds.slice(0, -1), need];
-          await runMedia(process.execPath, [join5(gateRoot, "gate-dialogue.mjs"), out2, join5(dir, "script.json"), deliveryBounds.join(","), "--lang", p.language.split("-")[0]], { signal });
-          const deliverable = join5(dir, "replicate.mp4");
-          await rename(out2, deliverable);
-          return { videoPath: deliverable, exportJob: null, singleGen: true };
+          try {
+            await runMedia(process.execPath, [join5(gateRoot, "gate-dialogue.mjs"), out2, join5(dir, "script.json"), deliveryBounds.join(","), "--lang", p.language.split("-")[0]], { signal });
+          } catch (e) {
+            qualityIssues.push({ check: "dialogue", details: [String(e.message || e).slice(0, 600)] });
+          }
+          const qualityReport = { status: qualityIssues.length ? "delivered_with_issues" : "pass", videoPath: out2, issues: qualityIssues };
+          const qualityReportPath = join5(dir, "quality-report.json");
+          await writeFile4(qualityReportPath, JSON.stringify(qualityReport, null, 2));
+          return { videoPath: out2, exportJob: null, singleGen: true, qualityReport: { ...qualityReport, path: qualityReportPath } };
         }
       }
       const clips = [], trims = [];

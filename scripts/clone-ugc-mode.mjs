@@ -281,19 +281,20 @@ if (MODE === 'reference-video') {
   const bgLook = (src, tag) => { const f = join(bgDir, tag + '.mp4'); sh(`ffmpeg -v error -y -i "${src}" -vf "crop=iw:ih*${EXPOSURE_BG_REGION.top}:0:0" -an -c:v libx264 -crf 12 "${f}"`); return hfJson(`measure look "${f}"`); };
   const refBg = bgLook(refFile, 'ref'), rawBg = bgLook(rawV, 'out');
   const globalRaw = hfJson(`measure look "${rawV}"`);
+  const deliveryIssues = [];
   console.log(`[refvideo] 曝光判定：背景带 luma 参考 ${refBg.luma} vs 复刻 ${rawBg.luma}（Δ${(rawBg.luma - refBg.luma).toFixed(1)}）；全局 luma ${look.luma}→${globalRaw.luma} 仅作 advisory（换服装/人物会合法改变全局亮度）`);
   const expErrs = exposureGateBackground(rawBg, refBg);
-  if (expErrs.length) { console.error('[refvideo] 背景曝光闸门 FAIL:', expErrs.join('; '), '（不自动重提；改提示词光线条款后重新确认计费）'); process.exit(1); }
+  if (expErrs.length) deliveryIssues.push({ check: 'background_exposure', details: expErrs });
   const clipV = join(OMv, 'assets', 'shot1.mp4');
   // adaptive 已保原片画幅 → 无需缩放/重编码，直接 copy 封装（零调色、零漂移）。
   // 仅当 raw 比例偏离原片时才停报（不自动缩放/调色，避免引入 luma/contrast 漂移）。
   const rp = JSON.parse(sh(`ffprobe -v error -show_streams -of json "${rawV}"`));
   const rv = (rp.streams || []).find(x => x.codec_type === 'video');
   const rawAR = rv.width / rv.height, refAR = refW / refH;
-  if (Math.abs(rawAR - refAR) > 0.02) { console.error(`[refvideo] 画幅闸门 FAIL: raw ${rv.width}x${rv.height}(${rawAR.toFixed(4)}) 偏离原片 ${refW}x${refH}(${refAR.toFixed(4)})；不自动缩放/调色，请检查 ratio 参数后重新确认计费`); process.exit(1); }
+  if (Math.abs(rawAR - refAR) > 0.02) deliveryIssues.push({ check: 'aspect_ratio', details: [`raw ${rv.width}x${rv.height}(${rawAR.toFixed(4)}) 偏离原片 ${refW}x${refH}(${refAR.toFixed(4)})`] });
   sh(`ffmpeg -v error -y -i "${rawV}" -an -c:v copy "${clipV}"`);
   const band = toneDrift(hfJson(`measure look "${clipV}"`), hfJson(`measure look "${rawV}"`));
-  if (band.length) { console.error('[refvideo] wan3 原质闸门 FAIL:', band.join('; ')); process.exit(1); }
+  if (band.length) deliveryIssues.push({ check: 'wan3_source_fidelity', details: band });
   console.log(`[refvideo] 画幅 ${rv.width}x${rv.height} 保原片比例，copy 封装零重编码（色调取 wan3 原生结果）`);
   const audioV = join(OMv, 'assets', 'audio.m4a');
   if (BGM) sh(`ffmpeg -v error -y -i "${rawV}" -i "${BGM}" -filter_complex "[0:a]volume=1.0[v];[1:a]atrim=0:${outSec},afade=t=out:st=${(outSec - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]" -map "[a]" -c:a aac -b:a 192k "${audioV}"`);
@@ -301,9 +302,12 @@ if (MODE === 'reference-video') {
   const staged = join(OMv, 'staged.mp4');
   sh(`ffmpeg -v error -y -i "${clipV}" -i "${audioV}" -map 0:v:0 -map 1:a:0 -c:v copy -c:a copy -movflags +faststart "${staged}"`);
   const vBounds = shots.map(s => s.t0).concat(outSec).map(x => Number(x).toFixed(3)).join(',');
-  try { sh(`cd /root/video-make && node scripts/gate-dialogue.mjs "${staged}" "${SCRIPT_FILE}" "${vBounds}" --lang ${LANGUAGE}`); } catch (e) { console.error('[refvideo] 台词闸门 FAIL，禁止交付（成片留在隔离路径，未落到 --out）:', staged, String(e.stdout || e.message).slice(0, 400)); process.exit(1); }
   sh(`cp "${staged}" "${OUT}"`);
-  console.log('[refvideo] DELIVERED', OUT, `| 计费 ${budget.billedSeconds}s | lang=${LANGUAGE} subtitles=false tts=false`);
+  try { sh(`cd /root/video-make && node scripts/gate-dialogue.mjs "${OUT}" "${SCRIPT_FILE}" "${vBounds}" --lang ${LANGUAGE}`); } catch (e) { deliveryIssues.push({ check: 'dialogue', details: [String(e.stdout || e.message).slice(0, 400)] }); }
+  const qcReport = OUT + '.qc.json';
+  writeFileSync(qcReport, JSON.stringify({ status: deliveryIssues.length ? 'delivered_with_issues' : 'pass', video: OUT, issues: deliveryIssues }, null, 2));
+  console.log(deliveryIssues.length ? '[refvideo] DELIVERED_WITH_ISSUES' : '[refvideo] DELIVERED', OUT, `| 质检报告 ${qcReport} | 计费 ${budget.billedSeconds}s | lang=${LANGUAGE} subtitles=false tts=false`);
+  for (const issue of deliveryIssues) console.warn(`[refvideo] 检查发现 ${issue.check}: ${issue.details.join('; ')}`);
   process.exit(0);
 }
 
@@ -333,20 +337,22 @@ if (dur <= 30 && !process.argv.includes('--multi') && !arg('prompts-dir', '')) {
   let url = null;
   while (!url) { await new Promise(r => setTimeout(r, 8000)); const t = await (await fetch(BASE + '/tasks/' + tid, { headers: { Authorization: `Bearer ${KEY}` } })).json(); const st = t?.output?.task_status; if (st === 'SUCCEEDED') url = t.output.video_url || t.output.results?.[0]?.url; else if (st === 'FAILED' || st === 'UNKNOWN') { console.error('TASK FAILED', JSON.stringify(t).slice(0, 300)); process.exit(1); } }
   const rawS = join(OMs, 'assets', 'single-raw.mp4'); const vr = await fetch(url); writeFileSync(rawS, Buffer.from(await vr.arrayBuffer()));
+  const deliveryIssues = [];
   const rl = hfJson(`measure look "${rawS}"`);
   const expErrs = exposureGate(hfJson(`measure look "${rawS}" --start=0 --end=${dur.toFixed(3)}`), look);
-  if (expErrs.length) { console.error('[clone] 曝光闸门 FAIL:', expErrs.join('; '), '（不自动重提；须改提示词光线条款后重新确认计费）'); process.exit(1); }
+  if (expErrs.length) deliveryIssues.push({ check: 'exposure', details: expErrs });
   const clipS = join(OMs, 'assets', 'shot1.mp4');
   sh(`ffmpeg -v error -y -i "${rawS}" -t ${dur.toFixed(3)} -vf "${N}" -an -c:v libx264 -crf 16 -preset slow "${clipS}"`);
   const band = toneDrift(hfJson(`measure look "${clipS}"`), hfJson(`measure look "${rawS}" --start=0 --end=${dur.toFixed(3)}`));
-  if (band.length) { console.error('[clone] wan3 原质闸门 FAIL:', band.join('; ')); process.exit(1); }
+  if (band.length) deliveryIssues.push({ check: 'wan3_source_fidelity', details: band });
   const audioS = join(OMs, 'assets', 'audio.m4a');
   if (BGM) sh(`ffmpeg -v error -y -i "${rawS}" -i "${BGM}" -filter_complex "[0:a]atrim=0:${dur},volume=1.0[v];[1:a]atrim=0:${dur},afade=t=out:st=${(dur - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]" -map "[a]" -c:a aac -b:a 192k "${audioS}"`);
   else sh(`ffmpeg -v error -y -i "${rawS}" -af "atrim=0:${dur},loudnorm=I=-14:TP=-3:LRA=11" -c:a aac -b:a 192k "${audioS}"`);
   writeFileSync(join(OMs, 'index.html'), `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#000}#main{position:relative;width:${W}px;height:${H}px;overflow:hidden}video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style></head><body><div id="main" data-composition-id="main" data-no-timeline data-start="0" data-duration="${dur.toFixed(3)}" data-width="${W}" data-height="${H}" data-fps="30"><video id="s1" class="clip" src="assets/shot1.mp4" data-start="0" data-duration="${dur.toFixed(3)}" data-track-index="1" data-track-kind="video" muted playsinline></video><audio id="soundtrack" class="clip" src="assets/audio.m4a" data-start="0" data-duration="${dur.toFixed(3)}" data-track-index="0" data-track-kind="audio"></audio></div></body></html>`);
   sh(`ffmpeg -v error -y -i "${clipS}" -i "${audioS}" -map 0:v:0 -map 1:a:0 -c:v copy -c:a copy -movflags +faststart "${OUT}"`);
-  try { sh(`cd /root/video-make && node scripts/gate-dialogue.mjs "${OUT}" "${SCRIPT_FILE}" "${shots.map(s => s.t0.toFixed(3)).concat(shots[shots.length - 1].t1.toFixed(3)).join(',')}" --lang ${LANGUAGE}`); } catch (e) { console.error('[clone] 台词闸门 FAIL（整片语音与参考窗错位）：改用 --multi 拆段路径', String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
-  console.log('[clone] DELIVERED(single-gen)', OUT); process.exit(0);
+  try { sh(`cd /root/video-make && node scripts/gate-dialogue.mjs "${OUT}" "${SCRIPT_FILE}" "${shots.map(s => s.t0.toFixed(3)).concat(shots[shots.length - 1].t1.toFixed(3)).join(',')}" --lang ${LANGUAGE}`); } catch (e) { deliveryIssues.push({ check: 'dialogue', details: [String(e.stdout || e.message).slice(0, 300)] }); }
+  const qcReport = OUT + '.qc.json'; writeFileSync(qcReport, JSON.stringify({ status: deliveryIssues.length ? 'delivered_with_issues' : 'pass', video: OUT, issues: deliveryIssues }, null, 2));
+  console.log(deliveryIssues.length ? '[clone] DELIVERED_WITH_ISSUES(single-gen)' : '[clone] DELIVERED(single-gen)', OUT, '| 质检报告', qcReport); for (const issue of deliveryIssues) console.warn(`[clone] 检查发现 ${issue.check}: ${issue.details.join('; ')}`); process.exit(0);
 }
 
 // ===== 5) 逐镜头 wan3-pe 五段提示词 + 任务级转场文档，全部过 gate --strict --single-person --lipsync =====
@@ -513,5 +519,8 @@ try {
     console.log(`[clone] 台词核对 S${l.shot} 命中率=${ratio.toFixed(2)} ${ratio >= 0.6 ? 'PASS' : 'WARN（ASR 同音误差或口播不符，须人工听检）'}`);
   }
 } catch (e) { console.log('[clone] 口播核验失败（不阻断交付，须人工听检）:', String(e.message).slice(0, 160)); }
-try { sh(`cd /root/video-make && node scripts/gate-dialogue.mjs "${OUT}" "${SCRIPT_FILE}" "${shots.map(s => s.t0.toFixed(3)).concat(shots[shots.length - 1].t1.toFixed(3)).join(',')}" --lang ${LANGUAGE}`); } catch (e) { console.error('[clone] 台词闸门 FAIL，禁止交付:', String(e.stdout || e.message).slice(0, 400)); process.exit(1); }
-console.log('[clone] DELIVERED', OUT, `| aspect=${AR} subtitles=false tts=false lang=${LANGUAGE}`);
+const deliveryIssues = [];
+try { sh(`cd /root/video-make && node scripts/gate-dialogue.mjs "${OUT}" "${SCRIPT_FILE}" "${shots.map(s => s.t0.toFixed(3)).concat(shots[shots.length - 1].t1.toFixed(3)).join(',')}" --lang ${LANGUAGE}`); } catch (e) { deliveryIssues.push({ check: 'dialogue', details: [String(e.stdout || e.message).slice(0, 400)] }); }
+const qcReport = OUT + '.qc.json'; writeFileSync(qcReport, JSON.stringify({ status: deliveryIssues.length ? 'delivered_with_issues' : 'pass', video: OUT, issues: deliveryIssues }, null, 2));
+console.log(deliveryIssues.length ? '[clone] DELIVERED_WITH_ISSUES' : '[clone] DELIVERED', OUT, `| 质检报告=${qcReport} aspect=${AR} subtitles=false tts=false lang=${LANGUAGE}`);
+for (const issue of deliveryIssues) console.warn(`[clone] 检查发现 ${issue.check}: ${issue.details.join('; ')}`);

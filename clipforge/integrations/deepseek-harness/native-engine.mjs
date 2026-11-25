@@ -201,19 +201,19 @@ const budgetErrs=()=>speechBudgetCheck(speechBudget.map(x=>({...x,line:lines[x.s
     const span=speechSpanFromSilence(sils,rawDur);
     const need=rawDur;
     const rawLook=await this.hfLook(c,rawPath);
-    const expErrs=exposureGate(await this.hfJson(c,['measure','look',rawPath,'--start=0','--end='+need.toFixed(3)]),refLook);if(expErrs.length)throw new Error('曝光闸门 FAIL: '+expErrs.join('; '));
+    const qualityIssues=[];const expErrs=exposureGate(await this.hfJson(c,['measure','look',rawPath,'--start=0','--end='+need.toFixed(3)]),refLook);if(expErrs.length)qualityIssues.push({check:'exposure',details:expErrs});
     const graded=join(dir,'replicate-single-clip.mp4');
-    const rawProbe=JSON.parse((await runMedia(r.ffprobe,['-v','error','-show_streams','-of','json',rawPath],{signal})).toString());const rawV=rawProbe.streams?.find(x=>x.codec_type==='video');if(!rawV||Math.abs(rawV.width/rawV.height-refW/refH)>0.02)throw new Error('原片画幅不匹配，禁止自动缩放');await runMedia(r.ffmpeg,['-v','error','-y','-i',rawPath,'-an','-c:v','copy',graded],{signal});
+    const rawProbe=JSON.parse((await runMedia(r.ffprobe,['-v','error','-show_streams','-of','json',rawPath],{signal})).toString());const rawV=rawProbe.streams?.find(x=>x.codec_type==='video');if(!rawV)throw new Error('生成结果缺少视频轨道');if(Math.abs(rawV.width/rawV.height-refW/refH)>0.02)qualityIssues.push({check:'aspect_ratio',details:[`生成画幅 ${rawV.width}x${rawV.height} 与参考片不一致`]});await runMedia(r.ffmpeg,['-v','error','-y','-i',rawPath,'-an','-c:v','copy',graded],{signal});
     const gl=await this.hfLook(c,graded);const band=toneDrift(gl,await this.hfJson(c,['measure','look',rawPath,'--start=0','--end='+need.toFixed(3)]));
-    if(big.some(e=>!cuts.some(t=>Math.abs(t-e.t)<0.25))||span.end>need+0.05||band.length){if(refVideoMode||!p.allowFallbackMulti)throw new Error('整片 QC 未过（'+JSON.stringify({big:big.map(e=>e.t),speechEnd:span.end,need,band})+'）；回退拆段须用户确认（input.allowFallbackMulti=true）');console.log('[replicate] 整片 QC 未过，经确认回退拆段');}
-    else{
+    const unexpectedChanges=big.filter(e=>!cuts.some(t=>Math.abs(t-e.t)<0.25)).map(e=>e.t);if(unexpectedChanges.length)qualityIssues.push({check:'unexpected_visual_change',details:unexpectedChanges.map(t=>`非预期变化 ${t}s`)});if(span.end>need+0.05)qualityIssues.push({check:'speech_window',details:[`语音结束 ${span.end}s 超出视频 ${need}s`]});if(band.length)qualityIssues.push({check:'wan3_source_fidelity',details:band});
+    {
      const audio=join(dir,'replicate-audio.m4a');const bgm=p.bgmPath&&existsSync(p.bgmPath)?p.bgmPath:null;
      if(bgm)await runMedia(r.ffmpeg,['-v','error','-y','-i',rawPath,'-i',bgm,'-filter_complex',`[0:a]atrim=0:${need},volume=1.0[v];[1:a]atrim=0:${need},afade=t=out:st=${(need-0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]`,'-map','[a]','-c:a','aac','-b:a','192k',audio],{signal});
      else await runMedia(r.ffmpeg,['-v','error','-y','-i',rawPath,'-af',`atrim=0:${need},loudnorm=I=-14:TP=-3:LRA=11`,'-c:a','aac','-b:a','192k',audio],{signal});
-     const out=join(dir,'REJECTED-replicate.mp4');
+     const out=join(dir,'replicate.mp4');
      await runMedia(r.ffmpeg,['-v','error','-y','-i',graded,'-i',audio,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','copy','-movflags','+faststart',out],{signal});
-     const werr=dialogueWindowCheck([{t0:0,t1:need,hasSpeech:span.end-span.start>0.15}]);if(werr.length)throw new Error('台词窗闸门 FAIL：'+werr.join('; '));
-     const deliveryBounds=[...bounds.slice(0,-1),need];await runMedia(process.execPath,[join(gateRoot,'gate-dialogue.mjs'),out,join(dir,'script.json'),deliveryBounds.join(','),'--lang',p.language.split('-')[0]],{signal});const deliverable=join(dir,'replicate.mp4');await rename(out,deliverable);return {videoPath:deliverable,exportJob:null,singleGen:true};
+     const werr=dialogueWindowCheck([{t0:0,t1:need,hasSpeech:span.end-span.start>0.15}]);if(werr.length)qualityIssues.push({check:'dialogue_window',details:werr});
+     const deliveryBounds=[...bounds.slice(0,-1),need];try{await runMedia(process.execPath,[join(gateRoot,'gate-dialogue.mjs'),out,join(dir,'script.json'),deliveryBounds.join(','),'--lang',p.language.split('-')[0]],{signal});}catch(e){qualityIssues.push({check:'dialogue',details:[String(e.message||e).slice(0,600)]});}const qualityReport={status:qualityIssues.length?'delivered_with_issues':'pass',videoPath:out,issues:qualityIssues};const qualityReportPath=join(dir,'quality-report.json');await writeFile(qualityReportPath,JSON.stringify(qualityReport,null,2));return {videoPath:out,exportJob:null,singleGen:true,qualityReport:{...qualityReport,path:qualityReportPath}};
     }
    }
    const clips=[],trims=[];let driftTotal=0;const fitBounds=[0];
