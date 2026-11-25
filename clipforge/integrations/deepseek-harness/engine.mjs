@@ -2285,7 +2285,7 @@ ${shotTable}` }], signal);
         const expErrs = exposureGate(await this.hfJson(c, ["measure", "look", rawPath, "--start=0", "--end=" + need.toFixed(3)]), refLook);
         if (expErrs.length) throw new Error("\u66DD\u5149\u95F8\u95E8 FAIL: " + expErrs.join("; "));
         const graded = join5(dir, "replicate-single-clip.mp4");
-        await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-t", need.toFixed(3), "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1", "-an", "-c:v", "libx264", "-crf", "16", "-preset", "slow", graded], { signal });
+        await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-t", need.toFixed(3), "-vf", `scale=${ratio === "9:16" ? 720 : ratio === "1:1" ? 1080 : 1280}:${ratio === "9:16" ? 1280 : ratio === "1:1" ? 1080 : 720}:force_original_aspect_ratio=decrease,pad=${ratio === "9:16" ? 720 : ratio === "1:1" ? 1080 : 1280}:${ratio === "9:16" ? 1280 : ratio === "1:1" ? 1080 : 720}:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1`, "-an", "-c:v", "libx264", "-crf", "16", "-preset", "slow", graded], { signal });
         const gl = await this.hfLook(c, graded);
         const band = toneDrift(gl, await this.hfJson(c, ["measure", "look", rawPath, "--start=0", "--end=" + need.toFixed(3)]));
         if (big.length || span.end > need + 0.05 || band.length) {
@@ -2338,7 +2338,7 @@ ${shotTable}` }], signal);
         driftTotal += fit.drift;
         const rawLook = await this.hfLook(c, rawPath);
         const graded = join5(dir, `replicate-clip${i + 1}.mp4`);
-        await runMedia(r.ffmpeg, ["-v", "error", "-y", "-ss", start.toFixed(3), "-i", rawPath, "-t", need.toFixed(3), "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1", "-an", "-c:v", "libx264", "-crf", "16", "-preset", "slow", graded], { signal });
+        await runMedia(r.ffmpeg, ["-v", "error", "-y", "-ss", start.toFixed(3), "-i", rawPath, "-t", need.toFixed(3), "-vf", `scale=${ratio === "9:16" ? 720 : ratio === "1:1" ? 1080 : 1280}:${ratio === "9:16" ? 1280 : ratio === "1:1" ? 1080 : 720}:force_original_aspect_ratio=decrease,pad=${ratio === "9:16" ? 720 : ratio === "1:1" ? 1080 : 1280}:${ratio === "9:16" ? 1280 : ratio === "1:1" ? 1080 : 720}:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1`, "-an", "-c:v", "libx264", "-crf", "16", "-preset", "slow", graded], { signal });
         const gl = await this.hfLook(c, graded);
         const band = toneDrift(gl, await this.hfJson(c, ["measure", "look", rawPath, "--start=" + start.toFixed(3), "--end=" + (start + need).toFixed(3)]));
         if (band.length) throw new Error("wan3 \u539F\u8D28\u95F8\u95E8 FAIL shot" + (i + 1) + ": " + band.join("; "));
