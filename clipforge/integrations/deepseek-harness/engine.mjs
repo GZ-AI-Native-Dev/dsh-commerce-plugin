@@ -2429,13 +2429,18 @@ ${prompt}` }];
       cuts = mergeCutClusters(cuts);
       // 调用方可指定镜头边界（镜头少而长、节奏从容），缺省用原片切点。
       const askedBounds = Array.isArray(p.replicateBounds) ? p.replicateBounds.map(Number).filter(Number.isFinite) : null;
-      const bounds = askedBounds && askedBounds.length >= 2 && askedBounds[0] === 0 && Math.abs(askedBounds[askedBounds.length - 1] - seconds) < 0.35 && askedBounds.every((t, i) => i === 0 || t > askedBounds[i - 1]) ? askedBounds : [0, ...cuts, seconds];
+      const rawBounds = askedBounds && askedBounds.length >= 2 && askedBounds[0] === 0 && Math.abs(askedBounds[askedBounds.length - 1] - seconds) < 0.35 && askedBounds.every((t, i) => i === 0 || t > askedBounds[i - 1]) ? askedBounds : [0, ...cuts, seconds];
+      // 输出时长由调用方决定（受 参考+输出≤30s 约束）；镜头时间码须缩放到输出时长，
+      // 否则提示词时间码与预算按参考时长算、实际成片却是另一个长度，二者不匹配。
+      const outSeconds = Number.isInteger(p.durationSec) && p.durationSec >= 2 ? p.durationSec : Math.round(seconds);
+      const filmScale = outSeconds / seconds;
+      const bounds = rawBounds.map((t) => Number((t * filmScale).toFixed(3)));
       const shotTable = bounds.slice(0, -1).map((st, i) => `\u955C\u5934${i + 1}: ${st.toFixed(2)}\u2013${bounds[i + 1].toFixed(2)}s (\u65F6\u957F ${(bounds[i + 1] - st).toFixed(2)}s)`).join("\n");
       const refLook = await this.hfLook(c, refPath);
       // 对白连续跨切点（规则21），内部切点无需静音留白；只在片头片尾留呼吸余量。
       // 旧写法对每镜两端各留 15%，多个短镜会吃掉三成时长，目标字数被压到不合理低位。
-      const edgePad = Math.min(0.6, seconds * 0.05);
-      const naturalPauses = [[0, edgePad], [Math.max(0, seconds - edgePad), seconds]];
+      const edgePad = Math.min(0.6, outSeconds * 0.05);
+      const naturalPauses = [[0, edgePad], [Math.max(0, outSeconds - edgePad), outSeconds]];
       const speechBudget = speechBudgetPlan(bounds, naturalPauses, p.language);
       for (const row of speechBudget) row.timingSource = "natural_shot_window_no_reference_mouth";
       job.speechBudget = speechBudget;
@@ -2506,7 +2511,7 @@ ${shotTable}` }], signal);
           }
         }
         let prompt = refVideoMode ? (() => {
-          refBudget = referenceVideoBudget(seconds, Math.round(seconds));
+          refBudget = referenceVideoBudget(seconds, outSeconds);
           if (refBudget.errs.length) throw new Error("reference_video \u9884\u7B97\u95F8\u95E8 FAIL: " + refBudget.errs.join("; "));
           refMap = { person: p.presenterReferenceId || 1, product: p.productReferenceId || (p.outfitReferenceId ? 3 : 2), video: 1 };
           if (p.outfitReferenceId) refMap.outfit = p.outfitReferenceId;
