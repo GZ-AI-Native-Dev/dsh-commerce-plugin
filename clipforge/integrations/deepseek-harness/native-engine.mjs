@@ -18,7 +18,7 @@ export { scrapeProductViaAgentBrowser } from './agent-browser.mjs';
 import { safeFetch } from '../../src/lib/ssrf-guard.ts';
 import languages from './languages.json' with { type: 'json' };
 import { queuedTranslation } from '../../src/lib/image-translation.ts';
-import { HASSELBLAD_STYLE, ACTION_PHYSICS, densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt, toneDrift, COLOR_TAGS } from './replicate-live.mjs';
+import { HASSELBLAD_STYLE, ACTION_PHYSICS, LIGHT_REALISM, exposureGate, densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt, toneDrift, COLOR_TAGS } from './replicate-live.mjs';
 export { densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt, toneDrift, COLOR_TAGS } from './replicate-live.mjs';
 import { uploadTranslationImage } from '../../src/lib/dashscope-upload.ts';
 import { UGC_DIRECTION, FASHION_DIRECTION, SHOWCASE_DIRECTION, validateUgcPlan, normalizePlanTiming, compileUgcPrompt } from '../../src/lib/ugc-plan.ts';
@@ -135,6 +135,7 @@ export class NativeEngine{
     const span=speechSpanFromSilence(sils,rawDur);
     const need=Math.min(seconds,rawDur);
     const rawLook=await this.hfLook(c,rawPath);
+    const expErrs=exposureGate(await this.hfJson(c,['measure','look',rawPath,'--start=0','--end='+need.toFixed(3)]),refLook);if(expErrs.length)throw new Error('曝光闸门 FAIL: '+expErrs.join('; '));
     const graded=join(dir,'replicate-single-clip.mp4');
     await runMedia(r.ffmpeg,['-v','error','-y','-i',rawPath,'-t',need.toFixed(3),'-vf','scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1','-an','-c:v','libx264','-crf','16','-preset','slow',graded],{signal});
     const gl=await this.hfLook(c,graded);const band=toneDrift(gl,await this.hfJson(c,['measure','look',rawPath,'--start=0','--end='+need.toFixed(3)]));
