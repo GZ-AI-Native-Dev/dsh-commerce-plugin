@@ -18,8 +18,8 @@ export { scrapeProductViaAgentBrowser } from './agent-browser.mjs';
 import { safeFetch } from '../../src/lib/ssrf-guard.ts';
 import languages from './languages.json' with { type: 'json' };
 import { queuedTranslation } from '../../src/lib/image-translation.ts';
-import { densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt } from './replicate-live.mjs';
-export { densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt } from './replicate-live.mjs';
+import { densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt, toneDrift, COLOR_TAGS } from './replicate-live.mjs';
+export { densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt, toneDrift, COLOR_TAGS } from './replicate-live.mjs';
 import { uploadTranslationImage } from '../../src/lib/dashscope-upload.ts';
 import { UGC_DIRECTION, FASHION_DIRECTION, SHOWCASE_DIRECTION, validateUgcPlan, normalizePlanTiming, compileUgcPrompt } from '../../src/lib/ugc-plan.ts';
 import { refineReference, editReference, requireConnection } from './reference-images.mjs';
@@ -111,18 +111,20 @@ export class NativeEngine{
     const framesDir=join(dir,'rep-frames');await mkdir(framesDir,{recursive:true});
     const mids=bounds.slice(0,-1).map((t,i)=>(t+bounds[i+1])/2);
     for(let i=0;i<mids.length;i++)await runMedia(r.ffmpeg,['-v','error','-y','-ss',mids[i].toFixed(2),'-i',refPath,'-frames:v','1',join(framesDir,`f${i+1}.jpg`)],{signal});
-    const visContent=[{type:'text',text:`参考视频共 ${mids.length} 个镜头的代表帧。只输出 JSON {"environment":"场景/光线/陈设的显式英文描述（模型看不到参考视频，此文本是唯一环境来源）","actions":["每镜人物与商品的具体动作英文描述，含商品状态（盒/盖/持握）"]}。帧顺序=镜头顺序。` }];
+    const visContent=[{type:'text',text:`参考视频共 ${mids.length} 个镜头的代表帧。只输出 JSON {"environment":"场景/光线/陈设的显式英文描述（模型看不到参考视频，此文本是唯一环境来源）","outfit":"参考片人物服装的显式英文描述（含内搭/配饰；成片服装对齐参考片而非角色图）","actions":["每镜人物与商品的具体动作英文描述，含动作拍时长与商品状态（盒/盖/棉纸/持握）"],"framings":["每镜镜头远近/机位英文描述（medium/waist-up/close-up/macro、固定或手持、俯仰）"]}。帧顺序=镜头顺序。` }];
     for(let i=0;i<mids.length;i++)visContent.push({type:'image_url',image_url:{url:await this.visionImage(join(framesDir,`f${i+1}.jpg`))}});
     const vis=await this.ask(c,visContent,signal);
     const environment=typeof vis?.environment==='string'?vis.environment:'';
+    const outfit=typeof vis?.outfit==='string'?vis.outfit:'';
     const actions=Array.isArray(vis?.actions)?vis.actions:[];
-    const shots=bounds.slice(0,-1).map((t,i)=>({i:i+1,t0:t,t1:bounds[i+1],line:lines[i].text,action:actions[i]||''}));
+    const framings=Array.isArray(vis?.framings)?vis.framings:[];
+    const shots=bounds.slice(0,-1).map((t,i)=>({i:i+1,t0:t,t1:bounds[i+1],line:lines[i].text,action:actions[i]||'',framing:framings[i]||''}));
     const transitionSkill=readFileSync(new URL('./skills/ai-transition-prompts/SKILL.md',import.meta.url),'utf8');
     const trResp=await this.ask(c,[{type:'text',text:`按以下 ai-transition-prompts 技能为本复刻片每个切点边界设计转场类型与切点条件（参考片为干净硬切时用 clean hard cut+动作落稳/主体定格条件；仅当参考确有遮挡/甩镜/声音转场才用对应类型）。边界：${bounds.slice(1,-1).map((t,k)=>`${t.toFixed(2)}s (Shot ${k+1}→Shot ${k+2})`).join('; ')||'无'}。只输出 JSON {"transitions":[{"at":0,"type":"clean hard cut","condition":"..."}]}。技能：${transitionSkill.slice(0,6000)}`}],signal);
     const transitions=Array.isArray(trResp?.transitions)&&trResp.transitions.length?trResp.transitions:bounds.slice(1,-1).map(t=>({at:t,type:'clean hard cut',condition:'previous shot action settled, product as visual subject, same light and product state'}));
-    let prompt=buildSingleGenPrompt({shots,language:p.language,product:job.product,presenter:p.presenter,requirements:p.requirements,transitions,environment});
+    let prompt=buildSingleGenPrompt({shots,language:p.language,product:job.product,presenter:p.presenter,requirements:p.requirements,transitions,environment,outfit});
     prompt=await this.optimizeWan3Prompt(c,{...job,nativePrompt:prompt},signal);
-    const lint=lintSingleGenPrompt(prompt,{shots,language:p.language,environment});if(lint.length)throw new Error('整片提示词闸门 FAIL: '+lint.join('; '));
+    const lint=lintSingleGenPrompt(prompt,{shots,language:p.language,environment,outfit});if(lint.length)throw new Error('整片提示词闸门 FAIL: '+lint.join('; '));
     await writeFile(join(dir,'replicate-single.txt'),prompt);
     if(p.dryRun){job.openmotionPrepared={revision:null,versionId:null};return {videoPath:null,prepared:true};}
     const taskId=await this.submit(c,{...job,input:{...job.input,durationSec:Math.ceil(seconds),aspectRatio:ratio},nativePrompt:prompt},signal);job.submissionStarted=true;
@@ -132,11 +134,11 @@ export class NativeEngine{
     const silS=(await runMedia(r.ffmpeg,['-i',rawPath,'-af','silencedetect=noise=-35dB:d=0.2','-f','null','-'],{signal})).toString();const sils=[];for(const m of silS.matchAll(/silence_start: ([0-9.]+)/g))sils.push({start:Number(m[1])});for(const m of silS.matchAll(/silence_end: ([0-9.]+)/g))sils.push({end:Number(m[1])});
     const span=speechSpanFromSilence(sils,rawDur);
     const need=Math.min(seconds,rawDur);
-    const rawLook=await this.hfLook(c,rawPath);const g=gradePlanFor(rawLook,refLook);
+    const rawLook=await this.hfLook(c,rawPath);
     const graded=join(dir,'replicate-single-clip.mp4');
-    await runMedia(r.ffmpeg,['-v','error','-y','-i',rawPath,'-t',need.toFixed(3),'-vf',`eq=contrast=${g.c}:brightness=${g.b}:saturation=${g.s},colortemperature=temperature=${g.temp}:pl=1,scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1`,'-an','-c:v','libx264','-crf','18',graded],{signal});
-    const gl=await this.hfLook(c,graded);const band=lookBand(gl,refLook);
-    if(big.length||span.end>need+0.05||band.length){console.log('[replicate] 整片生成 QC 未过（翻面/语音溢出/级化带），回退拆段:',JSON.stringify({big:big.map(e=>e.t),speechEnd:span.end,need,band}));}
+    await runMedia(r.ffmpeg,['-v','error','-y','-i',rawPath,'-t',need.toFixed(3),'-vf','scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1','-an','-c:v','libx264','-crf','16','-preset','slow',...COLOR_TAGS,graded],{signal});
+    const gl=await this.hfLook(c,graded);const band=toneDrift(gl,rawLook);
+    if(big.length||span.end>need+0.05||band.length){console.log('[replicate] 整片生成 QC 未过（翻面/语音溢出/色调漂移），回退拆段:',JSON.stringify({big:big.map(e=>e.t),speechEnd:span.end,need,band}));}
     else{
      const audio=join(dir,'replicate-audio.m4a');const bgm=p.bgmPath&&existsSync(p.bgmPath)?p.bgmPath:null;
      if(bgm)await runMedia(r.ffmpeg,['-v','error','-y','-i',rawPath,'-i',bgm,'-filter_complex',`[0:a]atrim=0:${need},volume=1.0[v];[1:a]atrim=0:${need},afade=t=out:st=${(need-0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]`,'-map','[a]','-c:a','aac','-b:a','192k',audio],{signal});
@@ -162,10 +164,10 @@ export class NativeEngine{
     const sil=(await runMedia(r.ffmpeg,['-i',rawPath,'-af','silencedetect=noise=-35dB:d=0.2','-f','null','-'],{signal})).toString();const silences=[];for(const m of sil.matchAll(/silence_start: ([0-9.]+)/g))silences.push({start:Number(m[1])});for(const m of sil.matchAll(/silence_end: ([0-9.]+)/g))silences.push({end:Number(m[1])});
     const span=speechSpanFromSilence(silences,rawDur);const fit=fitShotWindow(need,span.start,span.end,flipStart,rawDur);if(fit.error)throw new Error('台词完整性闸门 FAIL shot'+(i+1)+': '+fit.error);
     const start=fit.start;need=fit.need;driftTotal+=fit.drift;
-    const rawLook=await this.hfLook(c,rawPath);const g=gradePlanFor(rawLook,refLook);
+    const rawLook=await this.hfLook(c,rawPath);
     const graded=join(dir,`replicate-clip${i+1}.mp4`);
-    await runMedia(r.ffmpeg,['-v','error','-y','-ss',start.toFixed(3),'-i',rawPath,'-t',need.toFixed(3),'-vf',`eq=contrast=${g.c}:brightness=${g.b}:saturation=${g.s},colortemperature=temperature=${g.temp}:pl=1,scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1`,'-an','-c:v','libx264','-crf','18',graded],{signal});
-    const gl=await this.hfLook(c,graded);const band=lookBand(gl,refLook);if(band.length)throw new Error('级化闸门 FAIL shot'+(i+1)+': '+band.join('; '));
+    await runMedia(r.ffmpeg,['-v','error','-y','-ss',start.toFixed(3),'-i',rawPath,'-t',need.toFixed(3),'-vf','scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1','-an','-c:v','libx264','-crf','16','-preset','slow',...COLOR_TAGS,graded],{signal});
+    const gl=await this.hfLook(c,graded);const band=toneDrift(gl,rawLook);if(band.length)throw new Error('wan3 原质闸门 FAIL shot'+(i+1)+': '+band.join('; '));
     clips.push(graded);trims.push({start,need,rawPath});fitBounds.push(Number((fitBounds[fitBounds.length-1]+need).toFixed(3)));}
    if(driftTotal>seconds*0.15)throw new Error(`台词扩窗总漂移 ${driftTotal.toFixed(2)}s 超参考时长15%，须缩句或重生成`);
    if(p.dryRun){job.openmotionPrepared={revision:null,versionId:null};return {videoPath:null,prepared:true};}

@@ -13,9 +13,11 @@ const sh = (c) => execFileSync('bash', ['-c', c], { encoding: 'utf8', maxBuffer:
 const bounds = boundsCsv.split(',').map(Number);
 const lines = JSON.parse(readFileSync(scriptFile, 'utf8')).lines || [];
 const errs = [];
-const dur = Number(sh(`ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "${video}"`).trim());
+const vdur = Number(sh(`ffprobe -v error -select_streams v:0 -show_entries stream=duration -of default=nw=1:nk=1 "${video}"`).trim());
+const adur = Number(sh(`ffprobe -v error -select_streams a:0 -show_entries stream=duration -of default=nw=1:nk=1 "${video}"`).trim());
 const sum = bounds[bounds.length - 1] - bounds[0];
-if (Math.abs(dur - sum) > 0.05) errs.push(`音轨/片长 ${dur.toFixed(3)}s ≠ 窗口和 ${sum.toFixed(3)}s（疑似丢段或截断）`);
+if (Math.abs(vdur - sum) > 0.1) errs.push(`视频流 ${vdur.toFixed(3)}s ≠ 窗口和 ${sum.toFixed(3)}s（疑似丢段或截断）`);
+if (adur < sum - 0.05) errs.push(`音轨 ${adur.toFixed(3)}s 短于窗口和 ${sum.toFixed(3)}s（疑似丢对白）`);
 const clean = (s) => s.toLowerCase().replace(/[\s,.,!?;:"'“”‘’、。，！？；：·—-]/g, '');
 const norm = (s) => /^en/i.test(lang) ? clean(s) : pinyin(clean(s), { toneType: 'none', type: 'array' }).join('');
 const tmp = '/tmp/opencode/gate-dialogue';

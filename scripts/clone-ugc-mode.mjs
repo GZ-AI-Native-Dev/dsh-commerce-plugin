@@ -25,7 +25,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
-import { fitShotWindow, speechSpanFromSilence, buildSingleGenPrompt, lookBand, gradePlanFor } from '../clipforge/integrations/deepseek-harness/replicate-live.mjs';
+import { fitShotWindow, speechSpanFromSilence, buildSingleGenPrompt, toneDrift, COLOR_TAGS } from '../clipforge/integrations/deepseek-harness/replicate-live.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 ? process.argv[i + 1] : d; };
 const REF = resolve(arg('ref') || ''), CHAR = resolve(arg('character') || ''), PROD = resolve(arg('product') || '');
@@ -129,10 +129,12 @@ if (dur <= 30 && !process.argv.includes('--multi')) {
   if (!sceneFile) { console.error('[clone] 整片路径须 --scene <json>（{environment, actions:[{shot,action}]}，agent 依规则8目检参考后显式撰写；模型看不到参考视频）'); process.exit(2); }
   const scene = JSON.parse(readFileSync(sceneFile, 'utf8'));
   if (!scene.environment || scene.environment.length < 10) { console.error('[clone] scene.environment 缺显式环境描述'); process.exit(2); }
-  const shotsP = shots.map(s => ({ i: s.i, t0: s.t0, t1: s.t1, line: lineFor(s.i), action: (scene.actions || []).find(a => Number(a.shot) === s.i)?.action || '' }));
+  const shotsP = shots.map(s => ({ i: s.i, t0: s.t0, t1: s.t1, line: lineFor(s.i), action: (scene.actions || []).find(a => Number(a.shot) === s.i)?.action || '', framing: (scene.framings || []).find(a => Number(a.shot) === s.i)?.framing || '' }));
   if (shotsP.some(s => !s.action || s.action.length < 10)) { console.error('[clone] scene.actions 须逐镜显式动作描述'); process.exit(2); }
+  if (!scene.outfit || scene.outfit.length < 10) { console.error('[clone] scene.outfit 须显式穿着描述（对齐参考片）'); process.exit(2); }
+  if (shotsP.some(s => !s.framing || s.framing.length < 6)) { console.error('[clone] scene.framings 须逐镜镜头远近/机位描述'); process.exit(2); }
   const transitions = bounds.slice(1, -1).map(t => ({ at: t, type: 'clean hard cut', condition: 'previous shot action settled, product as visual subject, same light and product state' }));
-  const prompt = buildSingleGenPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter: arg('presenter', ''), requirements: arg('requirements', ''), transitions, environment: scene.environment });
+  const prompt = buildSingleGenPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter: arg('presenter', ''), requirements: arg('requirements', ''), transitions, environment: scene.environment, outfit: scene.outfit });
   const pf = join(WORK, 'prompts-single.txt'); writeFileSync(pf, prompt);
   try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict --single-person --lipsync`); } catch (e) { console.error('[gate] FAIL single-gen', String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
   console.log('[clone] 整片一次生成路径：提示词过闸（wan3-pe 五段+ai-transition 转场段+逐字台词）');
@@ -145,13 +147,11 @@ if (dur <= 30 && !process.argv.includes('--multi')) {
   let url = null;
   while (!url) { await new Promise(r => setTimeout(r, 8000)); const t = await (await fetch(BASE + '/tasks/' + tid, { headers: { Authorization: `Bearer ${KEY}` } })).json(); const st = t?.output?.task_status; if (st === 'SUCCEEDED') url = t.output.video_url || t.output.results?.[0]?.url; else if (st === 'FAILED' || st === 'UNKNOWN') { console.error('TASK FAILED', JSON.stringify(t).slice(0, 300)); process.exit(1); } }
   const rawS = join(OMs, 'assets', 'single-raw.mp4'); const vr = await fetch(url); writeFileSync(rawS, Buffer.from(await vr.arrayBuffer()));
-  const rl = hfJson(`measure look "${rawS}"`); const g = { c: 1.1, s: 1.1, b: Number(((look.luma - ((rl.luma - 128) * 1.1 + 128)) / 290).toFixed(3)), temp: rl.warmth < look.warmth - 12 ? 4800 : rl.warmth > look.warmth + 12 ? 8000 : 6500 };
+  const rl = hfJson(`measure look "${rawS}"`);
   const clipS = join(OMs, 'assets', 'shot1.mp4');
-  const gradeS = (gg) => sh(`ffmpeg -v error -y -i "${rawS}" -t ${dur.toFixed(3)} -vf "eq=contrast=${gg.c}:brightness=${gg.b}:saturation=${gg.s},colortemperature=temperature=${gg.temp}:pl=1,${N}" -an -c:v libx264 -crf 18 "${clipS}"`);
-  gradeS(g);
-  let band = lookBand(hfJson(`measure look "${clipS}"`), look);
-  if (band.length) { const g2 = gradePlanFor(rl, look); gradeS(g2); band = lookBand(hfJson(`measure look "${clipS}"`), look); }
-  if (band.length) { console.error('[clone] 整片级化带闸 FAIL:', band.join('; ')); process.exit(1); }
+  sh(`ffmpeg -v error -y -i "${rawS}" -t ${dur.toFixed(3)} -vf "${N}" -an -c:v libx264 -crf 16 -preset slow ${COLOR_TAGS.join(' ')} "${clipS}"`);
+  const band = toneDrift(hfJson(`measure look "${clipS}"`), rl);
+  if (band.length) { console.error('[clone] wan3 原质闸门 FAIL:', band.join('; ')); process.exit(1); }
   const audioS = join(OMs, 'assets', 'audio.m4a');
   if (BGM) sh(`ffmpeg -v error -y -i "${rawS}" -i "${BGM}" -filter_complex "[0:a]atrim=0:${dur},volume=1.0[v];[1:a]atrim=0:${dur},afade=t=out:st=${(dur - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]" -map "[a]" -c:a aac -b:a 192k "${audioS}"`);
   else sh(`ffmpeg -v error -y -i "${rawS}" -af "atrim=0:${dur},loudnorm=I=-14:TP=-3:LRA=11" -c:a aac -b:a 192k "${audioS}"`);
@@ -265,7 +265,7 @@ for (const p of paidPlan) {
   if (fit.error) { console.error(`[clone] 台词完整性闸门 FAIL shot${p.shot}: ${fit.error}`); process.exit(1); }
   const start = fit.start; need = fit.need; driftTotal += fit.drift;
   trims[p.shot] = { start, need };
-  sh(`ffmpeg -v error -y -ss ${start.toFixed(3)} -i "${raw}" -t ${need.toFixed(3)} -vf "${N}" -an -c:v libx264 -crf 18 "${join(OM, 'assets', `s${p.shot}.mp4`)}"`);
+  sh(`ffmpeg -v error -y -ss ${start.toFixed(3)} -i "${raw}" -t ${need.toFixed(3)} -vf "${N}" -an -c:v libx264 -crf 16 -preset slow ${COLOR_TAGS.join(' ')} "${join(OM, 'assets', `s${p.shot}.mp4`)}"`);
   if (flips.length) console.log(`[clone] shot ${p.shot}: 段内翻面@${flips[0].toFixed(2)}s(幅度${amp})，裁剪起点=${start.toFixed(2)}s${ok ? '' : '（无≥需求时长的稳定段，取首段仍可能闪，建议重生成或缩短该镜）'}`);
 }
 if (driftTotal > probe.duration * 0.15) { console.error(`[clone] 台词扩窗总漂移 ${driftTotal.toFixed(2)}s 超参考时长15%，须缩句或重生成`); process.exit(1); }

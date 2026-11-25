@@ -33,15 +33,11 @@ test('pickStableStartFromEvents 翻面前截断/稳定头选取', () => {
   assert.equal(pickStableStartFromEvents([{ type: 'change', magnitude: 40, t: 1, frames: 9 }], 3, 2), 0);
 });
 
-test('gradePlanFor 增益上限与暖度回收 + lookBand', () => {
-  const ref = { luma: 99.7, contrast: 61.1, saturation: 0.412, warmth: 45.4 };
-  const g = gradePlanFor({ luma: 97.2, contrast: 65.1, saturation: 0.328, warmth: 26.8 }, ref);
-  assert.ok(g.c <= 2.5 && g.s <= 4.0);
-  assert.equal(g.temp, 4800);
-  const g2 = gradePlanFor({ luma: 140, contrast: 20, saturation: 0.1, warmth: 80 }, ref);
-  assert.ok(g2.c <= 2.5 && g2.s <= 4.0 && g2.temp === 8000);
-  assert.deepEqual(lookBand({ luma: 99.1, contrast: 67.1, saturation: 0.481, warmth: 52.1 }, ref), []);
-  assert.ok(lookBand({ luma: 130, contrast: 67, saturation: 0.48, warmth: 52 }, ref).length);
+test('toneDrift 禁调色时代：成片色调须与 wan3 原片一致', async () => {
+  const { toneDrift } = await import('../replicate-live.mjs');
+  const raw = { luma: 148, contrast: 61.6, saturation: 0.134, warmth: 1.9 };
+  assert.deepEqual(toneDrift({ luma: 148.5, contrast: 61.2, saturation: 0.136, warmth: 2.4 }, raw), []);
+  assert.ok(toneDrift({ luma: 102, contrast: 57, saturation: 0.39, warmth: 38 }, raw).length >= 3);
 });
 
 test('composeReplicateIndex 含 data-no-timeline 与切点时间线', () => {
@@ -74,13 +70,15 @@ test('dialogueWindowCheck 丢段/整窗静音拦截', async () => {
 
 test('buildSingleGenPrompt 整片五段+逐镜台词+转场段，lint 全过', async () => {
   const { buildSingleGenPrompt, lintSingleGenPrompt } = await import('../replicate-live.mjs');
-  const shots = [{ i: 1, t0: 0, t1: 1, line: '开箱。', action: 'sits on bed holding closed cream-and-black watch box, glances down' }, { i: 2, t0: 1, t1: 5, line: '今天开箱这只玫瑰金星期日历型。', action: 'lifts lid revealing rose-gold watch on cushion, raises open box toward camera' }, { i: 3, t0: 5, t1: 8.36, line: '坑纹外圈，总统链，双窗显示。', action: 'close-up of open box on white bedding, hands tilt box so dial reads clearly' }, { i: 4, t0: 8.36, t1: 10.427, line: '就这一刻，值了。', action: 'holds open box at chest toward camera, smiles and settles' }];
+  const shots = [{ i: 1, t0: 0, t1: 1, line: '开箱。', action: 'sits on bed holding closed cream-and-black watch box, glances down', framing: 'medium waist-up, fixed camera, bed and headboard visible' }, { i: 2, t0: 1, t1: 5, line: '今天开箱这只玫瑰金星期日历型。', action: 'lifts lid revealing rose-gold watch on cushion, raises open box toward camera', framing: 'medium waist-up tightening to chest-up, fixed' }, { i: 3, t0: 5, t1: 8.36, line: '坑纹外圈，总统链，双窗显示。', action: 'close-up of open box on white bedding, hands tilt box so dial reads clearly', framing: 'macro close-up of watch in box, no face, slight handheld' }, { i: 4, t0: 8.36, t1: 10.427, line: '就这一刻，值了。', action: 'holds open box at chest toward camera, smiles and settles', framing: 'medium close-up chest-up, face visible, fixed' }];
   const environment = 'warm bedroom: dark tufted headboard, wood panel wall, white bedding, golden window light from right';
+  const outfit = 'yellow-cream vertical striped pajama shirt open over white ribbed tank, matching striped pajama pants, thin necklace';
   const transitions = [{ at: 1, type: 'clean hard cut', condition: 'box settled' }, { at: 5, type: 'clean hard cut', condition: 'lid open steady' }, { at: 8.36, type: 'clean hard cut', condition: 'close-up readable' }];
-  const p = buildSingleGenPrompt({ shots, language: 'zh', product: { title: '腕表' }, transitions, environment });
-  assert.deepEqual(lintSingleGenPrompt(p, { shots, language: 'zh', environment }), []);
-  assert.ok(lintSingleGenPrompt(p, { shots, language: 'zh', environment: '' }).length);
+  const p = buildSingleGenPrompt({ shots, language: 'zh', product: { title: '腕表' }, transitions, environment, outfit });
+  assert.deepEqual(lintSingleGenPrompt(p, { shots, language: 'zh', environment, outfit }), []);
+  assert.ok(lintSingleGenPrompt(p, { shots, language: 'zh', environment: '', outfit }).length);
+  assert.ok(lintSingleGenPrompt(p, { shots, language: 'zh', environment, outfit: '' }).length);
   assert.ok(p.includes('[Transitions & Cuts]') && p.includes('Cut 3 at 8.36s'));
   const bad = p.replace(/^- Cut 2 .*$/m, '');
-  assert.ok(lintSingleGenPrompt(bad, { shots, language: 'zh', environment }).length);
+  assert.ok(lintSingleGenPrompt(bad, { shots, language: 'zh', environment, outfit }).length);
 });
