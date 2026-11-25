@@ -149,8 +149,8 @@ if (dur <= 30 && !process.argv.includes('--multi')) {
   const rawS = join(OMs, 'assets', 'single-raw.mp4'); const vr = await fetch(url); writeFileSync(rawS, Buffer.from(await vr.arrayBuffer()));
   const rl = hfJson(`measure look "${rawS}"`);
   const clipS = join(OMs, 'assets', 'shot1.mp4');
-  sh(`ffmpeg -v error -y -i "${rawS}" -t ${dur.toFixed(3)} -vf "${N}" -an -c:v libx264 -crf 16 -preset slow ${COLOR_TAGS.join(' ')} "${clipS}"`);
-  const band = toneDrift(hfJson(`measure look "${clipS}"`), rl);
+  sh(`ffmpeg -v error -y -i "${rawS}" -t ${dur.toFixed(3)} -vf "${N}" -an -c:v libx264 -crf 16 -preset slow "${clipS}"`);
+  const band = toneDrift(hfJson(`measure look "${clipS}"`), hfJson(`measure look "${rawS}" --start=0 --end=${dur.toFixed(3)}`));
   if (band.length) { console.error('[clone] wan3 原质闸门 FAIL:', band.join('; ')); process.exit(1); }
   const audioS = join(OMs, 'assets', 'audio.m4a');
   if (BGM) sh(`ffmpeg -v error -y -i "${rawS}" -i "${BGM}" -filter_complex "[0:a]atrim=0:${dur},volume=1.0[v];[1:a]atrim=0:${dur},afade=t=out:st=${(dur - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]" -map "[a]" -c:a aac -b:a 192k "${audioS}"`);
@@ -265,7 +265,7 @@ for (const p of paidPlan) {
   if (fit.error) { console.error(`[clone] 台词完整性闸门 FAIL shot${p.shot}: ${fit.error}`); process.exit(1); }
   const start = fit.start; need = fit.need; driftTotal += fit.drift;
   trims[p.shot] = { start, need };
-  sh(`ffmpeg -v error -y -ss ${start.toFixed(3)} -i "${raw}" -t ${need.toFixed(3)} -vf "${N}" -an -c:v libx264 -crf 16 -preset slow ${COLOR_TAGS.join(' ')} "${join(OM, 'assets', `s${p.shot}.mp4`)}"`);
+  sh(`ffmpeg -v error -y -ss ${start.toFixed(3)} -i "${raw}" -t ${need.toFixed(3)} -vf "${N}" -an -c:v libx264 -crf 16 -preset slow "${join(OM, 'assets', `s${p.shot}.mp4`)}"`);
   if (flips.length) console.log(`[clone] shot ${p.shot}: 段内翻面@${flips[0].toFixed(2)}s(幅度${amp})，裁剪起点=${start.toFixed(2)}s${ok ? '' : '（无≥需求时长的稳定段，取首段仍可能闪，建议重生成或缩短该镜）'}`);
 }
 if (driftTotal > probe.duration * 0.15) { console.error(`[clone] 台词扩窗总漂移 ${driftTotal.toFixed(2)}s 超参考时长15%，须缩句或重生成`); process.exit(1); }

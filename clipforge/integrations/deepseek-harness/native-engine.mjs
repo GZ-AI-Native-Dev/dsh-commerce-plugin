@@ -136,8 +136,8 @@ export class NativeEngine{
     const need=Math.min(seconds,rawDur);
     const rawLook=await this.hfLook(c,rawPath);
     const graded=join(dir,'replicate-single-clip.mp4');
-    await runMedia(r.ffmpeg,['-v','error','-y','-i',rawPath,'-t',need.toFixed(3),'-vf','scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1','-an','-c:v','libx264','-crf','16','-preset','slow',...COLOR_TAGS,graded],{signal});
-    const gl=await this.hfLook(c,graded);const band=toneDrift(gl,rawLook);
+    await runMedia(r.ffmpeg,['-v','error','-y','-i',rawPath,'-t',need.toFixed(3),'-vf','scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1','-an','-c:v','libx264','-crf','16','-preset','slow',graded],{signal});
+    const gl=await this.hfLook(c,graded);const band=toneDrift(gl,await this.hfJson(c,['measure','look',rawPath,'--start=0','--end='+need.toFixed(3)]));
     if(big.length||span.end>need+0.05||band.length){console.log('[replicate] 整片生成 QC 未过（翻面/语音溢出/色调漂移），回退拆段:',JSON.stringify({big:big.map(e=>e.t),speechEnd:span.end,need,band}));}
     else{
      const audio=join(dir,'replicate-audio.m4a');const bgm=p.bgmPath&&existsSync(p.bgmPath)?p.bgmPath:null;
@@ -166,8 +166,8 @@ export class NativeEngine{
     const start=fit.start;need=fit.need;driftTotal+=fit.drift;
     const rawLook=await this.hfLook(c,rawPath);
     const graded=join(dir,`replicate-clip${i+1}.mp4`);
-    await runMedia(r.ffmpeg,['-v','error','-y','-ss',start.toFixed(3),'-i',rawPath,'-t',need.toFixed(3),'-vf','scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1','-an','-c:v','libx264','-crf','16','-preset','slow',...COLOR_TAGS,graded],{signal});
-    const gl=await this.hfLook(c,graded);const band=toneDrift(gl,rawLook);if(band.length)throw new Error('wan3 原质闸门 FAIL shot'+(i+1)+': '+band.join('; '));
+    await runMedia(r.ffmpeg,['-v','error','-y','-ss',start.toFixed(3),'-i',rawPath,'-t',need.toFixed(3),'-vf','scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1','-an','-c:v','libx264','-crf','16','-preset','slow',graded],{signal});
+    const gl=await this.hfLook(c,graded);const band=toneDrift(gl,await this.hfJson(c,['measure','look',rawPath,'--start='+start.toFixed(3),'--end='+(start+need).toFixed(3)]));if(band.length)throw new Error('wan3 原质闸门 FAIL shot'+(i+1)+': '+band.join('; '));
     clips.push(graded);trims.push({start,need,rawPath});fitBounds.push(Number((fitBounds[fitBounds.length-1]+need).toFixed(3)));}
    if(driftTotal>seconds*0.15)throw new Error(`台词扩窗总漂移 ${driftTotal.toFixed(2)}s 超参考时长15%，须缩句或重生成`);
    if(p.dryRun){job.openmotionPrepared={revision:null,versionId:null};return {videoPath:null,prepared:true};}

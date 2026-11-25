@@ -2228,9 +2228,9 @@ ${shotTable}` }], signal);
         const need = Math.min(seconds, rawDur);
         const rawLook = await this.hfLook(c, rawPath);
         const graded = join5(dir, "replicate-single-clip.mp4");
-        await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-t", need.toFixed(3), "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1", "-an", "-c:v", "libx264", "-crf", "16", "-preset", "slow", ...COLOR_TAGS, graded], { signal });
+        await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-t", need.toFixed(3), "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1", "-an", "-c:v", "libx264", "-crf", "16", "-preset", "slow", graded], { signal });
         const gl = await this.hfLook(c, graded);
-        const band = toneDrift(gl, rawLook);
+        const band = toneDrift(gl, await this.hfJson(c, ["measure", "look", rawPath, "--start=0", "--end=" + need.toFixed(3)]));
         if (big.length || span.end > need + 0.05 || band.length) {
           console.log("[replicate] \u6574\u7247\u751F\u6210 QC \u672A\u8FC7\uFF08\u7FFB\u9762/\u8BED\u97F3\u6EA2\u51FA/\u8272\u8C03\u6F02\u79FB\uFF09\uFF0C\u56DE\u9000\u62C6\u6BB5:", JSON.stringify({ big: big.map((e) => e.t), speechEnd: span.end, need, band }));
         } else {
@@ -2280,9 +2280,9 @@ ${shotTable}` }], signal);
         driftTotal += fit.drift;
         const rawLook = await this.hfLook(c, rawPath);
         const graded = join5(dir, `replicate-clip${i + 1}.mp4`);
-        await runMedia(r.ffmpeg, ["-v", "error", "-y", "-ss", start.toFixed(3), "-i", rawPath, "-t", need.toFixed(3), "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1", "-an", "-c:v", "libx264", "-crf", "16", "-preset", "slow", ...COLOR_TAGS, graded], { signal });
+        await runMedia(r.ffmpeg, ["-v", "error", "-y", "-ss", start.toFixed(3), "-i", rawPath, "-t", need.toFixed(3), "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1", "-an", "-c:v", "libx264", "-crf", "16", "-preset", "slow", graded], { signal });
         const gl = await this.hfLook(c, graded);
-        const band = toneDrift(gl, rawLook);
+        const band = toneDrift(gl, await this.hfJson(c, ["measure", "look", rawPath, "--start=" + start.toFixed(3), "--end=" + (start + need).toFixed(3)]));
         if (band.length) throw new Error("wan3 \u539F\u8D28\u95F8\u95E8 FAIL shot" + (i + 1) + ": " + band.join("; "));
         clips.push(graded);
         trims.push({ start, need, rawPath });
