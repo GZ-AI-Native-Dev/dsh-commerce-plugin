@@ -10,6 +10,7 @@ export const preferenceDefaults = {
   imageTranslationMode: 'auto', imageTranslationRegion: 'intl', imageTranslationEnvFile: '',
   wan3PromptEnhance: true,
   openmotionUrl: 'http://localhost:4173', openmotionDir: '', replicateTemplateId: '', replicateReferenceVideo: '',
+  replicateMode: 'reference_video', videoResolution: '720P',
 };
 const choice = values => s.union(values.map(value => s.const(value)));
 export const Preferences = s.object({
@@ -22,6 +23,8 @@ export const Preferences = s.object({
   openmotionDir: s.string().default('').description('OpenMotion 仓库路径（复制爆款视频模式的运行基础）'),
   replicateTemplateId: s.string().default('').description('复制爆款视频：模板库选中的模板 ID'),
   replicateReferenceVideo: s.string().default('').description('复制爆款视频：直接复刻的爆款视频链接'),
+  replicateMode: choice(['reference_video']).default('reference_video').description('复制爆款视频工作流（默认 reference_video 全参考）：reference_video＝原片直接作 wan3 运动参考输入，仅替换人物/服装/商品，默认剥离原片音轨防原声泄漏；穿搭逐件锁目标角色图，不回退旧文字复刻路径'),
+  videoResolution: choice(['720P', '1080P', '480P']).default('720P').description('视频分辨率档位（默认 720P）'),
   language: choice(languageCodes).default('th-TH').description('广告语言'),
   presenterGender: choice(['female', 'male', 'auto']).default('female').description('主播性别'),
   durationSec: s.number().min(6).max(120).step(1).default(30).description('广告时长（秒）；replicate 模式允许至 120 秒'),
@@ -44,6 +47,8 @@ export function resolvePreferences(input = {}) {
   for (const [key, max] of [['presenter', 8000], ['voice', 100], ['requirements', 20000], ['openmotionUrl', 2048], ['openmotionDir', 4096], ['replicateTemplateId', 200], ['replicateReferenceVideo', 2000]]) {
     if (typeof p[key] !== 'string' || p[key].length > max) throw new Error(`Invalid ${key}`);
   }
+  if (!['reference_video', 'motion'].includes(p.replicateMode)) throw new Error('Invalid replicateMode');
+  if (!['720P', '1080P', '480P'].includes(p.videoResolution)) throw new Error('Invalid videoResolution');
   if (!['auto', 'required', 'off'].includes(p.imageTranslationMode)) throw new Error('Invalid imageTranslationMode');
   if (!['intl', 'cn'].includes(p.imageTranslationRegion)) throw new Error('Invalid imageTranslationRegion');
   if (typeof p.imageTranslationEnvFile !== 'string' || p.imageTranslationEnvFile.length > 4096) throw new Error('Invalid imageTranslationEnvFile');

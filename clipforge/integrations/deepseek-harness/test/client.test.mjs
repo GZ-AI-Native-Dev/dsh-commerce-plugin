@@ -37,7 +37,7 @@ test('Harness panel saves typed select values atomically with a revision fence',
   const { render, nodes, calls, state } = await panel();
   let tree = render();
   const selects = nodes(tree, 'select');
-  assert.equal(selects.length, 10);
+  assert.equal(selects.length, 11);
   selects[1].props.onChange({ target: { value: 'zh-CN' } });
   tree = render(); nodes(tree, 'select')[3].props.onChange({ target: { value: '20' } });
   tree = render(); nodes(tree, 'select')[4].props.onChange({ target: { value: 'false' } });
@@ -81,7 +81,7 @@ test('fashion selection atomically saves mode, short runtime and clean-frame def
 
 test('all creative controls and model connection fields persist through the panel',async()=>{
  const {render,nodes,state}=await panel();
- for(const [index,value]of [[1,'en-US'],[2,'male'],[3,'18'],[4,'false'],[5,'generate'],[6,'true'],[7,'off'],[8,'off']]){nodes(render(),'select')[index].props.onChange({target:{value}});}
+ for(const [index,value]of [[1,'en-US'],[2,'male'],[3,'18'],[4,'false'],[5,'generate'],[6,'true'],[7,'off'],[9,'off']]){nodes(render(),'select')[index].props.onChange({target:{value}});}
  const setText=(label,value)=>{const field=nodes(render(),'label').find(n=>n.children[0]===label);assert.ok(field,label);field.children.find(n=>n?.tag==='input'||n?.tag==='textarea').props.onChange({target:{value}});};
  for(const [label,value]of [['音色与语速','低沉自然男声'],['主播外观与场景','成年男性，石墙前'],['创意补充','展示真实材质'],['脚本模型名称','script-custom'],['参考图精修模型名称','image-custom'],['视频生成模型名称','video-custom'],['图片翻译模型名称','translation-custom'],['图片与脚本审核模型名称','review-custom']])setText(label,value);
  await nodes(render(),'form')[0].props.onSubmit({preventDefault(){}});

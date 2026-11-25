@@ -149,3 +149,12 @@ test('replicate duration accepts up to 120 seconds only for replicate',async()=>
  const other={...args,adMode:'fashion',durationSec:120};
  await assert.rejects(jobs.start(other),/时长/);
 });
+
+test('复刻三素材入口固定全参考、角色图1商品图2、无字幕，忽略旧面板motion',async()=>{
+ const {jobs,c,engine}=await fixture();c.preferences.replicateMode='motion';
+ engine.replicate=async()=>({prepared:true});
+ await jobs.start({requestId:'replica-defaults',adMode:'replicate',images:['/character.png','/product.png'],replicateReferenceVideo:'/reference.mp4'});await wait(jobs);
+ const job=await jobs.status({jobId:'replica-defaults'});
+ assert.equal(job.input.replicateMode,'reference_video');assert.equal(job.input.presenterReferenceId,1);assert.equal(job.input.productReferenceId,2);assert.equal(job.input.subtitles,false);assert.equal(job.input.presenter,'');
+ await assert.rejects(jobs.start({requestId:'replica-old-mode',adMode:'replicate',images:['/character.png','/product.png'],replicateReferenceVideo:'/reference.mp4',replicateMode:'motion'}),/全参考/);
+});
