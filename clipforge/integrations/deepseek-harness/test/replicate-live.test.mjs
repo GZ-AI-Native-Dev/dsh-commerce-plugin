@@ -79,6 +79,7 @@ test('buildSingleGenPrompt 整片五段+逐镜台词+转场段，lint 全过', a
   assert.ok(lintSingleGenPrompt(p, { shots, language: 'zh', environment: '', outfit }).length);
   assert.ok(lintSingleGenPrompt(p, { shots, language: 'zh', environment, outfit: '' }).length);
   assert.ok(p.includes('[Transitions & Cuts]') && p.includes('Cut 3 at 8.36s'));
+  assert.ok(p.includes('Hasselblad medium-format') && p.includes('hinge pivot'));
   const bad = p.replace(/^- Cut 2 .*$/m, '');
   assert.ok(lintSingleGenPrompt(bad, { shots, language: 'zh', environment, outfit }).length);
 });
