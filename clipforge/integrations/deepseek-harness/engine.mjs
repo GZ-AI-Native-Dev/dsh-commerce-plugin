@@ -1365,6 +1365,7 @@ async function queuedTranslation(key, region, signal, operation) {
 
 // replicate-live.mjs
 var HASSELBLAD_STYLE = "Hasselblad medium-format photographic realism: SKIN MUST NOT BE OVER-SMOOTH OR OVER-BRIGHT \u2014 visible pores and micro-texture at 100% view, natural subsurface scattering, subtle real-skin variation (faint redness/blemishes/uneven tone), matte-satin skin sheen with specular highlights only on naturally oily zones, natural face exposure matching scene light (never brightened/airbrushed/beauty-filtered); real 80mm f/2.8 lens character with organic depth-of-field falloff and slight vignette, fine film grain, Hasselblad natural color science with gentle highlight rolloff, physical light falloff, real fabric weave and wrinkles, subtle handheld micro-motion, natural motion blur on moving hands and objects; NOT plastic/waxy/porcelain skin, NOT CG-smooth surfaces, NOT over-sharpened, NOT render-like uniform lighting.";
+var LIGHT_REALISM = "ENVIRONMENT LIGHT MUST NOT BE OVER-BRIGHT: natural indoor exposure matching the reference film measured level (medium-low key), directional window light with physical falloff, retained shadow detail and texture in walls/bedding, gentle highlight rolloff, no flood-filled bright ambient, no HDR over-lit look, no blown highlights; exposure stays consistent across shots.";
 var ACTION_PHYSICS = "All object motion obeys physics: box lid rotates continuously on its visible hinge pivot (never detached or floating), tissue paper crumples and deforms continuously while held by the same hand (never teleports between hands), fingers never intersect solid edges, grip and contact points stay continuous, eased start/stop with natural motion blur; one main action per beat, no morphing or teleporting; OBJECT PERMANENCE: once the tissue paper is revealed it remains visible in every subsequent frame until explicitly placed down on the bed beside the box (tissue trajectory: inside box under lid -> lifted out by left hand -> held left of box -> placed on bed and stays); no object may vanish or appear between frames.";
 function densityCheck(text, dur, language) {
   if (!text || dur <= 0) return "\u53F0\u8BCD\u4E3A\u7A7A";
@@ -1379,7 +1380,7 @@ function buildReplicateShotPrompt({ i, t0, t1, line, language, product, presente
   const langName = /^zh/i.test(language || "zh") ? "Chinese" : /^en/i.test(language || "en") ? "English" : language;
   const face = true;
   return `[Core Task]
-Generate a real-photography UGC product-promotion video, single person full-frame (NO split-screen, NO diptych), referencing ONLY the face/hair identity of the presenter in Image 1 (${presenter || "target presenter, the only person on screen"}); CLOTHING FOLLOWS THE REFERENCE FILM, NOT Image 1: ${outfit || "as described in requirements"} and the product in Image 2 (${JSON.stringify(product || {}).slice(0, 600)}). Scene and lighting follow the reference film environment. ${HASSELBLAD_STYLE} ${ACTION_PHYSICS} This is shot ${i}.
+Generate a real-photography UGC product-promotion video, single person full-frame (NO split-screen, NO diptych), referencing ONLY the face/hair identity of the presenter in Image 1 (${presenter || "target presenter, the only person on screen"}); CLOTHING FOLLOWS THE REFERENCE FILM, NOT Image 1: ${outfit || "as described in requirements"} and the product in Image 2 (${JSON.stringify(product || {}).slice(0, 600)}). Scene and lighting follow the reference film environment. ${HASSELBLAD_STYLE} ${LIGHT_REALISM} ${ACTION_PHYSICS} This is shot ${i}.
 
 [Plot Summary]
 1. Shot ${i} ${t0.toFixed(2)}-${t1.toFixed(2)} sec: the presenter demonstrates/open/shows the product following the reference shot action; FRAMING/CAMERA: ${framing || "match reference shot size"}; slow natural motion with a settle beat, no identity switch, no second person. The presenter (Image 1, ${langName}) says: "${line}"
@@ -1394,7 +1395,7 @@ Fixed camera, framing follows reference shot; only one person on screen; product
 - Boundary at end of shot: clean hard cut; condition: settled frame with product as visual subject; next shot opens on same product state and light; no dissolve, no whip, no black frame.
 
 [Negative Prompts]
-second person, split-screen, diptych, two panels, subtitles, captions, watermark, flicker, morphing transition, camera shake, fast motion, identity drift, plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, CG render look, detached floating lid, teleporting objects, vanishing tissue, disappearing objects, finger clipping
+second person, split-screen, diptych, two panels, subtitles, captions, watermark, flicker, morphing transition, camera shake, fast motion, identity drift, plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, detached floating lid, teleporting objects, vanishing tissue, disappearing objects, finger clipping
 `;
 }
 function lintReplicatePrompt(prompt, { language, dur }) {
@@ -1415,6 +1416,7 @@ function lintReplicatePrompt(prompt, { language, dur }) {
   if (!/airbrushed skin/.test(prompt)) errs.push("\u8D1F\u9762\u8BCD\u7F3A airbrushed/beauty-filter \u7C7B");
   if (!/hinge pivot/.test(prompt)) errs.push("\u7F3A\u52A8\u4F5C\u7269\u7406\u81EA\u7136\u6027\u6761\u6B3E");
   if (!/remains visible in every/.test(prompt)) errs.push("\u7F3A\u7269\u4F53\u6052\u5B58\u6761\u6B3E\uFF08\u68C9\u7EB8\u4E0D\u5F97\u5F02\u5E38\u6D88\u5931\uFF09");
+  if (!/OVER-BRIGHT/.test(prompt) || !/flood-filled/.test(prompt)) errs.push("\u7F3A\u73AF\u5883\u5149\u4E0D\u8FC7\u4EAE\u6761\u6B3E");
   return errs;
 }
 function pickStableStartFromEvents(events, need, clipDur) {
@@ -1498,7 +1500,7 @@ function buildSingleGenPrompt({ shots, language, product, presenter, requirement
   const nodes = shots.map((s) => `${s.i}. Shot ${s.i} ${s.t0.toFixed(2)}-${s.t1.toFixed(2)} sec: ${s.action || "the presenter shows the product following the reference shot"}; FRAMING/CAMERA: ${s.framing || "match reference shot size"}; slow natural motion with settle beat, only one person on screen. The presenter (Image 1 face/hair, reference-film clothing, ${langName}) says starting at the shot start: "${s.line}"`).join("\n");
   const tr = (transitions || []).map((t, k) => `- Cut ${k + 1} at ${t.at.toFixed(2)}s (Shot ${k + 1}\u2192Shot ${k + 2}): ${t.type}; condition: ${t.condition}; no dissolve unless specified, no whip, no black frame.`).join("\n");
   return `[Core Task]
-Generate a real-photography UGC product-promotion film in ONE continuous generation, single person full-frame (NO split-screen, NO diptych), referencing ONLY the face/hair identity of the presenter in Image 1 (${presenter || "target presenter, the only person on screen"}); CLOTHING FOLLOWS THE REFERENCE FILM, NOT Image 1: ${outfit || "as described in requirements"} and the product in Image 2 (${JSON.stringify(product || {}).slice(0, 600)}). Scene/lighting EXACTLY: ${environment || "warm real interior matching the reference film"} (the model cannot see the reference video; this text is the only environment source). Keep reference shot order, rhythm and cuts. ${HASSELBLAD_STYLE} ${ACTION_PHYSICS}
+Generate a real-photography UGC product-promotion film in ONE continuous generation, single person full-frame (NO split-screen, NO diptych), referencing ONLY the face/hair identity of the presenter in Image 1 (${presenter || "target presenter, the only person on screen"}); CLOTHING FOLLOWS THE REFERENCE FILM, NOT Image 1: ${outfit || "as described in requirements"} and the product in Image 2 (${JSON.stringify(product || {}).slice(0, 600)}). Scene/lighting EXACTLY: ${environment || "warm real interior matching the reference film"} (the model cannot see the reference video; this text is the only environment source). Keep reference shot order, rhythm and cuts. ${HASSELBLAD_STYLE} ${LIGHT_REALISM} ${ACTION_PHYSICS}
 
 [Plot Summary]
 ${nodes}
@@ -1513,7 +1515,7 @@ Fixed camera per shot, framing follows reference; only one person on screen; pro
 ${tr}
 
 [Negative Prompts]
-second person, split-screen, diptych, two panels, subtitles, captions, watermark, flicker, morphing transition, camera shake, fast motion, identity drift, plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, CG render look, detached floating lid, teleporting objects, vanishing tissue, disappearing objects, finger clipping
+second person, split-screen, diptych, two panels, subtitles, captions, watermark, flicker, morphing transition, camera shake, fast motion, identity drift, plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, detached floating lid, teleporting objects, vanishing tissue, disappearing objects, finger clipping
 `;
 }
 function lintSingleGenPrompt(prompt, { shots, language, environment, outfit }) {
@@ -1547,6 +1549,7 @@ function lintSingleGenPrompt(prompt, { shots, language, environment, outfit }) {
   if (!/airbrushed skin/.test(prompt)) errs.push("\u8D1F\u9762\u8BCD\u7F3A airbrushed/beauty-filter \u7C7B");
   if (!/hinge pivot/.test(prompt)) errs.push("\u7F3A\u52A8\u4F5C\u7269\u7406\u81EA\u7136\u6027\u6761\u6B3E");
   if (!/remains visible in every/.test(prompt)) errs.push("\u7F3A\u7269\u4F53\u6052\u5B58\u6761\u6B3E\uFF08\u68C9\u7EB8\u4E0D\u5F97\u5F02\u5E38\u6D88\u5931\uFF09");
+  if (!/OVER-BRIGHT/.test(prompt) || !/flood-filled/.test(prompt)) errs.push("\u7F3A\u73AF\u5883\u5149\u4E0D\u8FC7\u4EAE\u6761\u6B3E");
   return errs;
 }
 function toneDrift(final, raw) {
@@ -1558,6 +1561,11 @@ function toneDrift(final, raw) {
   return errs;
 }
 var COLOR_TAGS = ["-color_range", "tv", "-colorspace", "bt709", "-color_trc", "bt709", "-color_primaries", "bt709"];
+function exposureGate(rawLook, refLook) {
+  const errs = [];
+  if (Math.abs(rawLook.luma - refLook.luma) > refLook.luma * 0.15) errs.push(`\u751F\u6210\u66DD\u5149 luma ${rawLook.luma} \u8D85\u53C2\u8003 ${refLook.luma} \xB115%\uFF08\u8FC7\u4EAE/\u8FC7\u6697\uFF0CAI\u611F\u6765\u6E90\uFF09`);
+  return errs;
+}
 
 // ../../src/lib/dashscope-upload.ts
 import { randomUUID } from "node:crypto";
@@ -2239,6 +2247,8 @@ ${shotTable}` }], signal);
         const span = speechSpanFromSilence(sils, rawDur);
         const need = Math.min(seconds, rawDur);
         const rawLook = await this.hfLook(c, rawPath);
+        const expErrs = exposureGate(await this.hfJson(c, ["measure", "look", rawPath, "--start=0", "--end=" + need.toFixed(3)]), refLook);
+        if (expErrs.length) throw new Error("\u66DD\u5149\u95F8\u95E8 FAIL: " + expErrs.join("; "));
         const graded = join5(dir, "replicate-single-clip.mp4");
         await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-t", need.toFixed(3), "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1", "-an", "-c:v", "libx264", "-crf", "16", "-preset", "slow", graded], { signal });
         const gl = await this.hfLook(c, graded);
