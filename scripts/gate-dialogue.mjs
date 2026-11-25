@@ -6,16 +6,17 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { pinyin } from 'pinyin-pro';
-import { dialogueMatchScore } from '../clipforge/integrations/deepseek-harness/replicate-live.mjs';
+const { dialogueMatchScore } = await import(process.env.CLIPFORGE_REPLICATE_LIVE_URL || new URL('../clipforge/integrations/deepseek-harness/replicate-live.mjs',import.meta.url).href);
 const args=process.argv.slice(2),[video,scriptFile,boundsCsv]=args;
 const option=(key,fallback)=>args.includes(key)?args[args.indexOf(key)+1]:fallback;
 const lang=option('--lang','zh'),reportPath=option('--report','');
 if(!video||!scriptFile||!boundsCsv)throw new Error('usage: gate-dialogue.mjs <video> <script> <bounds csv> [--lang zh] [--report json]');
+const ffmpeg=process.env.CLIPFORGE_FFMPEG||'ffmpeg',ffprobe=process.env.CLIPFORGE_FFPROBE||'ffprobe';
 const run=(bin,argv,options={})=>execFileSync(bin,argv,{encoding:'utf8',maxBuffer:64*1024*1024,...options});
 const bounds=boundsCsv.split(',').map(Number),lines=JSON.parse(readFileSync(scriptFile,'utf8')).lines||[];
 if(bounds.length<2||bounds.some((t,i)=>!Number.isFinite(t)||t<0||(i>0&&t<=bounds[i-1]))||bounds[0]!==0)throw new Error('台词窗必须从0开始、严格递增且有限');
 if(lines.length!==bounds.length-1||new Set(lines.map(l=>Number(l.shot))).size!==lines.length)throw new Error('台词数量或镜头编号无效');
-const probe=JSON.parse(run('ffprobe',['-v','error','-show_streams','-show_format','-of','json',video]));
+const probe=JSON.parse(run(ffprobe,['-v','error','-show_streams','-show_format','-of','json',video]));
 const v=probe.streams.find(s=>s.codec_type==='video'),a=probe.streams.find(s=>s.codec_type==='audio');
 const vdur=Number(v?.duration),adur=Number(a?.duration),sum=bounds.at(-1),errs=[];
 if(!Number.isFinite(vdur)||Math.abs(vdur-sum)>0.1)errs.push(`视频流${vdur}s与窗口和${sum}s不一致`);
@@ -27,7 +28,7 @@ const nasal=x=>x.replace(/ing$/,'in').replace(/eng$/,'en').replace(/ang$/,'an');
 const tokens=s=>/^zh/i.test(lang)?pinyin(clean(s),{toneType:'none',type:'array'}).map(x=>nasal(x.toLowerCase())).filter(Boolean).filter(x=>x!=='er'):Array.from(new Intl.Segmenter(lang,{granularity:'word'}).segment(s.toLowerCase())).filter(x=>x.isWordLike).map(x=>x.segment);
 const work=mkdtempSync(join(tmpdir(),'clipforge-dialogue-')),rows=[];
 try{
- const wavs=bounds.slice(0,-1).map((t,i)=>{const wav=join(work,`w${i+1}.wav`);run('ffmpeg',['-v','error','-y','-ss',String(t),'-t',String(bounds[i+1]-t),'-i',video,'-vn','-ar','16000','-ac','1','-c:a','pcm_s16le',wav]);return wav;});
+ const wavs=bounds.slice(0,-1).map((t,i)=>{const wav=join(work,`w${i+1}.wav`);run(ffmpeg,['-v','error','-y','-ss',String(t),'-t',String(bounds[i+1]-t),'-i',video,'-vn','-ar','16000','-ac','1','-c:a','pcm_s16le',wav]);return wav;});
  const output=run(process.execPath,[fileURLToPath(new URL('./transcribe-local.mjs',import.meta.url)),...wavs],{env:{...process.env,ASR_MODEL:'onnx-community/whisper-small_timestamped',ASR_LANG:lang}});
  const texts={};for(const m of output.matchAll(/^== (.+?) => (".*")$/gm))texts[m[1]]=JSON.parse(m[2]);
  for(let i=0;i<wavs.length;i++){
