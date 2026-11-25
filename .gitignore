@@ -182,6 +182,9 @@ openmotion/.git.moved/
 
 # Local diagnostic screenshot (must not be committed again)
 /截屏2026-11-23 18.11.26.png
+/截屏2026-11-25 11.25.43.png
+/截屏2026-11-25 16.43.06.png
+/IMG_2137.PNG.JPG
 
 # OpenMotion analysis cache (hyperframes measure/diff output, transient)
 openmotion/.hyperframes/
