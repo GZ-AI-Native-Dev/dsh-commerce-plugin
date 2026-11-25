@@ -111,27 +111,28 @@ export class NativeEngine{
    const vs=(probe.streams||[]).find(x=>x.codec_type==='video');const refW=vs?.width||1280,refH=vs?.height||720;const ratio=refW/refH>1.2?'16:9':refW/refH<0.85?'9:16':'1:1';
    const measuredCuts=await this.hfJson(c,['measure','cuts',refPath]);let cuts=(measuredCuts.cuts||[]).map(x=>x.t).filter(t=>t>0.2&&t<seconds-0.2);
    cuts=mergeCutClusters(cuts);
-   const bounds=[0,...cuts,seconds];const shotTable=bounds.slice(0,-1).map((st,i)=>`镜头${i+1}: ${st.toFixed(2)}–${bounds[i+1].toFixed(2)}s (时长 ${(bounds[i+1]-st).toFixed(2)}s)`).join('\n');
+   // 调用方可指定镜头边界（镜头少而长、节奏从容），缺省用原片切点。
+   const asked=Array.isArray(p.replicateBounds)?p.replicateBounds.map(Number).filter(Number.isFinite):null;
+   const bounds=(asked&&asked.length>=2&&asked[0]===0&&Math.abs(asked[asked.length-1]-seconds)<0.35&&asked.every((t,i)=>i===0||t>asked[i-1]))?asked:[0,...cuts,seconds];const shotTable=bounds.slice(0,-1).map((st,i)=>`镜头${i+1}: ${st.toFixed(2)}–${bounds[i+1].toFixed(2)}s (时长 ${(bounds[i+1]-st).toFixed(2)}s)`).join('\n');
    const refLook=await this.hfLook(c,refPath);
-   // 【上游修复·规则18】剥离音轨前先实测原片每窗语音时长 → 台词【目标字数】驱动写作。
-   // 原缺陷：只给「窗长×5」上限、无目标 → LLM 写短句 → 口型音节差额 → reference_video 补 ad-lib 填充音淹没台词。
-   const silRef=probe.streams.some(x=>x.codec_type==='audio')?(await runMedia(r.ffmpeg,['-i',refPath,'-af','silencedetect=noise=-35dB:d=0.25','-f','null','-'],{signal})).toString():'';
-   const silRefArr=[];for(const m of silRef.matchAll(/silence_start: ([0-9.]+)/g))silRefArr.push({start:Number(m[1])});for(const m of silRef.matchAll(/silence_end: ([0-9.]+)/g))silRefArr.push({end:Number(m[1])});
-   if(!job.referenceSpeechChunks&&probe.streams.some(x=>x.codec_type==='audio')){const localAsr=this.runtimeFile('transcribe-local.mjs');const transcript=(await runMedia(process.execPath,[localAsr,refPath],{signal,env:{...process.env,CLIPFORGE_FFMPEG:r.ffmpeg,ASR_LANG:'',ASR_TIMESTAMPS:'1',ASR_MODEL:'onnx-community/whisper-small_timestamped'}})).toString();job.referenceSpeechChunks=speechChunksFromTranscript(transcript);await writeFile(join(dir,'reference-asr.txt'),transcript);await c.persistUsage?.();}
-   const speechBudget=speechBudgetPlan(bounds,silenceSpansFromDetect(silRefArr,seconds),p.language,{speechChunks:job.referenceSpeechChunks});
+   // reference_video 只约束身体/手势/镜头，不让原片嘴部运动或原声节奏约束新台词。
+   // 台词预算只按本镜时长的自然说话区间计算：前后各留 15% 安静余量，与原片语音完全无关。
+   const naturalPauses=(()=>{const edgePad=Math.min(0.6,seconds*0.05);return [[0,edgePad],[Math.max(0,seconds-edgePad),seconds]];})();
+   const speechBudget=speechBudgetPlan(bounds,naturalPauses,p.language);
+   for(const row of speechBudget)row.timingSource='natural_shot_window_no_reference_mouth';
    job.speechBudget=speechBudget;
-   const budgetText=speechBudget.map(x=>`S${x.shot} 目标${x.targetChars}${x.unit}（原片语音${x.refSpeechSpan}s；上限${x.ceilingChars}${x.unit}）`).join('、');
+   const budgetText=speechBudget.map(x=>`S${x.shot} 目标${x.targetChars}${x.unit}（自然说话区间${x.refSpeechSpan}s；上限${x.ceilingChars}${x.unit}）`).join('、');
    // 目标商品逐字事实 + 正确用法（台词与动作适配的唯一事实源；不猜功效）。用平台配置模型。
    const prodImg=job.images.find(x=>x.id===(p.productReferenceId||2))||job.images[0];
    let productFacts=null;
    if(prodImg){try{productFacts=await this.ask(c,[{type:'text',text:'这是目标商品图。逐字读出可见文字，不猜测不补全。只输出 JSON {"brand":"品牌","name":"产品名","visible_text":["可见文字原文"],"category":"品类","usage":"该商品的正确使用/佩戴/操作方式（依图可见形态判断）","specs":["规格类原文"],"unclear":["看不清的"]}'},{type:'image_url',image_url:{url:await this.visionImage(prodImg.path)}}],signal);}catch(e){throw e;}}
    const usageNotes=[p.productUsageNotes||'',productFacts?.usage||''].filter(Boolean).join(' ');
    job.productFacts=productFacts;job.productUsageNotes=usageNotes;
-   const linesResp=await this.ask(c,[{type:'text',text:`你是带货口播编剧。把商品卖点转化为用户可感知的利益点（不说参数说体验、口语化），为每个镜头写一句角色对镜说的话。语言 ${p.language}。写作目标语速与口播模式同款：中文≈3字/秒、英文≈2词/秒（留模型语速余量）；硬上限中文5字/秒、英文2.8词/秒；**每镜必须写到目标字数（不是只低于上限）**：目标字数按原片该窗实测口型语音时长算出，写短了模型会为对齐原片口型补 ad-lib 填充音、把台词淹没成含混音。每镜预算（不含标点）：${budgetText}。逐句字数须落在目标的 ±15% 内且不超过上限。镜头表：\n${shotTable}\n商品：${JSON.stringify(job.product||{})}\n【商品逐字事实（不得虚构功效/价格/参数，每份用量/粒数/档位数须与此一致）】${JSON.stringify(productFacts||{})}\n【正确用法】${usageNotes||'未提供'}。只输出 JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}，lines 须覆盖全部镜头。`}],signal);
+   const linesResp=await this.ask(c,[{type:'text',text:`你是带货口播编剧。把商品卖点转化为用户可感知的利益点（不说参数说体验、口语化），为每个镜头写一句角色对镜说的话。语言 ${p.language}。写作目标语速与口播模式同款：中文≈3字/秒、英文≈2词/秒（留模型语速余量）；硬上限中文5字/秒、英文2.8词/秒；**每镜必须写到目标字数（不是只低于上限）**：目标字数只按当前镜头时长与自然语速计算，前后各留15%安静余量，绝不参考或迁就原片嘴部运动、原片台词与原声节奏。每镜预算（不含标点）：${budgetText}。逐句字数须落在目标的 ±15% 内且不超过上限。镜头表：\n${shotTable}\n商品：${JSON.stringify(job.product||{})}\n【商品逐字事实（不得虚构功效/价格/参数，每份用量/粒数/档位数须与此一致）】${JSON.stringify(productFacts||{})}\n【正确用法】${usageNotes||'未提供'}。只输出 JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}，lines 须覆盖全部镜头。`}],signal);
    let lines=Array.isArray(linesResp?.lines)?linesResp.lines:[];
    const densityErrs=()=>bounds.slice(0,-1).map((st,i)=>densityCheck(lines[i]?.text||'',bounds[i+1]-st,p.language)).filter(Boolean);
 const budgetErrs=()=>speechBudgetCheck(speechBudget.map(x=>({...x,line:lines[x.shot-1]?.text||''})),p.language).errs;
-   if(lines.length!==bounds.length-1||densityErrs().length||budgetErrs().length){const retry=await this.ask(c,[{type:'text',text:`上次口播台词不合格：${JSON.stringify({count:lines.length,need:bounds.length-1,errs:[...densityErrs(),...budgetErrs()]})}。重写：覆盖全部 ${bounds.length-1} 个镜头、口语化利益点、**逐句写到目标字数**（${budgetText}；写短了模型会补 ad-lib 填充音淹没台词），字数落在目标 ±15% 内且不超上限。只输出 JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}。镜头表：\n${shotTable}`}],signal);lines=Array.isArray(retry?.lines)?retry.lines:[];}
+   if(lines.length!==bounds.length-1||densityErrs().length||budgetErrs().length){const retry=await this.ask(c,[{type:'text',text:`上次口播台词不合格：${JSON.stringify({count:lines.length,need:bounds.length-1,errs:[...densityErrs(),...budgetErrs()]})}。重写：覆盖全部 ${bounds.length-1} 个镜头、口语化利益点、**逐句写到按镜头时长计算的自然目标字数**（${budgetText}；不参考原片口型或原声节奏），字数落在目标 ±15% 内且不超上限。只输出 JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}。镜头表：\n${shotTable}`}],signal);lines=Array.isArray(retry?.lines)?retry.lines:[];}
    if(lines.length!==bounds.length-1||densityErrs().length||budgetErrs().length)throw new Error('口播台词闸门 FAIL：'+([...densityErrs(),...budgetErrs()].join('; ')||'镜头覆盖不全'));
    job.replicateSellingPoints=linesResp?.sellingPoints||[];job.replicateLines=lines;
    if(seconds<=30&&!p.multiGen){
@@ -204,11 +205,10 @@ const budgetErrs=()=>speechBudgetCheck(speechBudget.map(x=>({...x,line:lines[x.s
     const gl=await this.hfLook(c,graded);const band=toneDrift(gl,await this.hfJson(c,['measure','look',rawPath,'--start=0','--end='+need.toFixed(3)]));
     const unexpectedChanges=big.filter(e=>!cuts.some(t=>Math.abs(t-e.t)<0.25)).map(e=>e.t);if(unexpectedChanges.length)qualityIssues.push({check:'unexpected_visual_change',details:unexpectedChanges.map(t=>`非预期变化 ${t}s`)});if(span.end>need+0.05)qualityIssues.push({check:'speech_window',details:[`语音结束 ${span.end}s 超出视频 ${need}s`]});if(band.length)qualityIssues.push({check:'wan3_source_fidelity',details:band});
     {
-     const audio=join(dir,'replicate-audio.m4a');const bgm=p.bgmPath&&existsSync(p.bgmPath)?p.bgmPath:null;
-     if(bgm)await runMedia(r.ffmpeg,['-v','error','-y','-i',rawPath,'-i',bgm,'-filter_complex',`[0:a]atrim=0:${need},volume=1.0[v];[1:a]atrim=0:${need},afade=t=out:st=${(need-0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]`,'-map','[a]','-c:a','aac','-b:a','192k',audio],{signal});
-     else await runMedia(r.ffmpeg,['-v','error','-y','-i',rawPath,'-af',`atrim=0:${need},loudnorm=I=-14:TP=-3:LRA=11`,'-c:a','aac','-b:a','192k',audio],{signal});
      const out=join(dir,'replicate.mp4');
-     await runMedia(r.ffmpeg,['-v','error','-y','-i',graded,'-i',audio,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','copy','-movflags','+faststart',out],{signal});
+     const bgm=p.bgmPath&&existsSync(p.bgmPath)?p.bgmPath:null;
+     if(!bgm)await copyFile(rawPath,out);
+     else await runMedia(r.ffmpeg,['-v','error','-y','-i',rawPath,'-i',bgm,'-filter_complex',`[0:a]atrim=0:${need},asetpts=PTS-STARTPTS,volume=1.0[v];[1:a]atrim=0:${need},asetpts=PTS-STARTPTS,afade=t=out:st=${(need-0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first[a]`,'-map','0:v:0','-map','[a]','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',out],{signal});
      const werr=dialogueWindowCheck([{t0:0,t1:need,hasSpeech:span.end-span.start>0.15}]);if(werr.length)qualityIssues.push({check:'dialogue_window',details:werr});
      const deliveryBounds=[...bounds.slice(0,-1),need];try{await runMedia(process.execPath,[dialogueGate,out,join(dir,'script.json'),deliveryBounds.join(','),'--lang',p.language.split('-')[0]],{signal,env:{...process.env,CLIPFORGE_FFMPEG:r.ffmpeg,CLIPFORGE_FFPROBE:r.ffprobe,CLIPFORGE_REPLICATE_LIVE_URL:pathToFileURL(fileURLToPath(new URL('./replicate-live.mjs',import.meta.url))).href}});}catch(e){qualityIssues.push({check:'dialogue',details:[String(e.message||e).slice(0,600)]});}const qualityReport={status:qualityIssues.length?'delivered_with_issues':'pass',videoPath:out,issues:qualityIssues};const qualityReportPath=join(dir,'quality-report.json');await writeFile(qualityReportPath,JSON.stringify(qualityReport,null,2));return {videoPath:out,exportJob:null,singleGen:true,qualityReport:{...qualityReport,path:qualityReportPath}};
     }
