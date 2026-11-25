@@ -37,6 +37,19 @@ const TTS = false;       // 禁止 TTS 后期配音充当出镜口播（规则10
 if (process.argv.includes('--subtitles') || process.argv.includes('--tts')) console.log('[clone] 注意：--subtitles/--tts 已废弃（复刻无字幕；口播必须原生对口型），忽略。');
 const VOICE = arg('voice', 'Cherry');
 const LANGUAGE = arg('language', 'zh');
+const PE = process.argv.includes('--pe');
+// wan3-pe 优化调用（与插件 optimizeWan3Prompt 同源：Xcoder 按 skill 重整五段；计费，须规则5逐次同意，--pe 即本次同意）
+async function peOptimize(prompt) {
+  const skill = readFileSync(new URL('../wan3-pe/SKILL.md', import.meta.url), 'utf8');
+  const base = env.XCODER_BASE_URL, model = env.XCODER_MODEL, key = env.XCODER_API_KEY || env.XMODELS_API_KEY;
+  if (!base || !model || !key) throw new Error('--pe 需 XCODER_BASE_URL/XCODER_MODEL/XCODER_API_KEY（或 XMODELS_API_KEY）');
+  const res = await fetch(base.replace(/\/$/, '') + '/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages: [{ role: 'user', content: `下面是 wan3-pe 技能。把随后「待整理视频请求」严格整理成五段式（[Core Task]/[Plot Summary]/[Audio Style]/[Camera & Core Constraints]/[Negative Prompts]），只输出请求体；广告形式/镜头数与顺序/时间码/台词原文/人物商品锚点/风格音效原样保留；素材引用并入 [Core Task] 各自单独绑定带采用范围；画幅总时长只作 API 参数不进正文。JSON 包裹 {"request":"..."}。\n=== skill ===\n${skill}\n=== 待整理请求 ===\n${prompt}` }] }) });
+  const d = await res.json();
+  const txt = d?.choices?.[0]?.message?.content || '';
+  const m = txt.match(/\{[\s\S]*\}/); const req = m ? JSON.parse(m[0]).request : '';
+  if (!req) throw new Error('wan3-pe 优化未返回有效请求体');
+  return req;
+}
 const SCRIPT_FILE = arg('script', '');
 const BGM = arg('bgm', '');
 const ASPECT = arg('aspect', 'auto');
@@ -135,8 +148,9 @@ if (dur <= 30 && !process.argv.includes('--multi')) {
   if (shotsP.some(s => !s.framing || s.framing.length < 6)) { console.error('[clone] scene.framings 须逐镜镜头远近/机位描述'); process.exit(2); }
   const transitions = bounds.slice(1, -1).map(t => ({ at: t, type: 'clean hard cut', condition: 'previous shot action settled, product as visual subject, same light and product state' }));
   const prompt = buildSingleGenPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter: arg('presenter', ''), requirements: arg('requirements', ''), transitions, environment: scene.environment, outfit: scene.outfit });
+  if (PE) { console.log('[clone] --pe：Xcoder 按 wan3-pe skill 优化（计费已含本次同意）'); prompt = await peOptimize(prompt); }
   const pf = join(WORK, 'prompts-single.txt'); writeFileSync(pf, prompt);
-  try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict --single-person --lipsync`); } catch (e) { console.error('[gate] FAIL single-gen', String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
+  try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict --single-person --lipsync --wan3pe`); } catch (e) { console.error('[gate] FAIL single-gen', String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
   console.log('[clone] 整片一次生成路径：提示词过闸（wan3-pe 五段+ai-transition 转场段+逐字台词）');
   if (!CONFIRM) { console.log('[clone] DRY-RUN：未发起付费请求；--confirm 提交单段整片'); process.exit(0); }
   const OMs = join(WORK, 'om-single'); mkdirSync(join(OMs, 'assets'), { recursive: true });
@@ -172,7 +186,7 @@ for (const s of shots) {
     : `[Core Task]\n生成一段商品特写实拍镜头：商品参考 Image 1（目标商品），无人脸，手部开箱/展示动作与构图跟随参考镜头，真实摄影 UGC 风格。\n\n[Plot Summary]\n1. 分镜1 0-${d.toFixed(2)}秒：手部开箱/托举/展示商品（Image 1），商品结构/颜色/标签严格同 Image 1，景别与参考一致，不出现人脸。角色（Image 1，${LANGUAGE}，画外音同说话人）说："${lineFor(s.i)}"\n\n[Audio Style]\n模型 audio:true 原生生成${LANGUAGE}画外对白（无人出镜，口型不适用）+自然环境声；无音乐（BGM 后期混连续 bed）。\n\n[Camera & Core Constraints]\n特写机位跟随参考，光线/环境跟随参考片；商品全程稳定不变形，不出现人脸；**商品/手部保持单一稳定状态，全程不翻面、不切换、不换位**，起幅=落幅同构图。\n`;
   const pf = join(WORK, 'prompts', `shot${s.i}.txt`);
   writeFileSync(pf, prompt);
-  try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict --single-person --lipsync`); }
+  try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict --single-person --lipsync --wan3pe`); }
   catch (e) { console.error(`[gate] FAIL shot${s.i}`, String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
   plan.push({ shot: s.i, type: withChar ? 'presenter' : (s.keepOrig ? 'original' : 'product'), promptFile: pf, dur: Math.max(2, Math.round(d)), media: withChar ? ['character', 'product'] : ['product'] });
 }

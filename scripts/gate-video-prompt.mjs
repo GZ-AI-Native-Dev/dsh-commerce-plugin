@@ -20,6 +20,7 @@ const args = process.argv.slice(2);
 const strict = args.includes('--strict');
 const singlePerson = args.includes('--single-person');
 const lipsync = args.includes('--lipsync');
+const wan3pe = args.includes('--wan3pe');
 const needConfirm = args.includes('--reference-images');
 let confirmFile = null;
 {
@@ -137,6 +138,16 @@ if (strict) {
   }
 }
 
+// wan3-pe skill 约束闸（2026-11-25 审计：生产路径曾跳过 skill 优化调用）：素材绑定须带采用范围、人物/商品分离绑定、风格/物理条款、五段+台词+转场（复用 strict 检查）
+if (wan3pe) {
+  const core = section('Core Task', '核心任务') || '';
+  const imgs = (core.match(/Image \d/g) || []).length;
+  if (imgs < 2) errs.push('wan3-pe: [Core Task] 素材绑定不足（须人物/商品各自单独绑定）');
+  if (!/(face|hair|identity|appearance)[^.]{0,80}(only|ONLY|lock|referenc)|(only|ONLY)[^.]{0,40}(face|hair)/i.test(core)) errs.push('wan3-pe: 人物绑定缺采用范围（face/hair identity only 等）');
+  if (!/(product|structure|material|color|dial|bezel|bracelet)/i.test(core)) errs.push('wan3-pe: 商品绑定缺采用范围（结构/材质/颜色等）');
+  if (!/Hasselblad medium-format/.test(text)) errs.push('wan3-pe: 缺哈苏写实风格条款（规则14）');
+  if (!/hinge pivot|physics/i.test(text)) errs.push('wan3-pe: 缺动作物理条款（规则14）');
+}
 // 口型硬断言（2026-11-24 教训：静音生成+后期混 TTS 口播，口型必然对不上）
 if (lipsync) {
   if (/generate silent|model stays silent|post-production voiceover|生成静音|混参考原声|后期混.*口播|later mixes/i.test(text)) {
