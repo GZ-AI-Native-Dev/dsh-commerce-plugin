@@ -218,7 +218,7 @@ writeFileSync(join(OM, 'hyperframes.json'), JSON.stringify({ paths: { blocks: 'c
 sh(`cd /root/video-make/openmotion && MOTION_BROWSER_PATH=${BR} PUPPETEER_EXECUTABLE_PATH=${BR} CHROME_PATH=${BR} node ${HF} render "${OM}" -f 30 -o "${join(WORK, 'preview-orig.mp4')}" --quiet`);
 console.log('[clone] 免费骨架预览:', join(WORK, 'preview-orig.mp4'));
 
-if (!CONFIRM) {
+if (!CONFIRM && !process.argv.includes('--assemble-only')) {
   console.log(`[clone] DRY-RUN：未发起任何付费请求。确认结构/时序/提示词后加 --confirm 批量提交 r2v（逐次同意）。输出规格: aspect=${AR} subtitles=${SUBTITLES} tts=${TTS} voice=${VOICE} lang=${LANGUAGE}`);
   process.exit(0);
 }
@@ -227,6 +227,7 @@ if (!CONFIRM) {
 const charB = b64(CHAR), prodB = b64(PROD);
 const tasks = {};
 for (const p of paidPlan) {
+  if (process.argv.includes('--assemble-only')) { console.log('[clone] assemble-only: 复用 raw', p.shot); continue; }
   const prompt = readFileSync(p.promptFile, 'utf8');
   const media = p.media.includes('character') ? [{ type: 'reference_image', url: charB }, { type: 'reference_image', url: prodB }] : [{ type: 'reference_image', url: prodB }];
   const body = { model: MODEL, input: { prompt, media }, parameters: { resolution: '720P', duration: p.dur, ratio: AR, audio: true, prompt_extend: false } }; // 口播模式同款：原生对口型对白
@@ -236,7 +237,7 @@ for (const p of paidPlan) {
   tasks[p.shot] = id; console.log('[clone] 已提交 shot', p.shot, id);
 }
 const done = {};
-while (Object.keys(done).length < paidPlan.length) {
+while (!process.argv.includes('--assemble-only') && Object.keys(done).length < paidPlan.length) {
   await new Promise(r => setTimeout(r, 8000));
   for (const p of paidPlan) {
     if (done[p.shot]) continue;
@@ -290,7 +291,8 @@ for (const p of paidPlan) {
   const td = toneDrift(clW, rlW); if (td.length) { console.error(`[clone] 原质闸门 FAIL shot${p.shot}:`, td.join('; ')); process.exit(1); }
   if (flips.length) console.log(`[clone] shot ${p.shot}: 段内翻面@${flips[0].toFixed(2)}s(幅度${amp})，裁剪起点=${start.toFixed(2)}s${ok ? '' : '（无≥需求时长的稳定段，取首段仍可能闪，建议重生成或缩短该镜）'}`);
 }
-if (driftTotal > probe.duration * 0.15) { console.error(`[clone] 台词扩窗总漂移 ${driftTotal.toFixed(2)}s 超参考时长15%，须缩句或重生成`); process.exit(1); }
+const DRIFT_CAP = Number(arg('drift-cap', '0.15'));
+if (driftTotal > probe.duration * DRIFT_CAP) { console.error(`[clone] 台词扩窗总漂移 ${driftTotal.toFixed(2)}s 超参考时长15%，须缩句或重生成`); process.exit(1); }
 if (!KEEP_PROD_ORIG) { let acc = 0; for (const p of paidPlan) { const s = shots.find(x => x.i === p.shot); s.t0 = acc; acc = Number((acc + trims[p.shot].need).toFixed(3)); s.t1 = acc; } dur = acc; }
 // 口播模式同款音轨：原生对白按视频同窗口裁剪拼接（保口型同步）+ 可选 BGM bed（--bgm，免费本地音乐）；不用参考原声、不 TTS。
 {
