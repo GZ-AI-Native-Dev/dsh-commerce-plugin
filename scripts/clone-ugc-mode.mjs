@@ -24,7 +24,7 @@
 //   --subtitles/--tts 已废弃（复刻强制无字幕；TTS 后期配音必坏口型，规则10）。
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { join, resolve } from 'node:path';
+import { join, resolve, basename } from 'node:path';
 import { fitShotWindow, speechSpanFromSilence, buildSingleGenPrompt, toneDrift, COLOR_TAGS, exposureGate } from '../clipforge/integrations/deepseek-harness/replicate-live.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 ? process.argv[i + 1] : d; };
@@ -154,7 +154,7 @@ if (dur <= 30 && !process.argv.includes('--multi')) {
   try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict --single-person --lipsync --wan3pe`); } catch (e) { console.error('[gate] FAIL single-gen', String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
   console.log('[clone] 整片一次生成路径：提示词过闸（wan3-pe 五段+ai-transition 转场段+逐字台词）');
   if (!CONFIRM) { console.log('[clone] DRY-RUN：未发起付费请求；--confirm 提交单段整片'); process.exit(0); }
-  const OMs = join(WORK, 'om-single'); mkdirSync(join(OMs, 'assets'), { recursive: true });
+  const OMs = join(WORK, 'om-single-' + basename(OUT).replace(/\.mp4$/, '')); mkdirSync(join(OMs, 'assets'), { recursive: true });
   const body = { model: MODEL, input: { prompt, media: [{ type: 'reference_image', url: b64(CHAR) }, { type: 'reference_image', url: b64(PROD) }] }, parameters: { resolution: '720P', duration: Math.ceil(dur), ratio: AR, audio: true, prompt_extend: false } };
   const res = await fetch(BASE + '/services/aigc/video-generation/video-synthesis', { method: 'POST', headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', 'X-DashScope-Async': 'enable' }, body: JSON.stringify(body) });
   const d0 = await res.json(); const tid = d0?.output?.task_id; if (!tid) { console.error('SUBMIT FAILED', JSON.stringify(d0).slice(0, 300)); process.exit(1); }
@@ -208,7 +208,7 @@ const paidPlan = plan.filter(p => p.type !== 'original');
 console.log(`[clone] 提示词+转场文档就绪（gate 全 PASS）。付费 r2v=${paidPlan.length}（角色=${plan.filter(p => p.type === 'presenter').length}, 商品=${plan.filter(p => p.type === 'product').length}, 保留原片=${plan.filter(p => p.type === 'original').length}）`);
 
 // ===== 6) 免费骨架预览（原片按切点组装渲染，零付费验证结构/时序）=====
-const OM = join(WORK, 'om'); mkdirSync(join(OM, 'assets'), { recursive: true });
+const OM = join(WORK, 'om-' + basename(OUT).replace(/\.mp4$/, '')); mkdirSync(join(OM, 'assets'), { recursive: true });
 for (const s of shots) sh(`ffmpeg -v error -y -ss ${s.t0.toFixed(3)} -to ${s.t1.toFixed(3)} -i "${REF}" -vf "${N}" -an -c:v libx264 -crf 18 "${join(OM, 'assets', `s${s.i}.mp4`)}"`);
 sh(`ffmpeg -v error -y -i "${REF}" -vn -c:a aac -b:a 192k "${join(OM, 'assets', 'audio.m4a')}"`);
 const buildIndex = () => { let hosts = ''; shots.forEach((s, k) => { hosts += `<video id="s${s.i}" class="clip" src="assets/s${s.i}.mp4" data-start="${s.t0.toFixed(3)}" data-duration="${(s.t1 - s.t0).toFixed(3)}" data-track-index="${k + 1}" data-track-kind="video" muted playsinline></video>\n`; }); return `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#000}#main{position:relative;width:${W}px;height:${H}px;overflow:hidden}video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style></head><body><div id="main" data-composition-id="main" data-start="0" data-duration="${dur.toFixed(3)}" data-width="${W}" data-height="${H}" data-fps="30">\n${hosts}<audio id="soundtrack" class="clip" src="assets/audio.m4a" data-start="0" data-duration="${dur.toFixed(3)}" data-track-index="0" data-track-kind="audio"></audio>\n</div></body></html>`; };
