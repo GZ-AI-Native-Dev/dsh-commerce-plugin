@@ -143,7 +143,7 @@ if (lipsync) {
     errors.push('--lipsync: 出镜口播必须模型 audio:true 原生生成对口型对白（剧情段逐字台词绑定说话人）；禁止静音生成+后期混 TTS/参考原声');
   }
   const plotL = section('Plot Summary', '剧情概要') || '';
-  if (!/(says?|speaks?)\s*[:：]\s*["“]|说\s*[:：]\s*["“]|道\s*[:：]\s*["“]/.test(plotL)) {
+  if (!/(says?|speaks?)\b[^"\n]{0,40}[:：]\s*["“]|说\s*[:：]\s*["“]|道\s*[:：]\s*["“]/.test(plotL)) {
     errors.push('--lipsync: 剧情段须有绑定说话人的逐字台词（says: "…" / 说："…"）');
   }
 }
