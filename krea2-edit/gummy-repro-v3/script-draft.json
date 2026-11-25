@@ -1,0 +1,22 @@
+{
+  "language": "zh",
+  "status": "draft_not_user_approved",
+  "sellingPoints": [
+    "软糖剂型，嚼着吃",
+    "每份两粒，标签170粒装"
+  ],
+  "lines": [
+    {
+      "shot": 1,
+      "text": "这是拜耳的男士软糖，嚼着吃很方便"
+    },
+    {
+      "shot": 2,
+      "text": "每份是两粒"
+    },
+    {
+      "shot": 3,
+      "text": "一瓶一百七十粒，放在手边，日常补充更方便"
+    }
+  ]
+}
