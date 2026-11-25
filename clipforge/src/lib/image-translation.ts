@@ -1,4 +1,4 @@
-import languages from '../../integrations/deepseek-harness/languages.json';
+import languages from '../../integrations/deepseek-harness/languages.json' with { type: 'json' };
 import { createHash } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 
