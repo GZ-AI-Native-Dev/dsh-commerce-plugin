@@ -19,7 +19,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
    - **引擎 `engine.mjs`**：已有 `dataImage`（base64 参考图）、`replicateFidelity`、`sanitizeAuthoredFiles`、切点/冲击/色板实测等，优先复用而非另写。
    - **`scripts/` 既有脚本**：`gate-video-prompt.mjs`、`clone-ugc-mode.mjs` 等，能调用/扩展就不新造。
    现有能力确有缺口（缺参数/缺语义/无法覆盖）时才写自定义实现，且须注明「现有 X 不足因为 Y」。禁止在已有等价能力的情况下重写并行实现（2026-11-24 教训：自写 flipdetect.py 帧差脚本，而 `measure events` 已原生覆盖）。
-7. **连贯成片 + 口播 + BGM + 无字幕（永久，适用于之后所有「复制爆款视频/复刻」任务）**：交付成片必须像 `krea2-edit/clone-unbox-necklace.mp4` 一样连贯——不频繁闪烁、不切换到其他场景；必须包含角色对产品的口播介绍（无声视频混入参考原声满足口播 + BGM）；必须有 BGM；不要任何字幕。成片须整片只出现用户指定的目标人物——**「一个人」= 画面仅一个人形**：分屏/多 panel 里即使复制同一人也算两个人形，违反约束（2026-11-24 教训：分屏参考被复刻成同人双 panel 被用户退回）；参考为分屏/多人时**必须降级为单人整幅**（已生成的分屏 raw 可裁单 panel  salvage），只复刻环境/光线/动作节奏/切点，不复刻多人构图；单人任务提示词必须过 `gate-video-prompt.mjs --single-person`（分屏/diptych/双panel 硬 FAIL）。防闪烁双防线必须执行：提示词层单一稳定状态 + 裁剪层 `measure events` 翻面检测（各段在其内部翻面前截断，接缝选内容状态最接近的帧对，保持干净硬切）。
+7. **连贯成片 + 口播 + BGM + 无字幕（永久，适用于之后所有「复制爆款视频/复刻」任务）**：交付成片必须像 `krea2-edit/clone-unbox-necklace.mp4` 一样连贯——不频繁闪烁、不切换到其他场景；必须包含角色对产品的口播介绍（**新商品利益点台词逐字入提示词 + wan3 `audio:true` 原生对口型**；**禁止混入参考片原声充当口播**，见规则10/17）；必须有 BGM（**本地免费音轨后期混入，禁止复用参考片 BGM**）；不要任何字幕。成片须整片只出现用户指定的目标人物——**「一个人」= 画面仅一个人形**：分屏/多 panel 里即使复制同一人也算两个人形，违反约束（2026-11-24 教训：分屏参考被复刻成同人双 panel 被用户退回）；参考为分屏/多人时**必须降级为单人整幅**（已生成的分屏 raw 可裁单 panel  salvage），只复刻环境/光线/动作节奏/切点，不复刻多人构图；单人任务提示词必须过 `gate-video-prompt.mjs --single-person`（分屏/diptych/双panel 硬 FAIL）。防闪烁双防线必须执行：提示词层单一稳定状态 + 裁剪层 `measure events` 翻面检测（各段在其内部翻面前截断，接缝选内容状态最接近的帧对，保持干净硬切）。
 8. **参考内容核验闸门（永久，2026-11-24 误读参考教训）**：写镜头表/提示词前，必须先抽参考片 ≥3 帧（10%/50%/90% 时长）目检确认：① 内容确为本任务商品/场景（文件名不可信，可能被其他任务覆盖）；② 构图（分屏/整幅/特写）；③ 环境（家居/棚拍/户外）与光线冷暖（`measure look` warmth>15 即暖光，禁止凭数值猜「偏冷」）；④ 参考原声口播讲的是哪个商品——**参考是其他商品广告时，其原声不得充当本品口播**（须用户决策：换参考 / TTS 口播走规则5计费确认 / 其他）。镜头表与提示词必须复刻目检到的环境/光线/动作，不得自行改成棚拍灰墙等默认场景；**构图复刻从属于规则7人数约束**（分屏/多人参考 → 单人整幅）。逐段生成时须在提示词锁定跨段连续状态（内容物/盖态/手持姿态/背景陈设），接缝两侧状态一致，禁止各段自带不同状态造成切点跳变。`scripts/clone-ugc-mode.mjs` 已内置 ref-check 抽帧步。
 9. **禁调色 + wan3 原质保护（永久，2026-11-25 用户指令"色调不能调/避免wan3质量被破坏"）**：**禁止任何调色滤镜**（eq/colortemperature/curves/vibrance/colorbalance 等）作用于生成视频；交付色调=wan3 原生色调。质量保护：纯视频+音轨用 ffmpeg copy mux/concat；需精确切点时**单次**精编码（crf≤16、preset slow、显式保留 color tags：-color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709、同分辨率同fps），禁浏览器捕获渲染纯视频时间线（色漂+二次编码损失）。look 闸改为**与 wan3 原片色调一致**（luma/contrast/saturation/warmth 漂移≤2/2/0.02/2），不再对齐参考片色调；参考 look 仅用于提示词环境描述。级化相关旧闸门（gate-grade 的参考带）废弃。
 
@@ -29,4 +29,44 @@ This version has breaking changes — APIs, conventions, and file structure may 
 13. **OpenMotion 复刻服务操作契约（永久，2026-11-24 腕表复刻教训）**：插件 replicate=OpenMotion 分析/工程/渲染 + **wan3 生成视频镜头**（OpenMotion 自身无视频 provider，不得指望其生成真人镜头）。操作契约：① `openmotion_create_project` 的 referenceUrl 只收 http(s)——本地参考片须临时 `python3 -m http.server` serve（端口冲突换端口）；② requestId 幂等但**换输入即 REQUEST_ID_CONFLICT**，重试须新 requestId；③ 工程目录为本地 hyperframes composition，可直接写 index.html+assets（纯硬切须给根元素加 `data-no-timeline`，否则 export lint 报 missing_timeline_registry）；④ `openmotion_export_request` 必传 `versionId`+`expectedRevision`（取自 get_project 当前值），终态为 `completed`（非 done），产物在 `om-data/exports/<jobId>/`；⑤ 视频镜头仍走规则1-12（wan3 闸门/口播/单人/级化/截断），OpenMotion 只负责工程与渲染；⑥ **纯视频+音轨时间线默认 ffmpeg copy mux/concat 直出**（保 wan3 原质，禁调色）；OpenMotion/hyperframes 浏览器渲染仅用于含 GSAP/叠层的合成——实测浏览器捕获再编码引入色漂（sat+0.016/warmth+2.8）与二次编码损失（2026-11-25 教训）；⑦ **参考片内容必须显式写进提示词**（环境/逐镜动作/商品状态锁）：wan3 看不到参考视频，"跟随参考"类空泛表述=模型自由发挥（整片v1灰棚/无开箱/无阳光教训）；整片路径须 --scene json 或插件 vision 抽帧撰写。
 14. **哈苏摄影写实 + 动作物理自然（永久，2026-11-25 用户指令"AI感强/1-2s动作不真实"）**：项目生成的**所有**视频（复刻/口播/时尚/展示）提示词必须含哈苏中画幅摄影写实条款（自然皮肤毛孔/次表面散射、80mm f/2.8 有机景深、细胶片颗粒、Hasselblad 自然色彩科学、物理光衰减、真实织物纹理、自然运动模糊；禁塑料蜡感/CG光滑/过锐/渲染感均匀光；**皮肤不得过度光滑明亮**：100% 视图可见毛孔/微纹理、自然肤色不均/微红/瑕疵、哑光缎面肤光、面部曝光随场景光不得提亮磨皮；负面词含 airbrushed/beauty filter/porcelain doll/glossy overbright/overexposed face；**环境光不得过亮**：自然室内曝光对齐参考实测水平（中低调）、方向性窗光+物理衰减、墙面/床品保留阴影纹理、禁洪水光/HDR过亮/ blown highlights；**曝光硬闸**：raw 同窗 luma 须落在参考 ±15%，超即 FAIL 停报（不自动重提）；负面词含 overlit/flood lighting/blown highlights/HDR look）与动作物理条款（盖绕可见铰链连续旋转不脱体、棉纸同手连续形变不瞬移、手指不穿透固体边缘、握持接触点连续、缓起缓停）；负面词含 plastic waxy skin/CG render/detached lid/teleporting/finger clipping。交付前目检动作连续帧（铰链/握持/接触点），不自然即重生成该段（计费确认）。
 15. **可选增强 skill：realistic-video-prompting（seedance-prompt，MIT，2026-11-25 引入）**：去AI感七段密度（素材来源身份/设备缺陷参数包/每镜一个不重复非完美事件/一致性锁定句/收束方式/环境元素互证/负面约束关默认审美）作为**增强层映射进 wan3-pe 五段**（角色/地点→Core Task，视觉/摄像→Camera，时间轴→Plot 节点，音频→Audio Style，目标→soul anchor）；**不得替代** wan3-pe/ai-transition-prompts/闸门；音频段"无音乐无旁白"默认须按规则10改为原生对口型口播+环境声列表；引入第三方 skill 须先读内容仅作数据参考。项目副本 `skills/realistic-video-prompting/`。
+16. **复制爆款视频固定工作流 = wan3 `reference_video` 全参考（2026-11-25 用户固化指令，默认即此路径）**：原片**直接作为运动参考输入模型**（模型能看见原片），只替换人物/服装/商品。旧「仅参考图+文字回述」路径降级为 `motion`，仅在用户明确要求时选用。**默认分辨率 720P**（`.env` / preferences / submit 三处一致）。
+    - **入口**：根管线 `node scripts/clone-ugc-mode.mjs --ref <video> --character <img> --product <img> --script <script.json> --scene <scene.json> [--outfit <img>] [--bounds csv] [--confirm]`（`--mode` 默认 `reference-video`；`--assemble-only` 复用 raw 免费重装配）；插件 `adMode='replicate'` + `replicateMode='reference_video'`（默认）+ 可选 `outfitReferenceId`；纯函数 `replicate-live.mjs` 的 `referenceVideoBudget`/`referenceMediaPlan`/`buildReferenceVideoPrompt`/`lintReferenceVideoPrompt`。
+    - **规格与预算硬闸**：原片单段 1–15s、合计 ≤15s、≥16fps、单边 240–4096、≤100MB；**原片时长 + 输出时长 ≤ 30s**。超 15s 须 `--ref-trim start,end` 裁窗，不得静默截断。**参考视频本身计费**，计费时长=原片+输出（同输出时长下约为旧路径 2 倍），提交前须报出计费秒数。
+    - **默认剥离原片音轨再上传**（`-an -c:v copy`）。**实测教训**：wan3 `reference_video` 会把原片音轨一并当参考，提示词写 `never reuse the original soundtrack` **拦不住**——第一轮中文台词被原片英文原声覆盖（S2/S3 命中率 0.00，画面却全部合格）。运动参考只需要画面。`--ref-keep-audio` / `replicateRefKeepAudio` 仅为显式豁免。
+    - **穿搭锁【目标角色图】（永久，适用于所有复刻任务；2026-11-25 用户明确指令）**：成片服装 = **用户给的目标角色图里的服装**，逐件锁定（上装/外套/衬衫/领带/裤/鞋/配饰的颜色款式材质细节）。**原片服装不作参考、不得复制**；也**不是自由自选**。优先级：`--outfit` 专用服装图 > `--outfit-text`/`outfitDescription` 文字 > **目标角色图里的服装**（`--auto-presenter` / 插件 vision 自动识别，落 `personOutfit`）。提示词须含「the clothing worn in [Video 1] is NOT a reference and must not be copied」。
+    - **素材编号按模态独立计数**，顺序即 `media` 数组顺序，映射须显式打印/落盘供客户核对：`[Image 1]`=人物（仅脸/发身份）、`[Image 2]`=服装（可选，仅款式/颜色/材质/领口/肩带/长度）、`[Image N]`=商品（仅结构/材质/颜色/标签）、`[Video 1]`=原片运动参考。无服装图且无用户明确换装文字时，服装逐件跟随目标角色 `[Image 1]`，绝不跟随 `[Video 1]`；商品顺位为 Image 2。
+    - **提示词**：`buildReferenceVideoPrompt` 五段式 + `[Transitions & Cuts]`；`[Core Task]` 须含「keep everything from [Video 1] unchanged」+「REPLACE ONLY」+ 逐素材采用范围。**原片为场景/光线/运镜/timing 权威来源**，文字为显式回述（双保险）；**此模式下不得再写「模型看不到参考视频」**（规则13⑦该句仅适用于 `motion` 旧路径）。
+    - **参考视频 URL**：视频**不支持 base64**。走官方临时上传（免费）`/uploads?action=getPolicy&model=…` → OSS 表单直传 → `oss://<key>`，提交必带 `X-DashScope-OssResourceResolve: enable`。
+    - **参数固定**：`resolution:'720P'`、`ratio:'adaptive'`（保原片画幅）、`audio:true`、`prompt_extend:false`、`duration`=原片时长四舍五入且受预算闸约束。
+    - **封装零重编码**：`adaptive` 已保原片比例 → 直接 `-c:v copy`，**不缩放不重编码**（实测强制缩到 720×1280+crf16 引入 luma −2.1/contrast +2.2 漂移，触发原质闸门）。仅当 raw 比例偏离原片 >0.02 才停报，不自动缩放/调色。
+    - **先闸后交付**：mux 到隔离路径 → `gate-dialogue.mjs` PASS 才落到 `--out`；FAIL 时成片留隔离路径并标 `REJECTED-`，不得当 deliverable。
+    - **台词闸门为拼音音节级**（不是字母级）：`pinyin(...,{type:'array'})` 音节计数匹配，逐窗 ≥0.9。**字母级 `includes` 会让任何含 a–z 的英文听到声假 PASS**（曾误判 0.95）。
+    - **vision 核实通道**：`qwen3-vl-plus` + Rickie key 走 **CN** endpoint `dashscope.aliyuncs.com`（intl endpoint 对该 key 返回 401；`CLIPFORGE_VIDEO_API_KEY` 反之只在 intl 有效）。
+17. **复刻口播音频隔离（永久，适用于之后所有「复制爆款视频/复刻」任务；2026-11-25 用户固化指令）**：成片口播必须是**新商品自己的利益点台词**，**绝不复用参考片的台词与 BGM**。五层强制，缺一即 FAIL 停报：
+    - **① 台词入词**：新商品台词（模型判卖点→可感知利益点、口语化、指定语言）**逐字**写入 `[Plot Summary]` 各镜时间窗，绑定说话人 `[Image N] face/hair` + 语言；提交前须给用户零成本过目（`--script script.json`）。
+    - **② 音频段声明**：`[Audio Style]` 须含 `Native lip-synced <语言> dialogue … (audio:true)` + `no music in generation` + **`never reuse the original soundtrack or original speech of [Video 1]`**。
+    - **③ 负面词**：须含 `reused original soundtrack`。
+    - **④ 输入端物理隔离（关键层）**：上传的参考视频**必须已剥离音轨**（`-an -c:v copy`）。**实测教训**：仅靠 ②③ 文字禁令拦不住——wan3 `reference_video` 会把原片音轨一并当参考，第一轮中文台词被原片英文原声覆盖（S2/S3 命中率 0.00，画面却全部合格）。`motion` 旧路径同样不得把参考原声混入成片。
+    - **⑤ 无参考音频输入**：`media` 数组**不得含 `reference_audio`**（除非用户显式要求音色参考并逐次同意计费）。
+    - **BGM**：只用**本地免费音轨**后期混入（`--bgm`，低音量 bed、人声优先、结尾淡出），**禁止复用参考片 BGM**；缺 BGM 须告警并在交付日志标注。
+    - **代码级闸门**：`replicate-live.mjs` 的 `lintReplicateAudioIsolation({prompt,lines,media,refHasAudio,bgmPath})` 逐层校验，根管线与插件引擎提交前均须调用；FAIL 禁止提交。交付前另过 `gate-dialogue.mjs`（拼音**音节级**逐窗 ≥0.9）确认真的说出新台词。
+18. **台词写作按原片口型语音时长给【目标字数】（永久，2026-11-25 S1含混教训；修产出步骤，不是加拦截）**：
+    - **缺陷定位**：`reference_video` 是运动参考，**连原片口型运动一起复刻**。原工作流写台词只给「窗长×5」的**字数上限**、没有目标字数 → LLM/agent 自然写短句（5.37s 窗只写 11 字）→ 台词音节数远小于原片口型音节数 → 模型为对齐口型补 ad-lib 填充音，把真台词淹没成含混音。
+    - **实测证据**：同一轮里唯一**无口型可参照**的手遮镜头段（S2）台词命中率 **1.00 完全干净**；两个有口型的窗（S1/S3）都被补了额外音节（S1 0.60 FAIL、S3 多出「美丁/它太不难/累巧」填充音）。第一轮原片音轨未剥离时 S1 反而 0.97——有真实语音锚时模型先念完台词再泄漏原声；剥离后只剩口型运动，整段变填充音。
+    - **上游修复（产出步骤）**：**剥离原片音轨之前**先用 `silencedetect` 实测每窗语音时长 → `speechBudgetPlan(bounds, silenceSpans, language)` 算出**目标字数** = 原片语音时长 × 写作语速（中文3字/s、英文2词/s），并受窗长硬上限约束。
+      - 插件：`linesResp` 的 ask 改为给**目标字数 + 上限**（原文只有上限），并要求逐句落在目标 ±15% 内；未达目标即重写（`budgetErrs`）。
+      - 根管线：新增测量步，打印预算表并落 `speech-budget.json`；`--budget-only` 免费只产出预算，工作流变为 **测量 → 按预算写稿 → 生成**。
+    - **生成侧配套**：提示词注入 `ANTI_FILLER`（`SPEAK ONLY THE WRITTEN LINE, VERBATIM, ONCE`／禁 ad-lib/填充音节/哼唱/重复含糊／禁为对齐原片口型拉伸或 slur 台词／念完自然闭口或微笑并保持安静／**The written line outranks the reference mouth rhythm**），落 `[Audio Style]` 与 `[Camera & Core Constraints]` 双段。
+    - 纯函数：`silenceSpansFromDetect` / `speechSpanInWindow` / `speechBudgetPlan` / `speechBudgetCheck` / `ANTI_FILLER`（`replicate-live.mjs`）。`speechBudgetCheck` 只作写作反馈与兜底，**主修复是上游目标字数**。
 <!-- END:video-generation-rules -->
+
+## 当前插件复刻入口固定（2026-11-25 用户再次确认）
+
+所有插件「复刻爆款视频」使用 Wan 3.0 `reference_video` 全参考：原视频直接作为运动参考输入，禁止自动回退 motion 或拆段；角色和穿搭逐件来自目标角色图，商品来自目标商品图。旧面板保存的 motion 值不得改变此规则。默认使用用户原图，精修任务另行执行费用确认与图片确认。付费请求逐次确认，离线测试不得表述为实际生成画质验收。
+
+## 复刻口播自然度与复现留痕（2026-11-25 本地回归）
+
+- 已认可画面须保留为视觉基准；每次准备保存素材 SHA-256、模型参数、分镜、台词、预算及最终提示词指纹（`reproduction.json`）。缺历史回执/seed 时标注重建方案，不能声称逐字节复现或保证随机生成结果一致。
+- 原片有 BGM 时 `silencedetect` 只能测非静音时长，不能冒充说话时长。优先复用免费本地 ASR 时间戳，按每窗重叠语音时间写目标字数，落目标 ±15%；没有语音时明确标为估计。参考运动只采用场景/镜头/身体动作，嘴唇、舌与下颌发音运动由新台词驱动。
+- 台词检查必须顺序敏感，完整率和纯净率均 ≥0.9，拦截额外填词、重复、错序。高覆盖率不能抵消额外含混音节。ASR 是筛查，不能代替最终听感、自然语速与口型视听验收。
+- 本地修复/测试通过不等于生成问题已被证明解决；用户未同意付费时只准备草案与测试，不生成、不自动重试。
