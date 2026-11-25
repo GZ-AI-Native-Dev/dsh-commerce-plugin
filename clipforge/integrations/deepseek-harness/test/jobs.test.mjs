@@ -115,12 +115,13 @@ test('replicate pipeline builds and delivers without any video model call',async
  const {jobs,c,calls,engine}=await fixture();
  c.preferences.adMode='replicate';c.preferences.replicateTemplateId='motion-tpl-1';c.preferences.durationSec=30;
  c.openmotion={dir:'/openmotion',browser:'',url:'http://localhost:4173'};
- engine.replicate=async(c2,job)=>{calls.push({name:'replicate',args:[c2,job]});return {videoPath:'/tmp/replicate-test.mp4',exportJob:{verification:{sha256:'abc',checks:[]}}};};
+ engine.replicate=async(c2,job)=>{calls.push({name:'replicate',args:[c2,job]});return {videoPath:'/tmp/replicate-test.mp4',exportJob:{verification:{sha256:'abc',checks:[]}},qualityReport:{status:'delivered_with_issues',path:'/tmp/quality-report.json',issues:[{check:'dialogue',details:['台词含混']}]}};};
  await jobs.start(args);await wait(jobs);const result=await jobs.status({jobId:args.requestId});
  assert.equal(result.status,'done');assert.ok(result.artifact);
  assert.ok(calls.some(x=>x.name==='replicate'));
  assert.ok(!calls.some(x=>['plan','submit','poll','saveVideo','gate','optimizeWan3Prompt'].includes(x.name)));
  assert.equal(result.openmotionExport.sha256,'abc');
+ assert.equal(result.stage,'finished_with_issues');assert.equal(result.qualityReport.issues[0].check,'dialogue');assert.match(result.next,/已交付/);
  const job=calls.find(x=>x.name==='replicate').args[1];assert.equal(job.input.replicateTemplateId,'motion-tpl-1');
 });
 test('replicate dry run prepares then resume exports exactly once',async()=>{
