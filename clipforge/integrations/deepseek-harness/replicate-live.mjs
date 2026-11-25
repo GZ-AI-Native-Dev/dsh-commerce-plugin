@@ -76,7 +76,9 @@ export function speechBudgetCheck(windows,language){
  const short=span<2;const sink=short?warns:errs;
  if(units>span*cap)sink.push(`窗${id} 台词${units}超本窗密度上限${Math.floor(span*cap)}${short?'（短窗可跨切点连读，按全片总量判定）':''}`);
  if(w.mouthVisible===false)continue;
- if(target>0&&(units<Math.ceil(target*0.85)||units>Math.floor(target*1.15)))sink.push(`窗${id} 台词${units}，目标${target}，建议${Math.ceil(target*0.85)}–${Math.floor(target*1.15)}（±15%）${short?'；短窗允许与相邻镜连读':''}`);
+ // 非对称：字太少→空档→填充音，判失败；字偏多但不超密度上限→念得完，只提示。
+ if(target>0&&units<Math.ceil(target*0.85))sink.push(`窗${id} 台词${units} 少于下限${Math.ceil(target*0.85)}（目标${target}），空档会被补填充音`);
+ else if(target>0&&units>Math.floor(target*1.15)&&units<=span*cap)warns.push(`窗${id} 台词${units} 略多于目标${target}，但密度${(units/span).toFixed(2)}字/s 未超上限，可接受`);
  if(w.timingSource!=='local_asr')warns.push(`窗${id} 预算来自非静音估计，背景音乐可能影响时长；建议使用本地ASR时间戳`);
  }
  // 全片硬判据：总字数须贴合调用方给出的自然说话目标（±20%），且不得超全片密度上限。
