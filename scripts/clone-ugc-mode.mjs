@@ -25,7 +25,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
-import { fitShotWindow, speechSpanFromSilence } from '../clipforge/integrations/deepseek-harness/replicate-live.mjs';
+import { fitShotWindow, speechSpanFromSilence, buildSingleGenPrompt } from '../clipforge/integrations/deepseek-harness/replicate-live.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 ? process.argv[i + 1] : d; };
 const REF = resolve(arg('ref') || ''), CHAR = resolve(arg('character') || ''), PROD = resolve(arg('product') || '');
@@ -120,6 +120,36 @@ const lineFor = (i) => (SCRIPT.lines.find(l => Number(l.shot) === i) || {}).text
 for (const s of shots) if (!lineFor(s.i)) { console.error(`[clone] 镜头${s.i} 缺台词（口播须连续覆盖全片；商品镜用画外同说话人）`); process.exit(2); }
 console.log(`[clone] 卖点（模型判断）: ${(SCRIPT.sellingPoints || []).join(' / ')}`);
 console.log(`[clone] 台词（${LANGUAGE}，付费提交前须用户零成本确认）:`, SCRIPT.lines.map(l => `S${l.shot}: ${l.text}`).join(' | '));
+
+// ===== 4.8) 整片一次生成（≤30s 默认，口播模式同款免疫：无接缝/无拼接/无裁剪截断）；--multi 强制拆段 =====
+if (dur <= 30 && !process.argv.includes('--multi')) {
+  mkdirSync(WORK, { recursive: true });
+  const shotsP = shots.map(s => ({ i: s.i, t0: s.t0, t1: s.t1, line: lineFor(s.i) }));
+  const transitions = bounds.slice(1, -1).map(t => ({ at: t, type: 'clean hard cut', condition: 'previous shot action settled, product as visual subject, same light and product state' }));
+  const prompt = buildSingleGenPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter: arg('presenter', ''), requirements: arg('requirements', ''), transitions });
+  const pf = join(WORK, 'prompts-single.txt'); writeFileSync(pf, prompt);
+  try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict --single-person --lipsync`); } catch (e) { console.error('[gate] FAIL single-gen', String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
+  console.log('[clone] 整片一次生成路径：提示词过闸（wan3-pe 五段+ai-transition 转场段+逐字台词）');
+  if (!CONFIRM) { console.log('[clone] DRY-RUN：未发起付费请求；--confirm 提交单段整片'); process.exit(0); }
+  const OMs = join(WORK, 'om-single'); mkdirSync(join(OMs, 'assets'), { recursive: true });
+  const body = { model: MODEL, input: { prompt, media: [{ type: 'reference_image', url: b64(CHAR) }, { type: 'reference_image', url: b64(PROD) }] }, parameters: { resolution: '720P', duration: Math.ceil(dur), ratio: AR, audio: true, prompt_extend: false } };
+  const res = await fetch(BASE + '/services/aigc/video-generation/video-synthesis', { method: 'POST', headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', 'X-DashScope-Async': 'enable' }, body: JSON.stringify(body) });
+  const d0 = await res.json(); const tid = d0?.output?.task_id; if (!tid) { console.error('SUBMIT FAILED', JSON.stringify(d0).slice(0, 300)); process.exit(1); }
+  console.log('[clone] 整片 submitted', tid);
+  let url = null;
+  while (!url) { await new Promise(r => setTimeout(r, 8000)); const t = await (await fetch(BASE + '/tasks/' + tid, { headers: { Authorization: `Bearer ${KEY}` } })).json(); const st = t?.output?.task_status; if (st === 'SUCCEEDED') url = t.output.video_url || t.output.results?.[0]?.url; else if (st === 'FAILED' || st === 'UNKNOWN') { console.error('TASK FAILED', JSON.stringify(t).slice(0, 300)); process.exit(1); } }
+  const rawS = join(OMs, 'assets', 'single-raw.mp4'); const vr = await fetch(url); writeFileSync(rawS, Buffer.from(await vr.arrayBuffer()));
+  const rl = hfJson(`measure look "${rawS}"`); const g = { c: 1.1, s: 1.1, b: Number(((look.luma - ((rl.luma - 128) * 1.1 + 128)) / 290).toFixed(3)), temp: rl.warmth < look.warmth - 12 ? 4800 : rl.warmth > look.warmth + 12 ? 8000 : 6500 };
+  const clipS = join(OMs, 'assets', 'shot1.mp4');
+  sh(`ffmpeg -v error -y -i "${rawS}" -t ${dur.toFixed(3)} -vf "eq=contrast=${g.c}:brightness=${g.b}:saturation=${g.s},colortemperature=temperature=${g.temp}:pl=1,${N}" -an -c:v libx264 -crf 18 "${clipS}"`);
+  const audioS = join(OMs, 'assets', 'audio.m4a');
+  if (BGM) sh(`ffmpeg -v error -y -i "${rawS}" -i "${BGM}" -filter_complex "[0:a]atrim=0:${dur},volume=1.0[v];[1:a]atrim=0:${dur},afade=t=out:st=${(dur - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]" -map "[a]" -c:a aac -b:a 192k "${audioS}"`);
+  else sh(`ffmpeg -v error -y -i "${rawS}" -af "atrim=0:${dur},loudnorm=I=-14:TP=-3:LRA=11" -c:a aac -b:a 192k "${audioS}"`);
+  writeFileSync(join(OMs, 'index.html'), `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#000}#main{position:relative;width:${W}px;height:${H}px;overflow:hidden}video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style></head><body><div id="main" data-composition-id="main" data-no-timeline data-start="0" data-duration="${dur.toFixed(3)}" data-width="${W}" data-height="${H}" data-fps="30"><video id="s1" class="clip" src="assets/shot1.mp4" data-start="0" data-duration="${dur.toFixed(3)}" data-track-index="1" data-track-kind="video" muted playsinline></video><audio id="soundtrack" class="clip" src="assets/audio.m4a" data-start="0" data-duration="${dur.toFixed(3)}" data-track-index="0" data-track-kind="audio"></audio></div></body></html>`);
+  sh(`cd /root/video-make/openmotion && MOTION_BROWSER_PATH=${BR} PUPPETEER_EXECUTABLE_PATH=${BR} CHROME_PATH=${BR} node ${HF} render "${OMs}" -f 30 -o "${OUT}" --quiet`);
+  try { sh(`cd /root/video-make && node scripts/gate-dialogue.mjs "${OUT}" "${SCRIPT_FILE}" "${shots.map(s => s.t0.toFixed(3)).concat(shots[shots.length - 1].t1.toFixed(3)).join(',')}" --lang ${LANGUAGE}`); } catch (e) { console.error('[clone] 台词闸门 FAIL（整片语音与参考窗错位）：改用 --multi 拆段路径', String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
+  console.log('[clone] DELIVERED(single-gen)', OUT); process.exit(0);
+}
 
 // ===== 5) 逐镜头 wan3-pe 五段提示词 + 任务级转场文档，全部过 gate --strict --single-person --lipsync =====
 mkdirSync(join(WORK, 'prompts'), { recursive: true });

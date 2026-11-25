@@ -71,3 +71,14 @@ test('dialogueWindowCheck 丢段/整窗静音拦截', async () => {
   assert.deepEqual(dialogueWindowCheck([{ t0: 0, t1: 1, hasSpeech: true }, { t0: 1, t1: 5, hasSpeech: true }]), []);
   assert.ok(dialogueWindowCheck([{ t0: 0, t1: 1, hasSpeech: true }, { t0: 8, t1: 10, hasSpeech: false }]).length);
 });
+
+test('buildSingleGenPrompt 整片五段+逐镜台词+转场段，lint 全过', async () => {
+  const { buildSingleGenPrompt, lintSingleGenPrompt } = await import('../replicate-live.mjs');
+  const shots = [{ i: 1, t0: 0, t1: 1, line: '开箱。' }, { i: 2, t0: 1, t1: 5, line: '今天开箱这只玫瑰金星期日历型。' }, { i: 3, t0: 5, t1: 8.36, line: '坑纹外圈，总统链，双窗显示。' }, { i: 4, t0: 8.36, t1: 10.427, line: '就这一刻，值了。' }];
+  const transitions = [{ at: 1, type: 'clean hard cut', condition: 'box settled' }, { at: 5, type: 'clean hard cut', condition: 'lid open steady' }, { at: 8.36, type: 'clean hard cut', condition: 'close-up readable' }];
+  const p = buildSingleGenPrompt({ shots, language: 'zh', product: { title: '腕表' }, transitions });
+  assert.deepEqual(lintSingleGenPrompt(p, { shots, language: 'zh' }), []);
+  assert.ok(p.includes('[Transitions & Cuts]') && p.includes('Cut 3 at 8.36s'));
+  const bad = p.replace(/^- Cut 2 .*$/m, '');
+  assert.ok(lintSingleGenPrompt(bad, { shots, language: 'zh' }).length);
+});
