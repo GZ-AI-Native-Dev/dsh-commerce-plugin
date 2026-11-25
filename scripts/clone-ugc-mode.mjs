@@ -184,14 +184,15 @@ const plan = [];
 for (const s of shots) {
   const d = (s.t1 - s.t0);
   const withChar = s.character;
-  const prompt = withChar
+  const pdir = arg('prompts-dir', '');
+  const prompt = pdir ? readFileSync(join(pdir, `shot${s.i}.txt`), 'utf8') : withChar
     ? `[Core Task]\n生成一段带货实拍镜头：角色外观与服装参考 Image 1（目标角色，画面仅一个人形），商品参考 Image 2，场景与构图跟随参考镜头（跟随参考片光线/环境/景别），真实摄影 UGC 风格。\n\n[Plot Summary]\n1. 分镜1 0-${d.toFixed(2)}秒：角色（Image 1）按参考镜头动作展示/打开/讲解商品（Image 2），景别与构图与参考镜头一致，视线自然，动作缓慢自然、单一主动作+停留。角色（Image 1，${LANGUAGE}）说："${lineFor(s.i)}"\n\n[Audio Style]\n模型 audio:true 原生生成${LANGUAGE}对白对口型+自然环境声；无音乐（BGM 后期混连续 bed）；语速自然不急促。\n\n[Camera & Core Constraints]\n固定或轻微手持机位，景别与参考镜头一致，光线/环境跟随参考片；仅一个人出镜；角色身份/服装与商品全程稳定不变形；**主体保持单一稳定状态，全程不翻面、不切换、不换位**，起幅=落幅同构图。\n`
     : `[Core Task]\n生成一段商品特写实拍镜头：商品参考 Image 1（目标商品），无人脸，手部开箱/展示动作与构图跟随参考镜头，真实摄影 UGC 风格。\n\n[Plot Summary]\n1. 分镜1 0-${d.toFixed(2)}秒：手部开箱/托举/展示商品（Image 1），商品结构/颜色/标签严格同 Image 1，景别与参考一致，不出现人脸。角色（Image 1，${LANGUAGE}，画外音同说话人）说："${lineFor(s.i)}"\n\n[Audio Style]\n模型 audio:true 原生生成${LANGUAGE}画外对白（无人出镜，口型不适用）+自然环境声；无音乐（BGM 后期混连续 bed）。\n\n[Camera & Core Constraints]\n特写机位跟随参考，光线/环境跟随参考片；商品全程稳定不变形，不出现人脸；**商品/手部保持单一稳定状态，全程不翻面、不切换、不换位**，起幅=落幅同构图。\n`;
   const pf = join(WORK, 'prompts', `shot${s.i}.txt`);
   writeFileSync(pf, prompt);
   try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict --single-person --lipsync --wan3pe`); }
   catch (e) { console.error(`[gate] FAIL shot${s.i}`, String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
-  plan.push({ shot: s.i, type: withChar ? 'presenter' : (s.keepOrig ? 'original' : 'product'), promptFile: pf, dur: Math.max(2, Math.round(d)), media: withChar ? ['character', 'product'] : ['product'] });
+  plan.push({ shot: s.i, type: withChar ? 'presenter' : (s.keepOrig ? 'original' : 'product'), promptFile: pf, dur: Math.max(2, Math.ceil(d)), media: withChar ? ['character', 'product'] : ['product'] });
 }
 // 任务级转场文档（mm:ss 时间戳，过 gate）
 const mmss = (t) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
@@ -283,6 +284,10 @@ for (const p of paidPlan) {
   const start = fit.start; need = fit.need; driftTotal += fit.drift;
   trims[p.shot] = { start, need };
   sh(`ffmpeg -v error -y -ss ${start.toFixed(3)} -i "${raw}" -t ${need.toFixed(3)} -vf "${N}" -an -c:v libx264 -crf 16 -preset slow "${join(OM, 'assets', `s${p.shot}.mp4`)}"`);
+  const rlW = hfJson(`measure look "${raw}" --start=${start.toFixed(3)} --end=${(start + need).toFixed(3)}`);
+  const clW = hfJson(`measure look "${join(OM, 'assets', `s${p.shot}.mp4`)}"`);
+  const ee = exposureGate(rlW, look); if (ee.length) { console.error(`[clone] 曝光闸门 FAIL shot${p.shot}:`, ee.join('; ')); process.exit(1); }
+  const td = toneDrift(clW, rlW); if (td.length) { console.error(`[clone] 原质闸门 FAIL shot${p.shot}:`, td.join('; ')); process.exit(1); }
   if (flips.length) console.log(`[clone] shot ${p.shot}: 段内翻面@${flips[0].toFixed(2)}s(幅度${amp})，裁剪起点=${start.toFixed(2)}s${ok ? '' : '（无≥需求时长的稳定段，取首段仍可能闪，建议重生成或缩短该镜）'}`);
 }
 if (driftTotal > probe.duration * 0.15) { console.error(`[clone] 台词扩窗总漂移 ${driftTotal.toFixed(2)}s 超参考时长15%，须缩句或重生成`); process.exit(1); }
@@ -334,4 +339,5 @@ try {
   }
 } catch (e) { console.log('[clone] 口播核验失败（不阻断交付，须人工听检）:', String(e.message).slice(0, 160)); }
 try { sh(`cd /root/video-make && node scripts/gate-dialogue.mjs "${OUT}" "${SCRIPT_FILE}" "${shots.map(s => s.t0.toFixed(3)).concat(shots[shots.length - 1].t1.toFixed(3)).join(',')}" --lang ${LANGUAGE}`); } catch (e) { console.error('[clone] 台词闸门 FAIL，禁止交付:', String(e.stdout || e.message).slice(0, 400)); process.exit(1); }
+try { sh(`cd /root/video-make && node scripts/gate-dialogue.mjs "${OUT}" "${SCRIPT_FILE}" "${shots.map(s => s.t0.toFixed(3)).concat(shots[shots.length - 1].t1.toFixed(3)).join(',')}" --lang ${LANGUAGE}`); } catch (e) { console.error('[clone] 台词闸门 FAIL，禁止交付:', String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
 console.log('[clone] DELIVERED', OUT, `| aspect=${AR} subtitles=false tts=false lang=${LANGUAGE}`);
