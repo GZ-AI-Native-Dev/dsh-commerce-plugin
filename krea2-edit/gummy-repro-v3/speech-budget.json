@@ -1,0 +1,41 @@
+[
+  {
+    "shot": 1,
+    "t0": 0,
+    "t1": 5.37,
+    "window": 5.37,
+    "refSpeechSpan": 5.37,
+    "speechStart": 0,
+    "speechEnd": 5.37,
+    "timingSource": "local_asr",
+    "targetChars": 16,
+    "ceilingChars": 26,
+    "unit": "字"
+  },
+  {
+    "shot": 2,
+    "t0": 5.37,
+    "t1": 6.97,
+    "window": 1.6,
+    "refSpeechSpan": 1.6,
+    "speechStart": 5.37,
+    "speechEnd": 6.97,
+    "timingSource": "local_asr",
+    "targetChars": 5,
+    "ceilingChars": 7,
+    "unit": "字"
+  },
+  {
+    "shot": 3,
+    "t0": 6.97,
+    "t1": 14.867,
+    "window": 7.897,
+    "refSpeechSpan": 6.35,
+    "speechStart": 6.97,
+    "speechEnd": 13.32,
+    "timingSource": "local_asr",
+    "targetChars": 19,
+    "ceilingChars": 39,
+    "unit": "字"
+  }
+]

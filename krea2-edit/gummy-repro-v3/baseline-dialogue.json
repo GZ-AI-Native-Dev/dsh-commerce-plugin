@@ -1,0 +1,56 @@
+{
+  "video": "krea2-edit/REJECTED-v2-clone-gummy-refvideo-S1台词含混.mp4",
+  "scriptFile": "/tmp/opencode/gummy-ref/script-gummy.json",
+  "bounds": [
+    0,
+    5.37,
+    6.97,
+    15
+  ],
+  "language": "zh",
+  "videoDuration": 15,
+  "audioDuration": 15.1,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 5.37,
+      "line": "每天一粒软糖，补够营养",
+      "heard": 27,
+      "matched": 4,
+      "expected": 10,
+      "recall": 0.4,
+      "precision": 0.14814814814814814,
+      "pass": false
+    },
+    {
+      "shot": 2,
+      "t0": 5.37,
+      "t1": 6.97,
+      "line": "像吃糖一样",
+      "heard": 5,
+      "matched": 5,
+      "expected": 5,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 3,
+      "t0": 6.97,
+      "t1": 15,
+      "line": "熬夜加班没精神？每天一粒，恢复元气",
+      "heard": 23,
+      "matched": 14,
+      "expected": 15,
+      "recall": 0.9333333333333333,
+      "precision": 0.6086956521739131,
+      "pass": false
+    }
+  ],
+  "errors": [
+    "S1 缺词/错序/额外填词：完整率0.40，纯净率0.15，均须≥0.9",
+    "S3 缺词/错序/额外填词：完整率0.93，纯净率0.61，均须≥0.9"
+  ],
+  "pass": false
+}
