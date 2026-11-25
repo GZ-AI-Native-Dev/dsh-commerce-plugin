@@ -14,7 +14,7 @@ export const preferenceDefaults = {
 };
 const choice = values => s.union(values.map(value => s.const(value)));
 export const Preferences = s.object({
-  adMode: choice(['commerce', 'fashion', 'showcase', 'replicate']).default('commerce').description('广告模式；showcase 为多变体展示，replicate 为复制爆款视频（OpenMotion）'),
+  adMode: choice(['commerce', 'fashion', 'replicate']).default('commerce').description('广告模式：电商口播、时尚广告、复刻爆款视频'),
   imageTranslationMode: choice(['auto', 'required', 'off']).default('auto').description('商品图片文字翻译'),
   imageTranslationRegion: choice(['intl', 'cn']).default('intl').description('图片翻译服务地域'),
   imageTranslationEnvFile: s.string().default('').description('图片翻译密钥文件路径（本机）'),
@@ -37,8 +37,8 @@ export const Preferences = s.object({
 });
 export function resolvePreferences(input = {}) {
   const p = Object.fromEntries(Object.entries(preferenceDefaults).map(([key, value]) => [key, input[key] ?? value]));
-  if (!['commerce', 'fashion', 'showcase', 'replicate'].includes(p.adMode)) throw new Error('Invalid adMode');
-  if (input.subtitles === undefined && (p.adMode === 'fashion' || p.adMode === 'showcase' || p.adMode === 'replicate')) p.subtitles = false;
+  if (!['commerce', 'fashion', 'replicate'].includes(p.adMode)) throw new Error('Invalid adMode');
+  if (input.subtitles === undefined && (p.adMode === 'fashion' || p.adMode === 'replicate')) p.subtitles = false;
   if (!languageCodes.includes(p.language)) throw new Error('Invalid language');
   if (!['female', 'male', 'auto'].includes(p.presenterGender)) throw new Error('Invalid presenterGender');
   if (!Number.isInteger(p.durationSec) || p.durationSec < (p.adMode === 'commerce' ? 15 : 6) || p.durationSec > (p.adMode === 'replicate' ? 120 : 30)) throw new Error('durationSec out of range for adMode');

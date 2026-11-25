@@ -14,7 +14,7 @@ window.__ModuleLoader__.load({
       ['videoGenerationEnabled', '视频模型调用', [[false, '关闭'], [true, '开启（按模型计费）']]],
       ['imageTranslationMode', '商品图片文字翻译', [['auto', '配置密钥后自动翻译'], ['required', '必须翻译（失败则停止）'], ['off', '关闭']]],
       ['imageTranslationRegion', '图片翻译服务地域', [['intl', '新加坡（国际）'], ['cn', '北京（中国内地）']]],
-      ['adMode', '广告模式', [['commerce', '电商广告'], ['fashion', '时尚广告'], ['replicate', '复制爆款视频（OpenMotion）']]],
+      ['adMode', '广告模式', [['commerce', '电商口播'], ['fashion', '时尚广告'], ['replicate', '复刻爆款视频']]],
       ['referenceSetMode', '参考图精修', [['on', '开启'], ['off', '关闭']]],
       ['replicateMode', '复刻工作流', [['reference_video', 'Wan 3.0 全参考（固定）']]],
       ['videoResolution', '视频分辨率', [['720P', '720P（默认）'], ['1080P', '1080P'], ['480P', '480P']]],
