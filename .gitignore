@@ -191,3 +191,20 @@ openmotion/.git.moved/
 # OpenMotion analysis cache (hyperframes measure/diff output, transient)
 openmotion/.hyperframes/
 /.hyperframes/
+
+# ===== 复刻任务归档产物（质检/复现留痕/分析抽帧，仅本地保留，不入库）=====
+# 视频任务复现留痕目录（帧图、measure json、对话报告、提示词指纹等）
+*.reproduction/
+# 视频质检报告（含中英命名）
+*qc.json
+*QC.json
+# krea2-edit 根目录分析/核对产物
+krea2-edit/*-identity-diff.json
+krea2-edit/*-face-crop-check.json
+krea2-edit/*-reference-analysis.json
+krea2-edit/*-request-body.json
+krea2-edit/gummy-repro-v3/
+# 本地生图临时输出（qwen image serving，未追踪防误提交）
+*_serving_output_*.png
+# 本地诊断截屏（持续新增，统一忽略）
+/截屏*.png
