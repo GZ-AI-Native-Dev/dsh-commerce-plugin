@@ -1565,21 +1565,42 @@ function exposureGate(rawLook, refLook) {
   if (Math.abs(rawLook.luma - refLook.luma) > refLook.luma * 0.15) errs.push(`\u751F\u6210\u66DD\u5149 luma ${rawLook.luma} \u8D85\u53C2\u8003 ${refLook.luma} \xB115%\uFF08\u8FC7\u4EAE/\u8FC7\u6697\uFF0CAI\u611F\u6765\u6E90\uFF09`);
   return errs;
 }
-function mergeCutClusters(cuts) {
-  const out = [];
-  let i = 0;
-  while (i < cuts.length) {
-    let j = i;
-    while (j + 1 < cuts.length && cuts[j + 1] - cuts[i] <= 2) j++;
-    if (j - i >= 2) {
-      out.push(cuts[i], cuts[j]);
-      i = j + 1;
-    } else {
-      out.push(cuts[i]);
-      i++;
-    }
+function referenceTopologyBounds(cuts, seconds, requested, tolerance = 0.75) {
+  const clean = [...new Set((cuts || []).map(Number).filter((t) => Number.isFinite(t) && t > 0.2 && t < seconds - 0.2).map((t) => Number(t.toFixed(3))))].sort((a, b) => a - b);
+  const measured = [0, ...clean, Number(seconds.toFixed(3))];
+  if (!requested?.length) return { bounds: measured, errs: [] };
+  const req = requested.map(Number);
+  const errs = [];
+  if (req.some((x) => !Number.isFinite(x)) || req[0] !== 0 || Math.abs(req.at(-1) - seconds) > 0.35 || req.some((x, i) => i > 0 && x <= req[i - 1])) errs.push("\u81EA\u5B9A\u4E49\u5207\u70B9\u683C\u5F0F\u65E0\u6548\uFF1A\u987B\u4ECE0\u5F00\u59CB\u3001\u4E25\u683C\u9012\u589E\u5E76\u4EE5\u53C2\u8003\u7247\u65F6\u957F\u7ED3\u675F");
+  if (req.length !== measured.length) errs.push(`reference_video \u7981\u6B62\u6539\u53D8\u539F\u7247\u955C\u5934\u62D3\u6251\uFF1A\u68C0\u6D4B\u5230 ${measured.length - 1} \u955C\uFF0C\u81EA\u5B9A\u4E49\u4E3A ${Math.max(0, req.length - 1)} \u955C`);
+  if (req.length === measured.length) {
+    for (let i = 1; i < req.length - 1; i++) if (Math.abs(req[i] - measured[i]) > tolerance) errs.push(`\u5207\u70B9${i}\u504F\u79BB\u539F\u7247 ${(req[i] - measured[i]).toFixed(3)}s\uFF0C\u8D85\u8FC7\u5141\u8BB8\u6821\u51C6 ${tolerance}s`);
   }
-  return out;
+  return { bounds: errs.length ? measured : req.map((x) => Number(x.toFixed(3))), errs };
+}
+function transitionPlanErrors(transitions, bounds) {
+  const errs = [];
+  const need = Math.max(0, (bounds?.length || 0) - 2);
+  if (!Array.isArray(transitions) || transitions.length !== need) return [`\u8F6C\u573A\u6570\u91CF ${Array.isArray(transitions) ? transitions.length : 0}/${need}\uFF0C\u5FC5\u987B\u9010\u8FB9\u754C\u8986\u76D6`];
+  const typeRe = /(action\s*match|动作匹配|graphic\s*match|图形匹配|eyeline|gaze|视线|occlusion|遮挡|whip|甩镜|J-cut|L-cut|声音|blackout|黑场|clean\s*hard\s*cut|干净硬切)/i;
+  for (let i = 0; i < transitions.length; i++) {
+    const t = transitions[i] || {}, at = Number(t.at), expected = bounds[i + 1];
+    if (!Number.isFinite(at) || Math.abs(at - expected) > 0.35) errs.push(`\u5207\u70B9${i + 1}\u65F6\u95F4 ${t.at} \u672A\u5BF9\u9F50\u53C2\u8003\u8FB9\u754C ${expected}`);
+    if (!typeRe.test(String(t.type || ""))) errs.push(`\u5207\u70B9${i + 1}\u7F3A\u660E\u786E\u8F6C\u573A\u7C7B\u578B`);
+    for (const [key, label] of [["outgoing", "\u4E0A\u4E00\u955C\u52A8\u4F5C\u9636\u6BB5"], ["incoming", "\u4E0B\u4E00\u955C\u7EE7\u7EED\u9636\u6BB5"], ["continuity", "\u8FDE\u7EED\u6027\u951A\u70B9"], ["condition", "\u53EF\u89C1\u5207\u70B9\u6761\u4EF6"], ["dialogue", "\u53E3\u64AD\u8DE8\u5207\u70B9\u7B56\u7565"]]) if (String(t[key] || "").trim().length < 8) errs.push(`\u5207\u70B9${i + 1}\u7F3A${label}`);
+    if (/previous shot action settled|same light and product state|上一镜头动作稳定帧/i.test(String(t.condition || ""))) errs.push(`\u5207\u70B9${i + 1}\u6761\u4EF6\u8FC7\u4E8E\u7A7A\u6CDB\uFF0C\u987B\u5199\u5177\u4F53\u624B\u3001\u9053\u5177\u3001\u89C6\u7EBF\u3001\u906E\u6321\u6216\u955C\u5934\u8FD0\u52A8\u72B6\u6001`);
+    if (!/(syllable|phoneme|pause|sentence|dialogue|音节|音素|停顿|句|口播)/i.test(String(t.dialogue || ""))) errs.push(`\u5207\u70B9${i + 1}\u53E3\u64AD\u7B56\u7565\u987B\u660E\u786E\u4E0D\u622A\u65AD\u97F3\u8282\u5E76\u4FDD\u6301\u539F\u751F\u540C\u6B65`);
+    if (/occlusion|遮挡/i.test(String(t.type || "")) && !/(full|complete|全部|完全)/i.test(`${t.outgoing} ${t.incoming} ${t.condition}`)) errs.push(`\u5207\u70B9${i + 1}\u906E\u6321\u8F6C\u573A\u987B\u5199\u660E\u5B8C\u6574\u8986\u76D6\u4E0E\u9000\u51FA\u6761\u4EF6`);
+    if (/whip|甩镜/i.test(String(t.type || "")) && !/(left|right|up|down|左|右|上|下)/i.test(`${t.outgoing} ${t.incoming} ${t.condition}`)) errs.push(`\u5207\u70B9${i + 1}\u7529\u955C\u987B\u5199\u660E\u4E00\u81F4\u65B9\u5411`);
+    if (/J-cut|L-cut|声音/i.test(String(t.type || "")) && String(t.audio || "").trim().length < 8) errs.push(`\u5207\u70B9${i + 1}\u58F0\u97F3\u8F6C\u573A\u987B\u5199\u660E\u8DE8\u5207\u70B9\u97F3\u9891`);
+  }
+  return errs;
+}
+function transitionPromptPlan(transitions) {
+  return (transitions || []).map((t) => ({ ...t, condition: `outgoing phase: ${t.outgoing}; incoming continuation: ${t.incoming}; continuity anchor: ${t.continuity}; visible cut condition: ${t.condition}; dialogue continuity: ${t.dialogue}${t.audio ? `; audio bridge: ${t.audio}` : ""}` }));
+}
+function normalizeTransitionPrompt(prompt) {
+  return String(prompt || "").replaceAll("no dissolve unless specified, no whip, no black frame.", "use only the specified transition mechanism; do not add an unplanned dissolve, whip or blackout.");
 }
 var REF_VIDEO_LIMITS = { maxClips: 5, maxClipSeconds: 15, maxTotalSeconds: 15, maxInputPlusOutput: 30, minFps: 16, minSide: 240, maxSide: 4096, maxMB: 100 };
 function referenceVideoBudget(refSeconds, outSeconds) {
@@ -2431,10 +2452,11 @@ ${prompt}` }];
       const refW = vs?.width || 1280, refH = vs?.height || 720;
       const ratio = refW / refH > 1.2 ? "16:9" : refW / refH < 0.85 ? "9:16" : "1:1";
       const measuredCuts = await this.hfJson(c, ["measure", "cuts", refPath]);
-      let cuts = (measuredCuts.cuts || []).map((x) => x.t).filter((t) => t > 0.2 && t < seconds - 0.2);
-      cuts = mergeCutClusters(cuts);
+      const cuts = (measuredCuts.cuts || []).map((x) => x.t).filter((t) => t > 0.2 && t < seconds - 0.2);
       const asked = Array.isArray(p.replicateBounds) ? p.replicateBounds.map(Number).filter(Number.isFinite) : null;
-      const bounds = asked && asked.length >= 2 && asked[0] === 0 && Math.abs(asked[asked.length - 1] - seconds) < 0.35 && asked.every((t, i) => i === 0 || t > asked[i - 1]) ? asked : [0, ...cuts, seconds];
+      const topology = referenceTopologyBounds(cuts, seconds, asked);
+      if (topology.errs.length) throw new Error("\u53C2\u8003\u955C\u5934\u62D3\u6251\u95F8\u95E8 FAIL\uFF1A" + topology.errs.join("; "));
+      const bounds = topology.bounds;
       const shotTable = bounds.slice(0, -1).map((st, i) => `\u955C\u5934${i + 1}: ${st.toFixed(2)}\u2013${bounds[i + 1].toFixed(2)}s (\u65F6\u957F ${(bounds[i + 1] - st).toFixed(2)}s)`).join("\n");
       const refLook = await this.hfLook(c, refPath);
       const naturalPauses = (() => {
@@ -2503,8 +2525,31 @@ ${shotTable}` }], signal);
         const keep = typeof vis?.keep === "string" ? vis.keep : "";
         const shots = bounds.slice(0, -1).map((t, i) => ({ i: i + 1, t0: t, t1: bounds[i + 1], line: lines[i].text, action: actions[i] || "", framing: framings[i] || "" }));
         const transitionSkill = readFileSync(new URL("./skills/ai-transition-prompts/SKILL.md", import.meta.url), "utf8");
-        const trResp = await this.ask(c, [{ type: "text", text: `\u6309\u4EE5\u4E0B ai-transition-prompts \u6280\u80FD\u4E3A\u672C\u590D\u523B\u7247\u6BCF\u4E2A\u5207\u70B9\u8FB9\u754C\u8BBE\u8BA1\u8F6C\u573A\u7C7B\u578B\u4E0E\u5207\u70B9\u6761\u4EF6\uFF08\u53C2\u8003\u7247\u4E3A\u5E72\u51C0\u786C\u5207\u65F6\u7528 clean hard cut+\u52A8\u4F5C\u843D\u7A33/\u4E3B\u4F53\u5B9A\u683C\u6761\u4EF6\uFF1B\u4EC5\u5F53\u53C2\u8003\u786E\u6709\u906E\u6321/\u7529\u955C/\u58F0\u97F3\u8F6C\u573A\u624D\u7528\u5BF9\u5E94\u7C7B\u578B\uFF09\u3002\u8FB9\u754C\uFF1A${bounds.slice(1, -1).map((t, k) => `${t.toFixed(2)}s (Shot ${k + 1}\u2192Shot ${k + 2})`).join("; ") || "\u65E0"}\u3002\u53EA\u8F93\u51FA JSON {"transitions":[{"at":0,"type":"clean hard cut","condition":"..."}]}\u3002\u6280\u80FD\uFF1A${transitionSkill.slice(0, 6e3)}` }], signal);
-        const transitions = Array.isArray(trResp?.transitions) && trResp.transitions.length ? trResp.transitions : bounds.slice(1, -1).map((t) => ({ at: t, type: "clean hard cut", condition: "previous shot action settled, product as visual subject, same light and product state" }));
+        const refFps = Number(measuredCuts.fps) || 24, edge = Math.max(1 / refFps, 0.04);
+        const edgeTimes = bounds.slice(1, -1).flatMap((t) => [Math.max(0, t - edge), Math.min(seconds, t + edge)]);
+        const edgeDir = join5(framesDir, "transition-boundaries");
+        await mkdir2(edgeDir, { recursive: true });
+        const edgeData = edgeTimes.length ? await this.hfJson(c, ["measure", "frames", refPath, "--at=" + edgeTimes.map((t) => t.toFixed(3)).join(","), "--out=" + edgeDir]) : { frames: [] };
+        const trContent = [{ type: "text", text: `\u4E25\u683C\u5E94\u7528\u4E0B\u9762\u5B8C\u6574\u7684 ai-transition-prompts skill\u3002\u4F60\u6B63\u5728\u67E5\u770B\u6BCF\u4E2A\u53C2\u8003\u7247\u5207\u70B9\u7684\u524D\u540E\u771F\u5B9E\u76F8\u90BB\u5E27\uFF0C\u4E0D\u80FD\u51ED\u6587\u4EF6\u540D\u731C\u3002\u9010\u8FB9\u754C\u9009\u62E9\u6700\u7B80\u5355\u4E14\u6709\u4F9D\u636E\u7684\u7C7B\u578B\uFF1A\u52A8\u4F5C\u5339\u914D\u3001\u89C6\u7EBF\u3001\u5B8C\u6574\u906E\u6321\u3001\u540C\u65B9\u5411\u7529\u955C\u3001\u58F0\u97F3 J-cut/L-cut\u3001\u9ED1\u573A\u6216\u5E72\u51C0\u786C\u5207\uFF1B\u53C2\u8003\u7247\u6CA1\u6709\u5BF9\u5E94\u8BC1\u636E\u65F6\u7981\u6B62\u64C5\u52A0\u590D\u6742\u6548\u679C\u3002\u52A8\u4F5C\u5339\u914D\u5FC5\u987B\u8BA9\u4E0B\u4E00\u955C\u4ECE\u4E0A\u4E00\u955C\u52A8\u4F5C\u7684\u4E0B\u4E00\u9636\u6BB5\u7EE7\u7EED\uFF0C\u4E0D\u80FD\u91CD\u65B0\u8D77\u624B\uFF1B\u9053\u5177\u3001\u4F7F\u7528\u624B\u3001\u89C6\u7EBF\u3001\u8EAB\u4F53\u671D\u5411\u3001\u673A\u4F4D\u3001\u6784\u56FE\u3001\u5149\u7EBF\u4E0E\u5546\u54C1\u72B6\u6001\u5FC5\u987B\u7ED9\u51FA\u5177\u4F53\u8FDE\u7EED\u6027\u951A\u70B9\u3002\u53E3\u64AD\u4E0E\u753B\u9762\u540C\u6B65\u4F18\u5148\uFF1A\u4E0D\u80FD\u5728\u97F3\u8282/\u97F3\u7D20\u4E2D\u95F4\u5207\u65AD\uFF0C\u4E0D\u80FD\u4E3A\u5361\u5207\u70B9\u8D76\u8BCD\uFF1B\u5141\u8BB8\u5B8C\u6574\u53F0\u8BCD\u81EA\u7136\u8DE8\u5207\u70B9\uFF0C\u5634\u90E8\u59CB\u7EC8\u53EA\u7531\u65B0\u9010\u5B57\u7A3F\u539F\u751F\u9A71\u52A8\u3002\u8FB9\u754C\uFF1A${bounds.slice(1, -1).map((t, k) => `${t.toFixed(3)}s (Shot ${k + 1}\u2192Shot ${k + 2}; ${actions[k] || ""} \u2192 ${actions[k + 1] || ""})`).join("; ") || "\u65E0"}\u3002\u53EA\u8F93\u51FA JSON {"transitions":[{"at":0,"type":"action match","outgoing":"\u4E0A\u4E00\u955C\u5207\u524D\u7684\u5177\u4F53\u52A8\u4F5C\u9636\u6BB5","incoming":"\u4E0B\u4E00\u955C\u4ECE\u54EA\u4E2A\u4E0B\u4E00\u9636\u6BB5\u7EE7\u7EED\uFF0C\u7981\u6B62\u91CD\u65B0\u8D77\u624B","continuity":"\u5177\u4F53\u624B/\u9053\u5177/\u89C6\u7EBF/\u671D\u5411/\u6784\u56FE/\u5149\u7EBF/\u5546\u54C1\u72B6\u6001\u951A\u70B9","condition":"\u8089\u773C\u53EF\u89C1\u4E14\u53EF\u6267\u884C\u7684\u5207\u70B9\u6761\u4EF6","dialogue":"\u53F0\u8BCD\u5728\u81EA\u7136\u505C\u987F\u5904\u5207\u6216\u5B8C\u6574\u8DE8\u5207\u70B9\uFF0C\u7EDD\u4E0D\u622A\u65AD\u97F3\u8282\uFF0C\u4FDD\u6301\u539F\u751F\u53E3\u578B\u540C\u6B65","audio":"\u4EC5 J-cut/L-cut/\u58F0\u97F3\u5339\u914D\u65F6\u586B\u5199\u8DE8\u5207\u70B9\u58F0\u97F3\uFF0C\u5426\u5219\u7A7A\u5B57\u7B26\u4E32"}]}\u3002
+
+=== ai-transition-prompts \u5B8C\u6574\u6280\u80FD ===
+${transitionSkill}` }];
+        for (let i = 0; i < bounds.length - 2; i++) {
+          trContent.push({ type: "text", text: `\u8FB9\u754C ${i + 1} @ ${bounds[i + 1].toFixed(3)}s\uFF1A\u5148\u770B\u4E0A\u4E00\u955C\u5C3E\u5E27\uFF0C\u518D\u770B\u4E0B\u4E00\u955C\u9996\u5E27\u3002` });
+          const a = edgeData.frames?.[i * 2]?.path, b = edgeData.frames?.[i * 2 + 1]?.path;
+          if (a) trContent.push({ type: "image_url", image_url: { url: await this.visionImage(a) } });
+          if (b) trContent.push({ type: "image_url", image_url: { url: await this.visionImage(b) } });
+        }
+        let trResp = await this.ask(c, trContent, signal);
+        let transitions = Array.isArray(trResp?.transitions) ? trResp.transitions : [];
+        let trErrs = transitionPlanErrors(transitions, bounds);
+        if (trErrs.length) {
+          trResp = await this.ask(c, [...trContent, { type: "text", text: `\u4E0A\u6B21\u8F6C\u573A\u65B9\u6848\u672A\u8FC7\u95F8\uFF1A${trErrs.join("; ")}\u3002\u6309\u771F\u5B9E\u76F8\u90BB\u5E27\u91CD\u5199\u5168\u90E8\u8FB9\u754C\uFF0C\u4E0D\u6539\u53D8\u955C\u5934\u6570\u91CF\u3001\u987A\u5E8F\u548C\u53C2\u8003\u5207\u70B9\u3002` }], signal);
+          transitions = Array.isArray(trResp?.transitions) ? trResp.transitions : [];
+          trErrs = transitionPlanErrors(transitions, bounds);
+        }
+        if (trErrs.length) throw new Error("\u8F6C\u573A\u65B9\u6848\u95F8\u95E8 FAIL\uFF1A" + trErrs.join("; "));
+        transitions = transitionPromptPlan(transitions);
         let refMap = null, refBudget = null, personOutfit = "", identityAnchors = "";
         if (refVideoMode) {
           const pImg = job.images.find((x) => x.id === (p.presenterReferenceId || 1)) || job.images[0];
@@ -2522,6 +2567,7 @@ ${shotTable}` }], signal);
           if (p.outfitReferenceId) refMap.outfit = p.outfitReferenceId;
           return buildReferenceVideoPrompt({ shots, language: p.language, product: job.product, presenter: p.presenter || job.presenter, outfit: p.outfitReferenceId ? p.outfitDescription || "" : "", outfitText: p.outfitReferenceId ? "" : p.outfitDescription || "", personOutfit, identityAnchors, keep, environment, camera, gestures, requirements: p.requirements, transitions, map: refMap });
         })() : buildSingleGenPrompt({ shots, language: p.language, product: job.product, presenter: p.presenter, requirements: p.requirements, transitions, environment, outfit });
+        prompt = normalizeTransitionPrompt(prompt);
         const promptOrig = prompt;
         prompt = await this.optimizeWan3Prompt(c, { ...job, nativePrompt: prompt }, signal);
         const miss = [];
@@ -2536,6 +2582,7 @@ ${shotTable}` }], signal);
         const plotOrig = (promptOrig.match(/\[Plot Summary\][\s\S]*?(?=\[Audio Style\])/) || [""])[0];
         const plotNew = (prompt.match(/\[Plot Summary\][\s\S]*?(?=\[Audio Style\])/) || [""])[0];
         if ((plotNew.match(/FRAMING\/CAMERA:/g) || []).length < shots.length) prompt = prompt.replace(plotNew, plotOrig);
+        prompt = normalizeTransitionPrompt(prompt);
         const lint = refVideoMode ? lintReferenceVideoPrompt(prompt, { shots, language: p.language, environment, camera, map: refMap, outfit: p.outfitReferenceId ? p.outfitDescription || "" : "" }) : lintSingleGenPrompt(prompt, { shots, language: p.language, environment, outfit });
         if (lint.length) throw new Error((refVideoMode ? "reference_video" : "\u6574\u7247") + "\u63D0\u793A\u8BCD\u95F8\u95E8 FAIL: " + lint.join("; "));
         const isoMedia = [...job.images.map(() => ({ type: "reference_image" })), ...refVideoMode ? [{ type: "reference_video" }] : []];
@@ -2599,6 +2646,16 @@ ${shotTable}` }], signal);
         const qualityIssues = [];
         const expErrs = exposureGate(await this.hfJson(c, ["measure", "look", rawPath, "--start=0", "--end=" + need.toFixed(3)]), refLook);
         if (expErrs.length) qualityIssues.push({ check: "exposure", details: expErrs });
+        const outputCutData = await this.hfJson(c, ["measure", "cuts", rawPath]);
+        const outputCuts = (outputCutData.cuts || []).map((x) => x.t);
+        const expectedCuts = bounds.slice(1, -1);
+        const missingCuts = expectedCuts.filter((t) => !outputCuts.some((x) => Math.abs(x - t) <= 0.45));
+        const extraCuts = outputCuts.filter((t) => !expectedCuts.some((x) => Math.abs(x - t) <= 0.45));
+        if (missingCuts.length || extraCuts.length) qualityIssues.push({ check: "cut_topology", details: [...missingCuts.map((t) => `\u7F3A\u5C11\u53C2\u8003\u5207\u70B9 ${t.toFixed(3)}s`), ...extraCuts.map((t) => `\u51FA\u73B0\u989D\u5916\u5207\u70B9 ${t.toFixed(3)}s`)] });
+        const reviewDir = join5(dir, "transition-review");
+        await mkdir2(reviewDir, { recursive: true });
+        const rawFps = Number(outputCutData.fps) || 30, reviewEdge = Math.max(1 / rawFps, 0.034), reviewTimes = expectedCuts.flatMap((t) => [Math.max(0, t - reviewEdge), Math.min(need, t + reviewEdge)]);
+        const transitionReview = reviewTimes.length ? await this.hfJson(c, ["measure", "frames", rawPath, "--at=" + reviewTimes.map((t) => t.toFixed(3)).join(","), "--out=" + reviewDir]) : { frames: [] };
         const graded = join5(dir, "replicate-single-clip.mp4");
         const rawProbe = JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-show_streams", "-of", "json", rawPath], { signal })).toString());
         const rawV = rawProbe.streams?.find((x) => x.codec_type === "video");
@@ -2624,7 +2681,7 @@ ${shotTable}` }], signal);
           } catch (e) {
             qualityIssues.push({ check: "dialogue", details: [String(e.message || e).slice(0, 600)] });
           }
-          const qualityReport = { status: qualityIssues.length ? "delivered_with_issues" : "pass", videoPath: out2, issues: qualityIssues };
+          const qualityReport = { status: qualityIssues.length ? "delivered_with_issues" : "pass", videoPath: out2, issues: qualityIssues, transitionReview: { expectedCuts, detectedCuts: outputCuts, boundaryFrames: transitionReview.frames || [], instruction: "\u9010\u5BF9\u68C0\u67E5\u4E0A\u4E00\u955C\u5C3E\u5E27\u4E0E\u4E0B\u4E00\u955C\u9996\u5E27\uFF1A\u4F7F\u7528\u624B\u3001\u9053\u5177\u3001\u89C6\u7EBF\u3001\u8EAB\u4F53\u671D\u5411\u3001\u5546\u54C1\u72B6\u6001\u3001\u6784\u56FE\u4E0E\u5149\u7EBF\u662F\u5426\u8FDE\u7EED\uFF1B\u673A\u5668\u5207\u70B9\u68C0\u6D4B\u4E0D\u80FD\u66FF\u4EE3\u52A8\u6001\u76EE\u68C0" } };
           const qualityReportPath = join5(dir, "quality-report.json");
           await writeFile4(qualityReportPath, JSON.stringify(qualityReport, null, 2));
           return { videoPath: out2, exportJob: null, singleGen: true, qualityReport: { ...qualityReport, path: qualityReportPath } };
@@ -3422,13 +3479,17 @@ export {
   lintReplicatePrompt,
   lintSingleGenPrompt,
   lookBand,
+  normalizeTransitionPrompt,
   parseModelJson,
   pickStableStartFromEvents,
   referenceMediaPlan,
+  referenceTopologyBounds,
   referenceVideoBudget,
   runMedia,
   sampleShowcaseFiles,
   scrapeProductViaAgentBrowser,
   speechSpanFromSilence,
-  toneDrift
+  toneDrift,
+  transitionPlanErrors,
+  transitionPromptPlan
 };

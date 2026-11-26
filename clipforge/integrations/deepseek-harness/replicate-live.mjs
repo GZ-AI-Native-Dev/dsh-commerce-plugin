@@ -28,8 +28,19 @@ export const COLOR_TAGS=['-color_range','tv','-colorspace','bt709','-color_trc',
 // 曝光对齐参考硬闸（禁调色时代：靠生成曝光而非后期压暗）；raw 同窗 luma 须落在参考 ±15%
 export function exposureGate(rawLook,refLook){const errs=[];if(Math.abs(rawLook.luma-refLook.luma)>refLook.luma*0.15)errs.push(`生成曝光 luma ${rawLook.luma} 超参考 ${refLook.luma} ±15%（过亮/过暗，AI感来源）`);return errs;}
 
-// 转场burst簇合并：连续切点span≤2s且≥3个 → 保留首尾作一对边界（遮挡/甩镜转场窗），丢弃中间微切点
+// 旧 motion 路径兼容工具。reference_video 禁止调用：全参考必须保留原片的每个镜头节点与顺序。
 export function mergeCutClusters(cuts){const out=[];let i=0;while(i<cuts.length){let j=i;while(j+1<cuts.length&&cuts[j+1]-cuts[i]<=2.0)j++;if(j-i>=2){out.push(cuts[i],cuts[j]);i=j+1;}else{out.push(cuts[i]);i++;}}return out;}
+
+// reference_video 镜头拓扑锁：允许边界小幅校准，但禁止删镜、并镜、增镜或改序。
+export function referenceTopologyBounds(cuts,seconds,requested,tolerance=0.75){const clean=[...new Set((cuts||[]).map(Number).filter(t=>Number.isFinite(t)&&t>0.2&&t<seconds-0.2).map(t=>Number(t.toFixed(3))))].sort((a,b)=>a-b);const measured=[0,...clean,Number(seconds.toFixed(3))];if(!requested?.length)return {bounds:measured,errs:[]};const req=requested.map(Number);const errs=[];if(req.some(x=>!Number.isFinite(x))||req[0]!==0||Math.abs(req.at(-1)-seconds)>0.35||req.some((x,i)=>i>0&&x<=req[i-1]))errs.push('自定义切点格式无效：须从0开始、严格递增并以参考片时长结束');if(req.length!==measured.length)errs.push(`reference_video 禁止改变原片镜头拓扑：检测到 ${measured.length-1} 镜，自定义为 ${Math.max(0,req.length-1)} 镜`);if(req.length===measured.length)for(let i=1;i<req.length-1;i++)if(Math.abs(req[i]-measured[i])>tolerance)errs.push(`切点${i}偏离原片 ${(req[i]-measured[i]).toFixed(3)}s，超过允许校准 ${tolerance}s`);return {bounds:errs.length?measured:req.map(x=>Number(x.toFixed(3))),errs};}
+
+// ai-transition-prompts 结构闸：每个边界必须说明动作前相、后相、连续性锚点与肉眼可见切点条件。
+export function transitionPlanErrors(transitions,bounds){const errs=[];const need=Math.max(0,(bounds?.length||0)-2);if(!Array.isArray(transitions)||transitions.length!==need)return [`转场数量 ${Array.isArray(transitions)?transitions.length:0}/${need}，必须逐边界覆盖`];const typeRe=/(action\s*match|动作匹配|graphic\s*match|图形匹配|eyeline|gaze|视线|occlusion|遮挡|whip|甩镜|J-cut|L-cut|声音|blackout|黑场|clean\s*hard\s*cut|干净硬切)/i;for(let i=0;i<transitions.length;i++){const t=transitions[i]||{},at=Number(t.at),expected=bounds[i+1];if(!Number.isFinite(at)||Math.abs(at-expected)>0.35)errs.push(`切点${i+1}时间 ${t.at} 未对齐参考边界 ${expected}`);if(!typeRe.test(String(t.type||'')))errs.push(`切点${i+1}缺明确转场类型`);for(const [key,label] of [['outgoing','上一镜动作阶段'],['incoming','下一镜继续阶段'],['continuity','连续性锚点'],['condition','可见切点条件'],['dialogue','口播跨切点策略']])if(String(t[key]||'').trim().length<8)errs.push(`切点${i+1}缺${label}`);if(/previous shot action settled|same light and product state|上一镜头动作稳定帧/i.test(String(t.condition||'')))errs.push(`切点${i+1}条件过于空泛，须写具体手、道具、视线、遮挡或镜头运动状态`);if(!/(syllable|phoneme|pause|sentence|dialogue|音节|音素|停顿|句|口播)/i.test(String(t.dialogue||'')))errs.push(`切点${i+1}口播策略须明确不截断音节并保持原生同步`);if(/occlusion|遮挡/i.test(String(t.type||''))&&!/(full|complete|全部|完全)/i.test(`${t.outgoing} ${t.incoming} ${t.condition}`))errs.push(`切点${i+1}遮挡转场须写明完整覆盖与退出条件`);if(/whip|甩镜/i.test(String(t.type||''))&&!/(left|right|up|down|左|右|上|下)/i.test(`${t.outgoing} ${t.incoming} ${t.condition}`))errs.push(`切点${i+1}甩镜须写明一致方向`);if(/J-cut|L-cut|声音/i.test(String(t.type||''))&&String(t.audio||'').trim().length<8)errs.push(`切点${i+1}声音转场须写明跨切点音频`);}return errs;}
+
+export function transitionPromptPlan(transitions){return (transitions||[]).map(t=>({...t,condition:`outgoing phase: ${t.outgoing}; incoming continuation: ${t.incoming}; continuity anchor: ${t.continuity}; visible cut condition: ${t.condition}; dialogue continuity: ${t.dialogue}${t.audio?`; audio bridge: ${t.audio}`:''}`}));}
+
+// 旧模板末尾曾无条件禁止甩镜/黑场，会与 skill 选出的明确转场类型冲突。统一改为“只执行已指定机制”。
+export function normalizeTransitionPrompt(prompt){return String(prompt||'').replaceAll('no dissolve unless specified, no whip, no black frame.','use only the specified transition mechanism; do not add an unplanned dissolve, whip or blackout.');}
 
 // ===== wan3.0 reference_video 全参考模式：原片直接作运动参考，仅替换人物/服装/商品 =====
 // 与旧 r2v（只给参考图、模型看不到原片）本质不同：模型能看见 [Video 1]，故原片为场景/光线/运镜/timing 的权威来源，
