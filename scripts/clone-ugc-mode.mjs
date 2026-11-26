@@ -195,9 +195,12 @@ console.log(`[clone] 台词（${LANGUAGE}，付费提交前须用户零成本确
 // ===== 4.7) reference_video 全参考模式（wan3 能看见原片）：原片作运动参考，仅替换人物/服装/商品 =====
 if (MODE === 'reference-video') {
   const sceneFile = arg('scene', '');
-  if (!sceneFile) { console.error('[refvideo] 须 --scene <json>（{environment, camera, gestures, keep, actions:[{shot,action}], framings:[{shot,framing}]}；依目检参考片显式撰写，原片为权威、文字为双保险）'); process.exit(2); }
+  if (!sceneFile) { console.error('[refvideo] 须 --scene <json>（含 environment/camera/sourceActionTopology/interactionProps/actions/framings/actionTopologyPreserved/noNovelProductAction；依目检参考片显式撰写，原片动作拓扑为权威）'); process.exit(2); }
   const scene = JSON.parse(readFileSync(sceneFile, 'utf8'));
   for (const k of ['environment', 'camera']) if (!scene[k] || scene[k].length < 10) { console.error(`[refvideo] scene.${k} 缺显式描述（≥10 字符）`); process.exit(2); }
+  if (!Array.isArray(scene.sourceActionTopology) || scene.sourceActionTopology.length !== shots.length || scene.sourceActionTopology.some(x => typeof x !== 'string' || x.length < 10)) { console.error('[refvideo] scene.sourceActionTopology 须逐镜记录原片实际动作阶段，禁止直接写目标商品改编动作'); process.exit(2); }
+  if (!Array.isArray(scene.interactionProps)) { console.error('[refvideo] scene.interactionProps 须列出动作必需包装/盒盖/托盘等；确无道具时传空数组'); process.exit(2); }
+  if (scene.actionTopologyPreserved !== true || scene.noNovelProductAction !== true || scene.interactionPropsPreserved !== true) { console.error('[refvideo] 动作拓扑闸门 FAIL：须确认 actionTopologyPreserved、interactionPropsPreserved、noNovelProductAction 均为 true'); process.exit(2); }
   // 参考片规格硬闸（wan3：单段 1–15s、≥16fps、单边 240–4096、≤100MB）
   let refFile = REF, refSec = dur;
   if (REF_TRIM) {
@@ -249,13 +252,13 @@ if (MODE === 'reference-video') {
   if (process.argv.includes('--auto-presenter')) { console.log('[refvideo] --auto-presenter：vision 识别角色图身份+服装（付费已含本次同意）'); const d = await describePresenter(CHAR); presenter = d.identity; if (!personOutfit) personOutfit = d.outfit; }
   if (!presenter || presenter.length < 40) { console.error('[refvideo] 人物身份描述缺失或过短（须≥40字符，精确到发型扎法/长度/分缝/脸型/眉/眼/鼻/唇/肤色）。用 --auto-presenter 从角色图实际识别，或 --presenter 手写准确描述；禁止沿用其他任务的描述。'); process.exit(2); }
   console.log('[refvideo] 人物身份锁:', presenter.slice(0, 160) + (presenter.length > 160 ? '…' : ''));
-  const shotsP = shots.map(s => ({ i: s.i, t0: s.t0, t1: s.t1, line: lineFor(s.i), action: (scene.actions || []).find(a => Number(a.shot) === s.i)?.action || '', framing: (scene.framings || []).find(a => Number(a.shot) === s.i)?.framing || '' }));
+  const shotsP = shots.map(s => { const budgetRow = speechBudget.find(w => Number(w.shot) === s.i); return { i: s.i, t0: s.t0, t1: s.t1, line: lineFor(s.i), speechStart: budgetRow?.speechStart, speechEnd: budgetRow?.speechEnd, action: (scene.actions || []).find(a => Number(a.shot) === s.i)?.action || '', framing: (scene.framings || []).find(a => Number(a.shot) === s.i)?.framing || '' }; });
   if (shotsP.some(s => !s.action || s.action.length < 10)) { console.error('[refvideo] scene.actions 须逐镜显式动作描述'); process.exit(2); }
   if (shotsP.some(s => !s.framing || s.framing.length < 6)) { console.error('[refvideo] scene.framings 须逐镜镜头远近/机位描述'); process.exit(2); }
   const transitionErrs = transitionPlanErrors(scene.transitions, bounds);
   if (transitionErrs.length) { console.error('[refvideo] scene.transitions 未按 ai-transition-prompts 完整技能逐边界设计:', transitionErrs.join('; ')); process.exit(2); }
   const transitions = transitionPromptPlan(scene.transitions);
-  let prompt = buildReferenceVideoPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter, personOutfit, identityAnchors: ID_ANCHORS || scene.identityAnchors || '', outfit: OUTFIT ? (scene.outfit || '') : '', outfitText: OUTFIT ? '' : (OUTFIT_TEXT || scene.outfit || ''), keep: scene.keep || '', environment: scene.environment, camera: scene.camera, gestures: scene.gestures || '', requirements: arg('requirements', ''), transitions, map, topology });
+  let prompt = buildReferenceVideoPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter, personOutfit, identityAnchors: ID_ANCHORS || scene.identityAnchors || '', outfit: OUTFIT ? (scene.outfit || '') : '', outfitText: OUTFIT ? '' : (OUTFIT_TEXT || scene.outfit || ''), keep: scene.keep || '', environment: scene.environment, camera: scene.camera, gestures: scene.gestures || '', requirements: arg('requirements', ''), transitions, map, topology, actionTopology: scene.sourceActionTopology, interactionProps: scene.interactionProps });
   prompt = normalizeTransitionPrompt(prompt);
   const lengthErrs = wan3PromptLengthErrors(prompt);
   if (lengthErrs.length) { console.error('[refvideo] 提示词长度闸门 FAIL:', lengthErrs.join('; ')); process.exit(1); }
