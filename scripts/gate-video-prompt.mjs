@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 // 视频提示词闸门：提交任何视频生成任务前必须通过本脚本校验，纯本地文本检查，不发起任何 API 请求。
-// 用法: node scripts/gate-video-prompt.mjs <prompt文件> [--strict] [--reference-images] [--confirm-file <path>]
+// 用法: node scripts/gate-video-prompt.mjs <prompt文件> [--strict] [--reference-images] [--confirm-file <path>] [--reference-video]
 //
 // 模型感知设计（保证任何模型都能稳定运行）：
 //   模型无关（任何视频模型都生效，来自 ai-transition-prompts skill 与业务规则）：
 //     - 多分镜（≥2 个镜头节点）必须有转场设计：独立 [转场与切点] 段，或逐镜内联转场标记，
 //       逐边界写明转场类型与切点条件；禁止只写「丝滑、电影级运镜」
 //     - 精修图片模式（--reference-images）必须有客户确认文件
+//   reference_video 复刻（提示词含 [Video 1] 时自动启用，或显式 --reference-video；规则23）：
+//     - 不得残留 v1 类指令：删开箱包装/道具、把原片动作改写成商品用法、镜头表压过原片动作、旧版宣传锁
+//     - 镜头动作里的佩戴/使用类动作必须在显式源动作拓扑里有依据
 //   wan3 专属（仅 --strict，来自 wan3-pe skill，owner wan3.0，五段为英文段名，兼容中文旧段名）：
 //     - 五段结构 [Core Task]/[Plot Summary]/[Audio Style]/[Camera & Core Constraints]
 //       （兼容 [核心任务]/[剧情概要]/[音频风格]/[镜头与核心约束]）
@@ -15,12 +18,15 @@
 //     - 分镜节点时间戳统一「分镜N xx-xx秒」或「Shot N xx-xx sec/(00:00-00:04)」
 // 失败时输出违规清单并以非零码退出；修复方式是重新应用对应 skill，禁止绕过闸门。
 import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
 const strict = args.includes('--strict');
 const singlePerson = args.includes('--single-person');
 const lipsync = args.includes('--lipsync');
 const wan3pe = args.includes('--wan3pe');
+const refVideo = args.includes('--reference-video');
 const needConfirm = args.includes('--reference-images');
 let confirmFile = null;
 {
@@ -149,6 +155,19 @@ if (wan3pe) {
   if (!/(product|structure|material|color|dial|bezel|bracelet)/i.test(core)) errors.push('wan3-pe: 商品绑定缺采用范围（结构/材质/颜色等）');
   if (!/Hasselblad medium-format/.test(text)) errors.push('wan3-pe: 缺哈苏写实风格条款（规则14）');
   if (!/hinge pivot|physics/i.test(text)) errors.push('wan3-pe: 缺动作物理条款（规则14）');
+}
+// v1 教训闸（2026-11-26 腕表复刻：删包装 + 开箱改写成戴表 → 切点瞬移）：与插件/根管线同一个 lintSourceActionTopology
+if (refVideo || /\[Video \d+\]/.test(text)) {
+  try {
+    // 源码布局在 scripts/，打包后随插件位于 runtime/（同级上层即 replicate-live.mjs）
+    const candidates = ['../clipforge/integrations/deepseek-harness/replicate-live.mjs', '../replicate-live.mjs'];
+    const target = candidates.find(rel => existsSync(fileURLToPath(new URL(rel, import.meta.url))));
+    if (!target) throw new Error('replicate-live.mjs not found next to the gate script');
+    const { lintSourceActionTopology } = await import(new URL(target, import.meta.url));
+    errors.push(...lintSourceActionTopology(text));
+  } catch (e) {
+    errors.push(`动作拓扑闸无法加载（replicate-live.mjs）：${e.message}；加载失败视同 FAIL，不得提交`);
+  }
 }
 // 口型硬断言（2026-11-24 教训：静音生成+后期混 TTS 口播，口型必然对不上）
 if (lipsync) {

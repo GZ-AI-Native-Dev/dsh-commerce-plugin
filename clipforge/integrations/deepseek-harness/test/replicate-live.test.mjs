@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex } from '../replicate-live.mjs';
+import { densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, lintSourceActionTopology } from '../replicate-live.mjs';
 
 test('densityCheck 中文/英文密度硬约束', () => {
   assert.equal(densityCheck('今天开箱这只玫瑰金星期日历型。', 3.667, 'zh'), '');
@@ -230,4 +230,54 @@ test('复刻口播按完整语义句跨切点，九镜不再拆成九个短词',
  assert.match(prompt,/ACTION COMPLETENESS AND DIALOGUE CONTINUITY OUTRANK EXACT CUT TIMING AND RAW SHOT COUNT/);
  assert.match(prompt,/Intentionally merged source micro-cuts: 9\.375, 9\.875s/);
  assert.deepEqual(lintReferenceVideoPrompt(prompt,{shots,language:'zh',environment:'same bright home kitchen and directional window light',camera:'same nine front-facing shot sizes and camera rhythm',map:{person:1,product:2,video:1}}),[]);
+});
+
+// 规则23（2026-11-26 腕表 v1 教训）：v2 保护句在场还不够，提示词里不得残留与动作拓扑锁冲突的 v1 类指令
+const V1_OVERRIDE = 'If a source-film action is incompatible with the target product, the shot plan and correct target-product use override that source action.';
+const V1_TRANSLATE = 'Translate the source box and wallet handling into physically correct wristwatch handling: hold the watch by its bracelet links and place it on the left wrist.';
+const V1_OLD_LOCK = 'TARGET-PRODUCT PROMOTION LOCK: the target product is the primary visual subject in every shot and remains clearly visible throughout the film, except for a brief physically motivated hand occlusion.';
+const wrap = (core, action) => `[Core Task]\n${core}\n\n[Plot Summary]\n1. Shot 1 0.00-2.00 sec: ${action}; FRAMING/CAMERA: medium shot\n\n[Audio Style]\nnative lip-synced dialogue\n\n[Negative Prompts]\ninvented wearing action, skipped unboxing phase`;
+
+test('lintSourceActionTopology：v1 类指令逐条 FAIL', () => {
+  assert.match(lintSourceActionTopology(V1_OVERRIDE).join('\n'), /压过原片动作/);
+  assert.match(lintSourceActionTopology(V1_TRANSLATE).join('\n'), /改写成目标商品用法/);
+  assert.match(lintSourceActionTopology(V1_OLD_LOCK).join('\n'), /旧版宣传锁/);
+  const removed = lintSourceActionTopology('Remove every source wallet, key ring, package, tissue and branded box.').join('\n');
+  assert.match(removed, /删除交互必需的包装\/道具（package）/);
+  assert.match(removed, /删除交互必需的包装\/道具（tissue）/);
+  assert.match(lintSourceActionTopology('Exclude the entire right female panel, necklace, all boxes, paper and source branding.').join('\n'), /（all boxes）/);
+  assert.doesNotMatch(lintSourceActionTopology(V1_TRANSLATE + '\n[Negative Prompts]\nremove every package and box').join('\n'), /（package）/);
+});
+
+test('lintSourceActionTopology：合法的替换/删除不误报', () => {
+  assert.deepEqual(lintSourceActionTopology('Exclude the source presenter, black top, jeans, jewellery, protein bag, shaker, sachets, scoop, glass and every protein-powder action or result.'), []);
+  assert.deepEqual(lintSourceActionTopology('Replace source-product-specific contents and branding, but retain neutral packaging, lids, tissue, trays and pillows. Remove the protein bag, shaker, sachets, scoop and drinking glass completely.'), []);
+  assert.deepEqual(lintSourceActionTopology('Keep all background elements exactly as they appear in [Video 1]; remove only the old product identity, old product-specific contents and old branding, never the packaging or props needed for the visible action.'), []);
+  assert.deepEqual(lintSourceActionTopology('Reference motion adoption EXCLUDES lips, tongue, jaw and all mouth articulation.'), []);
+});
+
+test('lintSourceActionTopology：镜头动作里的佩戴类动作须在源动作拓扑里有依据', () => {
+  const unboxing = 'Explicit source action topology: S1 Seated man opens the rigid outer carton, parts tissue and grips the closed inner box. → S2 Same hands lift the inner box and open its lid to reveal fitted contents.. Required interaction props retained from the source action chain: cream outer carton.';
+  const wear = 'From the same grip, the right hand guides the bracelet around the left wrist and closes the clasp continuously';
+  assert.match(lintSourceActionTopology(wrap(unboxing, wear)).join('\n'), /Shot 1 动作含原片没有的「佩戴」类动作（显式源动作拓扑未声明）/);
+  assert.deepEqual(lintSourceActionTopology(wrap(unboxing, 'reveal the rose-gold watch seated on a fitted pillow, never removing or wearing it')), []);
+  assert.deepEqual(lintSourceActionTopology(wrap(unboxing, 'Tighter close-up tilts the same open box toward camera while fingertips trace the bezel')), []);
+  const wearingRef = 'Explicit source action topology: S1 Man lifts the watch from the tray and puts the watch on his left wrist.. Required interaction props retained from the source action chain: cream tray.';
+  assert.deepEqual(lintSourceActionTopology(wrap(wearingRef, 'he places the watch on his left wrist')), []);
+  // 没有显式源动作拓扑（旧模板）时：只认「明确归属于原片」的佩戴描述，改写指令本身不算依据
+  assert.match(lintSourceActionTopology(wrap(V1_TRANSLATE, wear)).join('\n'), /Shot 1 动作含原片没有的「佩戴」类动作（对原片的描述里无佩戴依据/);
+  assert.deepEqual(lintSourceActionTopology(wrap('Keep from [Video 1]: the man puts on the necklace in the same bedroom', wear)), []);
+});
+
+test('lintSourceActionTopology：真实归档回归（腕表 v1 FAIL / v2 PASS）', async (t) => {
+  const { readFile, access } = await import('node:fs/promises');
+  const dir = new URL('../../../../krea2-edit/', import.meta.url);
+  const read = async (name) => { const p = new URL(`${name}.mp4.reproduction/prompt.txt`, dir); try { await access(p); return readFile(p, 'utf8'); } catch { return null; } };
+  const v1 = await read('clone-watch-man-v1'), v2 = await read('clone-watch-man-v2');
+  if (!v1 || !v2) return t.skip('归档提示词不在本工作区（插件单独安装时）');
+  const e1 = lintSourceActionTopology(v1), e2 = lintSourceActionTopology(v2);
+  assert.ok(e1.some((e) => /删除交互必需的包装\/道具（package）/.test(e)), e1.join('\n'));
+  assert.ok(e1.some((e) => /「佩戴」类动作/.test(e)), e1.join('\n'));
+  assert.ok(e1.some((e) => /压过原片动作/.test(e)) && e1.some((e) => /改写成目标商品用法/.test(e)), e1.join('\n'));
+  assert.deepEqual(e2, []);
 });
