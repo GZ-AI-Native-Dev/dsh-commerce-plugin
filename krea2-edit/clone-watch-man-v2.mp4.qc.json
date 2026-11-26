@@ -1,0 +1,67 @@
+{
+  "status": "delivered_with_issues",
+  "video": "/root/video-make/krea2-edit/clone-watch-man-v2.mp4",
+  "model": "wan3.0-video-prime",
+  "taskId": "fa483673-5f3f-4d33-84a7-cdb5a096b5d2",
+  "paidRequests": 1,
+  "billedSeconds": 20.067,
+  "postprocessing": {
+    "bgm": false,
+    "subtitles": false,
+    "colorGrade": false,
+    "videoReencode": false
+  },
+  "visual": {
+    "pass": true,
+    "singlePerson": true,
+    "targetCharacterAndOutfit": true,
+    "sourceActionTopology": "pass",
+    "watchStaysInPresentationBox": true,
+    "inventedWearingAction": false,
+    "teleportToWrist": false,
+    "watchStructureContinuity": "pass in sampled boundary and event frames; crown, day window, date window, dial and bracelet orientation remain coherent",
+    "shotCount": 4,
+    "plannedCuts": [
+      1.767,
+      4.667,
+      8.0
+    ],
+    "detectedPrimaryCuts": [
+      1.767,
+      4.633,
+      7.933
+    ],
+    "actionReview": "The output preserves outer-carton opening, tissue reveal, closed inner box, continuous inner-lid opening, watch reveal on its pillow, boxed detail presentation and final boxed hero presentation.",
+    "issues": [
+      {
+        "severity": "medium",
+        "check": "source_brand_removal",
+        "detail": "The generated neutral presentation box retains the source-film word ANBRA on the lid/interior. The target watch itself follows the rose-gold target image, but the old packaging brand was not removed."
+      }
+    ]
+  },
+  "exposure": {
+    "region": "top 22 percent background-dominant band",
+    "referenceLuma": 94.8,
+    "outputLuma": 90.8,
+    "delta": -4.0,
+    "deltaPercent": -4.22,
+    "tolerancePercent": 15,
+    "pass": true
+  },
+  "dialogue": {
+    "pass": false,
+    "recall": 0.97,
+    "precision": 0.53,
+    "requiredRecall": 0.9,
+    "requiredPrecision": 0.9,
+    "detail": "The intended lines mostly occur in order, but Wan repeats the rose-gold texture phrase and inserts a long garbled filler phrase before the final sentence.",
+    "report": "/root/video-make/krea2-edit/clone-watch-man-v2.mp4.reproduction/dialogue-report.json"
+  },
+  "artifacts": {
+    "contactSheet": "/root/video-make/krea2-edit/clone-watch-man-v2.mp4.reproduction/output-frames/every-1s-1.jpg",
+    "boundaryFrames": "/root/video-make/krea2-edit/clone-watch-man-v2.mp4.reproduction/review-frames",
+    "prompt": "/root/video-make/krea2-edit/clone-watch-man-v2.mp4.reproduction/prompt.txt",
+    "submission": "/root/video-make/krea2-edit/clone-watch-man-v2.mp4.reproduction/submission.json"
+  }
+}
