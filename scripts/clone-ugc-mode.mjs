@@ -30,9 +30,10 @@ import { fitShotWindow, speechSpanFromSilence, buildSingleGenPrompt, toneDrift, 
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 ? process.argv[i + 1] : d; };
 const REF = resolve(arg('ref') || ''), CHAR = resolve(arg('character') || ''), PROD = resolve(arg('product') || '');
-// reference_video 全参考模式：原片直接作运动参考输入（wan3 能看见原片），仅替换人物/服装/商品。
-// --mode 默认 reference-video；穿搭锁目标角色图（非原片、非自由）；素材编号按 media 顺序显式打印。
-const MODE = arg('mode', 'reference-video'); // 固化工作流：复制爆款默认走 wan3 reference_video 全参考
+// 规则24（2026-11-26）：复刻不保留原片动作链。原片作运动参考时模型会照搬其动作，与按目标商品写的演示冲突，
+// 故默认 motion（仅参考图+文字，模型看不到原片）；原片只供 agent 目检后转写场景/机位文字。
+// reference-video 仅限用户明确要求「同款商品、保留原片动作」时选用。穿搭锁目标角色图（非原片、非自由）。
+const MODE = arg('mode', 'motion');
 const OUTFIT = arg('outfit', '') ? resolve(arg('outfit')) : '';
 // 穿搭锁【目标角色图】（永久要求）：--outfit 专用服装图 > --outfit-text 文字 > 目标角色图里的服装（--auto-presenter 自动识别）；原片服装不作参考
 const OUTFIT_TEXT = arg('outfit-text', '');
@@ -128,7 +129,9 @@ const look = cachedJson('look', () => hfJson(`measure look "${REF}"`));         
 const audioRaw = cachedText('audio', () => hf(`audio "${REF}"`));                  // 节奏（onset/hits/loudness），节拍锚定
 const boundsArg = arg('bounds', '');
 const requestedBounds = boundsArg ? boundsArg.split(',').map(Number) : null;
-const topology = MODE === 'reference-video' ? referenceTopologyBounds(cuts, dur, requestedBounds) : { bounds: requestedBounds || [0, ...cuts, dur], errs: [] };
+// 规则24：motion 路径不复刻原片动作链/嘴形节奏/切点 → 分镜边界必须按目标商品演示自定（--bounds），不继承原片切点。
+if (MODE === 'motion' && !requestedBounds) { console.error('[clone] 规则24：motion 路径不得继承原片切点/嘴形节奏，须用 --bounds t1,t2,... 按目标商品演示流程自定分镜边界'); process.exit(2); }
+const topology = MODE === 'reference-video' ? referenceTopologyBounds(cuts, dur, requestedBounds) : { bounds: requestedBounds, errs: [] };
 if (topology.errs.length) { console.error('[clone] 参考镜头拓扑闸门 FAIL:', topology.errs.join('; ')); process.exit(2); }
 const bounds = topology.bounds;
 const shots = bounds.slice(0, -1).map((t, i) => ({ i: i + 1, t0: t, t1: bounds[i + 1] }));
@@ -140,7 +143,7 @@ console.log(`[clone] 节奏 ${hitLine.slice(0, 100)}${hitLine.length > 100 ? '�
 // ===== 2) 画幅自动对齐参考 =====
 let AR = ASPECT;
 if (AR === 'auto') { const r = refW / refH; AR = r > 1.2 ? '16:9' : r < 0.85 ? '9:16' : '1:1'; }
-const [W, H] = AR === '16:9' ? [1280, 720] : AR === '1:1' ? [1080, 1080] : [720, 1280];
+const [W, H] = AR === '16:9' ? [1280, 720] : AR === '1:1' ? [1080, 1080] : AR === '3:4' ? [720, 960] : AR === '4:3' ? [960, 720] : [720, 1280];
 const N = `scale=${W}:${H}:force_original_aspect_ratio=decrease,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1`;
 console.log(`[clone] 输出画幅=${AR} ${W}x${H}（对齐参考 ${refW}x${refH}）`);
 
@@ -354,17 +357,26 @@ if (dur <= 30 && !process.argv.includes('--multi') && !arg('prompts-dir', '')) {
   const shotsP = shots.map(s => ({ i: s.i, t0: s.t0, t1: s.t1, line: lineFor(s.i), action: (scene.actions || []).find(a => Number(a.shot) === s.i)?.action || '', framing: (scene.framings || []).find(a => Number(a.shot) === s.i)?.framing || '' }));
   if (shotsP.some(s => !s.action || s.action.length < 10)) { console.error('[clone] scene.actions 须逐镜显式动作描述'); process.exit(2); }
   if (shotsP.some(s => !s.framing || s.framing.length < 6)) { console.error('[clone] scene.framings 须逐镜镜头远近/机位描述'); process.exit(2); }
-  const transitions = bounds.slice(1, -1).map(t => ({ at: t, type: 'clean hard cut', condition: 'previous shot action settled, product as visual subject, same light and product state' }));
+  // 规则2：转场须逐边界显式设计（scene.transitions，经 ai-transition-prompts 校验）；缺省才退回干净硬切。
+  const transitionErrs = scene.transitions ? transitionPlanErrors(scene.transitions, bounds) : [];
+  if (transitionErrs.length) { console.error('[clone] scene.transitions 未按 ai-transition-prompts 逐边界设计:', transitionErrs.join('; ')); process.exit(2); }
+  const transitions = scene.transitions ? transitionPromptPlan(scene.transitions) : bounds.slice(1, -1).map(t => ({ at: t, type: 'clean hard cut', condition: 'previous shot action settled, product as visual subject, same light and product state' }));
   const promptFile = arg('prompt', '');
-  let prompt = promptFile ? readFileSync(promptFile, 'utf8') : buildSingleGenPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter: arg('presenter', ''), requirements: arg('requirements', ''), transitions, environment: scene.environment, outfit: scene.outfit });
+  // 素材编号按 media 顺序：[Image 1]=人物正面特写(主身份锚，可选) [Image N]=人物三视图(体型/服装/发型补充) [Image 末]=商品
+  const map = { person: CHAR_FACE ? 2 : 1, product: CHAR_FACE ? 3 : 2, ...(CHAR_FACE ? { personFace: 1 } : {}) };
+  console.log('[clone] 素材映射（media 顺序即编号）:', CHAR_FACE ? `[Image 1]=人物正面特写(主身份锚) | [Image 2]=人物三视图(补充角度+服装) | [Image 3]=商品(结构/材质/颜色)` : `[Image 1]=人物 | [Image 2]=商品`);
+  let prompt = promptFile ? readFileSync(promptFile, 'utf8') : buildSingleGenPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter: arg('presenter', ''), requirements: arg('requirements', ''), transitions, environment: scene.environment, outfit: OUTFIT ? (scene.outfit || '') : (scene.outfit || arg('outfit-text', '')), physics: scene.physics || '', identityAnchors: ID_ANCHORS || scene.identityAnchors || '', map });
   prompt = normalizeTransitionPrompt(prompt);
   if (PE) { console.log('[clone] --pe：Xcoder 按 wan3-pe skill 优化（计费已含本次同意）'); prompt = await peOptimize(prompt); }
   const pf = join(WORK, 'prompts-single.txt'); writeFileSync(pf, prompt);
   try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict --single-person --lipsync --wan3pe`); } catch (e) { console.error('[gate] FAIL single-gen', String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
   console.log('[clone] 整片一次生成路径：提示词过闸（wan3-pe 五段+ai-transition 转场段+逐字台词）');
+  // 复现留痕（规则：素材 SHA-256、参数、分镜、台词、预算、提示词指纹；无 seed，不保证随机结果一致）
+  writeFileSync(join(REPRO_DIR, 'prompt.txt'), prompt); writeFileSync(join(REPRO_DIR, 'script.json'), JSON.stringify(SCRIPT, null, 2)); writeFileSync(join(REPRO_DIR, 'scene.json'), JSON.stringify(scene, null, 2));
+  writeFileSync(join(REPRO_DIR, 'reproduction.json'), JSON.stringify({ mode: MODE, model: MODEL, parameters: { resolution: '720P', duration: Math.ceil(dur), ratio: AR, audio: true, prompt_extend: false }, assets: [REF, CHAR, PROD, ...[CHAR_FACE, OUTFIT].filter(Boolean)].map(path => ({ path, sha256: createHash('sha256').update(readFileSync(path)).digest('hex') })), map, bounds, note: '原片仅用于场景/机位/光线转写，未提交给模型；无 seed，重建方案=同素材同提示词重提', promptSha256: createHash('sha256').update(prompt).digest('hex'), stateAtSnapshot: 'prepared' }, null, 2));
   if (!CONFIRM) { console.log('[clone] DRY-RUN：未发起付费请求；--confirm 提交单段整片'); process.exit(0); }
   const OMs = join(WORK, 'om-single-' + basename(OUT).replace(/\.mp4$/, '')); mkdirSync(join(OMs, 'assets'), { recursive: true });
-  const body = { model: MODEL, input: { prompt, media: [{ type: 'reference_image', url: b64(CHAR) }, { type: 'reference_image', url: b64(PROD) }] }, parameters: { resolution: '720P', duration: Math.ceil(dur), ratio: AR, audio: true, prompt_extend: false } };
+  const body = { model: MODEL, input: { prompt, media: [...(CHAR_FACE ? [{ type: 'reference_image', url: b64(CHAR_FACE) }] : []), { type: 'reference_image', url: b64(CHAR) }, { type: 'reference_image', url: b64(PROD) }] }, parameters: { resolution: '720P', duration: Math.ceil(dur), ratio: AR, audio: true, prompt_extend: false } };
   const res = await fetch(BASE + '/services/aigc/video-generation/video-synthesis', { method: 'POST', headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', 'X-DashScope-Async': 'enable' }, body: JSON.stringify(body) });
   const d0 = await res.json(); const tid = d0?.output?.task_id; if (!tid) { console.error('SUBMIT FAILED', JSON.stringify(d0).slice(0, 300)); process.exit(1); }
   console.log('[clone] 整片 submitted', tid);
@@ -376,7 +388,8 @@ if (dur <= 30 && !process.argv.includes('--multi') && !arg('prompts-dir', '')) {
   const expErrs = exposureGate(hfJson(`measure look "${rawS}" --start=0 --end=${dur.toFixed(3)}`), look);
   if (expErrs.length) deliveryIssues.push({ check: 'exposure', details: expErrs });
   const clipS = join(OMs, 'assets', 'shot1.mp4');
-  sh(`ffmpeg -v error -y -i "${rawS}" -t ${dur.toFixed(3)} -vf "${N}" -an -c:v libx264 -crf 16 -preset slow "${clipS}"`);
+  // 规则9/16：wan3 原质保护——纯视频 copy 封装，不缩放不重编码不调色。
+  sh(`ffmpeg -v error -y -i "${rawS}" -t ${dur.toFixed(3)} -an -c:v copy "${clipS}"`);
   const band = toneDrift(hfJson(`measure look "${clipS}"`), hfJson(`measure look "${rawS}" --start=0 --end=${dur.toFixed(3)}`));
   if (band.length) deliveryIssues.push({ check: 'wan3_source_fidelity', details: band });
   const audioS = join(OMs, 'assets', 'audio.m4a');
