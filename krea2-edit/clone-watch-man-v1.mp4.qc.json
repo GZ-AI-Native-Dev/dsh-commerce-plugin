@@ -1,0 +1,45 @@
+{
+  "status": "delivered_with_issues",
+  "video": "/root/video-make/krea2-edit/clone-watch-man-v1.mp4",
+  "model": "wan3.0-video-prime",
+  "taskId": "5fcb80f6-4500-46fa-829f-f27741674715",
+  "paidRequests": 1,
+  "billedSeconds": 20.067,
+  "visual": {
+    "singlePerson": true,
+    "targetCharacterAndOutfit": true,
+    "shotCount": 4,
+    "detectedCuts": [
+      1.767,
+      4.633,
+      7.933
+    ],
+    "pass": false,
+    "issues": [
+      {
+        "severity": "high",
+        "check": "source_action_topology",
+        "detail": "参考片男人部分是完整礼盒开箱：外盒开盖、拨开包装、内盒开盖、盒内商品特写、端盒展示；生成提示词错误改写为拿表、戴表、上手展示，未复刻原片开箱动作。"
+      },
+      {
+        "severity": "high",
+        "check": "watch_contact_continuity",
+        "detail": "第三镜没有连续展示打开表链、绕腕和扣合过程，腕表从手持状态直接出现在手腕，属于明显瞬移。"
+      },
+      {
+        "severity": "high",
+        "check": "product_geometry_consistency",
+        "detail": "约5–8秒腕表表冠、星期窗、日历窗与表盘朝向发生翻转或镜像，跨镜结构不稳定。"
+      }
+    ]
+  },
+  "dialogue": {
+    "expectedRecall": 1.0,
+    "precision": 0.6976744186046512,
+    "pass": false,
+    "detail": "两句目标台词按顺序均出现，但切点附近夹入额外含混音节；完整率1.00，纯净率0.70，未达到双指标0.90。",
+    "report": "/root/video-make/krea2-edit/clone-watch-man-v1.mp4.reproduction/dialogue-report.json"
+  },
+  "rootCause": "插件旧规划规则将源商品操作语义和包装道具全部删除，再按目标商品用途重写动作；这把开箱错误改成佩戴，导致参考运动骨架与新动作语义冲突，Wan 只能用瞬移和结构翻转补齐。",
+  "correctivePlan": "/root/video-make/krea2-edit/clone-watch-man-v2.mp4.reproduction"
+}
