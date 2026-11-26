@@ -1,0 +1,93 @@
+{
+  "model": "wan3.0-video-prime",
+  "mode": "reference_video",
+  "parameters": {
+    "resolution": "720P",
+    "ratio": "adaptive",
+    "audio": true,
+    "prompt_extend": false,
+    "duration": 15
+  },
+  "mediaMap": {
+    "Image 1": "character face, hair and complete outfit",
+    "Image 2": "AORAN griddle structure, material, color and label",
+    "Video 1": "scene, light, camera grammar, body-motion energy and transition rhythm only; no source product semantics and no mouth motion"
+  },
+  "files": {
+    "reference": "krea2-edit/aoran-ref-trim1495.mp4",
+    "referenceVideoOnly": "krea2-edit/aoran-ref-trim1495-video-only-v5.mp4",
+    "character": "krea2-edit/角色设定图_男士居家_四视图.png",
+    "product": "krea2-edit/商品_AORAN电煎锅_仅锅体.png"
+  },
+  "sha256": {
+    "reference": "883806f8a41a529ede0315509135fa31c2f8b4cc89912368b151d56034ae4c8c",
+    "referenceVideoOnly": "1af325fd9e65c631eb7cc12b23abdf2d3e2212695afe705552492ff589df56f2",
+    "character": "d6dfc0fb6e40627b1d1c0ed5588a3a71dbfebec74a7ef4dae497c7f88428cd57",
+    "product": "4843f15c449ba7f79b51121036645a6f6b998cc7b1b4c5c9b02ab153840b26c7"
+  },
+  "budget": {
+    "errs": [],
+    "duration": 15,
+    "billedSeconds": 29.958
+  },
+  "bounds": [
+    0,
+    5,
+    10,
+    15
+  ],
+  "lines": [
+    {
+      "shot": 1,
+      "text": "煎蛋培根吐司，一锅就能全搞定"
+    },
+    {
+      "shot": 2,
+      "text": "锅面空间够用，翻面装盘都顺手"
+    },
+    {
+      "shot": 3,
+      "text": "少洗几个锅，热乎早餐轻松上桌"
+    }
+  ],
+  "scene": {
+    "environment": "One continuous bright modern home kitchen matching [Video 1]: white upper and lower cabinets, a large daylight window at frame left, pale stone backsplash and a light kitchen island. Keep the real directional window light, natural shadows and the same warm daylight balance. Remove the source blender, blender jar, oranges, leafy smoothie ingredients and green drink. The AORAN electric griddle is centred on the island in every shot, already containing two eggs, bacon and toast exactly as supported by [Image 2].",
+    "camera": "Vertical UGC framing matching [Video 1], eye-level front view across the kitchen island, mostly locked camera with subtle natural handheld micro-motion. Consolidate the source micro-cuts into three evenly spaced, readable product-demonstration shots; no extra burst cuts, no camera relocation, no empty insert and no shot in which the griddle leaves frame.",
+    "gestures": "Adopt only the source presenter's body-energy and hand-trajectory rhythm: lean toward the island, point down, lift one hand toward the camera, then settle. Translate every source-product motion into valid griddle use. The right hand points to the griddle and temperature control, then uses wooden or silicone tongs to turn bacon, then transfers one cooked bacon strip and toast to a plate while the left hand steadies the plate beside the griddle. Never place fruit into the griddle, never create or raise a drink, and never imitate drinking.",
+    "keep": "the white kitchen architecture, left window, pale backsplash, island position, daylight direction, front-facing UGC composition and overall body-motion energy; exclude every source-product-specific object, ingredient, accessory and outcome",
+    "actions": [
+      "The man begins immediately by presenting the centred AORAN electric griddle with both black handles and front logo visible; two eggs, bacon and toast are already cooking inside. He points to the roomy cooking surface and briefly touches the front control area while speaking. The griddle stays dominant in the lower half of frame.",
+      "Without changing the food state at the cut, the man immediately uses wooden or silicone tongs to turn one bacon strip and gently lift the edge of an egg to demonstrate easy handling. The two eggs, remaining bacon and toast stay in the same griddle; no ingredient appears or disappears. The griddle remains fully visible and central while he speaks.",
+      "The man immediately transfers one cooked bacon strip and one toast slice with the same tongs onto a plate held beside the griddle, leaving both eggs and remaining food visibly in the griddle. He sets the plate next to the griddle, points back to the AORAN pan and finishes on a clear product hero frame for no more than 0.5 seconds; no drink, no tasting and no frozen waiting pose."
+    ],
+    "framings": [
+      "eye-level medium shot, presenter waist-up behind the island, griddle large and centred in the lower foreground, static front camera",
+      "slightly tighter eye-level medium close-up that still includes the presenter's speaking face, both hands, full griddle and food, static front camera",
+      "eye-level medium shot, plate beside rather than in front of the griddle, griddle and AORAN logo remain unobstructed, subtle settle at the end"
+    ],
+    "transitions": [
+      {
+        "at": 5,
+        "type": "clean hard cut with action match",
+        "condition": "the pointing hand lowers toward the tongs; griddle position, food state, daylight and camera axis are identical on both sides; next shot begins immediately with the tongs contacting the same bacon strip"
+      },
+      {
+        "at": 10,
+        "type": "clean hard cut with object-state match",
+        "condition": "the bacon has completed its turn and the tongs remain in the same right hand; griddle, food inventory, light and camera axis persist; next shot begins immediately as the same tongs lift the cooked strip toward the plate"
+      }
+    ]
+  },
+  "promptSha256": "276795af17b13f84b12c2537da7ae3ef70a93ff843ec48135f758640bd27e930",
+  "audioIsolation": {
+    "referenceAudioStripped": true,
+    "referenceAudioInput": false,
+    "bgm": "local free track if supplied; none currently"
+  },
+  "policies": [
+    "source product operations, ingredients and outcomes removed",
+    "target griddle primary and visible in every shot",
+    "reference lips, tongue, jaw and speech rhythm excluded",
+    "maximum final hero hold 0.5s"
+  ]
+}

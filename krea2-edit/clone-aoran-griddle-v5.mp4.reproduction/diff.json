@@ -1,0 +1,76 @@
+{
+ "ok": true,
+ "pass": false,
+ "reference": "/root/video-make/krea2-edit/clone-aoran-griddle-v5.mp4",
+ "yours": "/root/video-make/krea2-edit/aoran-ref-trim1495.mp4",
+ "mode": "video",
+ "window": [ 0, 15 ],
+ "thresholds": { "mean": 0.92, "p05": 0.85, "cell": 0.75 },
+ "ssim": { "frames": 449, "mean": 0.6439, "p05": 0.6223, "min": 0.6196, "cell_p05": 0.4303 },
+ "missing_content": {
+  "share": 0,
+  "spans": [],
+  "pass": true,
+  "texture": {
+   "share": 0,
+   "spans": []
+  }
+ },
+ "worst": [
+  {
+   "t": 4.067,
+   "frame": 122,
+   "ssim": 0.6444,
+   "cell": {
+    "roi": [ 0, 276, 208, 276 ],
+    "ssim": 0.429,
+    "picture": "/root/video-make/.hyperframes/diff/aoran-ref-trim1495/worst-01-cell.png"
+   }
+  },
+  {
+   "t": 4.6,
+   "frame": 138,
+   "ssim": 0.6301,
+   "cell": {
+    "roi": [ 0, 276, 208, 276 ],
+    "ssim": 0.42,
+    "picture": "/root/video-make/.hyperframes/diff/aoran-ref-trim1495/worst-02-cell.png"
+   }
+  },
+  {
+   "t": 8.367,
+   "frame": 251,
+   "ssim": 0.6381,
+   "cell": {
+    "roi": [ 208, 552, 208, 276 ],
+    "ssim": 0.424,
+    "picture": "/root/video-make/.hyperframes/diff/aoran-ref-trim1495/worst-03-cell.png"
+   }
+  },
+  {
+   "t": 9.567,
+   "frame": 287,
+   "ssim": 0.6478,
+   "cell": {
+    "roi": [ 208, 552, 208, 276 ],
+    "ssim": 0.422,
+    "picture": "/root/video-make/.hyperframes/diff/aoran-ref-trim1495/worst-04-cell.png"
+   }
+  }
+ ],
+ "cuts": {
+  "reference": [ 4.967, 9.967 ],
+  "yours": [ 4.867, 7.033, 8.367, 9.367, 9.867, 11.2, 12.2, 13.167 ],
+  "missing": [ 4.967, 9.967 ],
+  "extra": [ 4.867, 7.033, 8.367, 9.367, 9.867, 11.2, 12.2, 13.167 ],
+  "not_cuts": [],
+  "pass": false
+ },
+ "duration": { "reference": 15, "yours": 14.958, "pass": true },
+ "sound": { "offset_ms": null, "match": 0.15, "pass": true, "note": "too few distinct sounds to align" },
+ "sheet": "/root/video-make/.hyperframes/diff/aoran-ref-trim1495/worst.jpg",
+ "log": "/root/video-make/.hyperframes/diff/aoran-ref-trim1495/ssim.log",
+ "frames": "/root/video-make/.hyperframes/diff/aoran-ref-trim1495/frames.tsv",
+ "warnings": [ "yours runs at 24 fps and the original at 30: set data-fps=\"30\" on the root and render again", "yours ends early: 449 of 450 frames compared" ],
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.94", "updateAvailable": true }
+}
