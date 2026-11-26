@@ -151,11 +151,23 @@ test('replicate duration accepts up to 120 seconds only for replicate',async()=>
  await assert.rejects(jobs.start(other),/时长/);
 });
 
-test('复刻三素材入口固定全参考、角色图1商品图2、无字幕，忽略旧面板motion',async()=>{
- const {jobs,c,engine}=await fixture();c.preferences.replicateMode='motion';
+test('复刻入口默认 motion（规则24：不继承原片动作链）、角色图1商品图2、无字幕；非法模式拒绝',async()=>{
+ const {jobs,engine}=await fixture();
  engine.replicate=async()=>({prepared:true});
  await jobs.start({requestId:'replica-defaults',adMode:'replicate',images:['/character.png','/product.png'],replicateReferenceVideo:'/reference.mp4'});await wait(jobs);
  const job=await jobs.status({jobId:'replica-defaults'});
- assert.equal(job.input.replicateMode,'reference_video');assert.equal(job.input.presenterReferenceId,1);assert.equal(job.input.productReferenceId,2);assert.equal(job.input.subtitles,false);assert.equal(job.input.presenter,'');
- await assert.rejects(jobs.start({requestId:'replica-old-mode',adMode:'replicate',images:['/character.png','/product.png'],replicateReferenceVideo:'/reference.mp4',replicateMode:'motion'}),/全参考/);
+ assert.equal(job.input.replicateMode,'motion');assert.equal(job.input.presenterReferenceId,1);assert.equal(job.input.productReferenceId,2);assert.equal(job.input.subtitles,false);assert.equal(job.input.presenter,'');
+ await assert.rejects(jobs.start({requestId:'replica-bad-mode',adMode:'replicate',images:['/character.png','/product.png'],replicateReferenceVideo:'/reference.mp4',replicateMode:'bogus'}),/Invalid replicateMode/);
+});
+test('复刻两步（与 V1 一致）：未给手写场景→needsScene 就绪态并返回目检帧；手写场景/台词/自定边界逐字透传',async()=>{
+ const {jobs,engine}=await fixture();let seen=null;
+ engine.replicate=async(c2,job)=>{seen=job.input;return job.input.replicateScene?{prepared:true}:{prepared:true,needsScene:true,refCheckFrames:[{t:1.2,path:'/tmp/f1.jpg'}],next:'请目检后手写 replicateScene'};};
+ await jobs.start({requestId:'replica-inspect',adMode:'replicate',images:['/character.png','/product.png'],replicateReferenceVideo:'/reference.mp4'});await wait(jobs);
+ const first=await jobs.status({jobId:'replica-inspect'});
+ assert.equal(first.status,'prepared');assert.equal(first.stage,'ready_for_scene');assert.equal(first.replicateRefCheck.frames[0].path,'/tmp/f1.jpg');assert.equal(first.next,'请目检后手写 replicateScene');
+ const scene='{"environment":"warm kitchen","actions":["a","b"],"framings":["f1","f2"]}',script='["第一句","第二句"]';
+ await jobs.start({requestId:'replica-written',adMode:'replicate',images:['/character.png','/product.png'],replicateReferenceVideo:'/reference.mp4',replicateScene:scene,replicateScript:script,replicateBounds:[0,3,6]});await wait(jobs);
+ assert.deepEqual(seen,{...seen,replicateScene:scene,replicateScript:script,replicateBounds:[0,3,6],replicateMode:'motion'});
+ assert.equal((await jobs.status({jobId:'replica-written'})).stage,'ready_for_video');
+ await assert.rejects(jobs.start({requestId:'replica-bad-scene',adMode:'replicate',images:['/character.png','/product.png'],replicateReferenceVideo:'/reference.mp4',replicateScene:{environment:'x'}}),/Invalid replicateScene/);
 });

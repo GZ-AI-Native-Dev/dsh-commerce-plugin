@@ -16,7 +16,7 @@ window.__ModuleLoader__.load({
       ['imageTranslationRegion', '图片翻译服务地域', [['intl', '新加坡（国际）'], ['cn', '北京（中国内地）']]],
       ['adMode', '广告模式', [['commerce', '电商口播'], ['fashion', '时尚广告'], ['replicate', '复刻爆款视频']]],
       ['referenceSetMode', '参考图精修', [['on', '开启'], ['off', '关闭']]],
-      ['replicateMode', '复刻工作流', [['reference_video', 'Wan 3.0 全参考（固定）']]],
+      ['replicateMode', '复刻工作流', [['motion', '参考图+文字（默认，目检后手写演示流程）'], ['reference_video', 'Wan 3.0 全参考（仅同款商品保留原片动作）']]],
       ['videoResolution', '视频分辨率', [['720P', '720P（默认）'], ['1080P', '1080P'], ['480P', '480P']]],
     ];
     const styles = `
@@ -103,7 +103,7 @@ window.__ModuleLoader__.load({
       const modePicker = () => h('div', { className: 'cf-mode-grid', role: 'radiogroup', 'aria-label': '广告模式' }, [
         ['commerce', '◉', '电商口播', '自然讲解卖点，原生口型与商品展示'],
         ['fashion', '◇', '时尚广告', '以造型、材质与节奏驱动视觉表达'],
-        ['replicate', '↗', '复刻爆款', 'Wan 3 全参考，只替换人物与商品'],
+        ['replicate', '↗', '复刻爆款', '沿用爆款场景与镜头语言，按目标商品重新设计演示'],
       ].map(([id, icon, label, hint]) => h('button', { key: id, type: 'button', role: 'radio', 'aria-checked': value.adMode === id, className: 'cf-mode' + (value.adMode === id ? ' cf-mode-active' : ''), onClick: () => change('adMode', id) }, h('span', { className: 'cf-mode-icon', 'aria-hidden': true }, icon), h('strong', null, label), h('small', null, hint))));
       const language = languages.find(item => item.locale === value.language)?.label || '—';
       const gender = { female: '女性主播', male: '男性主播', auto: '自动选择' }[value.presenterGender] || '—';
@@ -124,11 +124,12 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'cf-grid' }, [0, 1, 2, 3].map(select)),
                 value.adMode === 'replicate' && h('div', { className: 'cf-rep-note' },
                   h('div', null,
-                    h('strong', null, 'Wan 3.0 · reference_video 全参考'),
+                    h('strong', null, value.replicateMode === 'reference_video' ? 'Wan 3.0 · reference_video 全参考' : 'Wan 3.0 · 参考图+文字（不复刻原片动作链）'),
                     h('div', { className: 'cf-rep-actions' },
                       h('button', { type: 'button', className: 'cf-primary', onClick: () => setTemplateModal(true) }, value.replicateTemplateId ? '更换爆款模板' : '选择爆款模板'),
                       h('input', { className: 'cf-control', type: 'text', value: value.replicateReferenceVideo ?? '', placeholder: '或粘贴爆款视频链接（与模板二选一）', onChange: event => change('replicateReferenceVideo', event.target.value) })),
-                    h('span', { className: 'cf-rep-copy' }, '人物身份与穿搭跟随目标角色图，商品跟随目标商品图。原片只提供场景、运镜、动作和节奏；默认隔离原声、720P、保留原画幅。'))),
+                    h('span', { className: 'cf-rep-copy' }, (value.replicateMode === 'reference_video' ? '人物身份与穿搭跟随目标角色图，商品跟随目标商品图。原片只提供场景、运镜、动作和节奏；默认隔离原声、720P、保留原画幅。' : '人物身份与穿搭跟随目标角色图，商品跟随目标商品图。原片只提供场景、光线与镜头语言；任务先给出参考片目检帧，演示流程、分镜与台词由目检后手写（按目标商品真实用法），不复刻原片动作与口型节奏。默认 720P、保留原画幅、无 BGM。'))),
+                  h('div', { className: 'cf-grid' }, [4].map(select))),
                 textField('voice', '音色与语速', '例如：温柔自然、语速适中，带一点分享感', 100),
                 h('details', null, h('summary', null, '自定义主播外观与场景'), textField('presenter', '主播外观与场景', '例如：年轻女性，在明亮的客厅中展示商品', 8000, true))),
               h('section', { className: 'cf-card' }, title('02', '制作偏好', '控制生成阶段、参考图处理与输出质量'),
@@ -141,7 +142,7 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'cf-tags' }, h('span', { className: 'cf-tag cf-tag-accent' }, '目标语言：', language), h('span', { className: 'cf-tag' }, value.imageTranslationMode === 'off' ? '保留原图' : '翻译后进入参考图流程')),
                 h('div', { className: 'cf-env-note' }, h('span', { className: 'cf-env-dot', 'aria-hidden': true }), '模型、接口、密钥与运行参数由 Harness 进程环境变量统一注入，不在创作面板中保存。'))),
             h('aside', { className: 'cf-aside', 'aria-label': '当前成片预设' },
-              h('div', { className: 'cf-preview' }, h('div', { className: 'cf-preview-label' }, '成片预设'), h('div', { className: 'cf-preview-title' }, language, ' · ', value.durationSec || '—', ' 秒'), h('div', { className: 'cf-preview-meta' }, value.adMode === 'fashion' ? '时尚 · 趣味 · 高级视觉广告' : value.adMode === 'replicate' ? 'Wan 3 全参考爆款复刻' : '自然口播带货广告'),
+              h('div', { className: 'cf-preview' }, h('div', { className: 'cf-preview-label' }, '成片预设'), h('div', { className: 'cf-preview-title' }, language, ' · ', value.durationSec || '—', ' 秒'), h('div', { className: 'cf-preview-meta' }, value.adMode === 'fashion' ? '时尚 · 趣味 · 高级视觉广告' : value.adMode === 'replicate' ? value.replicateMode === 'reference_video' ? 'Wan 3 全参考爆款复刻' : '爆款复刻 · 按目标商品重新设计演示' : '自然口播带货广告'),
                 h('div', { className: 'cf-preview-rule' }),
                 [['主播', gender], ['画幅', '9:16 竖屏'], ['字幕', value.subtitles ? '开启' : '关闭'], ['图片文字', value.imageTranslationMode === 'off' ? '保留原图' : '按配置翻译']].map(([label, detail]) => h('div', { className: 'cf-stat-row', key: label }, h('span', null, label), h('strong', null, detail))),
                 h('span', { className: 'cf-pill' }, mode)),
