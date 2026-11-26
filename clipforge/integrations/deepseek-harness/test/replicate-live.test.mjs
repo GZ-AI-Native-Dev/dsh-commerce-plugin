@@ -141,18 +141,22 @@ test('ai-transition 转场逐边界包含动作前后相、连续锚点与口播
   assert.ok(transitionPlanErrors([{ at: 4.875, type: 'clean hard cut', condition: 'previous shot action settled' }], bounds).length >= 4);
 });
 
-test('全参考模式锁定角色穿搭，支持明确换装且禁止原片服装', async () => {
+test('全参考模式锁定角色穿搭并保留原片动作拓扑与交互道具', async () => {
   const {buildReferenceVideoPrompt, lintReferenceVideoPrompt}=await import('../replicate-live.mjs');
-  const shots=[{i:1,t0:0,t1:5,line:'戴上它，日常放松更方便。',action:'holds the product steadily then demonstrates its visible controls',framing:'medium shot, stationary camera'}];
+  const shots=[{i:1,t0:0,t1:5,line:'打开礼盒，腕表质感一眼就能看到。',action:'opens the presentation box and reveals the target watch on its pillow',framing:'medium shot, stationary camera'}];
   for(const extra of [{personOutfit:'navy suit, white shirt'}, {outfitText:'user specified green jacket'}, {outfit:'red cotton shirt',map:{person:1,outfit:2,product:3,video:1}}]){
-    const args={shots,language:'zh',environment:'warm bedroom, directional window light',camera:'stationary medium shot with natural handheld sway',...extra};
+    const args={shots,language:'zh',environment:'warm bedroom, directional window light',camera:'stationary medium shot with natural handheld sway',actionTopology:['opens the same presentation box and reveals its contents'],interactionProps:['neutral outer package','presentation box','watch pillow'],...extra};
     const prompt=buildReferenceVideoPrompt(args);
     assert.match(prompt,/clothing worn in \[Video 1\] is NOT a reference and must not be copied/);
     assert.match(prompt,/TARGET-PRODUCT PROMOTION LOCK/);
-    assert.match(prompt,/source product's operation, ingredients, accessories and outcome are NOT references/);
-    assert.match(prompt,/target product remains the primary visible subject/);
+    assert.match(prompt,/SOURCE ACTION TOPOLOGY LOCK/);
+    assert.match(prompt,/Required interaction props retained.*neutral outer package/);
+    assert.match(prompt,/must not invent a new use or wearing action/);
+    assert.match(prompt,/target product or its containing package remains the primary visible subject/);
+    assert.match(prompt,/skipped unboxing phase, invented wearing action, instant watch on wrist/);
     assert.match(prompt,/final hero hold is no longer than 0\.5 seconds/);
     assert.deepEqual(lintReferenceVideoPrompt(prompt,args),[]);
+    assert.ok(lintReferenceVideoPrompt(prompt.replaceAll('SOURCE ACTION TOPOLOGY LOCK','REMOVED TOPOLOGY LOCK'),args).some(x=>x.includes('动作拓扑锁')));
     assert.ok(!prompt.includes('the woman from'));
   }
 });
@@ -219,6 +223,9 @@ test('复刻口播按完整语义句跨切点，九镜不再拆成九个短词',
  const prompt=buildReferenceVideoPrompt({shots,language:'zh',product:{name:'griddle'},presenter:'target man',environment:'same bright home kitchen and directional window light',camera:'same key front-facing shot sizes and camera rhythm',transitions,map:{person:1,product:2,video:1},topology:{mergedCuts:[9.375,9.875]}});
  assert.equal((prompt.match(/says at a natural pace:/g)||[]).length,3);
  assert.equal((prompt.match(/Continue the same utterance/g)||[]).length,6);
+ assert.equal((prompt.match(/finish it no later than/g)||[]).length,3);
+ assert.equal((prompt.match(/stop speaking completely/g)||[]).length,3);
+ assert.doesNotMatch(prompt,/complete utterance continues naturally through Shot/);
  assert.match(prompt,/VISUAL MOTION FLUENCY AND NATURAL CLEAR DIALOGUE ARE THE HIGHEST PRIORITIES/);
  assert.match(prompt,/ACTION COMPLETENESS AND DIALOGUE CONTINUITY OUTRANK EXACT CUT TIMING AND RAW SHOT COUNT/);
  assert.match(prompt,/Intentionally merged source micro-cuts: 9\.375, 9\.875s/);
