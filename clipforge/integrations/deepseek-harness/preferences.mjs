@@ -10,7 +10,7 @@ export const preferenceDefaults = {
   imageTranslationMode: 'auto', imageTranslationRegion: 'intl', imageTranslationEnvFile: '',
   wan3PromptEnhance: true,
   openmotionUrl: 'http://localhost:4173', openmotionDir: '', replicateTemplateId: '', replicateReferenceVideo: '',
-  replicateMode: 'reference_video', videoResolution: '720P',
+  replicateMode: 'motion', videoResolution: '720P',
 };
 const choice = values => s.union(values.map(value => s.const(value)));
 export const Preferences = s.object({
@@ -23,7 +23,7 @@ export const Preferences = s.object({
   openmotionDir: s.string().default('').description('OpenMotion 仓库路径（复制爆款视频模式的运行基础）'),
   replicateTemplateId: s.string().default('').description('复制爆款视频：模板库选中的模板 ID'),
   replicateReferenceVideo: s.string().default('').description('复制爆款视频：直接复刻的爆款视频链接'),
-  replicateMode: choice(['reference_video']).default('reference_video').description('复制爆款视频工作流（默认 reference_video 全参考）：reference_video＝原片直接作 wan3 运动参考输入，仅替换人物/服装/商品，默认剥离原片音轨防原声泄漏；穿搭逐件锁目标角色图，不回退旧文字复刻路径'),
+  replicateMode: choice(['motion','reference_video']).default('motion').description('复制爆款视频工作流（默认 motion，规则24）：motion＝参考图+文字：任务先给出参考片目检帧，由调用方目检后手写场景、演示流程、分镜与台词（按目标商品真实用法，不继承原片动作链/嘴形/切点）；reference_video＝原片直接作 wan3 运动参考输入（仅同款商品保留原片动作时用），默认剥离原片音轨防原声泄漏；穿搭逐件锁目标角色图'),
   videoResolution: choice(['720P', '1080P', '480P']).default('720P').description('视频分辨率档位（默认 720P）'),
   language: choice(languageCodes).default('th-TH').description('广告语言'),
   presenterGender: choice(['female', 'male', 'auto']).default('female').description('主播性别'),
