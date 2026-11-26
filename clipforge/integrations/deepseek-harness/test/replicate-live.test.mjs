@@ -97,6 +97,46 @@ test('mergeCutClusters 转场burst保留首尾边界', async () => {
   assert.deepEqual(mergeCutClusters([]), []);
 });
 
+test('reference_video 保留原片镜头拓扑，禁止把 AORAN 九镜压成三镜', async () => {
+  const { referenceTopologyBounds } = await import('../replicate-live.mjs');
+  const cuts = [4.875, 7.042, 8.375, 9.375, 9.875, 11.208, 12.208, 13.167];
+  const measured = referenceTopologyBounds(cuts, 14.958);
+  assert.deepEqual(measured.errs, []);
+  assert.equal(measured.bounds.length - 1, 9);
+  const collapsed = referenceTopologyBounds(cuts, 14.958, [0, 5, 10, 14.958]);
+  assert.match(collapsed.errs.join(';'), /禁止改变原片镜头拓扑/);
+  const nudged = referenceTopologyBounds(cuts, 14.958, [0, 4.9, 7.1, 8.4, 9.4, 9.9, 11.2, 12.25, 13.2, 14.958]);
+  assert.deepEqual(nudged.errs, []);
+});
+
+test('转场提示只执行明确机制，口播允许跨切点但不截断音节', async () => {
+  const { normalizeTransitionPrompt } = await import('../replicate-live.mjs');
+  const prompt = normalizeTransitionPrompt('whip right; no dissolve unless specified, no whip, no black frame.');
+  assert.match(prompt, /whip right/);
+  assert.match(prompt, /only the specified transition mechanism/);
+  assert.doesNotMatch(prompt, /no whip, no black frame/);
+});
+
+test('ai-transition 转场逐边界包含动作前后相、连续锚点与口播同步策略', async () => {
+  const { transitionPlanErrors, transitionPromptPlan } = await import('../replicate-live.mjs');
+  const bounds = [0, 4.875, 7.042];
+  const good = [{
+    at: 4.875,
+    type: 'action match clean hard cut',
+    outgoing: 'right hand closes around the tongs while the gaze follows the griddle',
+    incoming: 'the same right hand continues lifting the tongs without restarting the reach',
+    continuity: 'same hand, tongs, gaze direction, griddle state, camera axis and window light',
+    condition: 'cut after the fingers visibly secure the tongs and before the upward lift begins',
+    dialogue: 'the complete dialogue crosses the cut naturally; never cut inside a syllable or phoneme',
+    audio: '',
+  }];
+  assert.deepEqual(transitionPlanErrors(good, bounds), []);
+  const planned = transitionPromptPlan(good);
+  assert.match(planned[0].condition, /outgoing phase:/);
+  assert.match(planned[0].condition, /dialogue continuity:/);
+  assert.ok(transitionPlanErrors([{ at: 4.875, type: 'clean hard cut', condition: 'previous shot action settled' }], bounds).length >= 4);
+});
+
 test('全参考模式锁定角色穿搭，支持明确换装且禁止原片服装', async () => {
   const {buildReferenceVideoPrompt, lintReferenceVideoPrompt}=await import('../replicate-live.mjs');
   const shots=[{i:1,t0:0,t1:5,line:'戴上它，日常放松更方便。',action:'holds the product steadily then demonstrates its visible controls',framing:'medium shot, stationary camera'}];

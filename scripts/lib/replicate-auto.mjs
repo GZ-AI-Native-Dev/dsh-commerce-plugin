@@ -49,7 +49,7 @@ ${usageNotes ? `【目标商品用途说明（仅文字知识，不是参考图�
 任务：写出复刻该参考片所需的 scene。必须保留参考片的场景/光线/机位/景别/节奏/手势韵律/转场；但**商品交互必须改成目标商品的真实用法**——参考片里的商品与目标商品往往不同类（例如参考片是手持面部仪在脸上滚，目标商品是挂颈按摩仪），照搬原动作会是错误用法。人物性别/外观以目标角色为准，用中性措辞描述动作。
 
 只输出 JSON：
-{"environment":"逐段场景/光线/陈设的显式英文描述（含光线方向与冷暖）","camera":"逐段机位/景别/运镜与timing的显式英文描述","gestures":"全程手部与身体动作节奏英文描述，已适配目标商品用法","keep":"须原样保留的背景/陈设/道具/转场清单（不含服装：穿搭锁目标角色图）","actions":[{"shot":1,"action":"该镜具体动作英文描述，已适配目标商品真实用法，含商品状态与持握/佩戴方式"}],"framings":[{"shot":1,"framing":"该镜景别/机位英文描述"}],"transitions":[{"at":0,"type":"转场类型(clean hard cut/occlusion/whip/match/eyeline/blackout)","condition":"切点条件"}],"ref_product":"参考片里原本是什么商品","adaptation":"说明你把哪些原动作改成了目标商品的什么用法"}
+{"environment":"逐段场景/光线/陈设的显式英文描述（含光线方向与冷暖）","camera":"逐段机位/景别/运镜与timing的显式英文描述","gestures":"全程手部与身体动作节奏英文描述，已适配目标商品用法","keep":"须原样保留的背景/陈设/道具/转场清单（不含服装：穿搭锁目标角色图）","actions":[{"shot":1,"action":"该镜具体动作英文描述，已适配目标商品真实用法，含商品状态与持握/佩戴方式"}],"framings":[{"shot":1,"framing":"该镜景别/机位英文描述"}],"transitions":[{"at":0,"type":"动作匹配/视线/完整遮挡/同方向甩镜/J-cut/L-cut/黑场/干净硬切之一","outgoing":"上一镜切前的具体动作阶段","incoming":"下一镜从哪个动作阶段继续，禁止重新起手","continuity":"使用手、道具、视线、身体朝向、机位、构图、光线、商品状态锚点","condition":"肉眼可见且可执行的切点条件","dialogue":"台词在自然停顿处切或完整跨切点，绝不截断音节/音素，保持原生口型同步","audio":"仅声音转场填写，否则空字符串"}],"ref_product":"参考片里原本是什么商品","adaptation":"说明你把哪些原动作改成了目标商品的什么用法"}
 actions 与 framings 各 ${n} 条，逐镜对应；transitions 各 ${Math.max(0, n - 1)} 条（单镜到底则为空数组）。` }];
   for (let i = 0; i < frameDataUrls.length; i++) content.push({ type: 'text', text: `t=${frameTimes[i]}s` }, { type: 'image_url', image_url: { url: frameDataUrls[i] } });
   const j = await ask(content);
