@@ -1,0 +1,13 @@
+{
+ "ok": true,
+ "video": "krea2-edit/0307d62d-efd8-4906-9162-be99158d25fb.mp4",
+ "start": 0,
+ "end": 7.25,
+ "fps": 24,
+ "cuts": [],
+ "not_cuts": [],
+ "shots": [
+  { "start": 0, "end": 7.25, "seconds": 7.25 }
+ ],
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.94", "updateAvailable": true }
+}

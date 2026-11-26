@@ -1,0 +1,76 @@
+{
+ "ok": true,
+ "pass": false,
+ "reference": "/root/video-make/krea2-edit/0307d62d-efd8-4906-9162-be99158d25fb.mp4",
+ "yours": "/root/video-make/krea2-edit/clone-aoran-griddle-v8.mp4",
+ "mode": "video",
+ "window": [ 0, 7.25 ],
+ "thresholds": { "mean": 0.92, "p05": 0.85, "cell": 0.75 },
+ "ssim": { "frames": 168, "mean": 0.7018, "p05": 0.6943, "min": 0.6928, "cell_p05": 0.4796 },
+ "missing_content": {
+  "share": 0,
+  "spans": [],
+  "pass": true,
+  "texture": {
+   "share": 0,
+   "spans": []
+  }
+ },
+ "worst": [
+  {
+   "t": 3.875,
+   "frame": 93,
+   "ssim": 0.6942,
+   "cell": {
+    "roi": [ 300, 532, 150, 266 ],
+    "ssim": 0.475,
+    "picture": "/root/video-make/krea2-edit/clone-aoran-griddle-v8.mp4.reproduction/diff-reference/worst-01-cell.png"
+   }
+  },
+  {
+   "t": 5.167,
+   "frame": 124,
+   "ssim": 0.7011,
+   "cell": {
+    "roi": [ 300, 532, 150, 266 ],
+    "ssim": 0.477,
+    "picture": "/root/video-make/krea2-edit/clone-aoran-griddle-v8.mp4.reproduction/diff-reference/worst-02-cell.png"
+   }
+  },
+  {
+   "t": 5.667,
+   "frame": 136,
+   "ssim": 0.699,
+   "cell": {
+    "roi": [ 300, 532, 150, 266 ],
+    "ssim": 0.481,
+    "picture": "/root/video-make/krea2-edit/clone-aoran-griddle-v8.mp4.reproduction/diff-reference/worst-03-cell.png"
+   }
+  },
+  {
+   "t": 6.417,
+   "frame": 154,
+   "ssim": 0.704,
+   "cell": {
+    "roi": [ 300, 532, 150, 266 ],
+    "ssim": 0.48,
+    "picture": "/root/video-make/krea2-edit/clone-aoran-griddle-v8.mp4.reproduction/diff-reference/worst-04-cell.png"
+   }
+  }
+ ],
+ "cuts": {
+  "reference": [],
+  "yours": [],
+  "missing": [],
+  "extra": [],
+  "not_cuts": [],
+  "pass": true
+ },
+ "duration": { "reference": 7.25, "yours": 7, "pass": false },
+ "sound": { "offset_ms": null, "match": 0.08, "pass": true, "note": "too few distinct sounds to align" },
+ "sheet": "/root/video-make/krea2-edit/clone-aoran-griddle-v8.mp4.reproduction/diff-reference/worst.jpg",
+ "log": "/root/video-make/krea2-edit/clone-aoran-griddle-v8.mp4.reproduction/diff-reference/ssim.log",
+ "frames": "/root/video-make/krea2-edit/clone-aoran-griddle-v8.mp4.reproduction/diff-reference/frames.tsv",
+ "warnings": [ "yours runs at 30 fps and the original at 24: set data-fps=\"24\" on the root and render again", "yours ends early: 168 of 174 frames compared" ],
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.94", "updateAvailable": true }
+}

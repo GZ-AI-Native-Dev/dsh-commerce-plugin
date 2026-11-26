@@ -78,12 +78,10 @@
         "pronunciationRisk": true
       },
       "heardExamples": [
-        "重复“一锅做好”",
-        "额外含混词组“商业店此香人”",
-        "额外“谢谢收看”",
-        "额外“谢谢”"
+        "2.8–4.9 秒出现额外含混词组“商业店此香人”",
+        "随后重复“一锅做好”"
       ],
-      "finding": "all scripted syllables are present in order, but Wan3 added unrequested speech; natural-dialogue purity threshold 0.9 is not met"
+      "finding": "all scripted syllables are present in order, but Wan3 filled the unused first-shot speech window with garbled speech and a repeated ending; natural-dialogue purity threshold 0.9 is not met. Per-window Whisper hallucinations such as 谢谢收看 were excluded after checking the full-film timestamped transcript."
     },
     "bgm": {
       "pass": true,
@@ -97,7 +95,7 @@
       "details": [
         "全片台词完整率 1.00",
         "全片台词纯净率 0.77（要求 ≥0.90）",
-        "存在重复和额外“谢谢收看/谢谢”等非脚本口播"
+        "第一句正文在 2.8 秒念完后，2.8–4.9 秒出现含混补音并重复“一锅做好”"
       ]
     }
   ],
