@@ -169,7 +169,10 @@ if (lipsync) {
     if (!tm) continue;
     const a = Number(tm[1] ?? tm[3]), b = Number(tm[2] ?? tm[4]);
     const through = n.match(/complete utterance continues naturally through Shot\s*(\d+)/i);
-    const effectiveEnd = through && shotEnds.has(Number(through[1])) ? shotEnds.get(Number(through[1])) : b;
+    // 新版复刻提示词给逐句绝对收声时间，优先按该真实语音窗计算密度；
+    // 旧版 through Shot 仅作向后兼容。阈值不变，避免把跨切点完整句误测成首镜塞词。
+    const explicitFinish = n.match(/finish it no later than\s*(\d+(?:\.\d+)?)\s*sec/i);
+    const effectiveEnd = explicitFinish ? Number(explicitFinish[1]) : through && shotEnds.has(Number(through[1])) ? shotEnds.get(Number(through[1])) : b;
     const ds = effectiveEnd - a;
     if (ds <= 0) continue;
     const quotes = [...n.matchAll(/["“]([^"”]+)["”]/g)].map(m => m[1]).join('');
