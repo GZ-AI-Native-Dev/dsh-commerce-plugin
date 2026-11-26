@@ -97,15 +97,17 @@ test('mergeCutClusters 转场burst保留首尾边界', async () => {
   assert.deepEqual(mergeCutClusters([]), []);
 });
 
-test('reference_video 保留原片镜头拓扑，禁止把 AORAN 九镜压成三镜', async () => {
+test('reference_video 保留关键叙事拓扑并合并 AORAN 弱微切点', async () => {
   const { referenceTopologyBounds } = await import('../replicate-live.mjs');
-  const cuts = [4.875, 7.042, 8.375, 9.375, 9.875, 11.208, 12.208, 13.167];
+  const cuts = [{t:4.875,change:54},{t:7.042,change:34.5},{t:8.375,change:41.6},{t:9.375,change:18.8},{t:9.875,change:22.8},{t:11.208,change:42.4},{t:12.208,change:46.9},{t:13.167,change:33.1}];
   const measured = referenceTopologyBounds(cuts, 14.958);
   assert.deepEqual(measured.errs, []);
-  assert.equal(measured.bounds.length - 1, 9);
+  assert.equal(measured.sourceBounds.length - 1, 9);
+  assert.equal(measured.bounds.length - 1, 7);
+  assert.deepEqual(measured.mergedCuts,[9.375,9.875]);
   const collapsed = referenceTopologyBounds(cuts, 14.958, [0, 5, 10, 14.958]);
-  assert.match(collapsed.errs.join(';'), /禁止改变原片镜头拓扑/);
-  const nudged = referenceTopologyBounds(cuts, 14.958, [0, 4.9, 7.1, 8.4, 9.4, 9.9, 11.2, 12.25, 13.2, 14.958]);
+  assert.match(collapsed.errs.join(';'), /关键切点/);
+  const nudged = referenceTopologyBounds(cuts, 14.958, [0,4.9,7.1,8.4,11.2,12.25,13.2,14.958]);
   assert.deepEqual(nudged.errs, []);
 });
 
@@ -214,8 +216,11 @@ test('复刻口播按完整语义句跨切点，九镜不再拆成九个短词',
  const utterances=['早餐煎蛋培根和吐司，一锅就能轻松搞定。','方形锅面够宽，食材铺开以后翻面更顺手。','直接夹出装盘，早餐热乎还少洗一个锅。'];
  const shots=bounds.slice(0,-1).map((t,i)=>{const shot=i+1,span=spans.find(x=>x.startShot===shot),owner=spans.find(x=>x.startShot<shot&&x.endShot>=shot);return {i:shot,t0:t,t1:bounds[i+1],line:span?utterances[span.utterance-1]:'',dialogueEndShot:span?.endShot||owner.endShot,continuationOf:owner?.startShot,action:'Continue one physically correct griddle demonstration with continuous hand contact.',framing:'front medium product shot'};});
  const transitions=bounds.slice(1,-1).map((at,i)=>({at,type:'clean hard cut',condition:'OUT same hand; IN same contact; LOCK food and pan; CUT next action phase; SPEECH utterance continues without cutting a syllable'}));
- const prompt=buildReferenceVideoPrompt({shots,language:'zh',product:{name:'griddle'},presenter:'target man',environment:'same bright home kitchen and directional window light',camera:'same nine front-facing shot sizes and camera rhythm',transitions,map:{person:1,product:2,video:1}});
+ const prompt=buildReferenceVideoPrompt({shots,language:'zh',product:{name:'griddle'},presenter:'target man',environment:'same bright home kitchen and directional window light',camera:'same key front-facing shot sizes and camera rhythm',transitions,map:{person:1,product:2,video:1},topology:{mergedCuts:[9.375,9.875]}});
  assert.equal((prompt.match(/says at a natural pace:/g)||[]).length,3);
  assert.equal((prompt.match(/Continue the same utterance/g)||[]).length,6);
+ assert.match(prompt,/VISUAL MOTION FLUENCY AND NATURAL CLEAR DIALOGUE ARE THE HIGHEST PRIORITIES/);
+ assert.match(prompt,/ACTION COMPLETENESS AND DIALOGUE CONTINUITY OUTRANK EXACT CUT TIMING AND RAW SHOT COUNT/);
+ assert.match(prompt,/Intentionally merged source micro-cuts: 9\.375, 9\.875s/);
  assert.deepEqual(lintReferenceVideoPrompt(prompt,{shots,language:'zh',environment:'same bright home kitchen and directional window light',camera:'same nine front-facing shot sizes and camera rhythm',map:{person:1,product:2,video:1}}),[]);
 });
