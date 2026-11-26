@@ -163,10 +163,14 @@ if (lipsync) {
 // 口播密度 vs 镜头时长（节奏偏快教训）：中文≤5字/s、英文≤2.8词/s，容差1.15
 {
   const plotP = section('Plot Summary', '剧情概要') || '';
+  const shotEnds = new Map([...plotP.matchAll(/Shot\s*(\d+)\s*(\d+(?:\.\d+)?)\s*[-~—]\s*(\d+(?:\.\d+)?)\s*sec/gi)].map(m => [Number(m[1]), Number(m[3])]));
   for (const n of plotP.split(/\n(?=\d+\.\s)/)) {
     const tm = n.match(/Shot\s*\d+\s*(\d+(?:\.\d+)?)\s*[-~—]\s*(\d+(?:\.\d+)?)\s*sec|分镜\s*\d+\s*(\d+(?:\.\d+)?)\s*[-~—]\s*(\d+(?:\.\d+)?)\s*秒/);
     if (!tm) continue;
-    const a = Number(tm[1] ?? tm[3]), b = Number(tm[2] ?? tm[4]); const ds = b - a;
+    const a = Number(tm[1] ?? tm[3]), b = Number(tm[2] ?? tm[4]);
+    const through = n.match(/complete utterance continues naturally through Shot\s*(\d+)/i);
+    const effectiveEnd = through && shotEnds.has(Number(through[1])) ? shotEnds.get(Number(through[1])) : b;
+    const ds = effectiveEnd - a;
     if (ds <= 0) continue;
     const quotes = [...n.matchAll(/["“]([^"”]+)["”]/g)].map(m => m[1]).join('');
     if (!quotes) continue;

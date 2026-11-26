@@ -42,10 +42,12 @@ try{
  }
  const fullHeard=texts[fullWav]||'';
  const fullScore=dialogueMatchScore(tokens(lines.map(l=>l.text).join('')),tokens(fullHeard));
+ const pronunciationRisk=fullScore.recall<0.98||fullScore.precision<0.98;
  console.log(`[gate-dialogue] 全片顺序比对 完整率=${fullScore.recall.toFixed(2)} 纯净率=${fullScore.precision.toFixed(2)} ${fullScore.pass?'PASS':'FAIL'}`);
+ if(pronunciationRisk&&fullScore.pass)console.log('[gate-dialogue] 发音风险：全片通过完整性阈值，但存在局部音素差异（<0.98），须人工听检关键词清晰度');
  if(!fullScore.pass)errs.push(`全片台词不完整或有额外填词：完整率${fullScore.recall.toFixed(2)}，纯净率${fullScore.precision.toFixed(2)}，均须≥0.9`);
  else if(windowIssues.length)console.log(`[gate-dialogue] 注意：逐窗归属错位（对白连续跨切点，短句连读），全片校验已通过：${windowIssues.join('；')}`);
- if(reportPath)writeFileSync(reportPath,JSON.stringify({video,scriptFile,bounds,language:lang,videoDuration:vdur,audioDuration:adur,rows,fullFilm:{heard:fullHeard,...fullScore},windowAttributionIssues:windowIssues,errors:errs,pass:!errs.length},null,2));
+ if(reportPath)writeFileSync(reportPath,JSON.stringify({video,scriptFile,bounds,language:lang,videoDuration:vdur,audioDuration:adur,rows,fullFilm:{heard:fullHeard,...fullScore,pronunciationRisk},windowAttributionIssues:windowIssues,errors:errs,pass:!errs.length},null,2));
 }finally{rmSync(work,{recursive:true,force:true});}
 if(errs.length){console.error('[gate-dialogue] FAIL:\n - '+errs.join('\n - '));process.exit(1);}
 console.log('[gate-dialogue] PASS：全片台词完整有序、无额外填词、音轨长度吻合；音色清晰度与口型仍须视听验收。');

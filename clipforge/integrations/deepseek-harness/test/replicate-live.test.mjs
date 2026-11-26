@@ -110,11 +110,13 @@ test('reference_video 保留原片镜头拓扑，禁止把 AORAN 九镜压成三
 });
 
 test('转场提示只执行明确机制，口播允许跨切点但不截断音节', async () => {
-  const { normalizeTransitionPrompt } = await import('../replicate-live.mjs');
+  const { normalizeTransitionPrompt, wan3PromptLengthErrors } = await import('../replicate-live.mjs');
   const prompt = normalizeTransitionPrompt('whip right; no dissolve unless specified, no whip, no black frame.');
   assert.match(prompt, /whip right/);
-  assert.match(prompt, /only the specified transition mechanism/);
+  assert.match(prompt, /only the specified transition/);
   assert.doesNotMatch(prompt, /no whip, no black frame/);
+  assert.deepEqual(wan3PromptLengthErrors('x'.repeat(19000)), []);
+  assert.match(wan3PromptLengthErrors('x'.repeat(19001)).join(';'), /本地安全上限19000/);
 });
 
 test('ai-transition 转场逐边界包含动作前后相、连续锚点与口播同步策略', async () => {
@@ -132,8 +134,8 @@ test('ai-transition 转场逐边界包含动作前后相、连续锚点与口播
   }];
   assert.deepEqual(transitionPlanErrors(good, bounds), []);
   const planned = transitionPromptPlan(good);
-  assert.match(planned[0].condition, /outgoing phase:/);
-  assert.match(planned[0].condition, /dialogue continuity:/);
+  assert.match(planned[0].condition, /OUT /);
+  assert.match(planned[0].condition, /SPEECH /);
   assert.ok(transitionPlanErrors([{ at: 4.875, type: 'clean hard cut', condition: 'previous shot action settled' }], bounds).length >= 4);
 });
 
@@ -202,4 +204,18 @@ test('本地ASR预算排除尾部音乐并合并重叠语音窗',async()=>{
  assert.ok(speechBudgetCheck([{...plan[0],line:''}],'zh').errs.length);
  assert.ok(speechBudgetCheck([{...plan[1],mouthVisible:false,line:'这段话太长太长根本念不完'}],'zh').errs.length);
  assert.throws(()=>speechChunksFromTranscript('CHUNKS ref.mp4 []'),/未识别/);
+});
+
+test('复刻口播按完整语义句跨切点，九镜不再拆成九个短词',async()=>{
+ const {dialogueSpanPlan,buildReferenceVideoPrompt,lintReferenceVideoPrompt}=await import('../replicate-live.mjs');
+ const bounds=[0,4.875,7.042,8.375,9.375,9.875,11.208,12.208,13.167,14.958];
+ const spans=dialogueSpanPlan(bounds,'zh');
+ assert.deepEqual(spans.map(x=>[x.startShot,x.endShot]),[[1,1],[2,5],[6,9]]);
+ const utterances=['早餐煎蛋培根和吐司，一锅就能轻松搞定。','方形锅面够宽，食材铺开以后翻面更顺手。','直接夹出装盘，早餐热乎还少洗一个锅。'];
+ const shots=bounds.slice(0,-1).map((t,i)=>{const shot=i+1,span=spans.find(x=>x.startShot===shot),owner=spans.find(x=>x.startShot<shot&&x.endShot>=shot);return {i:shot,t0:t,t1:bounds[i+1],line:span?utterances[span.utterance-1]:'',dialogueEndShot:span?.endShot||owner.endShot,continuationOf:owner?.startShot,action:'Continue one physically correct griddle demonstration with continuous hand contact.',framing:'front medium product shot'};});
+ const transitions=bounds.slice(1,-1).map((at,i)=>({at,type:'clean hard cut',condition:'OUT same hand; IN same contact; LOCK food and pan; CUT next action phase; SPEECH utterance continues without cutting a syllable'}));
+ const prompt=buildReferenceVideoPrompt({shots,language:'zh',product:{name:'griddle'},presenter:'target man',environment:'same bright home kitchen and directional window light',camera:'same nine front-facing shot sizes and camera rhythm',transitions,map:{person:1,product:2,video:1}});
+ assert.equal((prompt.match(/says at a natural pace:/g)||[]).length,3);
+ assert.equal((prompt.match(/Continue the same utterance/g)||[]).length,6);
+ assert.deepEqual(lintReferenceVideoPrompt(prompt,{shots,language:'zh',environment:'same bright home kitchen and directional window light',camera:'same nine front-facing shot sizes and camera rhythm',map:{person:1,product:2,video:1}}),[]);
 });

@@ -1597,10 +1597,24 @@ function transitionPlanErrors(transitions, bounds) {
   return errs;
 }
 function transitionPromptPlan(transitions) {
-  return (transitions || []).map((t) => ({ ...t, condition: `outgoing phase: ${t.outgoing}; incoming continuation: ${t.incoming}; continuity anchor: ${t.continuity}; visible cut condition: ${t.condition}; dialogue continuity: ${t.dialogue}${t.audio ? `; audio bridge: ${t.audio}` : ""}` }));
+  return (transitions || []).map((t) => ({ ...t, condition: `OUT ${t.outgoing}; IN ${t.incoming}; LOCK ${t.continuity}; CUT ${t.condition}; SPEECH ${t.dialogue}${t.audio ? `; AUDIO ${t.audio}` : ""}` }));
 }
 function normalizeTransitionPrompt(prompt) {
-  return String(prompt || "").replaceAll("no dissolve unless specified, no whip, no black frame.", "use only the specified transition mechanism; do not add an unplanned dissolve, whip or blackout.");
+  let out = String(prompt || "").replaceAll("no dissolve unless specified, no whip, no black frame.", "only the specified transition; no unplanned dissolve, whip or blackout.").replaceAll("target product visibly persists across the boundary and the useful action continues without an empty waiting beat; cut near this point in [Video 1] (approximate, dialogue continuity takes priority); only the specified transition; no unplanned dissolve, whip or blackout.", "product and useful action persist; approximate cut, complete speech first; specified transition only.");
+  out = out.replace(/; same shot size and camera as (\[Video \d+\]) at this point, timing approximate; the target product remains the primary visible subject; useful action starts immediately and continues naturally, with no frozen waiting pose; only one person on screen\. The presenter \((\[Image \d+\]) face\/hair, ([^)]+)\) says at a natural pace:/g, "; match $1 framing; target product remains the primary visible subject; useful action continues; one person. $2 presenter says in $3:");
+  const lock = "TARGET-PRODUCT PROMOTION LOCK:";
+  const first = out.indexOf(lock), second = first < 0 ? -1 : out.indexOf(lock, first + lock.length);
+  if (second >= 0) {
+    const end = out.indexOf(" CUT STATE LOCK:", second);
+    if (end > second) out = out.slice(0, second) + out.slice(end + 1);
+  }
+  return out;
+}
+var WAN3_PROMPT_HARD_LIMIT = 2e4;
+var WAN3_PROMPT_SAFE_LIMIT = 19e3;
+function wan3PromptLengthErrors(prompt, limit = WAN3_PROMPT_SAFE_LIMIT) {
+  const n = String(prompt || "").length;
+  return n > limit ? [`Wan3 prompt ${n}\u5B57\u7B26\u8D85\u8FC7\u672C\u5730\u5B89\u5168\u4E0A\u9650${limit}\uFF08\u670D\u52A1\u7AEF\u786C\u4E0A\u9650${WAN3_PROMPT_HARD_LIMIT}\uFF09\uFF0C\u987B\u538B\u7F29\u91CD\u590D\u590D\u8FF0\u540E\u518D\u63D0\u4EA4`] : [];
 }
 var REF_VIDEO_LIMITS = { maxClips: 5, maxClipSeconds: 15, maxTotalSeconds: 15, maxInputPlusOutput: 30, minFps: 16, minSide: 240, maxSide: 4096, maxMB: 100 };
 function referenceVideoBudget(refSeconds, outSeconds) {
@@ -1612,6 +1626,23 @@ function referenceVideoBudget(refSeconds, outSeconds) {
   if (!Number.isInteger(out) || out < 2 || out > 30) errs.push(`\u8F93\u51FA\u65F6\u957F\u987B\u4E3A 2\u201330 \u7684\u6574\u6570\u79D2\uFF08\u73B0 ${outSeconds}\uFF09`);
   if (refSeconds + out > L.maxInputPlusOutput) errs.push(`\u53C2\u8003 ${refSeconds.toFixed(2)}s + \u8F93\u51FA ${out}s > ${L.maxInputPlusOutput}s\uFF08wan3 \u786C\u9650\uFF1A\u8F93\u5165\u89C6\u9891+\u8F93\u51FA\u89C6\u9891\u226430s\uFF09`);
   return { errs, duration: out, billedSeconds: Number((refSeconds + out).toFixed(3)) };
+}
+function dialogueSpanPlan(bounds, language) {
+  const total = Number(bounds?.at(-1)) || 0, shots = Math.max(0, (bounds?.length || 0) - 1);
+  if (!shots || total <= 0) return [];
+  const groups = Math.min(shots, Math.max(1, Math.min(4, Math.round(total / 5)))), edges = [0];
+  for (let k = 1; k < groups; k++) {
+    const target = total * k / groups;
+    let best = edges.at(-1) + 1;
+    for (let i = best; i < shots; i++) if (Math.abs(bounds[i] - target) < Math.abs(bounds[best] - target)) best = i;
+    edges.push(best);
+  }
+  edges.push(shots);
+  const zh = /^zh/i.test(language || "zh"), rate = zh ? 3 : 2, cap = zh ? 5 : 2.8;
+  return edges.slice(0, -1).map((startIndex, g) => {
+    const endIndex = edges[g + 1], t0 = bounds[startIndex], t1 = bounds[endIndex], span = t1 - t0;
+    return { utterance: g + 1, shot: startIndex + 1, startShot: startIndex + 1, endShot: endIndex, t0: Number(t0.toFixed(3)), t1: Number(t1.toFixed(3)), window: Number(span.toFixed(3)), refSpeechSpan: Number((span * 0.7).toFixed(3)), targetChars: Math.min(Math.round(span * 0.7 * rate), Math.floor(span * cap)), ceilingChars: Math.floor(span * cap), timingSource: "natural_cross_cut_span", unit: zh ? "\u5B57" : "\u8BCD" };
+  });
 }
 function referenceMediaPlan({ person, personFace, outfit, product } = {}) {
   const media = [];
@@ -1641,7 +1672,10 @@ function buildReferenceVideoPrompt({ shots, language, product, presenter, outfit
   const PS = m.personFace && m.person ? `[Image ${m.person}]` : "";
   const O = m.outfit ? `[Image ${m.outfit}]` : "";
   const D = `[Image ${m.product || (m.outfit ? 3 : 2)}]`;
-  const nodes = shots.map((s) => `${s.i}. Shot ${s.i} ${s.t0.toFixed(2)}-${s.t1.toFixed(2)} sec: ${s.action || "the presenter immediately performs a physically correct target-product demonstration while adopting only the reference body-motion rhythm"}; FRAMING/CAMERA: ${s.framing || "same shot size and camera as [Video 1] at this timecode"}; same shot size and camera as ${V} at this point, timing approximate; the target product remains the primary visible subject; useful action starts immediately and continues naturally, with no frozen waiting pose; only one person on screen. The presenter (${P} face/hair, ${langName}) says at a natural pace: "${s.line}"`).join("\n");
+  const nodes = shots.map((s) => {
+    const speech = s.line ? `The presenter (${P} face/hair, ${langName}) says at a natural pace: "${s.line}" This ONE complete utterance continues naturally through Shot ${s.dialogueEndShot || s.i}; do not restart it at a cut.` : `Continue the same utterance from Shot ${s.continuationOf}; no new line starts here and the cut must not interrupt a syllable.`;
+    return `${s.i}. Shot ${s.i} ${s.t0.toFixed(2)}-${s.t1.toFixed(2)} sec: ${s.action || "the presenter immediately performs a physically correct target-product demonstration while adopting only the reference body-motion rhythm"}; FRAMING/CAMERA: ${s.framing || "same shot size and camera as [Video 1] at this timecode"}; same shot size and camera as ${V} at this point, timing approximate; the target product remains the primary visible subject; useful action starts immediately and continues naturally, with no frozen waiting pose; only one person on screen. ${speech}`;
+  }).join("\n");
   const tr = (transitions || []).map((t, k) => `- Cut ${k + 1} at ${t.at.toFixed(2)}s (Shot ${k + 1}\u2192Shot ${k + 2}): ${t.type}; condition: ${t.condition}; target product visibly persists across the boundary and the useful action continues without an empty waiting beat; cut near this point in ${V} (approximate, dialogue continuity takes priority); no dissolve unless specified, no whip, no black frame.`).join("\n");
   const clothing = m.outfit ? `the garment in ${O} (${outfit}), locking garment structure, colour, material, neckline, strap width and length ONLY from ${O}` : outfitText ? `${outfitText}` : `the outfit worn by the target character in ${P}${personOutfit ? ` \u2014 ${personOutfit}` : ""}, locking every visible piece (garment, colour, style, material, footwear and accessories) ONLY from ${P}; the clothing worn in ${V} is NOT a reference and must not be copied`;
   return `[Core Task]
@@ -1651,10 +1685,10 @@ Recreate ${V} as a photorealistic UGC product-promotion film, single person full
 ${nodes}
 
 [Audio Style]
-Native lip-synced ${langName} dialogue generated by the model (audio:true) across the whole film, continuous over cuts; natural room tone matching ${V}; no music in generation (BGM mixed in post); never reuse the original soundtrack or original speech of ${V}. Calm unhurried pace (~3 chars/s Chinese). ${ANTI_FILLER}
+Native lip-synced ${langName} dialogue generated by the model (audio:true) across the whole film, continuous over cuts; natural room tone matching ${V}; no music in generation (BGM mixed in post); never reuse the original soundtrack or original speech of ${V}. Calm unhurried pace (~3 chars/s Chinese). Use a few complete semantic utterances across multiple cuts; never restart speech merely because the picture cuts. ${ANTI_FILLER}
 
 [Camera & Core Constraints]
-Overall replication of ${V} is required for scene, light, camera grammar, body-motion energy and transition rhythm; target-product semantics and the explicit shot plan override incompatible source actions. DO NOT COPY THE MOUTH OF THE REFERENCE FILM. Reference motion adoption EXCLUDES lips, tongue, jaw and all mouth articulation, and excludes the reference speech rhythm and syllable count: the mouth is driven ONLY by the written dialogue, with native synchronized phonemes generated for that dialogue. Never match, echo or lip-sync to the mouth movement or audio timing of the reference; only one person on screen; face, garment and target product stay identical in every frame; useful target-product action begins immediately in each shot and continues after speech; final hero hold is no longer than 0.5 seconds; no frozen waiting; no added on-screen text, subtitle or watermark; preserve existing target-product labels from the product image. ${PRODUCT_PROMOTION_LOCK} ${CUT_STATE_LOCK} DIALOGUE CONTINUITY OUTRANKS EXACT CUT TIMING: speak each written line completely and unhurried, let speech run naturally across cuts, and never rush, slur, truncate or drop a line to land on a cut point. ${ANTI_FILLER} ${requirements || ""}
+Overall replication of ${V} is required for scene, light, camera grammar, body-motion energy and transition rhythm; target-product semantics and the explicit shot plan override incompatible source actions. DO NOT COPY THE MOUTH OF THE REFERENCE FILM. Reference motion adoption EXCLUDES lips, tongue, jaw and all mouth articulation, and excludes the reference speech rhythm and syllable count: the mouth is driven ONLY by the written dialogue, with native synchronized phonemes generated for that dialogue. Never match, echo or lip-sync to the mouth movement or audio timing of the reference; only one person on screen; face, garment and target product stay identical in every frame; useful target-product action begins immediately in each shot and continues after speech; final hero hold is no longer than 0.5 seconds; no frozen waiting; no added on-screen text, subtitle or watermark; preserve existing target-product labels from the product image. ${PRODUCT_PROMOTION_LOCK} ${CUT_STATE_LOCK} DIALOGUE CONTINUITY OUTRANKS EXACT CUT TIMING: speak each complete utterance unhurried across its assigned shot span, never restart at a cut, and never rush, slur, truncate or drop words to land on a cut point. ${ANTI_FILLER} ${requirements || ""}
 
 [Transitions & Cuts]
 ${tr}
@@ -1698,14 +1732,14 @@ function lintReferenceVideoPrompt(prompt, { shots, language, environment, camera
   if (/生成静音|generate silent|model stays silent|后期混.*口播|TTS/i.test(prompt)) errs.push("\u51FA\u955C\u53E3\u64AD\u5FC5\u987B\u539F\u751F\u5BF9\u53E3\u578B");
   const plot = (prompt.match(/\[Plot Summary\]([\s\S]*?)\[Audio Style\]/) || [])[1] || "";
   for (const s of shots) {
-    const node = (plot.match(new RegExp(`Shot ${s.i} [\\s\\S]*?says[^"]*?"([^"]+)"`)) || [])[1];
-    if (!node) {
-      errs.push(`Shot ${s.i} \u7F3A\u9010\u5B57\u53F0\u8BCD`);
-      continue;
-    }
-    const d = densityCheck(node, s.t1 - s.t0, language);
-    if (d) errs.push(`Shot ${s.i}: ${d}`);
+    if (s.line) {
+      if (!plot.includes(s.line)) errs.push(`Shot ${s.i} \u7F3A\u9010\u5B57\u5B8C\u6574\u53E5`);
+      const end = shots.find((x) => x.i === (s.dialogueEndShot || s.i))?.t1 || s.t1;
+      const d = densityCheck(s.line, end - s.t0, language);
+      if (d) errs.push(`Utterance Shot ${s.i}-${s.dialogueEndShot || s.i}: ${d}`);
+    } else if (!new RegExp(`Shot ${s.i} [\\s\\S]*?Continue the same utterance`).test(plot)) errs.push(`Shot ${s.i} \u7F3A\u8DE8\u5207\u70B9\u53E3\u64AD\u5EF6\u7EED\u58F0\u660E`);
   }
+  if (!shots.some((s) => s.line)) errs.push("\u5168\u7247\u7F3A\u9010\u5B57\u53F0\u8BCD");
   const tr = (prompt.match(/\[Transitions & Cuts\]([\s\S]*?)\[Negative Prompts\]/) || [])[1] || "";
   const need = Math.max(0, shots.length - 1);
   const got = (tr.match(/^- Cut /gm) || []).length;
@@ -1722,14 +1756,9 @@ function lintReferenceVideoPrompt(prompt, { shots, language, environment, camera
 function lintReplicateAudioIsolation({ prompt, lines, media, refHasAudio, bgmPath }) {
   const errs = [], warns = [];
   const plot = (prompt.match(/\[Plot Summary\]([\s\S]*?)\[Audio Style\]/) || [])[1] || prompt;
-  for (const l of lines || []) {
-    const t = typeof l === "string" ? l : l && l.text || "";
-    if (!t) {
-      errs.push("\u53F0\u8BCD\u4E3A\u7A7A");
-      continue;
-    }
-    if (!plot.includes(t)) errs.push(`\u65B0\u5546\u54C1\u53F0\u8BCD\u672A\u9010\u5B57\u5165\u5267\u60C5\u6BB5\uFF1A"${t.slice(0, 24)}"`);
-  }
+  const spoken = (lines || []).map((l) => typeof l === "string" ? l : l && l.text || "").filter(Boolean);
+  if (!spoken.length) errs.push("\u5168\u7247\u53F0\u8BCD\u4E3A\u7A7A");
+  for (const t of spoken) if (!plot.includes(t)) errs.push(`\u65B0\u5546\u54C1\u53F0\u8BCD\u672A\u9010\u5B57\u5165\u5267\u60C5\u6BB5\uFF1A"${t.slice(0, 24)}"`);
   if (!/audio:true|Native lip-synced/i.test(prompt)) errs.push("\u7F3A\u539F\u751F\u5BF9\u53E3\u578B\u58F0\u660E\uFF08audio:true\uFF09");
   if (!/never reuse the original soundtrack/i.test(prompt)) errs.push("\u97F3\u9891\u6BB5\u7F3A\u300C\u7981\u6B62\u590D\u7528\u53C2\u8003\u7247\u539F\u58F0/\u53F0\u8BCD\u300D\u58F0\u660E");
   if (!/reused original soundtrack/i.test(prompt)) errs.push("\u8D1F\u9762\u8BCD\u7F3A reused original soundtrack");
@@ -1772,29 +1801,6 @@ function speechBudgetCheck(windows, language) {
   if (totSpan > 0 && totUnits > totSpan * cap) errs.push(`\u5168\u7247\u53F0\u8BCD${totUnits}\u8D85\u5BC6\u5EA6\u4E0A\u9650${Math.floor(totSpan * cap)}\uFF0C\u5FF5\u4E0D\u5B8C`);
   if (totTarget > 0 && (totUnits < Math.ceil(totTarget * 0.8) || totUnits > Math.floor(totTarget * 1.2))) errs.push(`\u5168\u7247\u53F0\u8BCD\u603B\u91CF${totUnits}\u504F\u79BB\u81EA\u7136\u8BF4\u8BDD\u76EE\u6807${totTarget}\uFF08\u987B${Math.ceil(totTarget * 0.8)}\u2013${Math.floor(totTarget * 1.2)}\uFF0C\xB120%\uFF09`);
   return { errs, warns };
-}
-function speechSpanInWindow(silenceSpans, t0, t1) {
-  let silent = 0;
-  for (const [s, e] of silenceSpans || []) silent += Math.max(0, Math.min(e, t1) - Math.max(s, t0));
-  return Math.max(0, t1 - t0 - silent);
-}
-function speechBudgetPlan(bounds, silenceSpans, language, { speechChunks } = {}) {
-  const zh = !/^en/i.test(language || "zh"), rate = zh ? 3 : 2, cap = zh ? 5 : 2.8;
-  const rows = [];
-  const intervals = speechChunks?.filter((c) => Number.isFinite(c[0]) && Number.isFinite(c[1]) && c[1] > c[0] && String(c[2] || "").trim()).map((c) => [c[0], c[1]]).sort((a, b) => a[0] - b[0]);
-  const merged = [];
-  for (const interval of intervals || []) {
-    const last = merged.at(-1);
-    if (last && interval[0] <= last[1]) last[1] = Math.max(last[1], interval[1]);
-    else merged.push([...interval]);
-  }
-  for (let i = 0; i < bounds.length - 1; i++) {
-    const t0 = bounds[i], t1 = bounds[i + 1], span = t1 - t0;
-    const active = merged.map(([s, e]) => [Math.max(s, t0), Math.min(e, t1)]).filter(([s, e]) => e > s);
-    const refSpeechSpan = speechChunks ? active.reduce((n, [s, e]) => n + e - s, 0) : speechSpanInWindow(silenceSpans, t0, t1);
-    rows.push({ shot: i + 1, t0: Number(t0.toFixed(3)), t1: Number(t1.toFixed(3)), window: Number(span.toFixed(3)), refSpeechSpan: Number(refSpeechSpan.toFixed(3)), speechStart: active[0]?.[0] ?? t0, speechEnd: active.at(-1)?.[1] ?? t1, timingSource: speechChunks ? "local_asr" : "non_silent_estimate", targetChars: Math.min(Math.round(refSpeechSpan * rate), Math.floor(span * cap)), ceilingChars: Math.floor(span * cap), unit: zh ? "\u5B57" : "\u8BCD" });
-  }
-  return rows;
 }
 
 // ../../src/lib/dashscope-upload.ts
@@ -2459,14 +2465,9 @@ ${prompt}` }];
       const bounds = topology.bounds;
       const shotTable = bounds.slice(0, -1).map((st, i) => `\u955C\u5934${i + 1}: ${st.toFixed(2)}\u2013${bounds[i + 1].toFixed(2)}s (\u65F6\u957F ${(bounds[i + 1] - st).toFixed(2)}s)`).join("\n");
       const refLook = await this.hfLook(c, refPath);
-      const naturalPauses = (() => {
-        const edgePad = Math.min(0.6, seconds * 0.05);
-        return [[0, edgePad], [Math.max(0, seconds - edgePad), seconds]];
-      })();
-      const speechBudget = speechBudgetPlan(bounds, naturalPauses, p.language);
-      for (const row of speechBudget) row.timingSource = "natural_shot_window_no_reference_mouth";
+      const speechBudget = dialogueSpanPlan(bounds, p.language);
       job.speechBudget = speechBudget;
-      const budgetText = speechBudget.map((x) => `S${x.shot} \u76EE\u6807${x.targetChars}${x.unit}\uFF08\u81EA\u7136\u8BF4\u8BDD\u533A\u95F4${x.refSpeechSpan}s\uFF1B\u4E0A\u9650${x.ceilingChars}${x.unit}\uFF09`).join("\u3001");
+      const budgetText = speechBudget.map((x) => `\u5B8C\u6574\u53E5${x.utterance} \u8DE8\u955C\u5934S${x.startShot}\u2013S${x.endShot}\uFF0C\u76EE\u6807${x.targetChars}${x.unit}\uFF08${x.window}s\uFF1B\u4E0A\u9650${x.ceilingChars}${x.unit}\uFF09`).join("\u3001");
       const prodImg = job.images.find((x) => x.id === (p.productReferenceId || 2)) || job.images[0];
       let productFacts = null;
       if (prodImg) {
@@ -2479,21 +2480,38 @@ ${prompt}` }];
       const usageNotes = [p.productUsageNotes || "", productFacts?.usage || ""].filter(Boolean).join(" ");
       job.productFacts = productFacts;
       job.productUsageNotes = usageNotes;
-      const linesResp = await this.ask(c, [{ type: "text", text: `\u4F60\u662F\u5E26\u8D27\u53E3\u64AD\u7F16\u5267\u3002\u628A\u5546\u54C1\u5356\u70B9\u8F6C\u5316\u4E3A\u7528\u6237\u53EF\u611F\u77E5\u7684\u5229\u76CA\u70B9\uFF08\u4E0D\u8BF4\u53C2\u6570\u8BF4\u4F53\u9A8C\u3001\u53E3\u8BED\u5316\uFF09\uFF0C\u4E3A\u6BCF\u4E2A\u955C\u5934\u5199\u4E00\u53E5\u89D2\u8272\u5BF9\u955C\u8BF4\u7684\u8BDD\u3002\u8BED\u8A00 ${p.language}\u3002\u5199\u4F5C\u76EE\u6807\u8BED\u901F\u4E0E\u53E3\u64AD\u6A21\u5F0F\u540C\u6B3E\uFF1A\u4E2D\u6587\u22483\u5B57/\u79D2\u3001\u82F1\u6587\u22482\u8BCD/\u79D2\uFF08\u7559\u6A21\u578B\u8BED\u901F\u4F59\u91CF\uFF09\uFF1B\u786C\u4E0A\u9650\u4E2D\u65875\u5B57/\u79D2\u3001\u82F1\u65872.8\u8BCD/\u79D2\uFF1B**\u6BCF\u955C\u5FC5\u987B\u5199\u5230\u76EE\u6807\u5B57\u6570\uFF08\u4E0D\u662F\u53EA\u4F4E\u4E8E\u4E0A\u9650\uFF09**\uFF1A\u76EE\u6807\u5B57\u6570\u53EA\u6309\u5F53\u524D\u955C\u5934\u65F6\u957F\u4E0E\u81EA\u7136\u8BED\u901F\u8BA1\u7B97\uFF0C\u524D\u540E\u5404\u755915%\u5B89\u9759\u4F59\u91CF\uFF0C\u7EDD\u4E0D\u53C2\u8003\u6216\u8FC1\u5C31\u539F\u7247\u5634\u90E8\u8FD0\u52A8\u3001\u539F\u7247\u53F0\u8BCD\u4E0E\u539F\u58F0\u8282\u594F\u3002\u6BCF\u955C\u9884\u7B97\uFF08\u4E0D\u542B\u6807\u70B9\uFF09\uFF1A${budgetText}\u3002\u9010\u53E5\u5B57\u6570\u987B\u843D\u5728\u76EE\u6807\u7684 \xB115% \u5185\u4E14\u4E0D\u8D85\u8FC7\u4E0A\u9650\u3002\u955C\u5934\u8868\uFF1A
+      const scriptAsk = `\u4F60\u662F\u5E26\u8D27\u53E3\u64AD\u7F16\u5267\u3002\u628A\u5546\u54C1\u5356\u70B9\u8F6C\u5316\u4E3A\u7528\u6237\u53EF\u611F\u77E5\u7684\u5229\u76CA\u70B9\uFF08\u4E0D\u8BF4\u53C2\u6570\u8BF4\u4F53\u9A8C\u3001\u53E3\u8BED\u5316\uFF09\u3002\u8BED\u8A00 ${p.language}\u3002\u4E0D\u8981\u6BCF\u955C\u4E00\u53E5\u77ED\u8BCD\uFF1B\u5199\u6210 ${speechBudget.length} \u53E5\u5B8C\u6574\u81EA\u7136\u53E3\u8BED\uFF0C\u6BCF\u53E5\u8DE8\u8D8A\u6307\u5B9A\u7684\u591A\u4E2A\u753B\u9762\u5207\u70B9\uFF0C\u5207\u70B9\u5904\u4E0D\u5F97\u91CD\u65B0\u8D77\u97F3\u3002\u4E2D\u6587\u22483\u5B57/\u79D2\u3001\u82F1\u6587\u22482\u8BCD/\u79D2\uFF1B\u786C\u4E0A\u9650\u4E2D\u65875\u5B57/\u79D2\u3001\u82F1\u65872.8\u8BCD/\u79D2\u3002\u5B8C\u6574\u53E5\u9884\u7B97\uFF08\u4E0D\u542B\u6807\u70B9\uFF09\uFF1A${budgetText}\u3002\u9010\u53E5\u843D\u5728\u76EE\u6807\xB115%\u4E14\u4E0D\u8D85\u4E0A\u9650\uFF0C\u7EDD\u4E0D\u53C2\u8003\u539F\u7247\u5634\u90E8\u3001\u53F0\u8BCD\u6216\u539F\u58F0\u8282\u594F\u3002\u955C\u5934\u8868\uFF1A
 ${shotTable}
 \u5546\u54C1\uFF1A${JSON.stringify(job.product || {})}
-\u3010\u5546\u54C1\u9010\u5B57\u4E8B\u5B9E\uFF08\u4E0D\u5F97\u865A\u6784\u529F\u6548/\u4EF7\u683C/\u53C2\u6570\uFF0C\u6BCF\u4EFD\u7528\u91CF/\u7C92\u6570/\u6863\u4F4D\u6570\u987B\u4E0E\u6B64\u4E00\u81F4\uFF09\u3011${JSON.stringify(productFacts || {})}
-\u3010\u6B63\u786E\u7528\u6CD5\u3011${usageNotes || "\u672A\u63D0\u4F9B"}\u3002\u53EA\u8F93\u51FA JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}\uFF0Clines \u987B\u8986\u76D6\u5168\u90E8\u955C\u5934\u3002` }], signal);
-      let lines = Array.isArray(linesResp?.lines) ? linesResp.lines : [];
-      const densityErrs = () => bounds.slice(0, -1).map((st, i) => densityCheck(lines[i]?.text || "", bounds[i + 1] - st, p.language)).filter(Boolean);
-      const budgetErrs = () => speechBudgetCheck(speechBudget.map((x) => ({ ...x, line: lines[x.shot - 1]?.text || "" })), p.language).errs;
-      if (lines.length !== bounds.length - 1 || densityErrs().length || budgetErrs().length) {
-        const retry = await this.ask(c, [{ type: "text", text: `\u4E0A\u6B21\u53E3\u64AD\u53F0\u8BCD\u4E0D\u5408\u683C\uFF1A${JSON.stringify({ count: lines.length, need: bounds.length - 1, errs: [...densityErrs(), ...budgetErrs()] })}\u3002\u91CD\u5199\uFF1A\u8986\u76D6\u5168\u90E8 ${bounds.length - 1} \u4E2A\u955C\u5934\u3001\u53E3\u8BED\u5316\u5229\u76CA\u70B9\u3001**\u9010\u53E5\u5199\u5230\u6309\u955C\u5934\u65F6\u957F\u8BA1\u7B97\u7684\u81EA\u7136\u76EE\u6807\u5B57\u6570**\uFF08${budgetText}\uFF1B\u4E0D\u53C2\u8003\u539F\u7247\u53E3\u578B\u6216\u539F\u58F0\u8282\u594F\uFF09\uFF0C\u5B57\u6570\u843D\u5728\u76EE\u6807 \xB115% \u5185\u4E14\u4E0D\u8D85\u4E0A\u9650\u3002\u53EA\u8F93\u51FA JSON {"sellingPoints":["..."],"lines":[{"shot":1,"text":"..."}]}\u3002\u955C\u5934\u8868\uFF1A
-${shotTable}` }], signal);
-        lines = Array.isArray(retry?.lines) ? retry.lines : [];
+\u3010\u5546\u54C1\u9010\u5B57\u4E8B\u5B9E\u3011${JSON.stringify(productFacts || {})}
+\u3010\u6B63\u786E\u7528\u6CD5\u3011${usageNotes || "\u672A\u63D0\u4F9B"}\u3002\u53EA\u8F93\u51FA JSON {"sellingPoints":["..."],"utterances":[{"startShot":1,"endShot":3,"text":"\u5B8C\u6574\u53E5"}]}\uFF1BstartShot/endShot \u5FC5\u987B\u9010\u9879\u4E25\u683C\u7B49\u4E8E\u7ED9\u5B9A\u8DE8\u955C\u8303\u56F4\u3002`;
+      let linesResp = await this.ask(c, [{ type: "text", text: scriptAsk }], signal), utterances = Array.isArray(linesResp?.utterances) ? linesResp.utterances : [];
+      const spanErrs = () => {
+        const errs = [];
+        if (utterances.length !== speechBudget.length) errs.push(`\u5B8C\u6574\u53E5\u6570\u91CF${utterances.length}/${speechBudget.length}`);
+        for (let i = 0; i < speechBudget.length; i++) {
+          const u = utterances[i] || {}, b = speechBudget[i];
+          if (Number(u.startShot) !== b.startShot || Number(u.endShot) !== b.endShot) errs.push(`\u5B8C\u6574\u53E5${i + 1}\u8DE8\u955C\u8303\u56F4\u9519\u8BEF`);
+          if (!String(u.text || "").trim()) errs.push(`\u5B8C\u6574\u53E5${i + 1}\u4E3A\u7A7A`);
+          else {
+            const d = densityCheck(u.text, b.window, p.language);
+            if (d) errs.push(`\u5B8C\u6574\u53E5${i + 1}: ${d}`);
+          }
+        }
+        return [...errs, ...speechBudgetCheck(speechBudget.map((b, i) => ({ ...b, line: utterances[i]?.text || "" })), p.language).errs];
+      };
+      if (spanErrs().length) {
+        linesResp = await this.ask(c, [{ type: "text", text: `${scriptAsk}
+\u4E0A\u6B21\u4E0D\u5408\u683C\uFF1A${spanErrs().join("; ")}\u3002\u4EC5\u4FEE\u6B63\u5B8C\u6574\u53E5\u6570\u91CF\u3001\u8DE8\u955C\u8303\u56F4\u548C\u81EA\u7136\u5B57\u6570\u3002` }], signal);
+        utterances = Array.isArray(linesResp?.utterances) ? linesResp.utterances : [];
       }
-      if (lines.length !== bounds.length - 1 || densityErrs().length || budgetErrs().length) throw new Error("\u53E3\u64AD\u53F0\u8BCD\u95F8\u95E8 FAIL\uFF1A" + ([...densityErrs(), ...budgetErrs()].join("; ") || "\u955C\u5934\u8986\u76D6\u4E0D\u5168"));
+      if (spanErrs().length) throw new Error("\u53E3\u64AD\u5B8C\u6574\u53E5\u95F8\u95E8 FAIL\uFF1A" + spanErrs().join("; "));
+      const lines = bounds.slice(0, -1).map((_, i) => {
+        const shot = i + 1, u = utterances.find((x) => Number(x.startShot) === shot), owner = utterances.find((x) => Number(x.startShot) < shot && Number(x.endShot) >= shot);
+        return u ? { shot, text: u.text, spanEndShot: Number(u.endShot) } : { shot, text: "", continuationOf: Number(owner?.startShot), spanEndShot: Number(owner?.endShot) };
+      });
       job.replicateSellingPoints = linesResp?.sellingPoints || [];
+      job.replicateUtterances = utterances;
       job.replicateLines = lines;
       if (seconds <= 30 && !p.multiGen) {
         const refVideoMode = p.replicateMode === "reference_video";
@@ -2523,14 +2541,14 @@ ${shotTable}` }], signal);
         const camera = typeof vis?.camera === "string" ? vis.camera : "";
         const gestures = typeof vis?.gestures === "string" ? vis.gestures : "";
         const keep = typeof vis?.keep === "string" ? vis.keep : "";
-        const shots = bounds.slice(0, -1).map((t, i) => ({ i: i + 1, t0: t, t1: bounds[i + 1], line: lines[i].text, action: actions[i] || "", framing: framings[i] || "" }));
+        const shots = bounds.slice(0, -1).map((t, i) => ({ i: i + 1, t0: t, t1: bounds[i + 1], line: lines[i].text, dialogueEndShot: lines[i].spanEndShot, continuationOf: lines[i].continuationOf, action: actions[i] || "", framing: framings[i] || "" }));
         const transitionSkill = readFileSync(new URL("./skills/ai-transition-prompts/SKILL.md", import.meta.url), "utf8");
         const refFps = Number(measuredCuts.fps) || 24, edge = Math.max(1 / refFps, 0.04);
         const edgeTimes = bounds.slice(1, -1).flatMap((t) => [Math.max(0, t - edge), Math.min(seconds, t + edge)]);
         const edgeDir = join5(framesDir, "transition-boundaries");
         await mkdir2(edgeDir, { recursive: true });
         const edgeData = edgeTimes.length ? await this.hfJson(c, ["measure", "frames", refPath, "--at=" + edgeTimes.map((t) => t.toFixed(3)).join(","), "--out=" + edgeDir]) : { frames: [] };
-        const trContent = [{ type: "text", text: `\u4E25\u683C\u5E94\u7528\u4E0B\u9762\u5B8C\u6574\u7684 ai-transition-prompts skill\u3002\u4F60\u6B63\u5728\u67E5\u770B\u6BCF\u4E2A\u53C2\u8003\u7247\u5207\u70B9\u7684\u524D\u540E\u771F\u5B9E\u76F8\u90BB\u5E27\uFF0C\u4E0D\u80FD\u51ED\u6587\u4EF6\u540D\u731C\u3002\u9010\u8FB9\u754C\u9009\u62E9\u6700\u7B80\u5355\u4E14\u6709\u4F9D\u636E\u7684\u7C7B\u578B\uFF1A\u52A8\u4F5C\u5339\u914D\u3001\u89C6\u7EBF\u3001\u5B8C\u6574\u906E\u6321\u3001\u540C\u65B9\u5411\u7529\u955C\u3001\u58F0\u97F3 J-cut/L-cut\u3001\u9ED1\u573A\u6216\u5E72\u51C0\u786C\u5207\uFF1B\u53C2\u8003\u7247\u6CA1\u6709\u5BF9\u5E94\u8BC1\u636E\u65F6\u7981\u6B62\u64C5\u52A0\u590D\u6742\u6548\u679C\u3002\u52A8\u4F5C\u5339\u914D\u5FC5\u987B\u8BA9\u4E0B\u4E00\u955C\u4ECE\u4E0A\u4E00\u955C\u52A8\u4F5C\u7684\u4E0B\u4E00\u9636\u6BB5\u7EE7\u7EED\uFF0C\u4E0D\u80FD\u91CD\u65B0\u8D77\u624B\uFF1B\u9053\u5177\u3001\u4F7F\u7528\u624B\u3001\u89C6\u7EBF\u3001\u8EAB\u4F53\u671D\u5411\u3001\u673A\u4F4D\u3001\u6784\u56FE\u3001\u5149\u7EBF\u4E0E\u5546\u54C1\u72B6\u6001\u5FC5\u987B\u7ED9\u51FA\u5177\u4F53\u8FDE\u7EED\u6027\u951A\u70B9\u3002\u53E3\u64AD\u4E0E\u753B\u9762\u540C\u6B65\u4F18\u5148\uFF1A\u4E0D\u80FD\u5728\u97F3\u8282/\u97F3\u7D20\u4E2D\u95F4\u5207\u65AD\uFF0C\u4E0D\u80FD\u4E3A\u5361\u5207\u70B9\u8D76\u8BCD\uFF1B\u5141\u8BB8\u5B8C\u6574\u53F0\u8BCD\u81EA\u7136\u8DE8\u5207\u70B9\uFF0C\u5634\u90E8\u59CB\u7EC8\u53EA\u7531\u65B0\u9010\u5B57\u7A3F\u539F\u751F\u9A71\u52A8\u3002\u8FB9\u754C\uFF1A${bounds.slice(1, -1).map((t, k) => `${t.toFixed(3)}s (Shot ${k + 1}\u2192Shot ${k + 2}; ${actions[k] || ""} \u2192 ${actions[k + 1] || ""})`).join("; ") || "\u65E0"}\u3002\u53EA\u8F93\u51FA JSON {"transitions":[{"at":0,"type":"action match","outgoing":"\u4E0A\u4E00\u955C\u5207\u524D\u7684\u5177\u4F53\u52A8\u4F5C\u9636\u6BB5","incoming":"\u4E0B\u4E00\u955C\u4ECE\u54EA\u4E2A\u4E0B\u4E00\u9636\u6BB5\u7EE7\u7EED\uFF0C\u7981\u6B62\u91CD\u65B0\u8D77\u624B","continuity":"\u5177\u4F53\u624B/\u9053\u5177/\u89C6\u7EBF/\u671D\u5411/\u6784\u56FE/\u5149\u7EBF/\u5546\u54C1\u72B6\u6001\u951A\u70B9","condition":"\u8089\u773C\u53EF\u89C1\u4E14\u53EF\u6267\u884C\u7684\u5207\u70B9\u6761\u4EF6","dialogue":"\u53F0\u8BCD\u5728\u81EA\u7136\u505C\u987F\u5904\u5207\u6216\u5B8C\u6574\u8DE8\u5207\u70B9\uFF0C\u7EDD\u4E0D\u622A\u65AD\u97F3\u8282\uFF0C\u4FDD\u6301\u539F\u751F\u53E3\u578B\u540C\u6B65","audio":"\u4EC5 J-cut/L-cut/\u58F0\u97F3\u5339\u914D\u65F6\u586B\u5199\u8DE8\u5207\u70B9\u58F0\u97F3\uFF0C\u5426\u5219\u7A7A\u5B57\u7B26\u4E32"}]}\u3002
+        const trContent = [{ type: "text", text: `\u4E25\u683C\u5E94\u7528\u4E0B\u9762\u5B8C\u6574\u7684 ai-transition-prompts skill\u3002\u4F60\u6B63\u5728\u67E5\u770B\u6BCF\u4E2A\u53C2\u8003\u7247\u5207\u70B9\u7684\u524D\u540E\u771F\u5B9E\u76F8\u90BB\u5E27\uFF0C\u4E0D\u80FD\u51ED\u6587\u4EF6\u540D\u731C\u3002\u9010\u8FB9\u754C\u9009\u62E9\u6700\u7B80\u5355\u4E14\u6709\u4F9D\u636E\u7684\u7C7B\u578B\uFF1A\u52A8\u4F5C\u5339\u914D\u3001\u89C6\u7EBF\u3001\u5B8C\u6574\u906E\u6321\u3001\u540C\u65B9\u5411\u7529\u955C\u3001\u58F0\u97F3 J-cut/L-cut\u3001\u9ED1\u573A\u6216\u5E72\u51C0\u786C\u5207\uFF1B\u53C2\u8003\u7247\u6CA1\u6709\u5BF9\u5E94\u8BC1\u636E\u65F6\u7981\u6B62\u64C5\u52A0\u590D\u6742\u6548\u679C\u3002\u52A8\u4F5C\u5339\u914D\u5FC5\u987B\u8BA9\u4E0B\u4E00\u955C\u4ECE\u4E0A\u4E00\u955C\u52A8\u4F5C\u7684\u4E0B\u4E00\u9636\u6BB5\u7EE7\u7EED\uFF0C\u4E0D\u80FD\u91CD\u65B0\u8D77\u624B\uFF1B\u9053\u5177\u3001\u4F7F\u7528\u624B\u3001\u89C6\u7EBF\u3001\u8EAB\u4F53\u671D\u5411\u3001\u673A\u4F4D\u3001\u6784\u56FE\u3001\u5149\u7EBF\u4E0E\u5546\u54C1\u72B6\u6001\u5FC5\u987B\u7ED9\u51FA\u5177\u4F53\u8FDE\u7EED\u6027\u951A\u70B9\u3002\u53E3\u64AD\u4E0E\u753B\u9762\u540C\u6B65\u4F18\u5148\uFF1A\u4E0D\u80FD\u5728\u97F3\u8282/\u97F3\u7D20\u4E2D\u95F4\u5207\u65AD\uFF0C\u4E0D\u80FD\u4E3A\u5361\u5207\u70B9\u8D76\u8BCD\uFF1B\u5141\u8BB8\u5B8C\u6574\u53F0\u8BCD\u81EA\u7136\u8DE8\u5207\u70B9\uFF0C\u5634\u90E8\u59CB\u7EC8\u53EA\u7531\u65B0\u9010\u5B57\u7A3F\u539F\u751F\u9A71\u52A8\u3002\u6BCF\u4E2A\u5B57\u7B26\u4E32\u5B57\u6BB5\u7528\u4E00\u4E2A\u77ED\u8BED\uFF0C\u5355\u5B57\u6BB5\u6700\u591A80\u4E2A\u82F1\u6587\u5B57\u7B26\uFF0C\u4E0D\u91CD\u590D\u5168\u5C40\u89C4\u5219\u3002\u8FB9\u754C\uFF1A${bounds.slice(1, -1).map((t, k) => `${t.toFixed(3)}s (Shot ${k + 1}\u2192Shot ${k + 2}; ${actions[k] || ""} \u2192 ${actions[k + 1] || ""})`).join("; ") || "\u65E0"}\u3002\u53EA\u8F93\u51FA JSON {"transitions":[{"at":0,"type":"action match","outgoing":"\u5207\u524D\u52A8\u4F5C\u9636\u6BB5","incoming":"\u5207\u540E\u7EE7\u7EED\u9636\u6BB5","continuity":"\u624B/\u9053\u5177/\u89C6\u7EBF/\u6784\u56FE/\u5149\u7EBF/\u5546\u54C1\u72B6\u6001\u951A\u70B9","condition":"\u53EF\u89C1\u5207\u70B9\u6761\u4EF6","dialogue":"\u81EA\u7136\u505C\u987F\u6216\u8DE8\u5207\u70B9\u4E14\u4E0D\u622A\u65AD\u97F3\u8282","audio":"\u4EC5\u58F0\u97F3\u8F6C\u573A\u586B\u5199\uFF0C\u5426\u5219\u7A7A"}]}\u3002
 
 === ai-transition-prompts \u5B8C\u6574\u6280\u80FD ===
 ${transitionSkill}` }];
@@ -2568,6 +2586,8 @@ ${transitionSkill}` }];
           return buildReferenceVideoPrompt({ shots, language: p.language, product: job.product, presenter: p.presenter || job.presenter, outfit: p.outfitReferenceId ? p.outfitDescription || "" : "", outfitText: p.outfitReferenceId ? "" : p.outfitDescription || "", personOutfit, identityAnchors, keep, environment, camera, gestures, requirements: p.requirements, transitions, map: refMap });
         })() : buildSingleGenPrompt({ shots, language: p.language, product: job.product, presenter: p.presenter, requirements: p.requirements, transitions, environment, outfit });
         prompt = normalizeTransitionPrompt(prompt);
+        const lengthErrs = wan3PromptLengthErrors(prompt);
+        if (lengthErrs.length) throw new Error("\u63D0\u793A\u8BCD\u957F\u5EA6\u95F8\u95E8 FAIL\uFF1A" + lengthErrs.join("; "));
         const promptOrig = prompt;
         prompt = await this.optimizeWan3Prompt(c, { ...job, nativePrompt: prompt }, signal);
         const miss = [];
@@ -2583,6 +2603,8 @@ ${transitionSkill}` }];
         const plotNew = (prompt.match(/\[Plot Summary\][\s\S]*?(?=\[Audio Style\])/) || [""])[0];
         if ((plotNew.match(/FRAMING\/CAMERA:/g) || []).length < shots.length) prompt = prompt.replace(plotNew, plotOrig);
         prompt = normalizeTransitionPrompt(prompt);
+        const finalLengthErrs = wan3PromptLengthErrors(prompt);
+        if (finalLengthErrs.length) throw new Error("\u4F18\u5316\u540E\u63D0\u793A\u8BCD\u957F\u5EA6\u95F8\u95E8 FAIL\uFF1A" + finalLengthErrs.join("; "));
         const lint = refVideoMode ? lintReferenceVideoPrompt(prompt, { shots, language: p.language, environment, camera, map: refMap, outfit: p.outfitReferenceId ? p.outfitDescription || "" : "" }) : lintSingleGenPrompt(prompt, { shots, language: p.language, environment, outfit });
         if (lint.length) throw new Error((refVideoMode ? "reference_video" : "\u6574\u7247") + "\u63D0\u793A\u8BCD\u95F8\u95E8 FAIL: " + lint.join("; "));
         const isoMedia = [...job.images.map(() => ({ type: "reference_image" })), ...refVideoMode ? [{ type: "reference_video" }] : []];
@@ -2601,7 +2623,7 @@ ${transitionSkill}` }];
           job.referenceVideoMap = refMap;
           job.referenceVideoBudget = refBudget;
         }
-        const reproduction = { model: c.video.model, mode: p.replicateMode, parameters: { resolution: "720P", ratio: "adaptive", audio: true, prompt_extend: false, duration: refBudget?.duration }, reference: { sha256: createHash2("sha256").update(await readFile3(refPath)).digest("hex"), audioStripped: true }, images: await Promise.all(job.images.map(async (x) => ({ id: x.id, sha256: createHash2("sha256").update(await readFile3(x.path)).digest("hex") }))), map: refMap, bounds, lines, scene: { environment, camera, gestures, keep, actions, framings, transitions }, speechBudget, promptSha256: createHash2("sha256").update(prompt).digest("hex"), visualPolicy: "target character and clothing; reference scene/camera/body motion; mouth articulation follows new dialogue", validation: "Not a guarantee of stochastic output; compare the candidate and run dialogue gates before delivery" };
+        const reproduction = { model: c.video.model, mode: p.replicateMode, parameters: { resolution: "720P", ratio: "adaptive", audio: true, prompt_extend: false, duration: refBudget?.duration }, reference: { sha256: createHash2("sha256").update(await readFile3(refPath)).digest("hex"), audioStripped: true }, images: await Promise.all(job.images.map(async (x) => ({ id: x.id, sha256: createHash2("sha256").update(await readFile3(x.path)).digest("hex") }))), map: refMap, bounds, lines, utterances, scene: { environment, camera, gestures, keep, actions, framings, transitions }, speechBudget, promptSha256: createHash2("sha256").update(prompt).digest("hex"), visualPolicy: "target character and clothing; reference scene/camera/body motion; mouth articulation follows a few complete cross-cut utterances", validation: "Not a guarantee of stochastic output; compare the candidate and run dialogue gates before delivery" };
         await writeFile4(join5(dir, "reproduction.json"), JSON.stringify(reproduction, null, 2));
         job.reproductionPath = join5(dir, "reproduction.json");
         if (p.dryRun) {
@@ -2621,7 +2643,7 @@ ${transitionSkill}` }];
         }
         if (!c.videoGenerationEnabled) throw new Error("\u89C6\u9891\u6A21\u578B\u8C03\u7528\u672A\u5F00\u542F");
         if (!job.videoTaskId) {
-          await this.approveReplicateCall(c, { model: c.video.model, purpose: "\u751F\u6210\u590D\u523B\u89C6\u9891\uFF1B\u786E\u8BA4\u9010\u5B57\u53F0\u8BCD\u4E0E\u7D20\u6750\u6620\u5C04", lines, mediaMap: refMap, billedSeconds: refBudget?.billedSeconds, promptHash: createHash2("sha256").update(prompt).digest("hex") });
+          await this.approveReplicateCall(c, { model: c.video.model, purpose: "\u751F\u6210\u590D\u523B\u89C6\u9891\uFF1B\u786E\u8BA4\u5B8C\u6574\u8DE8\u5207\u70B9\u53F0\u8BCD\u4E0E\u7D20\u6750\u6620\u5C04", lines: utterances, mediaMap: refMap, billedSeconds: refBudget?.billedSeconds, promptHash: createHash2("sha256").update(prompt).digest("hex") });
           if (job.submissionStarted) throw new Error("\u63D0\u4EA4\u7ED3\u679C\u4E0D\u786E\u5B9A\uFF0C\u7981\u6B62\u91CD\u590D\u63D0\u4EA4");
           job.submissionStarted = true;
           await c.persistUsage?.();
@@ -2675,13 +2697,15 @@ ${transitionSkill}` }];
           else await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-i", bgm2, "-filter_complex", `[0:a]atrim=0:${need},asetpts=PTS-STARTPTS,volume=1.0[v];[1:a]atrim=0:${need},asetpts=PTS-STARTPTS,afade=t=out:st=${(need - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first[a]`, "-map", "0:v:0", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out2], { signal });
           const werr2 = dialogueWindowCheck([{ t0: 0, t1: need, hasSpeech: span.end - span.start > 0.15 }]);
           if (werr2.length) qualityIssues.push({ check: "dialogue_window", details: werr2 });
-          const deliveryBounds = [...bounds.slice(0, -1), need];
+          const deliveryBounds = [...bounds.slice(0, -1), need], dialogueReportPath = join5(dir, "dialogue-report.json");
           try {
-            await runMedia(process.execPath, [dialogueGate, out2, join5(dir, "script.json"), deliveryBounds.join(","), "--lang", p.language.split("-")[0]], { signal, env: { ...process.env, CLIPFORGE_FFMPEG: r.ffmpeg, CLIPFORGE_FFPROBE: r.ffprobe, CLIPFORGE_REPLICATE_LIVE_URL: pathToFileURL(fileURLToPath(new URL("./replicate-live.mjs", import.meta.url))).href } });
+            await runMedia(process.execPath, [dialogueGate, out2, join5(dir, "script.json"), deliveryBounds.join(","), "--lang", p.language.split("-")[0], "--report", dialogueReportPath], { signal, env: { ...process.env, CLIPFORGE_FFMPEG: r.ffmpeg, CLIPFORGE_FFPROBE: r.ffprobe, CLIPFORGE_REPLICATE_LIVE_URL: pathToFileURL(fileURLToPath(new URL("./replicate-live.mjs", import.meta.url))).href } });
           } catch (e) {
             qualityIssues.push({ check: "dialogue", details: [String(e.message || e).slice(0, 600)] });
           }
-          const qualityReport = { status: qualityIssues.length ? "delivered_with_issues" : "pass", videoPath: out2, issues: qualityIssues, transitionReview: { expectedCuts, detectedCuts: outputCuts, boundaryFrames: transitionReview.frames || [], instruction: "\u9010\u5BF9\u68C0\u67E5\u4E0A\u4E00\u955C\u5C3E\u5E27\u4E0E\u4E0B\u4E00\u955C\u9996\u5E27\uFF1A\u4F7F\u7528\u624B\u3001\u9053\u5177\u3001\u89C6\u7EBF\u3001\u8EAB\u4F53\u671D\u5411\u3001\u5546\u54C1\u72B6\u6001\u3001\u6784\u56FE\u4E0E\u5149\u7EBF\u662F\u5426\u8FDE\u7EED\uFF1B\u673A\u5668\u5207\u70B9\u68C0\u6D4B\u4E0D\u80FD\u66FF\u4EE3\u52A8\u6001\u76EE\u68C0" } };
+          const dialogueReport = existsSync3(dialogueReportPath) ? JSON.parse(await readFile3(dialogueReportPath, "utf8")) : null;
+          if (dialogueReport?.fullFilm?.pronunciationRisk) qualityIssues.push({ check: "dialogue_pronunciation_risk", details: [`\u5168\u7247\u5B8C\u6574\u7387${dialogueReport.fullFilm.recall.toFixed(2)}\u3001\u7EAF\u51C0\u7387${dialogueReport.fullFilm.precision.toFixed(2)}\uFF0C\u5B58\u5728\u5C40\u90E8\u97F3\u7D20\u5DEE\u5F02\uFF0C\u987B\u4EBA\u5DE5\u542C\u68C0\u5173\u952E\u8BCD`] });
+          const qualityReport = { status: qualityIssues.length ? "delivered_with_issues" : "pass", videoPath: out2, issues: qualityIssues, dialogue: dialogueReport, transitionReview: { expectedCuts, detectedCuts: outputCuts, boundaryFrames: transitionReview.frames || [], instruction: "\u9010\u5BF9\u68C0\u67E5\u4E0A\u4E00\u955C\u5C3E\u5E27\u4E0E\u4E0B\u4E00\u955C\u9996\u5E27\uFF1A\u4F7F\u7528\u624B\u3001\u9053\u5177\u3001\u89C6\u7EBF\u3001\u8EAB\u4F53\u671D\u5411\u3001\u5546\u54C1\u72B6\u6001\u3001\u6784\u56FE\u4E0E\u5149\u7EBF\u662F\u5426\u8FDE\u7EED\uFF1B\u673A\u5668\u5207\u70B9\u68C0\u6D4B\u4E0D\u80FD\u66FF\u4EE3\u52A8\u6001\u76EE\u68C0" } };
           const qualityReportPath = join5(dir, "quality-report.json");
           await writeFile4(qualityReportPath, JSON.stringify(qualityReport, null, 2));
           return { videoPath: out2, exportJob: null, singleGen: true, qualityReport: { ...qualityReport, path: qualityReportPath } };
@@ -3472,6 +3496,7 @@ export {
   buildSingleGenPrompt,
   composeReplicateIndex,
   densityCheck,
+  dialogueSpanPlan,
   dialogueWindowCheck,
   fitShotWindow,
   gradePlanFor,
@@ -3491,5 +3516,6 @@ export {
   speechSpanFromSilence,
   toneDrift,
   transitionPlanErrors,
-  transitionPromptPlan
+  transitionPromptPlan,
+  wan3PromptLengthErrors
 };
