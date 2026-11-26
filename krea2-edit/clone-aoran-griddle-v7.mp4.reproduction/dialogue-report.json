@@ -1,0 +1,125 @@
+{
+  "video": "krea2-edit/clone-aoran-griddle-v7.mp4",
+  "scriptFile": "krea2-edit/clone-aoran-griddle-v7.mp4.reproduction/script.json",
+  "bounds": [
+    0,
+    4.875,
+    7.042,
+    8.375,
+    11.208,
+    12.208,
+    13.167,
+    14.958
+  ],
+  "language": "zh",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 4.875,
+      "line": "煎蛋培根吐司，一锅做好。",
+      "heard": 20,
+      "matched": 10,
+      "expected": 10,
+      "recall": 1,
+      "precision": 0.5,
+      "pass": false
+    },
+    {
+      "shot": 2,
+      "t0": 4.875,
+      "t1": 7.042,
+      "line": "方形锅面铺得开，翻面装盘更轻松。",
+      "heard": 7,
+      "matched": 7,
+      "expected": 14,
+      "recall": 0.5,
+      "precision": 1,
+      "pass": false
+    },
+    {
+      "shot": 3,
+      "t0": 7.042,
+      "t1": 8.375,
+      "line": "",
+      "heard": 7,
+      "matched": 0,
+      "expected": 0,
+      "recall": 0,
+      "precision": 0,
+      "pass": false
+    },
+    {
+      "shot": 4,
+      "t0": 8.375,
+      "t1": 11.208,
+      "line": "",
+      "heard": 4,
+      "matched": 0,
+      "expected": 0,
+      "recall": 0,
+      "precision": 0,
+      "pass": false
+    },
+    {
+      "shot": 5,
+      "t0": 11.208,
+      "t1": 12.208,
+      "line": "早餐热乎，清洗也省事。",
+      "heard": 4,
+      "matched": 4,
+      "expected": 9,
+      "recall": 0.4444444444444444,
+      "precision": 1,
+      "pass": false
+    },
+    {
+      "shot": 6,
+      "t0": 12.208,
+      "t1": 13.167,
+      "line": "",
+      "heard": 5,
+      "matched": 0,
+      "expected": 0,
+      "recall": 0,
+      "precision": 0,
+      "pass": false
+    },
+    {
+      "shot": 7,
+      "t0": 13.167,
+      "t1": 14.958,
+      "line": "",
+      "heard": 2,
+      "matched": 0,
+      "expected": 0,
+      "recall": 0,
+      "precision": 0,
+      "pass": false
+    }
+  ],
+  "fullFilm": {
+    "heard": 43,
+    "matched": 33,
+    "expected": 33,
+    "recall": 1,
+    "precision": 0.7674418604651163,
+    "pass": false,
+    "pronunciationRisk": true
+  },
+  "windowAttributionIssues": [
+    "S1 完整率1.00 纯净率0.50",
+    "S2 完整率0.50 纯净率1.00",
+    "S3 完整率0.00 纯净率0.00",
+    "S4 完整率0.00 纯净率0.00",
+    "S5 完整率0.44 纯净率1.00",
+    "S6 完整率0.00 纯净率0.00",
+    "S7 完整率0.00 纯净率0.00"
+  ],
+  "errors": [
+    "全片台词不完整或有额外填词：完整率1.00，纯净率0.77，均须≥0.9"
+  ],
+  "pass": false
+}
