@@ -1,0 +1,66 @@
+{
+  "language": "zh",
+  "sellingPoints": [
+    "方形锅面可同时铺开煎蛋、培根和吐司",
+    "连续翻面和装盘更轻松",
+    "一锅完成早餐，清洗更省事"
+  ],
+  "lines": [
+    {
+      "shot": 1,
+      "text": "煎蛋培根吐司，一锅做好。",
+      "spanEndShot": 1
+    },
+    {
+      "shot": 2,
+      "text": "方形锅面铺得开，翻面装盘更轻松。",
+      "spanEndShot": 4
+    },
+    {
+      "shot": 3,
+      "text": "",
+      "continuationOf": 2,
+      "spanEndShot": 4
+    },
+    {
+      "shot": 4,
+      "text": "",
+      "continuationOf": 2,
+      "spanEndShot": 4
+    },
+    {
+      "shot": 5,
+      "text": "早餐热乎，清洗也省事。",
+      "spanEndShot": 7
+    },
+    {
+      "shot": 6,
+      "text": "",
+      "continuationOf": 5,
+      "spanEndShot": 7
+    },
+    {
+      "shot": 7,
+      "text": "",
+      "continuationOf": 5,
+      "spanEndShot": 7
+    }
+  ],
+  "utterances": [
+    {
+      "startShot": 1,
+      "endShot": 1,
+      "text": "煎蛋培根吐司，一锅做好。"
+    },
+    {
+      "startShot": 2,
+      "endShot": 4,
+      "text": "方形锅面铺得开，翻面装盘更轻松。"
+    },
+    {
+      "startShot": 5,
+      "endShot": 7,
+      "text": "早餐热乎，清洗也省事。"
+    }
+  ]
+}
