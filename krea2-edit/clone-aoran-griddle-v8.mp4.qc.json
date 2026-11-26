@@ -1,0 +1,77 @@
+{
+  "status": "passed",
+  "video": "/root/video-make/krea2-edit/clone-aoran-griddle-v8.mp4",
+  "sha256": "6cf80c8ef21f512cfea85548961d18bc87a8b8512f99afb45a884de0c26701dd",
+  "model": "wan3.0-video-prime",
+  "taskId": "ed110318-cd36-4a74-ab02-f88e7b50ef3d",
+  "requests": 1,
+  "billedSeconds": 14.25,
+  "checks": {
+    "media": {
+      "pass": true,
+      "pictureSeconds": 7,
+      "containerSeconds": 7.035,
+      "resolution": "720x1280",
+      "fps": 30,
+      "audio": true
+    },
+    "shotTopology": {
+      "pass": true,
+      "referenceShots": 1,
+      "outputShots": 1,
+      "referenceCuts": [],
+      "outputCuts": []
+    },
+    "motionContinuity": {
+      "pass": true,
+      "flashes": 0,
+      "appearEvents": 0,
+      "disappearEvents": 0,
+      "longestHoldSeconds": 0.47,
+      "manualFrameReview": "The presenter moves from open-palmed explanation to pointing at the cooking surface and holding both handles in one continuous fixed-camera shot; no hand, pan, food or camera reset is visible."
+    },
+    "characterOutfitProduct": {
+      "pass": true,
+      "manualFrameReview": "Exactly one target man appears throughout in the target light-gray crew-neck T-shirt. The same AORAN square griddle, two eggs, bacon and toast remain stable and fully visible; the source protein products are absent."
+    },
+    "dialogue": {
+      "pass": true,
+      "expected": "最近早餐用这口方形锅，煎蛋培根吐司一锅搞定。",
+      "asr": "最近早餐用這口方形鍋煎蛋、培根、吐司一鍋搞定",
+      "matchedSyllables": 20,
+      "expectedSyllables": 20,
+      "heardSyllables": 20,
+      "recall": 1,
+      "precision": 1,
+      "pronunciationRisk": false,
+      "extraSpeech": false
+    },
+    "backgroundExposure": {
+      "pass": true,
+      "region": "top 22%",
+      "referenceLuma": 133,
+      "outputLuma": 133.9,
+      "deltaPercent": 0.68,
+      "tolerancePercent": 15
+    },
+    "aspectRatio": {
+      "pass": true,
+      "reference": "600x1066",
+      "output": "720x1280",
+      "absoluteRatioDelta": 0.00035
+    },
+    "referenceDiff": {
+      "informational": true,
+      "meanSsim": 0.7018,
+      "missingContentShare": 0,
+      "cutsPass": true,
+      "note": "Pixel SSIM is not a pass criterion here because the presenter and all foreground product objects are intentionally replaced. The structural checks—single-shot topology, duration, framing and missing-content share—are evaluated separately."
+    },
+    "bgm": {
+      "pass": true,
+      "note": "No BGM, as explicitly requested."
+    }
+  },
+  "issues": [],
+  "conclusion": "The single-shot reference removed cut-pressure, and the explicit speech finish time eliminated the filler observed in v7. Local ASR and visual continuity checks pass."
+}

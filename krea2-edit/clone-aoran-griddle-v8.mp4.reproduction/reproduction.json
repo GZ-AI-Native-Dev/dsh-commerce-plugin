@@ -1,0 +1,118 @@
+{
+  "model": "wan3.0-video-prime",
+  "parameters": {
+    "resolution": "720P",
+    "duration": 7,
+    "ratio": "adaptive",
+    "audio": true,
+    "prompt_extend": false
+  },
+  "assets": [
+    {
+      "path": "/root/video-make/krea2-edit/0307d62d-efd8-4906-9162-be99158d25fb.mp4",
+      "sha256": "5903c26bf80297f99944a5a85aef201bc8c112ee9f871c2ca71b6af7407cba7e"
+    },
+    {
+      "path": "/root/video-make/krea2-edit/角色设定图_男士居家_四视图.png",
+      "sha256": "d6dfc0fb6e40627b1d1c0ed5588a3a71dbfebec74a7ef4dae497c7f88428cd57"
+    },
+    {
+      "path": "/root/video-make/krea2-edit/商品_AORAN电煎锅_仅锅体.png",
+      "sha256": "4843f15c449ba7f79b51121036645a6f6b998cc7b1b4c5c9b02ab153840b26c7"
+    }
+  ],
+  "referenceVideoUpload": "/root/video-make/krea2-edit/clone-aoran-griddle-v8.mp4.reproduction/reference-video-only.mp4",
+  "referenceVideoSha256": "36f01d42165730a34c9b30996f044c9651e6d643898e1e8710e6e8483bae0f79",
+  "referenceAudioStripped": true,
+  "map": {
+    "person": 1,
+    "product": 2,
+    "video": 1
+  },
+  "bounds": [
+    0,
+    7
+  ],
+  "topology": {
+    "sourceShots": 1,
+    "plannedShots": 1,
+    "cuts": [],
+    "transitions": []
+  },
+  "script": {
+    "language": "zh",
+    "sellingPoints": [
+      "方形锅面能同时摆下煎蛋、培根和吐司",
+      "一口锅完成一份热早餐"
+    ],
+    "lines": [
+      {
+        "shot": 1,
+        "text": "最近早餐用这口方形锅，煎蛋培根吐司一锅搞定。",
+        "spanEndShot": 1
+      }
+    ],
+    "utterances": [
+      {
+        "startShot": 1,
+        "endShot": 1,
+        "text": "最近早餐用这口方形锅，煎蛋培根吐司一锅搞定。"
+      }
+    ]
+  },
+  "scene": {
+    "environment": "One continuous modern home kitchen matching [Video 1]: the same white upper cabinets, stainless oven and microwave, pale island and soft directional daylight. Replace every source-product object on the island with one AORAN square griddle centered in the lower foreground, already holding two eggs, bacon and toast from the first frame. Remove the protein bag, shaker, sachets, scoop and drinking glass completely.",
+    "camera": "One uninterrupted 7.00-second vertical eye-level front-facing medium UGC shot matching [Video 1], fixed across the island with only subtle real handheld micro-motion. No cut, no reframing, no zoom and no inserted product close-up.",
+    "gestures": "Adopt the source presenter’s calm eye contact, relaxed shoulder rhythm and broad explanatory hand gestures only. The target man opens both palms above the griddle without blocking it, briefly touches his chest with one hand, then indicates the square cooking surface and settles both hands beside the handles. Exclude all reference lip, tongue and jaw articulation.",
+    "keep": "Keep only the kitchen architecture, island position, front-facing composition, daylight direction, single-shot timing and natural presenter body-energy arc of [Video 1]. Exclude the source presenter, black top, jeans, jewellery, protein bag, shaker, sachets, scoop, glass and every protein-powder action or result.",
+    "identityAnchors": "short dense dark-brown textured crop with neat tapered sides; thick straight dark brows; deep-set brown almond eyes; straight narrow nose; defined oval jaw with natural unsmoothed skin texture",
+    "outfit": "light heather-gray short-sleeve crew-neck T-shirt, dark charcoal relaxed jogger pants and gray closed-toe house slippers; no jacket, jewellery or accessories",
+    "actions": [
+      {
+        "shot": 1,
+        "action": "From frame one, the same AORAN square griddle and the same eggs, bacon and toast remain centered and fully visible. The presenter opens both palms above it, briefly touches his chest, then points with an open hand along the square cooking area and settles both hands beside the handles; all movement is slow, eased and continuous, with no utensil pickup, food movement, prop reset or frozen wait."
+      }
+    ],
+    "framings": [
+      {
+        "shot": 1,
+        "framing": "single fixed eye-level vertical medium UGC shot; presenter waist-up behind island; face, both hands and full griddle visible throughout"
+      }
+    ],
+    "transitions": []
+  },
+  "speechBudget": [
+    {
+      "utterance": 1,
+      "shot": 1,
+      "startShot": 1,
+      "endShot": 1,
+      "t0": 0,
+      "t1": 7,
+      "window": 7,
+      "refSpeechSpan": 6.75,
+      "speechStart": 0.1,
+      "speechEnd": 6.85,
+      "targetChars": 20,
+      "ceilingChars": 35,
+      "timingSource": "local_asr_plus_explicit_finish",
+      "unit": "字"
+    }
+  ],
+  "promptSha256": "543179661794f64b806edbe12a142e3c3d446984a30868115911e48720323101",
+  "billing": {
+    "referenceSeconds": 7.25,
+    "outputSeconds": 7,
+    "billedSeconds": 14.25
+  },
+  "bgm": false,
+  "stateAtSnapshot": "completed_and_qc_passed",
+  "paidRequests": 1,
+  "result": {
+    "path": "/root/video-make/krea2-edit/clone-aoran-griddle-v8.mp4",
+    "sha256": "6cf80c8ef21f512cfea85548961d18bc87a8b8512f99afb45a884de0c26701dd",
+    "taskId": "ed110318-cd36-4a74-ab02-f88e7b50ef3d",
+    "qc": "/root/video-make/krea2-edit/clone-aoran-griddle-v8.mp4.qc.json",
+    "dialoguePass": true
+  }
+}

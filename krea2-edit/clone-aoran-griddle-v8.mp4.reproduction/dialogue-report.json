@@ -1,0 +1,37 @@
+{
+  "video": "krea2-edit/clone-aoran-griddle-v8.mp4",
+  "scriptFile": "krea2-edit/clone-aoran-griddle-v8.mp4.reproduction/script.json",
+  "bounds": [
+    0,
+    7
+  ],
+  "language": "zh",
+  "videoDuration": 7,
+  "audioDuration": 7.035011,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 7,
+      "line": "最近早餐用这口方形锅，煎蛋培根吐司一锅搞定。",
+      "heard": 20,
+      "matched": 20,
+      "expected": 20,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    }
+  ],
+  "fullFilm": {
+    "heard": 20,
+    "matched": 20,
+    "expected": 20,
+    "recall": 1,
+    "precision": 1,
+    "pass": true,
+    "pronunciationRisk": false
+  },
+  "windowAttributionIssues": [],
+  "errors": [],
+  "pass": true
+}

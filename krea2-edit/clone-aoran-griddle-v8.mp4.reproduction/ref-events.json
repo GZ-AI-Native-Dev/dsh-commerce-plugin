@@ -1,0 +1,33 @@
+{
+ "ok": true,
+ "video": "krea2-edit/0307d62d-efd8-4906-9162-be99158d25fb.mp4",
+ "roi": [ 0, 0, 600, 1066 ],
+ "start": 0,
+ "end": 7.25,
+ "fps": 24,
+ "frames": 174,
+ "thr": 5,
+ "counts": { "cut": 0, "flash": 0, "appear": 0, "disappear": 1, "change": 11, "hold": 4 },
+ "holds": { "longest_s": 0.63, "median_s": 0.42, "count": 4 },
+ "strip": "/root/video-make/.hyperframes/measure/events/events-0-7.25s.png",
+ "strip_events": "12 of 12 (cuts and flashes, then the largest steps, then changes)",
+ "events": [
+  { "type": "disappear", "frame": 1, "t": 0.042, "frames": 9, "magnitude": 11.1 },
+  { "type": "change", "frame": 19, "t": 0.792, "frames": 6, "magnitude": 4.5 },
+  { "type": "change", "frame": 28, "t": 1.167, "frames": 1, "magnitude": 2.3 },
+  { "type": "change", "frame": 38, "t": 1.583, "frames": 4, "magnitude": 3.4 },
+  { "type": "change", "frame": 44, "t": 1.833, "frames": 7, "magnitude": 7.4 },
+  { "type": "hold", "frame": 56, "t": 2.333, "seconds": 0.33 },
+  { "type": "change", "frame": 66, "t": 2.75, "frames": 3, "magnitude": 3.1 },
+  { "type": "change", "frame": 71, "t": 2.958, "frames": 2, "magnitude": 4.3 },
+  { "type": "hold", "frame": 76, "t": 3.167, "seconds": 0.63 },
+  { "type": "change", "frame": 92, "t": 3.833, "frames": 5, "magnitude": 3.3 },
+  { "type": "change", "frame": 100, "t": 4.167, "frames": 1, "magnitude": 3.1 },
+  { "type": "change", "frame": 112, "t": 4.667, "frames": 5, "magnitude": 4.3 },
+  { "type": "change", "frame": 120, "t": 5, "frames": 5, "magnitude": 3.8 },
+  { "type": "hold", "frame": 132, "t": 5.5, "seconds": 0.5 },
+  { "type": "change", "frame": 144, "t": 6, "frames": 9, "magnitude": 3.3 },
+  { "type": "hold", "frame": 164, "t": 6.833, "seconds": 0.42 }
+ ],
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.94", "updateAvailable": true }
+}

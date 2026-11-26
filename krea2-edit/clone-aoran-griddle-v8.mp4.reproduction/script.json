@@ -1,0 +1,21 @@
+{
+  "language": "zh",
+  "sellingPoints": [
+    "方形锅面能同时摆下煎蛋、培根和吐司",
+    "一口锅完成一份热早餐"
+  ],
+  "lines": [
+    {
+      "shot": 1,
+      "text": "最近早餐用这口方形锅，煎蛋培根吐司一锅搞定。",
+      "spanEndShot": 1
+    }
+  ],
+  "utterances": [
+    {
+      "startShot": 1,
+      "endShot": 1,
+      "text": "最近早餐用这口方形锅，煎蛋培根吐司一锅搞定。"
+    }
+  ]
+}

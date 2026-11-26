@@ -1,0 +1,13 @@
+{
+ "ok": true,
+ "video": "krea2-edit/0307d62d-efd8-4906-9162-be99158d25fb.mp4",
+ "start": 0,
+ "end": 7.25,
+ "frames": 15,
+ "luma": 126,
+ "contrast": 62.4,
+ "saturation": 0.206,
+ "bw_share": 0,
+ "warmth": 22.2,
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.94", "updateAvailable": true }
+}
