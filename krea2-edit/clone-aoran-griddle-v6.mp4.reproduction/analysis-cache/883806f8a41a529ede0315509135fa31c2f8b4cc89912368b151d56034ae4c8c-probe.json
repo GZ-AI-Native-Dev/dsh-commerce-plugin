@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "video": "/root/video-make/krea2-edit/aoran-ref-trim1495.mp4",
+  "width": 600,
+  "height": 800,
+  "fps": 24,
+  "fps_text": "24",
+  "duration": 14.958,
+  "frames": 359,
+  "picture_duration": 14.958,
+  "audio": true,
+  "vfr": false,
+  "hdr": false,
+  "codec": "h264",
+  "canvas": {
+    "width": 600,
+    "height": 800,
+    "fps": "24",
+    "duration": 14.958,
+    "note": "data-width, data-height and data-duration (the picture's length) on the root composition; render with --fps at this rate"
+  },
+  "notes": [],
+  "_meta": {
+    "version": "0.9.7",
+    "latestVersion": "0.9.94",
+    "updateAvailable": true
+  }
+}

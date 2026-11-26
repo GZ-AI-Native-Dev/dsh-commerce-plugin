@@ -1,0 +1,328 @@
+{
+  "model": "wan3.0-video-prime",
+  "parameters": {
+    "resolution": "720P",
+    "duration": 15,
+    "ratio": "adaptive",
+    "audio": true,
+    "prompt_extend": false
+  },
+  "assets": [
+    {
+      "path": "/root/video-make/krea2-edit/aoran-ref-trim1495.mp4",
+      "sha256": "883806f8a41a529ede0315509135fa31c2f8b4cc89912368b151d56034ae4c8c"
+    },
+    {
+      "path": "/root/video-make/krea2-edit/角色设定图_男士居家_四视图.png",
+      "sha256": "d6dfc0fb6e40627b1d1c0ed5588a3a71dbfebec74a7ef4dae497c7f88428cd57"
+    },
+    {
+      "path": "/root/video-make/krea2-edit/商品_AORAN电煎锅_仅锅体.png",
+      "sha256": "4843f15c449ba7f79b51121036645a6f6b998cc7b1b4c5c9b02ab153840b26c7"
+    }
+  ],
+  "map": {
+    "person": 1,
+    "product": 2,
+    "video": 1
+  },
+  "bounds": [
+    0,
+    4.875,
+    7.042,
+    8.375,
+    9.375,
+    9.875,
+    11.208,
+    12.208,
+    13.167,
+    14.958
+  ],
+  "scene": {
+    "environment": "One continuous bright modern home kitchen exactly following [Video 1]: white cabinets, daylight window at frame left, pale stone backsplash and light kitchen island, with the same directional daylight, natural shadows and warm neutral balance. Remove the source blender, jar, fruit, greens and drink. The AORAN square electric griddle remains centred on the island in every shot, already containing the same two eggs, bacon strips and toast from the opening frame. A small empty plate rests visibly at frame right and wooden or silicone tongs rest visibly beside the griddle from the opening frame.",
+    "camera": "Preserve all nine source shot nodes and their order at 4.875, 7.042, 8.375, 9.375, 9.875, 11.208, 12.208 and 13.167 seconds. Vertical eye-level front-facing UGC camera across the island; preserve the source changes between medium shot, tighter product presentation and hand-led close presentation, with subtle handheld micro-motion. Per-shot cut timing is approximate only when needed to finish a spoken phoneme naturally; never delete, merge, reorder or add a shot.",
+    "gestures": "Adopt the source presenter's body-energy, gaze and hand-trajectory rhythm while translating every incompatible blender action into a physically valid griddle demonstration. Hands begin on the griddle handles, gesture across the cooking surface, pick up the already visible tongs, lift and lower the same toast edge, turn the same bacon strip, then transfer that strip continuously toward the already visible plate. Reference motion adoption excludes lips, tongue and jaw articulation. Grip points, food positions and utensil positions remain continuous through every cut.",
+    "keep": "Keep the kitchen architecture, window direction, island position, daylight, front-facing composition, shot count, shot order, body-energy arc and transition rhythm of [Video 1]. Exclude all source-product semantics and every blender, jar, orange, leafy ingredient, smoothie, glass, pouring or drinking action.",
+    "identityAnchors": "short dense dark-brown textured crop with neat tapered sides; thick straight dark brows; deep-set brown almond eyes; straight narrow nose; defined oval jaw with natural unsmoothed skin texture",
+    "outfit": "light heather-gray short-sleeve crew-neck T-shirt, dark charcoal relaxed jogger pants and gray closed-toe house slippers; no jacket, jewellery or accessories",
+    "actions": [
+      {
+        "shot": 1,
+        "action": "Both hands touch the griddle handles; the right hand then traces the square cooking surface. Eggs, bacon and toast keep their opening arrangement."
+      },
+      {
+        "shot": 2,
+        "action": "The right hand picks up the visible tongs and slightly lifts the same toast edge; the left hand remains near the griddle handle."
+      },
+      {
+        "shot": 3,
+        "action": "Without regripping, the tongs continue lifting and angle the same browned toast face toward camera above the griddle."
+      },
+      {
+        "shot": 4,
+        "action": "The same toast holds briefly above its original place, then starts lowering with an eased wrist motion."
+      },
+      {
+        "shot": 5,
+        "action": "The same tongs finish lowering the toast into its original position, with no hand reset or new prop."
+      },
+      {
+        "shot": 6,
+        "action": "The tongs slide from toast to the nearest bacon strip and begin one slow turn while the left hand steadies the handle."
+      },
+      {
+        "shot": 7,
+        "action": "The same tongs complete the bacon turn at the same contact point; eggs and toast remain unmoved."
+      },
+      {
+        "shot": 8,
+        "action": "The tongs lift that bacon strip just above the rim as the gaze follows and the left hand reaches toward the visible plate."
+      },
+      {
+        "shot": 9,
+        "action": "The left hand steadies the visible plate while the same bacon strip moves continuously onto it; finish on the griddle for at most 0.5 seconds."
+      }
+    ],
+    "framings": [
+      {
+        "shot": 1,
+        "framing": "eye-level medium UGC shot; full griddle in lower foreground"
+      },
+      {
+        "shot": 2,
+        "framing": "tighter medium shot; face, hands, tongs and griddle visible"
+      },
+      {
+        "shot": 3,
+        "framing": "front medium close shot; toast foregrounded above griddle"
+      },
+      {
+        "shot": 4,
+        "framing": "front medium close shot; face and lowering toast visible"
+      },
+      {
+        "shot": 5,
+        "framing": "short hand-led close beat on toast and tongs"
+      },
+      {
+        "shot": 6,
+        "framing": "eye-level medium shot; full griddle and both hands visible"
+      },
+      {
+        "shot": 7,
+        "framing": "tighter front operation shot; face, contact and griddle visible"
+      },
+      {
+        "shot": 8,
+        "framing": "front medium shot; lifted bacon above visible griddle"
+      },
+      {
+        "shot": 9,
+        "framing": "front medium shot; plate right, griddle dominant"
+      }
+    ],
+    "transitions": [
+      {
+        "at": 4.875,
+        "type": "action match clean hard cut",
+        "outgoing": "hand leaves pan toward resting tongs",
+        "incoming": "same reach closes on the same tongs",
+        "continuity": "hand, tongs, food, pan, axis and light",
+        "condition": "cut before fingers contact the tongs",
+        "dialogue": "speech crosses; never split syllable or phoneme",
+        "audio": ""
+      },
+      {
+        "at": 7.042,
+        "type": "action match clean hard cut",
+        "outgoing": "tongs begin lifting the toast edge",
+        "incoming": "same grip continues the same lift",
+        "continuity": "hand, grip, toast, pan and gaze",
+        "condition": "cut during the smooth upward motion",
+        "dialogue": "speech crosses; never split syllable or phoneme",
+        "audio": ""
+      },
+      {
+        "at": 8.375,
+        "type": "graphic match clean hard cut",
+        "outgoing": "toast face angles toward camera",
+        "incoming": "matched toast begins its downward arc",
+        "continuity": "toast silhouette, grip, eye line and light",
+        "condition": "cut before the wrist reverses direction",
+        "dialogue": "natural pause or cross without splitting a syllable",
+        "audio": ""
+      },
+      {
+        "at": 9.375,
+        "type": "action match clean hard cut",
+        "outgoing": "toast descends under tong contact",
+        "incoming": "same descent continues without a reset",
+        "continuity": "toast, tongs, hand, food, plate and light",
+        "condition": "cut before toast touches the pan",
+        "dialogue": "speech crosses; never split syllable or phoneme",
+        "audio": ""
+      },
+      {
+        "at": 9.875,
+        "type": "action match clean hard cut",
+        "outgoing": "toast lands and tongs slide toward bacon",
+        "incoming": "same slide approaches the same bacon",
+        "continuity": "toast, tong height, bacon, pan and exposure",
+        "condition": "cut before tongs close on bacon",
+        "dialogue": "calm speech; no rush, filler or clipped phoneme",
+        "audio": ""
+      },
+      {
+        "at": 11.208,
+        "type": "action match clean hard cut",
+        "outgoing": "tongs rotate the bacon mid-turn",
+        "incoming": "same rotation continues toward the pan",
+        "continuity": "bacon, tong grip, wrist, eggs, toast and plate",
+        "condition": "cut mid-rotation with matched direction",
+        "dialogue": "cut between words; never split syllable or phoneme",
+        "audio": ""
+      },
+      {
+        "at": 12.208,
+        "type": "eyeline match clean hard cut",
+        "outgoing": "gaze shifts from settled bacon to plate",
+        "incoming": "same gaze continues as tongs secure bacon",
+        "continuity": "gaze, bacon, tongs, plate, pan and light",
+        "condition": "cut while gaze travels toward plate",
+        "dialogue": "complete phrase; never split syllable or phoneme",
+        "audio": ""
+      },
+      {
+        "at": 13.167,
+        "type": "action match clean hard cut",
+        "outgoing": "bacon clears the rim toward the plate",
+        "incoming": "same path continues as left hand steadies plate",
+        "continuity": "bacon, tongs, grip, hand, plate, pan and light",
+        "condition": "cut before bacon crosses the plate edge",
+        "dialogue": "closing line crosses and finishes; no split phoneme",
+        "audio": ""
+      }
+    ]
+  },
+  "speechBudget": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 4.875,
+      "window": 4.875,
+      "refSpeechSpan": 4.875,
+      "speechStart": 0,
+      "speechEnd": 4.875,
+      "timingSource": "local_asr",
+      "targetChars": 15,
+      "ceilingChars": 24,
+      "unit": "字"
+    },
+    {
+      "shot": 2,
+      "t0": 4.875,
+      "t1": 7.042,
+      "window": 2.167,
+      "refSpeechSpan": 2.167,
+      "speechStart": 4.875,
+      "speechEnd": 7.042,
+      "timingSource": "local_asr",
+      "targetChars": 7,
+      "ceilingChars": 10,
+      "unit": "字"
+    },
+    {
+      "shot": 3,
+      "t0": 7.042,
+      "t1": 8.375,
+      "window": 1.333,
+      "refSpeechSpan": 1.333,
+      "speechStart": 7.042,
+      "speechEnd": 8.375,
+      "timingSource": "local_asr",
+      "targetChars": 4,
+      "ceilingChars": 6,
+      "unit": "字"
+    },
+    {
+      "shot": 4,
+      "t0": 8.375,
+      "t1": 9.375,
+      "window": 1,
+      "refSpeechSpan": 0.125,
+      "speechStart": 8.375,
+      "speechEnd": 8.5,
+      "timingSource": "local_asr",
+      "targetChars": 0,
+      "ceilingChars": 5,
+      "unit": "字"
+    },
+    {
+      "shot": 5,
+      "t0": 9.375,
+      "t1": 9.875,
+      "window": 0.5,
+      "refSpeechSpan": 0,
+      "speechStart": 9.375,
+      "speechEnd": 9.875,
+      "timingSource": "local_asr",
+      "targetChars": 0,
+      "ceilingChars": 2,
+      "unit": "字"
+    },
+    {
+      "shot": 6,
+      "t0": 9.875,
+      "t1": 11.208,
+      "window": 1.333,
+      "refSpeechSpan": 1.328,
+      "speechStart": 9.88,
+      "speechEnd": 11.208,
+      "timingSource": "local_asr",
+      "targetChars": 4,
+      "ceilingChars": 6,
+      "unit": "字"
+    },
+    {
+      "shot": 7,
+      "t0": 11.208,
+      "t1": 12.208,
+      "window": 1,
+      "refSpeechSpan": 1,
+      "speechStart": 11.208,
+      "speechEnd": 12.208,
+      "timingSource": "local_asr",
+      "targetChars": 3,
+      "ceilingChars": 5,
+      "unit": "字"
+    },
+    {
+      "shot": 8,
+      "t0": 12.208,
+      "t1": 13.167,
+      "window": 0.959,
+      "refSpeechSpan": 0.959,
+      "speechStart": 12.208,
+      "speechEnd": 13.167,
+      "timingSource": "local_asr",
+      "targetChars": 3,
+      "ceilingChars": 4,
+      "unit": "字"
+    },
+    {
+      "shot": 9,
+      "t0": 13.167,
+      "t1": 14.958,
+      "window": 1.791,
+      "refSpeechSpan": 1.791,
+      "speechStart": 13.167,
+      "speechEnd": 14.958,
+      "timingSource": "local_asr",
+      "targetChars": 5,
+      "ceilingChars": 8,
+      "unit": "字"
+    }
+  ],
+  "promptSha256": "5f84f6a299f305848abdbe02adf28c3f3f6105e1610234415bb96d8200795d00",
+  "stateAtSnapshot": "prepared"
+}
