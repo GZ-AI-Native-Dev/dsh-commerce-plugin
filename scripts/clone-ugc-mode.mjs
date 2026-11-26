@@ -26,7 +26,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { join, resolve, basename } from 'node:path';
-import { fitShotWindow, speechSpanFromSilence, buildSingleGenPrompt, toneDrift, COLOR_TAGS, exposureGate, exposureGateBackground, EXPOSURE_BG_REGION, referenceTopologyBounds, transitionPlanErrors, transitionPromptPlan, normalizeTransitionPrompt, referenceVideoBudget, referenceMediaPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt, lintReplicateAudioIsolation, speechBudgetPlan, silenceSpansFromDetect, speechBudgetCheck, speechChunksFromTranscript } from '../clipforge/integrations/deepseek-harness/replicate-live.mjs';
+import { fitShotWindow, speechSpanFromSilence, buildSingleGenPrompt, toneDrift, COLOR_TAGS, exposureGate, exposureGateBackground, EXPOSURE_BG_REGION, referenceTopologyBounds, transitionPlanErrors, transitionPromptPlan, normalizeTransitionPrompt, wan3PromptLengthErrors, referenceVideoBudget, referenceMediaPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt, lintReplicateAudioIsolation, speechBudgetPlan, silenceSpansFromDetect, speechBudgetCheck, speechChunksFromTranscript } from '../clipforge/integrations/deepseek-harness/replicate-live.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 ? process.argv[i + 1] : d; };
 const REF = resolve(arg('ref') || ''), CHAR = resolve(arg('character') || ''), PROD = resolve(arg('product') || '');
@@ -75,6 +75,12 @@ const BASE = env.CLIPFORGE_VIDEO_BASE_URL, MODEL = env.CLIPFORGE_VIDEO_MODEL;
 const WORK = '/tmp/opencode/clone-mode'; mkdirSync(WORK, { recursive: true });
 const sh = (cmd) => execFileSync('bash', ['-c', cmd], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 const b64 = (p) => 'data:image/png;base64,' + readFileSync(p).toString('base64');
+const REPRO_DIR = resolve(OUT + '.reproduction'); mkdirSync(REPRO_DIR, { recursive: true });
+const ANALYSIS_DIR = join(REPRO_DIR, 'analysis-cache'); mkdirSync(ANALYSIS_DIR, { recursive: true });
+const REF_SHA = createHash('sha256').update(readFileSync(REF)).digest('hex');
+const cachePath = (name, ext = 'json') => join(ANALYSIS_DIR, `${REF_SHA}-${name}.${ext}`);
+const cachedJson = (name, build) => { const p = cachePath(name); if (existsSync(p)) return JSON.parse(readFileSync(p, 'utf8')); const v = build(); writeFileSync(p, JSON.stringify(v, null, 2)); return v; };
+const cachedText = (name, build) => { const p = cachePath(name, 'txt'); if (existsSync(p)) return readFileSync(p, 'utf8'); const v = build(); writeFileSync(p, v); return v; };
 // 人物身份描述必须来自对 [Image 1] 的实际识别，禁止手写/沿用其他任务的描述
 // （2026-11-25 教训：presenter 误抄巴黎时尚片的「低束发髻+小痣」，与设定图半扎半披长直发不符，成片 clearly_different）。
 // --auto-presenter 走 vision（付费，须规则5逐次同意）；CN endpoint + Rickie key（intl 对该 key 401）。
@@ -113,13 +119,13 @@ const BR = '/root/.cache/ms-playwright/chromium_headless_shell-1208/chrome-headl
 
 // ===== 1) 参考片分析：OpenMotion 原生（probe + cuts + look + audio），不重复造轮子 =====
 const hf = (cmd) => sh(`cd /root/video-make/openmotion && node node_modules/hyperframes/bin/hyperframes.mjs ${cmd}`);
-const hfJson = (cmd) => JSON.parse(hf(cmd).slice(hf(cmd).indexOf('{')));
-const probe = hfJson(`measure probe "${REF}"`);
+const hfJson = (cmd) => { const raw = hf(cmd); return JSON.parse(raw.slice(raw.indexOf('{'))); };
+const probe = cachedJson('probe', () => hfJson(`measure probe "${REF}"`));
 let dur = probe.duration; const fps = probe.fps, refW = probe.width, refH = probe.height;
-const cutData = hfJson(`measure cuts "${REF}"`);
+const cutData = cachedJson('cuts', () => hfJson(`measure cuts "${REF}"`));
 let cuts = (cutData.cuts || []).map(c => c.t).filter((t, i, a) => i === 0 || t - a[i - 1] > 0.25);
-const look = hfJson(`measure look "${REF}"`);          // 光线/环境指纹（warmth/contrast/saturation），质检对齐基准
-const audioRaw = hf(`audio "${REF}"`);                  // 节奏（onset/hits/loudness），节拍锚定
+const look = cachedJson('look', () => hfJson(`measure look "${REF}"`));          // 光线/环境指纹（warmth/contrast/saturation），质检对齐基准
+const audioRaw = cachedText('audio', () => hf(`audio "${REF}"`));                  // 节奏（onset/hits/loudness），节拍锚定
 const boundsArg = arg('bounds', '');
 const requestedBounds = boundsArg ? boundsArg.split(',').map(Number) : null;
 const topology = MODE === 'reference-video' ? referenceTopologyBounds(cuts, dur, requestedBounds) : { bounds: requestedBounds || [0, ...cuts, dur], errs: [] };
@@ -139,23 +145,22 @@ const N = `scale=${W}:${H}:force_original_aspect_ratio=decrease,pad=${W}:${H}:(o
 console.log(`[clone] 输出画幅=${AR} ${W}x${H}（对齐参考 ${refW}x${refH}）`);
 
 // ===== 3) 分析概览图：OpenMotion measure frames（替代 ffmpeg+PIL 接触表，每 0.5s 一帧）=====
-sh(`cd /root/video-make/openmotion && node node_modules/hyperframes/bin/hyperframes.mjs measure frames "${REF}" --every=0.5 --out "${join(WORK, 'frames')}"`);
-console.log('[clone] 分析概览图:', join(WORK, 'frames'));
+const overviewDir = join(ANALYSIS_DIR, `${REF_SHA}-frames`);
+if (!existsSync(join(overviewDir, 'every-0.5s-1.jpg'))) sh(`cd /root/video-make/openmotion && node node_modules/hyperframes/bin/hyperframes.mjs measure frames "${REF}" --every=0.5 --out "${overviewDir}"`);
+console.log('[clone] 分析概览图:', overviewDir, '(缓存复用)');
 if (MODE === 'reference-video' && cuts.length) {
   const edge = Math.max(1 / fps, 0.04), times = cuts.flatMap(t => [Math.max(0, t - edge), Math.min(dur, t + edge)]).map(t => t.toFixed(3)).join(',');
-  sh(`cd /root/video-make/openmotion && node node_modules/hyperframes/bin/hyperframes.mjs measure frames "${REF}" --at=${times} --out "${join(WORK, 'transition-boundaries')}"`);
-  console.log('[clone] ai-transition-prompts 实际切点相邻帧:', join(WORK, 'transition-boundaries'));
+  const boundaryDir = join(ANALYSIS_DIR, `${REF_SHA}-transition-boundaries`);
+  if (!existsSync(join(boundaryDir, 'at-00.png'))) sh(`cd /root/video-make/openmotion && node node_modules/hyperframes/bin/hyperframes.mjs measure frames "${REF}" --at=${times} --out "${boundaryDir}"`);
+  console.log('[clone] ai-transition-prompts 实际切点相邻帧:', boundaryDir, '(缓存复用)');
 }
 
 // ===== 3.5) 参考内容核验闸门（2026-11-24 教训：把马克笔分屏广告误当餐盒参考，环境/构图/口播内容全错）=====
 // 抽 3 帧必须目检确认：内容是否本任务商品？构图（分屏/整幅）？环境（家居/棚拍）？光线冷暖？原声口播讲的是哪个商品？
 // 确认后才可写镜头表与提示词；镜头表的场景/光线/构图须来自这些帧的目检，禁止仅凭 look 数值猜冷暖（warmth>15 即暖光）。
-sh(`mkdir -p "${join(WORK, 'ref-check')}"`);
-for (const f of [0.1, 0.5, 0.9]) {
-  const t = (dur * f).toFixed(2);
-  sh(`ffmpeg -v error -y -ss ${t} -i "${REF}" -frames:v 1 "${join(WORK, 'ref-check', `at-${f}.png`)}"`);
-}
-console.log(`[clone] 参考内容核验闸门: 先目检 ${join(WORK, 'ref-check')} 三帧（商品/构图/环境/光线/口播内容）与本任务一致再写镜头表；warmth=${look.warmth}（>15 为暖光，禁止写偏冷）`);
+const refCheckDir = join(ANALYSIS_DIR, `${REF_SHA}-ref-check`);
+if (!existsSync(join(refCheckDir, 'at-00.png'))) sh(`cd /root/video-make/openmotion && node node_modules/hyperframes/bin/hyperframes.mjs measure frames "${REF}" --at=${[0.1,0.5,0.9].map(f=>(dur*f).toFixed(3)).join(',')} --out "${refCheckDir}"`);
+console.log(`[clone] 参考内容核验闸门: 目检 ${refCheckDir} 三帧（商品/构图/环境/光线/口播内容）；warmth=${look.warmth}（>15 为暖光）`);
 
 // ===== 4) 逐镜头分类：OpenMotion measure face 逐镜头内部检测（优化采样：避开切点边界 0.15s 串扰 + 自适应采样数）。
 //      face 检测有假阳性（手部/盒子误检为脸）与假阴性（低头漏检），故作顾问信息 + 正脸 likeness 评分，不用于自动分类；
@@ -164,7 +169,7 @@ const faceReport = [];
 for (const s of shots) {
   const st = Math.max(0, s.t0 + 0.15), en = Math.min(dur, s.t1 - 0.15);
   let fw = 0, fs = 0;
-  if (en - st > 0.1) {
+  if (process.argv.includes('--measure-face') && en - st > 0.1) {
     const n = Math.max(4, Math.min(12, Math.floor((en - st) / 0.15)));
     try { const fd = hfJson(`measure face "${REF}" --start=${st.toFixed(3)} --end=${en.toFixed(3)} --samples=${n}`); fw = fd.frames_with_face || 0; fs = fd.frames_sampled || 0; } catch { }
   }
@@ -173,7 +178,7 @@ for (const s of shots) {
   s.character = !PROD_SHOTS.includes(s.i); // 质量保底默认角色镜，--product-shots 显式覆盖
   s.keepOrig = !s.character && KEEP_PROD_ORIG;
 }
-console.log('[clone] face 检测（顾问+likeness，含假阳/假阴，不用于自动分类）:', faceReport.join(' '));
+console.log('[clone] face 检测（不参与分类）:', process.argv.includes('--measure-face') ? faceReport.join(' ') : '默认跳过；诊断时加 --measure-face');
 console.log('[clone] 角色镜头:', shots.filter(s => s.character).map(s => s.i).join(','), '| 商品镜头:', shots.filter(s => !s.character).map(s => s.i).join(','));
 
 // ===== 4.5) 口播模式同款：卖点判断 → 利益点台词（零成本确认闸门）=====
@@ -207,7 +212,8 @@ if (MODE === 'reference-video') {
   // 原缺陷：写台词只给「窗长×5」上限、无目标 → 短句 → 口型音节差额 → 模型补 ad-lib 填充音淹没台词。
   const silOut = sh(`ffmpeg -i "${refFile}" -af silencedetect=noise=-35dB:d=0.25 -f null - 2>&1`);
   const silArr = []; for (const m of silOut.matchAll(/silence_start: ([0-9.]+)/g)) silArr.push({ start: Number(m[1]) }); for (const m of silOut.matchAll(/silence_end: ([0-9.]+)/g)) silArr.push({ end: Number(m[1]) });
-  const transcript=execFileSync(process.execPath,[resolve('scripts/transcribe-local.mjs'),refFile],{encoding:'utf8',maxBuffer:64*1024*1024,env:{...process.env,ASR_LANG:'',ASR_TIMESTAMPS:'1',ASR_MODEL:'onnx-community/whisper-small_timestamped'}});
+  const refFileSha=createHash('sha256').update(readFileSync(refFile)).digest('hex');const asrCache=join(ANALYSIS_DIR,`${refFileSha}-asr-whisper-small.txt`);
+  const transcript=existsSync(asrCache)?readFileSync(asrCache,'utf8'):execFileSync(process.execPath,[resolve('scripts/transcribe-local.mjs'),refFile],{encoding:'utf8',maxBuffer:64*1024*1024,env:{...process.env,ASR_LANG:'',ASR_TIMESTAMPS:'1',ASR_MODEL:'onnx-community/whisper-small_timestamped'}});if(!existsSync(asrCache))writeFileSync(asrCache,transcript);
   const speechChunks=speechChunksFromTranscript(transcript);
   const speechBudget = speechBudgetPlan(bounds, silenceSpansFromDetect(silArr, refSec), LANGUAGE,{speechChunks});
   writeFileSync(join(WORK, 'speech-budget.json'), JSON.stringify(speechBudget, null, 2));
@@ -251,16 +257,20 @@ if (MODE === 'reference-video') {
   const transitions = transitionPromptPlan(scene.transitions);
   let prompt = buildReferenceVideoPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter, personOutfit, identityAnchors: ID_ANCHORS || scene.identityAnchors || '', outfit: OUTFIT ? (scene.outfit || '') : '', outfitText: OUTFIT ? '' : (OUTFIT_TEXT || scene.outfit || ''), keep: scene.keep || '', environment: scene.environment, camera: scene.camera, gestures: scene.gestures || '', requirements: arg('requirements', ''), transitions, map });
   prompt = normalizeTransitionPrompt(prompt);
+  const lengthErrs = wan3PromptLengthErrors(prompt);
+  if (lengthErrs.length) { console.error('[refvideo] 提示词长度闸门 FAIL:', lengthErrs.join('; ')); process.exit(1); }
   const lint = lintReferenceVideoPrompt(prompt, { shots: shotsP, language: LANGUAGE, environment: scene.environment, camera: scene.camera, map, outfit: OUTFIT ? (scene.outfit || '') : '', outfitText: OUTFIT ? '' : (OUTFIT_TEXT || scene.outfit || '') });
   if (lint.length) { console.error('[refvideo] 提示词 lint FAIL:', lint.join('; ')); process.exit(1); }
   if (PE) { console.log('[refvideo] --pe：Xcoder 按 wan3-pe skill 优化（计费已含本次同意）'); prompt = await peOptimize(prompt); }
+  const finalLengthErrs = wan3PromptLengthErrors(prompt);
+  if (finalLengthErrs.length) { console.error('[refvideo] 优化后提示词长度闸门 FAIL:', finalLengthErrs.join('; ')); process.exit(1); }
   // 规则17 音频隔离硬闸（提交前）：新商品台词入词 + 参考视频已剥音轨 + 无 reference_audio
   const isoMedia = plan.media.map(m => ({ type: m.type }));
   const iso = lintReplicateAudioIsolation({ prompt, lines: SCRIPT.lines, media: isoMedia, refHasAudio: process.argv.includes('--ref-keep-audio') ? true : false, bgmPath: BGM });
   if (iso.errs.length) { console.error('[refvideo] 音频隔离闸门 FAIL（规则17）:', iso.errs.join('; ')); process.exit(1); }
   for (const w of iso.warns) console.log('[refvideo] 注意:', w);
   const pf = join(WORK, 'prompts-reference-video.txt'); writeFileSync(pf, prompt);
-  const archive=resolve(OUT+'.reproduction');mkdirSync(archive,{recursive:true});writeFileSync(join(archive,'prompt.txt'),prompt);writeFileSync(join(archive,'script.json'),JSON.stringify(SCRIPT,null,2));writeFileSync(join(archive,'reproduction.json'),JSON.stringify({model:MODEL,parameters:{resolution:arg('resolution','720P'),duration:budget.duration,ratio:'adaptive',audio:true,prompt_extend:false},assets:[REF,CHAR,PROD,...(CHAR_FACE?[CHAR_FACE]:[]),...(OUTFIT?[OUTFIT]:[])].map(path=>({path,sha256:createHash('sha256').update(readFileSync(path)).digest('hex')})),map,bounds,scene,speechBudget,promptSha256:createHash('sha256').update(prompt).digest('hex'),stateAtSnapshot:'prepared'},null,2));
+  const archive=REPRO_DIR;writeFileSync(join(archive,'prompt.txt'),prompt);writeFileSync(join(archive,'script.json'),JSON.stringify(SCRIPT,null,2));writeFileSync(join(archive,'reproduction.json'),JSON.stringify({model:MODEL,parameters:{resolution:arg('resolution','720P'),duration:budget.duration,ratio:'adaptive',audio:true,prompt_extend:false},assets:[REF,CHAR,PROD,...(CHAR_FACE?[CHAR_FACE]:[]),...(OUTFIT?[OUTFIT]:[])].map(path=>({path,sha256:createHash('sha256').update(readFileSync(path)).digest('hex')})),map,bounds,scene,speechBudget,promptSha256:createHash('sha256').update(prompt).digest('hex'),stateAtSnapshot:'prepared'},null,2));
   try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict --single-person --lipsync --wan3pe`); } catch (e) { console.error('[gate] FAIL reference-video', String(e.stdout || e.message).slice(0, 400)); process.exit(1); }
   console.log('[refvideo] 提示词过闸（wan3-pe 五段 + ai-transition 转场段 + 逐字台词 + 三处素材绑定）:', pf);
   if (!CONFIRM && !process.argv.includes('--assemble-only')) { console.log(`[refvideo] DRY-RUN：未发起任何付费请求。确认后加 --confirm 提交（计费 ${budget.billedSeconds}s）。`); process.exit(0); }
@@ -322,9 +332,10 @@ if (MODE === 'reference-video') {
   sh(`ffmpeg -v error -y -i "${clipV}" -i "${audioV}" -map 0:v:0 -map 1:a:0 -c:v copy -c:a copy -movflags +faststart "${staged}"`);
   const vBounds = shots.map(s => s.t0).concat(outSec).map(x => Number(x).toFixed(3)).join(',');
   sh(`cp "${staged}" "${OUT}"`);
-  try { sh(`cd /root/video-make && node scripts/gate-dialogue.mjs "${OUT}" "${SCRIPT_FILE}" "${vBounds}" --lang ${LANGUAGE}`); } catch (e) { deliveryIssues.push({ check: 'dialogue', details: [String(e.stdout || e.message).slice(0, 400)] }); }
+  const dialogueReport = join(REPRO, 'dialogue-report.json');
+  try { sh(`cd /root/video-make && node scripts/gate-dialogue.mjs "${OUT}" "${SCRIPT_FILE}" "${vBounds}" --lang ${LANGUAGE} --report "${dialogueReport}"`); } catch (e) { deliveryIssues.push({ check: 'dialogue', details: [String(e.stdout || e.message).slice(0, 400)] }); }
   const qcReport = OUT + '.qc.json';
-  writeFileSync(qcReport, JSON.stringify({ status: deliveryIssues.length ? 'delivered_with_issues' : 'pass', video: OUT, issues: deliveryIssues, transitionReview: { expectedCuts, detectedCuts: outCuts, boundaryFrames: join(OMv, 'transition-review'), instruction: '逐对检查上一镜尾帧与下一镜首帧：使用手、道具、视线、身体朝向、商品状态、构图与光线是否连续；机器切点检测不能替代动态目检' } }, null, 2));
+  writeFileSync(qcReport, JSON.stringify({ status: deliveryIssues.length ? 'delivered_with_issues' : 'pass', video: OUT, issues: deliveryIssues, dialogue: existsSync(dialogueReport) ? JSON.parse(readFileSync(dialogueReport, 'utf8')) : null, transitionReview: { expectedCuts, detectedCuts: outCuts, boundaryFrames: join(OMv, 'transition-review'), instruction: '逐对检查上一镜尾帧与下一镜首帧：使用手、道具、视线、身体朝向、商品状态、构图与光线是否连续；机器切点检测不能替代动态目检' } }, null, 2));
   console.log(deliveryIssues.length ? '[refvideo] DELIVERED_WITH_ISSUES' : '[refvideo] DELIVERED', OUT, `| 质检报告 ${qcReport} | 计费 ${budget.billedSeconds}s | lang=${LANGUAGE} subtitles=false tts=false`);
   for (const issue of deliveryIssues) console.warn(`[refvideo] 检查发现 ${issue.check}: ${issue.details.join('; ')}`);
   process.exit(0);
