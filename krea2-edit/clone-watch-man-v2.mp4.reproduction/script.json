@@ -1,0 +1,44 @@
+{
+  "language": "zh",
+  "sellingPoints": [
+    "玫瑰金表壳与金属表链形成统一质感",
+    "罗马数字时标、星期窗和放大日历窗提供经典辨识度",
+    "日常与正式穿搭都容易搭配"
+  ],
+  "lines": [
+    {
+      "shot": 1,
+      "text": "礼盒一开，玫瑰金质感很显气质。",
+      "spanEndShot": 2
+    },
+    {
+      "shot": 2,
+      "text": "",
+      "continuationOf": 1,
+      "spanEndShot": 2
+    },
+    {
+      "shot": 3,
+      "text": "表盘细节精致，经典造型日常正式都好搭。",
+      "spanEndShot": 4
+    },
+    {
+      "shot": 4,
+      "text": "",
+      "continuationOf": 3,
+      "spanEndShot": 4
+    }
+  ],
+  "utterances": [
+    {
+      "startShot": 1,
+      "endShot": 2,
+      "text": "礼盒一开，玫瑰金质感很显气质。"
+    },
+    {
+      "startShot": 3,
+      "endShot": 4,
+      "text": "表盘细节精致，经典造型日常正式都好搭。"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "environment": "Use only the cropped left male view of [Video 1] as a full-frame reference: one warm wood-panelled bedroom, dark tufted headboard, rumpled white bedding and directional golden late-afternoon sunlight. Exactly one man appears. Remove every source wallet, key ring, package, tissue and branded box.",
+  "camera": "Preserve the four-shot order and the male-panel cuts at 1.767, 4.667 and 8.000 seconds: seated front medium shot, hand-led watch close-up, tighter macro detail, then return to the seated medium hero shot. Keep the warm fixed camera grammar and gentle real handheld micro-motion; cut timing may move slightly to protect a complete gesture or phoneme.",
+  "gestures": "Adopt only the left male presenter’s downward gaze, careful two-hand reveal rhythm, fingertip tracing motion and final lift toward camera. Translate the source box and wallet handling into physically correct wristwatch handling: hold the same watch by bracelet links, rotate it continuously, place it on the left wrist, close the clasp with the right hand, and lift that same wrist for the final view. Exclude all reference lip, tongue and jaw articulation.",
+  "keep": "Keep the male panel’s bedroom, bed position, warm sun direction, seated posture, four-shot progression, hand-energy arc and final smile. Exclude the entire right female panel, source man identity, striped sleepwear, necklace, all boxes, paper, wallet, key ring and source branding.",
+  "identityAnchors": "short dense dark-brown textured crop with neat tapered sides; thick straight dark brows; deep-set brown almond eyes; straight narrow nose; defined oval jaw with natural unsmoothed skin texture",
+  "outfit": "light heather-gray short-sleeve crew-neck T-shirt, dark charcoal relaxed jogger pants and gray closed-toe house slippers; no jacket, jewellery or accessories other than the target watch after it is placed on the wrist",
+  "actions": [
+    {
+      "shot": 1,
+      "action": "Seated on the bed, the man looks down at the same rose-gold watch held by both bracelet ends above his lap, then slowly raises its unobstructed face."
+    },
+    {
+      "shot": 2,
+      "action": "The close view continues the same lift without regripping; both hands rotate the same watch slightly so its dial, bezel and bracelet catch warm side light."
+    },
+    {
+      "shot": 3,
+      "action": "From the same grip, the right hand guides the bracelet around the left wrist and closes the clasp continuously; the watch face stays visible."
+    },
+    {
+      "shot": 4,
+      "action": "The same left wrist rises toward chest height; the man turns it toward camera, looks up and smiles, with a hero hold no longer than 0.5 seconds."
+    }
+  ],
+  "framings": [
+    {
+      "shot": 1,
+      "framing": "cropped male view, seated front medium; one man, both hands and watch visible"
+    },
+    {
+      "shot": 2,
+      "framing": "tight hand-and-watch close-up; dial and bracelet dominate"
+    },
+    {
+      "shot": 3,
+      "framing": "macro wrist-fitting view; clasp, bracelet and dial visible"
+    },
+    {
+      "shot": 4,
+      "framing": "seated front medium hero shot; face and raised watch visible"
+    }
+  ],
+  "transitions": [
+    {
+      "at": 1.767,
+      "type": "gaze-motivated clean hard cut",
+      "outgoing": "eyes follow watch rising from lap",
+      "incoming": "close-up continues the same watch lift",
+      "continuity": "same watch, both hands, upward path, warm light and bed",
+      "condition": "OUT gaze and watch move upward; IN same grip continues upward; LOCK watch orientation, hands, light and bed; CUT after gaze lands on dial; SPEECH first sentence crosses without splitting a syllable",
+      "dialogue": "first sentence crosses without splitting a syllable",
+      "audio": ""
+    },
+    {
+      "at": 4.667,
+      "type": "action-match clean hard cut",
+      "outgoing": "fingers finish the small dial rotation",
+      "incoming": "same fingers continue toward left wrist",
+      "continuity": "same watch, bracelet ends, left hand, right fingertips and light direction",
+      "condition": "OUT same watch rotation slows; IN same grip guides bracelet to wrist; LOCK face, bracelet, hands and light; CUT during continuous downward arc; SPEECH begin second sentence between words",
+      "dialogue": "begin second sentence between words",
+      "audio": ""
+    },
+    {
+      "at": 8,
+      "type": "action-match clean hard cut",
+      "outgoing": "clasp closes and left wrist begins rising",
+      "incoming": "same left wrist continues rising toward chest",
+      "continuity": "same worn watch, clasp state, wrist angle, seated axis and warm light",
+      "condition": "OUT clasp is fully closed and wrist starts rising; IN same wrist continues upward; LOCK watch, clasp, arm, bed and light; CUT during upward motion; SPEECH second sentence continues without splitting a syllable",
+      "dialogue": "second sentence continues without splitting a syllable",
+      "audio": ""
+    }
+  ]
+}

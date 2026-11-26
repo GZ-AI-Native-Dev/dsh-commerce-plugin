@@ -1,0 +1,18 @@
+{
+ "ok": true,
+ "video": "../krea2-edit/clone-watch-man-v2.mp4",
+ "width": 904,
+ "height": 1018,
+ "fps": 30,
+ "fps_text": "30",
+ "duration": 10.031,
+ "frames": 300,
+ "picture_duration": 10,
+ "audio": true,
+ "vfr": false,
+ "hdr": false,
+ "codec": "h264",
+ "canvas": { "width": 904, "height": 1018, "fps": "30", "duration": 10, "note": "data-width, data-height and data-duration (the picture's length) on the root composition; render with --fps at this rate" },
+ "notes": [],
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.94", "updateAvailable": true }
+}

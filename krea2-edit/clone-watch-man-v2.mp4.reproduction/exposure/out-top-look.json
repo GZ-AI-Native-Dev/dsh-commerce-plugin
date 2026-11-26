@@ -1,0 +1,13 @@
+{
+ "ok": true,
+ "video": "../krea2-edit/clone-watch-man-v2.mp4.reproduction/exposure/out-top.mp4",
+ "start": 0,
+ "end": 10,
+ "frames": 20,
+ "luma": 90.8,
+ "contrast": 26.2,
+ "saturation": 0.359,
+ "bw_share": 0,
+ "warmth": 33.2,
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.94", "updateAvailable": true }
+}

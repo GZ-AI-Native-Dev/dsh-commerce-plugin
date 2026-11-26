@@ -1,0 +1,18 @@
+{
+ "ok": true,
+ "video": "krea2-edit/clone-watch-man-v1.mp4.reproduction/reference-male-panel-with-audio.mp4",
+ "width": 426,
+ "height": 480,
+ "fps": 30,
+ "fps_text": "30",
+ "duration": 10.067,
+ "frames": 302,
+ "picture_duration": 10.067,
+ "audio": true,
+ "vfr": false,
+ "hdr": false,
+ "codec": "h264",
+ "canvas": { "width": 426, "height": 480, "fps": "30", "duration": 10.067, "note": "data-width, data-height and data-duration (the picture's length) on the root composition; render with --fps at this rate" },
+ "notes": [],
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.94", "updateAvailable": true }
+}
