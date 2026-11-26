@@ -1,0 +1,13 @@
+{
+ "ok": true,
+ "video": "krea2-edit/clone-aoran-griddle-v5.mp4",
+ "start": 0,
+ "end": 15.022993,
+ "frames": 30,
+ "luma": 125.9,
+ "contrast": 52.9,
+ "saturation": 0.204,
+ "bw_share": 0,
+ "warmth": 24.5,
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.94", "updateAvailable": true }
+}

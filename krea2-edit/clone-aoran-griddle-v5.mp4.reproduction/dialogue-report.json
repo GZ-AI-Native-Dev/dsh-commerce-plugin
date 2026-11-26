@@ -1,0 +1,62 @@
+{
+  "video": "krea2-edit/clone-aoran-griddle-v5.mp4",
+  "scriptFile": "krea2-edit/clone-aoran-griddle-v5.mp4.reproduction/script.json",
+  "bounds": [
+    0,
+    5,
+    10,
+    15
+  ],
+  "language": "zh",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 5,
+      "line": "煎蛋培根吐司，一锅就能全搞定",
+      "heard": 13,
+      "matched": 13,
+      "expected": 13,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 2,
+      "t0": 5,
+      "t1": 10,
+      "line": "锅面空间够用，翻面装盘都顺手",
+      "heard": 13,
+      "matched": 12,
+      "expected": 13,
+      "recall": 0.9230769230769231,
+      "precision": 0.9230769230769231,
+      "pass": true
+    },
+    {
+      "shot": 3,
+      "t0": 10,
+      "t1": 15,
+      "line": "少洗几个锅，热乎早餐轻松上桌",
+      "heard": 13,
+      "matched": 13,
+      "expected": 13,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    }
+  ],
+  "fullFilm": {
+    "heard": 39,
+    "matched": 38,
+    "expected": 39,
+    "recall": 0.9743589743589743,
+    "precision": 0.9743589743589743,
+    "pass": true
+  },
+  "windowAttributionIssues": [],
+  "errors": [],
+  "pass": true
+}
