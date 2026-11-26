@@ -59,9 +59,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
     - **生成侧配套**：提示词注入 `ANTI_FILLER`（`SPEAK ONLY THE WRITTEN LINE, VERBATIM, ONCE`／禁 ad-lib/填充音节/哼唱/重复含糊／禁为对齐原片口型拉伸或 slur 台词／念完自然闭口或微笑并保持安静／**The written line outranks the reference mouth rhythm**），落 `[Audio Style]` 与 `[Camera & Core Constraints]` 双段。
     - 纯函数：`silenceSpansFromDetect` / `speechSpanInWindow` / `speechBudgetPlan` / `speechBudgetCheck` / `ANTI_FILLER`（`replicate-live.mjs`）。`speechBudgetCheck` 只作写作反馈与兜底，**主修复是上游目标字数**。
 21. **整体复刻达成 + 逐秒精确放宽 + 口播连贯优先（永久大原则，适用于之后所有「复制爆款视频/复刻」任务；2026-11-25 用户指令）**：
-    - **必须达成的整体复刻**：场景/光线/陈设、镜头数量与顺序、景别与机位风格、转场类型、整体节奏与总时长、商品真实用法、单人整幅、穿搭锁目标角色图。这些是硬要求，不得放宽。
+    - **最高优先级：画面流畅 + 口播自然**：完整、连续、符合物理的商品动作与自然清晰的口播，高于逐切点复刻和原始镜头数量。禁止为了迎合原片微短硬切而截断动作、重置肢体/握持、赶词、重起音、含混或牺牲人物/商品稳定性。
+    - **必须达成的整体复刻**：场景/光线/陈设、关键叙事镜头及其顺序、景别与机位语言、关键转场类型、整体节奏与总时长、商品真实用法、单人整幅、穿搭锁目标角色图。这些是硬要求。原片镜头总数不是硬要求。
+    - **语义拓扑取代逐切点硬锁**：Hyperframes 检出的切点先区分关键切点与弱微切点。明显景别/构图变化、独立叙事功能和完整动作阶段的关键切点保留；会形成 <1.2s 动作窗、截断完整动作/音节、迫使肢体或商品状态重置的弱微切点必须合并。不得任意压成少量等长镜头，不得改变关键镜头顺序，也不得新造无依据切点。`reproduction.json` 必须同时记录 sourceBounds、keptCuts、mergedCuts、逐切点 change 与决策理由。
     - **放宽的部分**：**逐镜时间码只作近似，不要求逐秒/逐帧精确对齐**。切点可以比原片略早或略晚，不必让某个画面精确出现在某一秒。
-    - **口播连贯优先**：台词必须完整、从容念完，允许自然跨切点连读；**绝不为了卡切点而赶词、含糊、截断或丢句**。提示词须含 `DIALOGUE CONTINUITY OUTRANKS EXACT CUT TIMING`，并明确 `per-shot timing is approximate, not frame-exact`；同时保留 `Overall replication of [Video 1] is required`（整体复刻仍是硬要求）。
+    - **口播连贯优先**：台词必须完整、从容念完，允许自然跨切点连读；**绝不为了卡切点而赶词、含糊、截断或丢句**。提示词须含 `ACTION COMPLETENESS AND DIALOGUE CONTINUITY OUTRANK EXACT CUT TIMING AND RAW SHOT COUNT`，并明确 `per-shot timing is approximate, not frame-exact`；同时保留 `Overall replication of [Video 1] is required`（整体复刻仍是硬要求）。
     - **口型不采纳原片**：`Reference motion adoption EXCLUDES lips, tongue and jaw articulation` —— 唇/舌/颌只按写定台词重新生成原生同步音素，避免原片口型音节数与新台词不符导致 ad-lib 填充音。
     - **口型预算改为「短窗建议 + 全片硬判据」**：窗长 <2s 的逐窗字数只作建议（允许与相邻镜连读）；**全片台词总量须贴合原片语音总量 ±20%，且不得超全片密度上限**。这样既给口播留空间，又保证整体复刻量级不跑偏。
     - **台词闸门以全片顺序比对为主判据**：逐窗归属只作诊断。连续口播跨切点时，逐窗会错位甚至把静音窗幻觉成文字（实测 whisper 在静音段输出「字幕by…」）；全片 recall/precision 均 ≥0.9 即通过，逐窗错位记为 attribution 提示而非 FAIL。

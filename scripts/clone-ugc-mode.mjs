@@ -123,7 +123,7 @@ const hfJson = (cmd) => { const raw = hf(cmd); return JSON.parse(raw.slice(raw.i
 const probe = cachedJson('probe', () => hfJson(`measure probe "${REF}"`));
 let dur = probe.duration; const fps = probe.fps, refW = probe.width, refH = probe.height;
 const cutData = cachedJson('cuts', () => hfJson(`measure cuts "${REF}"`));
-let cuts = (cutData.cuts || []).map(c => c.t).filter((t, i, a) => i === 0 || t - a[i - 1] > 0.25);
+let cuts = (cutData.cuts || []).filter(c => Number(c?.t) > 0.2 && Number(c?.t) < dur - 0.2).filter((c, i, a) => i === 0 || c.t - a[i - 1].t > 0.25);
 const look = cachedJson('look', () => hfJson(`measure look "${REF}"`));          // 光线/环境指纹（warmth/contrast/saturation），质检对齐基准
 const audioRaw = cachedText('audio', () => hf(`audio "${REF}"`));                  // 节奏（onset/hits/loudness），节拍锚定
 const boundsArg = arg('bounds', '');
@@ -132,7 +132,7 @@ const topology = MODE === 'reference-video' ? referenceTopologyBounds(cuts, dur,
 if (topology.errs.length) { console.error('[clone] 参考镜头拓扑闸门 FAIL:', topology.errs.join('; ')); process.exit(2); }
 const bounds = topology.bounds;
 const shots = bounds.slice(0, -1).map((t, i) => ({ i: i + 1, t0: t, t1: bounds[i + 1] }));
-console.log(`[clone] 参考 ${dur.toFixed(2)}s ${fps}fps ${refW}x${refH} | shots=${shots.length} cuts=${cuts.map(c => c.toFixed(3)).join(',')}`);
+console.log(`[clone] 参考 ${dur.toFixed(2)}s ${fps}fps ${refW}x${refH} | source-shots=${topology.sourceBounds?.length-1||shots.length} planned-shots=${shots.length} kept=${(topology.keptCuts||[]).map(c=>c.toFixed(3)).join(',')} merged=${(topology.mergedCuts||[]).map(c=>c.toFixed(3)).join(',')}`);
 console.log(`[clone] 光线指纹 warmth=${look.warmth} contrast=${look.contrast} saturation=${look.saturation}（环境对齐基准）`);
 const hitLine = (audioRaw.split('\n').find(l => l.includes('hits')) || '').trim();
 console.log(`[clone] 节奏 ${hitLine.slice(0, 100)}${hitLine.length > 100 ? '…' : ''}`);
@@ -148,8 +148,8 @@ console.log(`[clone] 输出画幅=${AR} ${W}x${H}（对齐参考 ${refW}x${refH}
 const overviewDir = join(ANALYSIS_DIR, `${REF_SHA}-frames`);
 if (!existsSync(join(overviewDir, 'every-0.5s-1.jpg'))) sh(`cd /root/video-make/openmotion && node node_modules/hyperframes/bin/hyperframes.mjs measure frames "${REF}" --every=0.5 --out "${overviewDir}"`);
 console.log('[clone] 分析概览图:', overviewDir, '(缓存复用)');
-if (MODE === 'reference-video' && cuts.length) {
-  const edge = Math.max(1 / fps, 0.04), times = cuts.flatMap(t => [Math.max(0, t - edge), Math.min(dur, t + edge)]).map(t => t.toFixed(3)).join(',');
+if (MODE === 'reference-video' && bounds.length > 2) {
+  const edge = Math.max(1 / fps, 0.04), times = bounds.slice(1,-1).flatMap(t => [Math.max(0, t - edge), Math.min(dur, t + edge)]).map(t => t.toFixed(3)).join(',');
   const boundaryDir = join(ANALYSIS_DIR, `${REF_SHA}-transition-boundaries`);
   if (!existsSync(join(boundaryDir, 'at-00.png'))) sh(`cd /root/video-make/openmotion && node node_modules/hyperframes/bin/hyperframes.mjs measure frames "${REF}" --at=${times} --out "${boundaryDir}"`);
   console.log('[clone] ai-transition-prompts 实际切点相邻帧:', boundaryDir, '(缓存复用)');
@@ -255,7 +255,7 @@ if (MODE === 'reference-video') {
   const transitionErrs = transitionPlanErrors(scene.transitions, bounds);
   if (transitionErrs.length) { console.error('[refvideo] scene.transitions 未按 ai-transition-prompts 完整技能逐边界设计:', transitionErrs.join('; ')); process.exit(2); }
   const transitions = transitionPromptPlan(scene.transitions);
-  let prompt = buildReferenceVideoPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter, personOutfit, identityAnchors: ID_ANCHORS || scene.identityAnchors || '', outfit: OUTFIT ? (scene.outfit || '') : '', outfitText: OUTFIT ? '' : (OUTFIT_TEXT || scene.outfit || ''), keep: scene.keep || '', environment: scene.environment, camera: scene.camera, gestures: scene.gestures || '', requirements: arg('requirements', ''), transitions, map });
+  let prompt = buildReferenceVideoPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter, personOutfit, identityAnchors: ID_ANCHORS || scene.identityAnchors || '', outfit: OUTFIT ? (scene.outfit || '') : '', outfitText: OUTFIT ? '' : (OUTFIT_TEXT || scene.outfit || ''), keep: scene.keep || '', environment: scene.environment, camera: scene.camera, gestures: scene.gestures || '', requirements: arg('requirements', ''), transitions, map, topology });
   prompt = normalizeTransitionPrompt(prompt);
   const lengthErrs = wan3PromptLengthErrors(prompt);
   if (lengthErrs.length) { console.error('[refvideo] 提示词长度闸门 FAIL:', lengthErrs.join('; ')); process.exit(1); }
@@ -270,7 +270,7 @@ if (MODE === 'reference-video') {
   if (iso.errs.length) { console.error('[refvideo] 音频隔离闸门 FAIL（规则17）:', iso.errs.join('; ')); process.exit(1); }
   for (const w of iso.warns) console.log('[refvideo] 注意:', w);
   const pf = join(WORK, 'prompts-reference-video.txt'); writeFileSync(pf, prompt);
-  const archive=REPRO_DIR;writeFileSync(join(archive,'prompt.txt'),prompt);writeFileSync(join(archive,'script.json'),JSON.stringify(SCRIPT,null,2));writeFileSync(join(archive,'reproduction.json'),JSON.stringify({model:MODEL,parameters:{resolution:arg('resolution','720P'),duration:budget.duration,ratio:'adaptive',audio:true,prompt_extend:false},assets:[REF,CHAR,PROD,...(CHAR_FACE?[CHAR_FACE]:[]),...(OUTFIT?[OUTFIT]:[])].map(path=>({path,sha256:createHash('sha256').update(readFileSync(path)).digest('hex')})),map,bounds,scene,speechBudget,promptSha256:createHash('sha256').update(prompt).digest('hex'),stateAtSnapshot:'prepared'},null,2));
+  const archive=REPRO_DIR;writeFileSync(join(archive,'prompt.txt'),prompt);writeFileSync(join(archive,'script.json'),JSON.stringify(SCRIPT,null,2));writeFileSync(join(archive,'reproduction.json'),JSON.stringify({model:MODEL,parameters:{resolution:arg('resolution','720P'),duration:budget.duration,ratio:'adaptive',audio:true,prompt_extend:false},assets:[REF,CHAR,PROD,...(CHAR_FACE?[CHAR_FACE]:[]),...(OUTFIT?[OUTFIT]:[])].map(path=>({path,sha256:createHash('sha256').update(readFileSync(path)).digest('hex')})),map,bounds,topology,scene,speechBudget,promptSha256:createHash('sha256').update(prompt).digest('hex'),stateAtSnapshot:'prepared'},null,2));
   try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict --single-person --lipsync --wan3pe`); } catch (e) { console.error('[gate] FAIL reference-video', String(e.stdout || e.message).slice(0, 400)); process.exit(1); }
   console.log('[refvideo] 提示词过闸（wan3-pe 五段 + ai-transition 转场段 + 逐字台词 + 三处素材绑定）:', pf);
   if (!CONFIRM && !process.argv.includes('--assemble-only')) { console.log(`[refvideo] DRY-RUN：未发起任何付费请求。确认后加 --confirm 提交（计费 ${budget.billedSeconds}s）。`); process.exit(0); }
@@ -306,7 +306,7 @@ if (MODE === 'reference-video') {
   const outCutsData = hfJson(`measure cuts "${rawV}"`), outCuts = (outCutsData.cuts || []).map(c => c.t), expectedCuts = bounds.slice(1, -1);
   const missingCuts = expectedCuts.filter(t => !outCuts.some(x => Math.abs(x - t) <= 0.45));
   const extraCuts = outCuts.filter(t => !expectedCuts.some(x => Math.abs(x - t) <= 0.45));
-  if (missingCuts.length || extraCuts.length) deliveryIssues.push({ check: 'cut_topology', details: [...missingCuts.map(t => `缺少参考切点 ${t.toFixed(3)}s`), ...extraCuts.map(t => `出现额外切点 ${t.toFixed(3)}s`)] });
+  if (missingCuts.length || extraCuts.length) deliveryIssues.push({ check: 'cut_topology', details: [...missingCuts.map(t => `缺少规划关键切点 ${t.toFixed(3)}s`), ...extraCuts.map(t => `出现未规划切点 ${t.toFixed(3)}s`)] });
   if (expectedCuts.length) {
     const edge = Math.max(1 / (outCutsData.fps || 30), 0.034), times = expectedCuts.flatMap(t => [Math.max(0, t - edge), Math.min(outSec, t + edge)]).map(t => t.toFixed(3)).join(',');
     sh(`cd /root/video-make/openmotion && node node_modules/hyperframes/bin/hyperframes.mjs measure frames "${rawV}" --at=${times} --out "${join(OMv, 'transition-review')}"`);
