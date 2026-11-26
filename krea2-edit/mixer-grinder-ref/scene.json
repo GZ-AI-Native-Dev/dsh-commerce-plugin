@@ -1,0 +1,59 @@
+{
+  "environment": "a bright modern white kitchen: white flat-panel cabinets, a pale grey stone countertop, a window over the sink at the left with green trees outside and warm daylight coming from the left, wooden cutting boards with apples, avocados and oranges and a wire fruit basket on both sides of the presenter, a small green plant at the lower frame edge; medium exposure with a measured mean luma of about 125, soft shadows retained, not overlit",
+  "camera": "eye-level front-facing shots from across the counter, stepping from a medium waist-up shot to a tighter chest-up shot and a final close-up; gentle handheld micro-motion, no fast moves",
+  "gestures": "relaxed, unhurried home-kitchen hand movements; one main action per shot with a settle beat",
+  "physics": "All object motion obeys physics. The stainless jar is heavy: it stays seated on the chrome base whenever the machine runs and is never waved around one-handed. The transparent lid is seated squarely on the jar mouth with both hands before the machine starts and is lifted straight up only after the machine has fully stopped; it never floats or detaches while the machine runs. Any hinged part rotates continuously on its visible hinge pivot (never detached or floating). Coffee beans pour as individual tumbling solids and land inside the jar; ground coffee behaves as fine dry powder resting on the spoon. Held objects travel continuously with the same hand, fingers never intersect solid edges, grip and contact points stay continuous, eased start/stop with natural motion blur; one main action per beat, no morphing or teleporting; OBJECT PERMANENCE: once an object is revealed it remains visible in every subsequent frame until explicitly placed down; no object may vanish or appear between frames.",
+  "identityAnchors": "thick straight dark eyebrows; short dense dark-brown hair cropped close at the sides and brushed up into a textured top; dark brown almond eyes; full natural lips; defined oval jaw; light warm skin; clean-shaven with no facial hair",
+  "actions": [
+    { "shot": 1, "action": "stands behind the counter with both hands resting on the chrome base and the stainless jar and talks to camera; the jar is seated on the base, the transparent lid is lying on the counter beside it and a small white bowl of coffee beans stands in front-right, all visible from the first frame" },
+    { "shot": 2, "action": "picks up the small white bowl of coffee beans with his right hand and pours them in a steady stream into the open top of the stainless jar, then sets the bowl back down on the counter" },
+    { "shot": 3, "action": "lifts the transparent lid with both hands and seats it squarely on the jar mouth, presses it flat, then turns the control on the base; the jar vibrates gently in place on the base as it grinds while he keeps one hand resting on the base and talks to camera" },
+    { "shot": 4, "action": "switches the machine off, waits a short beat until the jar is still, lifts the lid straight up and sets it down on the counter, then dips a small steel spoon into the jar" },
+    { "shot": 5, "action": "lifts the spoonful of fine ground coffee out of the jar and brings it up toward the lens, glances at it and then back to camera with a small nod while talking" }
+  ],
+  "framings": [
+    { "shot": 1, "framing": "eye-level medium waist-up shot, presenter centred behind the counter with the machine in the lower centre of frame, gentle handheld micro-motion" },
+    { "shot": 2, "framing": "same eye-level medium waist-up shot, framed so the jar mouth and the falling coffee beans are clearly visible in the lower centre" },
+    { "shot": 3, "framing": "slightly tighter waist-up shot tilted a little down toward the jar and lid so both hands and the lid stay fully visible, face still in frame" },
+    { "shot": 4, "framing": "closer chest-up shot from a slightly lower angle, jar and hands filling the lower half of the frame, face visible above" },
+    { "shot": 5, "framing": "close-up with the spoon of ground coffee in the foreground near the lens and the presenter's face softly behind it" }
+  ],
+  "transitions": [
+    {
+      "at": 3.5,
+      "type": "action match clean hard cut",
+      "outgoing": "right hand leaves the chrome base and closes on the white bowl of coffee beans",
+      "incoming": "the same right hand lifts the same bowl up over the open jar mouth",
+      "continuity": "same hand and bowl, jar still seated on the base, lid still lying beside it, same counter layout, light and camera height",
+      "condition": "once the hand has fully gripped the bowl and it begins to lift",
+      "dialogue": "first sentence has fully ended before the cut; second sentence starts after the cut; no syllable is split"
+    },
+    {
+      "at": 6.5,
+      "type": "clean hard cut",
+      "outgoing": "bowl is set back down on the counter beside the base",
+      "incoming": "both hands reach for the transparent lid lying on the counter and lift it",
+      "continuity": "bowl stays where it was put, jar still open and seated on the base, lid in the same resting spot until lifted, same light",
+      "condition": "after the bowl has come to rest on the countertop",
+      "dialogue": "second sentence finishes before the cut; third sentence begins after it, spoken without rushing"
+    },
+    {
+      "at": 10.0,
+      "type": "graphic match clean hard cut",
+      "outgoing": "hand moves from the jar toward the control on the base as the grinding stops",
+      "incoming": "closer shot, same hand at the control switching the machine off, then lifting the lid by its top",
+      "continuity": "lid still seated on the jar, same jar position on the base, same counter items, same light, camera only steps closer",
+      "condition": "as the hand reaches the control, matching the hand position in the lower centre of frame",
+      "dialogue": "sentence continues across the cut without cutting a syllable or restarting"
+    },
+    {
+      "at": 12.5,
+      "type": "gaze-motivated clean hard cut",
+      "outgoing": "spoon rises out of the jar holding fine ground coffee",
+      "incoming": "close-up of the same spoonful moving toward the lens as he looks at it and then at camera",
+      "continuity": "same spoon with the same amount of ground coffee, lid resting on the counter, jar on the base, same light",
+      "condition": "when the spoon has cleared the jar mouth and his eyes follow it",
+      "dialogue": "final sentence starts after the cut and is spoken completely with a resting mouth at the end"
+    }
+  ]
+}
