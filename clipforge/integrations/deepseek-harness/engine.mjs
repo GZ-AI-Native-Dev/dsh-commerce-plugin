@@ -2297,7 +2297,6 @@ var NativeEngine = class {
     if (job?.input?.adMode !== "replicate") return this.askUncached(c, content, signal);
     const key = createHash2("sha256").update(JSON.stringify({ model: c.llm.model, baseUrl: c.llm.baseUrl, options: c.llm.options, content })).digest("hex");
     if (Object.hasOwn(job.replicateAnalysisCache || {}, key)) return job.replicateAnalysisCache[key];
-    await this.approveReplicateCall(c, { model: c.llm.model, purpose: content.find((x) => x.type === "text")?.text.slice(0, 180) || "\u7D20\u6750\u5206\u6790", requestHash: key });
     const result = await this.askUncached(c, content, signal);
     (job.replicateAnalysisCache ||= {})[key] = result;
     await c.persistUsage?.();
@@ -2331,7 +2330,6 @@ var NativeEngine = class {
     await c.persistUsage?.();
     const msg = data.choices?.[0]?.message;
     if (data.choices?.[0]?.finish_reason === "length") {
-      if (c.usageJob?.input?.adMode === "replicate") throw new Error("\u6A21\u578B\u8F93\u51FA\u622A\u65AD\uFF1B\u672C\u6B21\u8BF7\u6C42\u5DF2\u7ED3\u675F\uFF0C\u91CD\u8BD5\u987B\u91CD\u65B0\u786E\u8BA4\u8D39\u7528");
       const MARK = "__concise_retry__";
       if (content.some((x) => x.type === "text" && typeof x.text === "string" && x.text.includes(MARK))) throw new Error("\u811A\u672C\u6A21\u578B\u8F93\u51FA\u88AB token \u4E0A\u9650\u622A\u65AD\uFF0C\u8BF7\u5728\u811A\u672C/\u5BA1\u6838\u8BF7\u6C42\u53C2\u6570 JSON \u4E2D\u589E\u52A0 max_tokens");
       return this.ask(c, [...content, { type: "text", text: MARK + " \u4E0A\u6B21\u8F93\u51FA\u56E0\u957F\u5EA6\u88AB\u622A\u65AD\u3002\u8BF7\u5927\u5E45\u538B\u7F29\u5197\u4F59\u63CF\u8FF0\uFF0C\u53EA\u4FDD\u7559\u5FC5\u9700\u5B57\u6BB5\uFF0C\u91CD\u65B0\u8F93\u51FA\u5B8C\u6574\u7D27\u51D1 JSON\u3002" }], signal);
