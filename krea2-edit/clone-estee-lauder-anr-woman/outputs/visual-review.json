@@ -1,0 +1,40 @@
+{
+  "status": "pass",
+  "reviewedVideo": "clone-estee-lauder-anr-v1.mp4",
+  "sha256": "6530a056c5e32f4c63d208ea1f549132374d2566ae2362f68380dff1b249f340",
+  "probe": {
+    "width": 832,
+    "height": 1108,
+    "fps": 30,
+    "videoDurationSec": 16.0,
+    "containerDurationSec": 16.021,
+    "audio": true
+  },
+  "look": {
+    "luma": 107.6,
+    "contrast": 52.1,
+    "saturation": 0.262,
+    "warmth": 9.7,
+    "note": "Reported as the Wan3 native output look. No color grading, scaling or re-encoding was applied; the delivered file and raw Wan3 file have identical SHA-256."
+  },
+  "visualChecks": {
+    "overviewSheet": "qc-frames/every-2s-1.jpg",
+    "dropperMotionStrip": "qc-dropper-motion/range-6.2-10.6s.jpg",
+    "transitionPairs": "plugin-jobs/estee-anr-motion-draft-20261127/transition-review/at-00.png through at-07.png",
+    "singlePersonAndIdentity": "Pass: one target woman, black side braid, aqua scarf and aqua-and-white lace outfit; no split screen or extra person.",
+    "product": "Pass: amber Advanced Night Repair bottle, gold collar and white dropper remain readable; the used bottle and second bottle persist without an obvious cut-time teleport.",
+    "physicalActions": "Pass at the inspected frame cadence: continuous unscrewing, attached pipette withdrawal, cheek dispensing, dropper return, cap closure and gentle cheek contact are visible. No obvious detached cap, floating bottle, finger clipping or cut-time state reset was found in the reviewed frames.",
+    "cuts": "Detected cuts 3.400, 6.400, 10.367 and 12.933 seconds are close to the planned 3.400, 6.400, 10.400 and 13.000 seconds; inspected boundary pairs preserve the intended product and action state.",
+    "caveat": "Frame-strip inspection and ASR are screening evidence, not a guarantee of every intermediate frame or subjective lip-sync quality."
+  },
+  "dialogue": {
+    "status": "pass",
+    "language": "en",
+    "expectedWords": 35,
+    "matchedWords": 35,
+    "fullFilmRecall": 1.0,
+    "fullFilmPrecision": 1.0,
+    "perShotPass": [true, true, true, true, true],
+    "pronunciationRisk": false
+  }
+}

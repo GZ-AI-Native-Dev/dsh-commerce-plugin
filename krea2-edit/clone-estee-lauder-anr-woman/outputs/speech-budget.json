@@ -1,0 +1,50 @@
+[
+  {
+    "utterance": 1,
+    "shot": 1,
+    "startShot": 1,
+    "endShot": 2,
+    "t0": 0,
+    "t1": 6.4,
+    "window": 6.4,
+    "refSpeechSpan": 4.48,
+    "speechStart": 0.15,
+    "speechEnd": 4.63,
+    "targetChars": 9,
+    "ceilingChars": 17,
+    "timingSource": "natural_cross_cut_span",
+    "unit": "词"
+  },
+  {
+    "utterance": 2,
+    "shot": 3,
+    "startShot": 3,
+    "endShot": 3,
+    "t0": 6.4,
+    "t1": 10.4,
+    "window": 4,
+    "refSpeechSpan": 2.8,
+    "speechStart": 6.55,
+    "speechEnd": 9.35,
+    "targetChars": 6,
+    "ceilingChars": 11,
+    "timingSource": "natural_cross_cut_span",
+    "unit": "词"
+  },
+  {
+    "utterance": 3,
+    "shot": 4,
+    "startShot": 4,
+    "endShot": 5,
+    "t0": 10.4,
+    "t1": 15.069,
+    "window": 4.669,
+    "refSpeechSpan": 3.268,
+    "speechStart": 10.55,
+    "speechEnd": 13.818,
+    "targetChars": 7,
+    "ceilingChars": 13,
+    "timingSource": "natural_cross_cut_span",
+    "unit": "词"
+  }
+]

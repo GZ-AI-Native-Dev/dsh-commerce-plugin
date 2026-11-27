@@ -1,0 +1,27 @@
+{
+  "images": [
+    {
+      "id": 1,
+      "file": "character-turnaround.png",
+      "role": "Target character only: face, identity, hairstyle and complete outfit; all views depict the same one woman.",
+      "sha256": "2e704ca07388a479036de9583439eb0e61c39f1046305c9bb65a79d6fdbf668b"
+    },
+    {
+      "id": 2,
+      "file": "product-duo.webp",
+      "role": "Target product only: bottle geometry, amber glass, gold collar, dropper, label and two-bottle product presentation.",
+      "sha256": "273e910318f6c7da7ca9e9118c961fcd849b2776b518d6de5e49c6eb8dea5086"
+    },
+    {
+      "id": 3,
+      "file": "product-usage.webp",
+      "role": "Same target product supplement: dropper-to-face application and golden serum texture only; ignore its model, advertising text, numerical claim and layout.",
+      "sha256": "2258a84cf29c50f764d500aaa3b53c699d25d4b23cbd52a4ec0c77c151b60060"
+    }
+  ],
+  "referenceVideo": {
+    "file": "reference-video.mp4",
+    "role": "Local visual inspection only for bathroom setting, furnishings, warm exposure and camera language; not uploaded to the video model in motion mode. Do not inherit its product, action chain, mouth rhythm, dialogue or BGM.",
+    "sha256": "0612a64a1c32c71fc8e214f4e1db63f7d5eba87fed058aab10f13bc1e912b877"
+  }
+}
