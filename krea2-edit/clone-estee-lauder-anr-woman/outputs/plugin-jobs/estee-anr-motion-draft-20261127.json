@@ -1,0 +1,777 @@
+{
+  "jobId": "estee-anr-motion-draft-20261127",
+  "engine": "harness-native-v1",
+  "configurationSource": {
+    "kind": "host-profile",
+    "path": "/root/video-make/test6/clipforge.profile.yml",
+    "entryId": "clipforge-commerce"
+  },
+  "input": {
+    "adMode": "replicate",
+    "images": [
+      "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/inputs/character-turnaround.png",
+      "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/inputs/product-duo.webp",
+      "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/inputs/product-usage.webp"
+    ],
+    "productName": "Estée Lauder Advanced Night Repair",
+    "productDescription": "",
+    "durationSec": 15,
+    "language": "en-US",
+    "presenterGender": "female",
+    "presenter": "",
+    "voice": "",
+    "requirements": "English on-camera dialogue with native lip sync; one target woman only, full-frame composition; no subtitles and no BGM. Image 1 defines only the target woman identity, hairstyle and complete outfit. Image 2 defines the product bottle structure, amber glass, gold cap, dropper and visible packaging. Image 3 supplements only dropper application and golden serum texture; do not adopt its model identity, typography, layout or numerical advertising claims. Preserve the reference scene, furnishings, lighting and camera language, but design a new physically correct serum demonstration rather than copying the source product actions.",
+    "packagingLock": "",
+    "presenterReferenceId": 1,
+    "productReferenceId": 2,
+    "replicateBounds": [
+      0,
+      3.4,
+      6.4,
+      10.4,
+      13,
+      15.069
+    ],
+    "outfitDescription": "",
+    "replicateScene": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/scene-and-script/scene.json",
+    "replicateScript": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/scene-and-script/script.json",
+    "replicateMode": "motion",
+    "replicateTemplateId": "",
+    "replicateReferenceVideo": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/inputs/reference-video.mp4",
+    "allowFallbackMulti": false,
+    "subtitles": false,
+    "aspectRatio": "9:16",
+    "dryRun": false
+  },
+  "status": "done",
+  "stage": "finished",
+  "createdAt": "2026-11-27T09:03:21.741Z",
+  "model": "Xcoder1.0",
+  "updatedAt": "2026-11-27T09:16:45.069Z",
+  "usageReport": {
+    "modelCalls": [
+      {
+        "stage": "replicate_video",
+        "model": "Xcoder1.0",
+        "startedAt": "2026-11-27T09:04:25.693Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 599,
+          "completion_tokens_details": {
+            "reasoning_tokens": 503
+          },
+          "prompt_tokens": 1744,
+          "prompt_tokens_details": {
+            "cached_tokens": 1728,
+            "image_tokens": 625
+          },
+          "reasoning_tokens": 503,
+          "total_tokens": 2343
+        }
+      },
+      {
+        "stage": "replicate_video",
+        "model": "Xcoder1.0",
+        "startedAt": "2026-11-27T09:05:47.208Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 1016,
+          "completion_tokens_details": {
+            "reasoning_tokens": 770
+          },
+          "prompt_tokens": 1754,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024,
+            "image_tokens": 576
+          },
+          "reasoning_tokens": 770,
+          "total_tokens": 2770
+        }
+      },
+      {
+        "stage": "replicate_video",
+        "model": "Xcoder1.0",
+        "startedAt": "2026-11-27T09:07:30.266Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 8192,
+          "completion_tokens_details": {
+            "reasoning_tokens": 8192
+          },
+          "prompt_tokens": 10576,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024
+          },
+          "reasoning_tokens": 8192,
+          "total_tokens": 18768
+        }
+      },
+      {
+        "stage": "replicate_video",
+        "model": "Xcoder1.0",
+        "startedAt": "2026-11-27T09:10:47.761Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 4194,
+          "completion_tokens_details": {
+            "reasoning_tokens": 943
+          },
+          "prompt_tokens": 10576,
+          "prompt_tokens_details": {
+            "cached_tokens": 10560
+          },
+          "reasoning_tokens": 943,
+          "total_tokens": 14770
+        }
+      }
+    ],
+    "imageSubmissions": [],
+    "operations": [
+      {
+        "stage": "ingest",
+        "startedAt": "2026-11-27T09:03:21.743Z",
+        "status": "completed",
+        "finishedAt": "2026-11-27T09:03:22.124Z"
+      },
+      {
+        "stage": "replicate_video",
+        "startedAt": "2026-11-27T09:03:22.124Z",
+        "status": "failed_or_unknown",
+        "finishedAt": "2026-11-27T09:03:22.477Z"
+      },
+      {
+        "stage": "replicate_video",
+        "startedAt": "2026-11-27T09:04:25.118Z",
+        "status": "failed_or_unknown",
+        "finishedAt": "2026-11-27T09:04:30.050Z"
+      },
+      {
+        "stage": "replicate_video",
+        "startedAt": "2026-11-27T09:05:45.819Z",
+        "status": "failed_or_unknown",
+        "finishedAt": "2026-11-27T09:05:53.289Z"
+      },
+      {
+        "stage": "replicate_video",
+        "startedAt": "2026-11-27T09:07:28.864Z",
+        "status": "failed_or_unknown",
+        "finishedAt": "2026-11-27T09:08:00.331Z"
+      },
+      {
+        "stage": "replicate_video",
+        "startedAt": "2026-11-27T09:10:46.355Z",
+        "status": "completed",
+        "finishedAt": "2026-11-27T09:10:59.239Z"
+      },
+      {
+        "stage": "replicate_video",
+        "startedAt": "2026-11-27T09:14:19.601Z",
+        "status": "failed_or_unknown",
+        "finishedAt": "2026-11-27T09:14:21.020Z"
+      },
+      {
+        "stage": "replicate_video",
+        "startedAt": "2026-11-27T09:14:50.072Z",
+        "status": "completed",
+        "finishedAt": "2026-11-27T09:16:45.067Z"
+      },
+      {
+        "stage": "deliver_video",
+        "startedAt": "2026-11-27T09:16:45.067Z",
+        "status": "completed",
+        "finishedAt": "2026-11-27T09:16:45.068Z"
+      }
+    ],
+    "cost": null,
+    "costStatus": "供应商未提供可核实账单；提交失败也可能计费，请按回执核对。"
+  },
+  "referenceMode": "user_originals",
+  "operations": [
+    {
+      "stage": "ingest",
+      "startedAt": "2026-11-27T09:03:21.743Z",
+      "status": "completed",
+      "finishedAt": "2026-11-27T09:03:22.124Z"
+    },
+    {
+      "stage": "replicate_video",
+      "startedAt": "2026-11-27T09:03:22.124Z",
+      "status": "failed_or_unknown",
+      "finishedAt": "2026-11-27T09:03:22.477Z"
+    },
+    {
+      "stage": "replicate_video",
+      "startedAt": "2026-11-27T09:04:25.118Z",
+      "status": "failed_or_unknown",
+      "finishedAt": "2026-11-27T09:04:30.050Z"
+    },
+    {
+      "stage": "replicate_video",
+      "startedAt": "2026-11-27T09:05:45.819Z",
+      "status": "failed_or_unknown",
+      "finishedAt": "2026-11-27T09:05:53.289Z"
+    },
+    {
+      "stage": "replicate_video",
+      "startedAt": "2026-11-27T09:07:28.864Z",
+      "status": "failed_or_unknown",
+      "finishedAt": "2026-11-27T09:08:00.331Z"
+    },
+    {
+      "stage": "replicate_video",
+      "startedAt": "2026-11-27T09:10:46.355Z",
+      "status": "completed",
+      "finishedAt": "2026-11-27T09:10:59.239Z"
+    },
+    {
+      "stage": "replicate_video",
+      "startedAt": "2026-11-27T09:14:19.601Z",
+      "status": "failed_or_unknown",
+      "finishedAt": "2026-11-27T09:14:21.020Z"
+    },
+    {
+      "stage": "replicate_video",
+      "startedAt": "2026-11-27T09:14:50.072Z",
+      "status": "completed",
+      "finishedAt": "2026-11-27T09:16:45.067Z"
+    },
+    {
+      "stage": "deliver_video",
+      "startedAt": "2026-11-27T09:16:45.067Z",
+      "status": "completed",
+      "finishedAt": "2026-11-27T09:16:45.068Z"
+    }
+  ],
+  "product": {
+    "title": "Estée Lauder Advanced Night Repair",
+    "description": ""
+  },
+  "images": [
+    {
+      "id": 1,
+      "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/product-1.png"
+    },
+    {
+      "id": 2,
+      "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/product-2.png"
+    },
+    {
+      "id": 3,
+      "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/product-3.png"
+    }
+  ],
+  "next": "成片已交付且本地质检通过。",
+  "modelCalls": [
+    {
+      "stage": "replicate_video",
+      "model": "Xcoder1.0",
+      "startedAt": "2026-11-27T09:04:25.693Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 599,
+        "completion_tokens_details": {
+          "reasoning_tokens": 503
+        },
+        "prompt_tokens": 1744,
+        "prompt_tokens_details": {
+          "cached_tokens": 1728,
+          "image_tokens": 625
+        },
+        "reasoning_tokens": 503,
+        "total_tokens": 2343
+      }
+    },
+    {
+      "stage": "replicate_video",
+      "model": "Xcoder1.0",
+      "startedAt": "2026-11-27T09:05:47.208Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 1016,
+        "completion_tokens_details": {
+          "reasoning_tokens": 770
+        },
+        "prompt_tokens": 1754,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024,
+          "image_tokens": 576
+        },
+        "reasoning_tokens": 770,
+        "total_tokens": 2770
+      }
+    },
+    {
+      "stage": "replicate_video",
+      "model": "Xcoder1.0",
+      "startedAt": "2026-11-27T09:07:30.266Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 8192,
+        "completion_tokens_details": {
+          "reasoning_tokens": 8192
+        },
+        "prompt_tokens": 10576,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "reasoning_tokens": 8192,
+        "total_tokens": 18768
+      }
+    },
+    {
+      "stage": "replicate_video",
+      "model": "Xcoder1.0",
+      "startedAt": "2026-11-27T09:10:47.761Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 4194,
+        "completion_tokens_details": {
+          "reasoning_tokens": 943
+        },
+        "prompt_tokens": 10576,
+        "prompt_tokens_details": {
+          "cached_tokens": 10560
+        },
+        "reasoning_tokens": 943,
+        "total_tokens": 14770
+      }
+    }
+  ],
+  "replicateAnalysisCache": {
+    "4a83d888d91a85753ca59fee1d5697c22ca3e04a3d016c49dc8cc47790ad2a5b": {
+      "brand": "ESTĒE LAUDER",
+      "name": "Advanced Night Repair",
+      "visible_text": [
+        "ESTĒE LAUDER",
+        "ESTĒE LAUDER",
+        "Advanced",
+        "Night Repair",
+        "Synchronized",
+        "Multi-Recovery Complex",
+        "Complexe multi-réparation",
+        "synchronisée"
+      ],
+      "category": "护肤精华（滴管瓶装）",
+      "usage": "滴管瓶设计，夜间护肤时取适量精华涂抹于面部",
+      "specs": [],
+      "unclear": []
+    },
+    "bab709f34ce0eb3fbb4d6377e5ce0afca809746f1e6d2ca90f2e81230c99570c": {
+      "identity": "Young East Asian woman, early 20s; black hair parted in the middle and braided into a single thick side braid draped over the right shoulder, jet-black; oval face with a slightly pointed chin; thin straight dark eyebrows; narrow almond-shaped eyes with deep brown irises; slim straight nose with a small tip; thin neutral pink lips; fair cool-toned skin with no visible moles or freckles",
+      "outfit": "White sleeveless lace vest / waistcoat, V-neck, open floral crochet lace, scalloped wavy hem, worn over a sheer light-gray long-sleeve chiffon shirt with lace-trimmed cuffs; mint-green sheer gauze scarf wrapped around the neck with long ends hanging down; mint-green floor-length tiered chiffon maxi skirt featuring white lace tiers and blue-white floral embroidered lace panels; cream off-white flat ballet pumps; no jewelry or other accessories",
+      "identity_anchors": "center-parted black hair tied into a thick side braid over the right shoulder; thin straight dark brows; narrow almond eyes with deep brown irises; slim straight nose with a small tip; oval face with a soft pointed chin",
+      "multi_view": true
+    },
+    "c4f8ce56a8d0ff8c1c4327fd0740a6dbd6bfcf81dfadf97c80fcbdc0fba07933": {
+      "request": "[Core Task]\nGenerate a real-photography UGC product-promotion film in ONE continuous generation, single person full-frame (NO split-screen, NO diptych), referencing ONLY the face/hair identity of the presenter in [Image 1] (Young East Asian woman, early 20s; black hair parted in the middle and braided into a single thick side braid draped over the right shoulder, jet-black; oval face with a slightly pointed chin; thin straight dark eyebrows; narrow almond-shaped eyes with deep brown irises; slim straight nose with a small tip; thin neutral pink lips; fair cool-toned skin with no visible moles or freckles); if ${ID} is a multi-view sheet, its panels are different angles of the SAME ONE person; HARD IDENTITY ANCHORS reproduced visibly and outranking any generic face prior: One young adult East Asian woman; oval face, dark brown almond-shaped eyes, straight softly arched dark brows, natural softly pink lips, fair warm-undertone skin with visible pores and natural tonal variation, and a long black side braid over one shoulder. Keep the aqua scarf and complete aqua-and-white lace outfit from Image 1. No extra beauty marks, no identity drift, no second person.; generate exactly one instance of the presenter (no sheet layout, no panels) and do not copy the background of the images. CLOTHING FOLLOWS THE TARGET CHARACTER IMAGE, NOT the reference film: exactly the outfit worn by the target character in Image 1, locking every visible garment, colour, material and accessory; never copy clothing from the reference film and the product in [Image 2] (Estée Lauder Advanced Night Repair; lock its structure, material, colour and label ONLY from [Image 2], stable and undistorted; do not render the image's text or layout). Image 3 supplements only dropper application and golden serum texture; do not adopt its model identity, typography, layout or numerical advertising claims. Scene/lighting EXACTLY: A real modern home bathroom vanity with a white counter, a small daylight window on the left, warm wood wall panels and a white bathtub behind left, pale walls and ceiling with small recessed warm lights, and a dark open doorway on the right. Warm natural daylight mixed with subtle warm ceiling practicals; measured reference warmth 26.6 and mean luma 116.8, moderate mid-key exposure with soft natural shadows, not a studio set and not overlit. Two matching serum bottles exist throughout: the used bottle and one unopened second bottle resting at a fixed position on the counter. (the model cannot see the reference video; this text is the only environment source). The shot plan below is the demo flow of the TARGET PRODUCT, designed for its own real use; the source film's actions are NOT copied — keep only its overall rhythm, total duration and camera language. Hasselblad medium-format photographic realism: SKIN MUST NOT BE OVER-SMOOTH OR OVER-BRIGHT — visible pores and micro-texture at 100% view, natural subsurface scattering, subtle real-skin variation (faint redness/blemishes/uneven tone), matte-satin skin sheen with specular highlights only on naturally oily zones, natural face exposure matching scene light (never brightened/airbrushed/beauty-filtered); real 80mm f/2.8 lens character with organic depth-of-field falloff and slight vignette, fine film grain, Hasselblad natural color science with gentle highlight rolloff, physical light falloff, real fabric weave and wrinkles, subtle handheld micro-motion, natural motion blur on moving hands and objects; NOT plastic/waxy/porcelain skin, NOT CG-smooth surfaces, NOT over-sharpened, NOT render-like uniform lighting. ENVIRONMENT LIGHT MUST NOT BE OVER-BRIGHT: natural indoor exposure matching the reference film measured level (medium-low key), directional window light with physical falloff, retained shadow detail and texture in walls/bedding, gentle highlight rolloff, no flood-filled bright ambient, no HDR over-lit look, no blown highlights; exposure stays consistent across shots. The dropper bulb and transparent pipette remain attached to the gold cap. The cap rotates continuously around the bottle neck and never detaches from the pipette. Serum is drawn into the pipette through normal squeeze-and-release action; it is dispensed as two discrete gravity-driven drops, never sprayed or poured. The bottle stays rigid amber glass and the label remains attached. Fingers make continuous contact with the cheek without penetrating skin or sliding over unrelated areas. The used bottle and second bottle never vanish, duplicate or exchange positions; changes in cap state occur only through visible continuous actions inside shots. Any hinged part rotates continuously on its visible hinge pivot (never detached or floating); lids are seated and lifted by visible hands. Held objects travel continuously with the same hand (never teleport between hands), fingers never intersect solid edges, grip and contact points stay continuous, eased start/stop with natural motion blur; one main action per beat, no morphing or teleporting; OBJECT PERMANENCE: once an object is revealed it remains visible in every subsequent frame until explicitly placed down; no object may vanish or appear between frames.\n\n[Plot Summary]\n1. Shot 1 0.00-3.40 sec: The woman stands at the vanity with her face visible, supporting one capped serum bottle in her left hand beside her shoulder while the second bottle stays on the counter. She presents the label to camera and finishes with her right fingertips resting on the closed gold cap, ready to open it.; FRAMING/CAMERA: Eye-level front-facing medium close-up, woman and held bottle equally readable, white vanity and second bottle visible below, left window and warm bathroom furnishings retained.; slow natural motion with settle beat, only one person on screen. The presenter ([Image 1] face/hair, target-character-image clothing, English) says at a natural pace: \"Advanced Night Repair is my nighttime skin reset.\"\n2. Shot 2 3.40-6.40 sec: In a tighter face-and-hands view, her left hand holds the same bottle steady over the counter while her right hand continuously unscrews the gold dropper cap and withdraws the attached pipette containing golden serum. She ends with the open bottle in her left hand and the filled dropper held just above its neck in her right hand.; FRAMING/CAMERA: Tight chest-up front-facing detail with her mouth, both hands, bottle neck, gold cap and transparent dropper all visible; no extreme crop that hides the speaking mouth.; slow natural motion with settle beat, only one person on screen. The presenter ([Image 1] face/hair, target-character-image clothing, English) says at a natural pace: \"The dropper makes it easy to use.\"\n3. Shot 3 6.40-10.40 sec: Starting from that exact open-bottle and filled-dropper state, she moves the dropper to her right cheek and releases two discrete serum drops onto the skin. She returns the dropper to the bottle, rotates the cap closed with her right hand while her left hand stabilizes the bottle, then places the capped used bottle on the counter beside the stationary second bottle. The two drops remain visible on her right cheek as both hands release.; FRAMING/CAMERA: Front-facing medium close-up including her right cheek, both hands, the open bottle on the counter and enough space to show the dropper returning and the cap closing.; slow natural motion with settle beat, only one person on screen. The presenter ([Image 1] face/hair, target-character-image clothing, English) says at a natural pace: \"A few drops glide onto my skin without any mess.\"\n4. Shot 4 10.40-13.00 sec: With both capped bottles standing on the counter and her face visible, she uses her right fingertips to spread the two serum drops over her right cheek in two slow, gentle upward strokes. She finishes with the serum evenly spread, her right hand lowered and her left hand resting near the used bottle.; FRAMING/CAMERA: Front-facing close medium shot of her face and right hand with both capped bottles visible at the lower edge of the vanity; static camera and natural skin texture.; slow natural motion with settle beat, only one person on screen. The presenter ([Image 1] face/hair, target-character-image clothing, English) says at a natural pace: \"It feels silky, light, and comfortable.\"\n5. Shot 5 13.00-15.07 sec: Starting with the same capped bottles and freshly spread serum, she lifts the used bottle with her left hand and holds it beside her face with the label toward camera, while the second bottle remains on the counter. She relaxes her right hand, looks into the lens and gives a small natural smile.; FRAMING/CAMERA: Return to the opening eye-level medium close-up, used bottle held beside her face and second bottle still on the counter, same bathroom and warm light.; slow natural motion with settle beat, only one person on screen. The presenter ([Image 1] face/hair, target-character-image clothing, English) says at a natural pace: \"My skin feels fresh.\"\n\n[Audio Style]\nNative lip-synced English dialogue generated by the model (audio:true) across the whole film, continuous over cuts; natural room tone; no music in generation; voice and room tone only; never reuse the original soundtrack or the original speech of any reference film. Calm unhurried pace (~3 chars/s Chinese). SPEAK ONLY THE WRITTEN LINE, VERBATIM, ONCE. Do NOT ad-lib, do NOT add extra words, syllables, filler vocalisation, humming, singing or repeated mumbling to fill the shot; do NOT stretch or slur the line to match the mouth movement of the reference film. Speak at a calm unhurried pace and finish the line cleanly; after the line ends, keep the mouth naturally closed or softly smiling and stay silent for the rest of the shot while the body and hands keep moving. The written line outranks the reference mouth rhythm: never invent speech that is not written here.\n\n[Camera & Core Constraints]\nFixed camera per shot, framing follows each shot's FRAMING/CAMERA note; only one person on screen; product stable and undistorted; each shot ends settled for its cut; dialogue continuity outranks exact cut timing. CUT STATE LOCK: the state of every object is identical on both sides of every cut — pan or container contents, food arrangement, utensil positions, plate position, hand placement, camera height, framing and light must not change at a cut. Nothing is added, removed, rearranged, swapped or teleported at a cut; any change of state must be shown as a continuous action inside a shot, never happen across a cut. Props that will be used later must already be visible in their resting position from the first frame. English on-camera dialogue with native lip sync; one target woman only, full-frame composition; no subtitles and no BGM. Image 1 defines only the target woman identity, hairstyle and complete outfit. Image 2 defines the product bottle structure, amber glass, gold cap, dropper and visible packaging. Image 3 supplements only dropper application and golden serum texture; do not adopt its model identity, typography, layout or numerical advertising claims. Preserve the reference scene, furnishings, lighting and camera language, but design a new physically correct serum demonstration rather than copying the source product actions.\n\n[Transitions & Cuts]\n- Cut 1 at 3.40s (Shot 1→Shot 2): action match with a clean hard cut; condition: OUT The left hand supports the capped bottle and right fingertips touch its closed gold cap.; IN The tighter shot begins with the same capped bottle and hand contact, then the right hand starts unscrewing.; LOCK Same woman, aqua outfit, bottle, left-hand support and closed cap; the second bottle stays fixed on the white counter under the same warm window light.; CUT Cut only while the bottle is still capped and both hands are in the same opening stage; no cap-state jump and no camera reversal.; SPEECH The first sentence ends before the cut and the next sentence starts after it, with no split syllable or phoneme.; only the specified transition; no unplanned dissolve, whip or blackout.\n- Cut 2 at 6.40s (Shot 2→Shot 3): action match with a clean hard cut; condition: OUT The left hand holds the open bottle while the right hand suspends one filled dropper directly above its neck.; IN The next shot starts from that identical open-bottle and filled-dropper pose before moving toward the right cheek.; LOCK Same open bottle, attached pipette, golden serum amount, using hands, body orientation and bathroom light; the second bottle never moves.; CUT The dropper must already be withdrawn on both sides of the cut; do not repeat the unscrewing action or change which hand holds it.; SPEECH The sentence ends at a natural pause before the cut; the following sentence begins afterward without clipping a syllable or phoneme.; only the specified transition; no unplanned dissolve, whip or blackout.\n- Cut 3 at 10.40s (Shot 3→Shot 4): clean hard cut; condition: OUT The used bottle is capped and standing beside the second bottle; two drops rest on the right cheek and both hands have just released.; IN The same capped bottles and two cheek drops remain in place as the right fingertips begin their first gentle stroke.; LOCK No added or removed object, no change in serum placement, cap state, hand side, camera direction or warm exposure across the cut.; CUT Cut after the capped bottle is fully stationary and before the first cheek stroke; no dropper remains floating in frame.; SPEECH The previous sentence finishes completely before the cut and the next sentence starts after it, with no interrupted syllable or phoneme.; only the specified transition; no unplanned dissolve, whip or blackout.\n- Cut 4 at 13.00s (Shot 4→Shot 5): clean hard cut; condition: OUT The serum is evenly spread on the right cheek, the right hand is lowered and the capped used bottle rests on the counter.; IN The identical end state continues as the left hand begins lifting that same capped bottle for the final presentation.; LOCK Same face, hairstyle, aqua outfit, capped bottle positions, second bottle, vanity and warm directional light; no reset of the applied serum.; CUT Cut only after the second cheek stroke is complete and the right hand is clear of the face; the left hand must lift rather than teleport the bottle.; SPEECH The sentence ends before the cut and the final short sentence starts afterward, preserving complete native syllables and phonemes.; only the specified transition; no unplanned dissolve, whip or blackout.\n\n[Negative Prompts]\nsecond person, split-screen, diptych, two panels, subtitles, captions, watermark, flicker, morphing transition, camera shake, fast motion, identity drift, plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, detached floating lid, teleporting objects, vanishing tissue, disappearing objects, finger clipping, extra fingers, missing fingers, reused original soundtrack, speech restart at cut, long static hold, re-graded color"
+    }
+  },
+  "productFacts": {
+    "brand": "ESTĒE LAUDER",
+    "name": "Advanced Night Repair",
+    "visible_text": [
+      "ESTĒE LAUDER",
+      "ESTĒE LAUDER",
+      "Advanced",
+      "Night Repair",
+      "Synchronized",
+      "Multi-Recovery Complex",
+      "Complexe multi-réparation",
+      "synchronisée"
+    ],
+    "category": "护肤精华（滴管瓶装）",
+    "usage": "滴管瓶设计，夜间护肤时取适量精华涂抹于面部",
+    "specs": [],
+    "unclear": []
+  },
+  "productUsageNotes": "滴管瓶设计，夜间护肤时取适量精华涂抹于面部",
+  "writtenScene": {
+    "product": "Estée Lauder Advanced Night Repair serum. Image 2 defines the rectangular amber glass bottle, gold collar, off-white dropper bulb, transparent pipette and visible packaging. Image 3 supplements only the dropper-to-face application and golden serum texture; its model, advertising copy, numerical claim and layout are not references. The source perfume and cream jar are never used.",
+    "character": "Exactly one adult East Asian woman from Image 1. Image 1 is a multi-view setting sheet of the same person, not multiple people. Preserve her face, long black side braid, aqua scarf, pale aqua sheer long-sleeve top, white lace V-neck sleeveless layer, long aqua skirt with white lace and blue floral panels, and cream flats. Never copy the reference woman's face, hair or blue robe.",
+    "environment": "A real modern home bathroom vanity with a white counter, a small daylight window on the left, warm wood wall panels and a white bathtub behind left, pale walls and ceiling with small recessed warm lights, and a dark open doorway on the right. Warm natural daylight mixed with subtle warm ceiling practicals; measured reference warmth 26.6 and mean luma 116.8, moderate mid-key exposure with soft natural shadows, not a studio set and not overlit. Two matching serum bottles exist throughout: the used bottle and one unopened second bottle resting at a fixed position on the counter.",
+    "camera": "Front-facing eye-level camera beside the bathroom vanity, with the reference's intimate direct-address medium close-ups and tighter hand/product details. Use stable framing, natural perspective and restrained movement. Each cut is a readable clean hard cut; no whip, dissolve, morph, split screen or multi-panel layout.",
+    "actions": [
+      "The woman stands at the vanity with her face visible, supporting one capped serum bottle in her left hand beside her shoulder while the second bottle stays on the counter. She presents the label to camera and finishes with her right fingertips resting on the closed gold cap, ready to open it.",
+      "In a tighter face-and-hands view, her left hand holds the same bottle steady over the counter while her right hand continuously unscrews the gold dropper cap and withdraws the attached pipette containing golden serum. She ends with the open bottle in her left hand and the filled dropper held just above its neck in her right hand.",
+      "Starting from that exact open-bottle and filled-dropper state, she moves the dropper to her right cheek and releases two discrete serum drops onto the skin. She returns the dropper to the bottle, rotates the cap closed with her right hand while her left hand stabilizes the bottle, then places the capped used bottle on the counter beside the stationary second bottle. The two drops remain visible on her right cheek as both hands release.",
+      "With both capped bottles standing on the counter and her face visible, she uses her right fingertips to spread the two serum drops over her right cheek in two slow, gentle upward strokes. She finishes with the serum evenly spread, her right hand lowered and her left hand resting near the used bottle.",
+      "Starting with the same capped bottles and freshly spread serum, she lifts the used bottle with her left hand and holds it beside her face with the label toward camera, while the second bottle remains on the counter. She relaxes her right hand, looks into the lens and gives a small natural smile."
+    ],
+    "framings": [
+      "Eye-level front-facing medium close-up, woman and held bottle equally readable, white vanity and second bottle visible below, left window and warm bathroom furnishings retained.",
+      "Tight chest-up front-facing detail with her mouth, both hands, bottle neck, gold cap and transparent dropper all visible; no extreme crop that hides the speaking mouth.",
+      "Front-facing medium close-up including her right cheek, both hands, the open bottle on the counter and enough space to show the dropper returning and the cap closing.",
+      "Front-facing close medium shot of her face and right hand with both capped bottles visible at the lower edge of the vanity; static camera and natural skin texture.",
+      "Return to the opening eye-level medium close-up, used bottle held beside her face and second bottle still on the counter, same bathroom and warm light."
+    ],
+    "physics": "The dropper bulb and transparent pipette remain attached to the gold cap. The cap rotates continuously around the bottle neck and never detaches from the pipette. Serum is drawn into the pipette through normal squeeze-and-release action; it is dispensed as two discrete gravity-driven drops, never sprayed or poured. The bottle stays rigid amber glass and the label remains attached. Fingers make continuous contact with the cheek without penetrating skin or sliding over unrelated areas. The used bottle and second bottle never vanish, duplicate or exchange positions; changes in cap state occur only through visible continuous actions inside shots.",
+    "identityAnchors": "One young adult East Asian woman; oval face, dark brown almond-shaped eyes, straight softly arched dark brows, natural softly pink lips, fair warm-undertone skin with visible pores and natural tonal variation, and a long black side braid over one shoulder. Keep the aqua scarf and complete aqua-and-white lace outfit from Image 1. No extra beauty marks, no identity drift, no second person.",
+    "transitions": [
+      {
+        "at": 3.4,
+        "type": "action match with a clean hard cut",
+        "outgoing": "The left hand supports the capped bottle and right fingertips touch its closed gold cap.",
+        "incoming": "The tighter shot begins with the same capped bottle and hand contact, then the right hand starts unscrewing.",
+        "continuity": "Same woman, aqua outfit, bottle, left-hand support and closed cap; the second bottle stays fixed on the white counter under the same warm window light.",
+        "condition": "Cut only while the bottle is still capped and both hands are in the same opening stage; no cap-state jump and no camera reversal.",
+        "dialogue": "The first sentence ends before the cut and the next sentence starts after it, with no split syllable or phoneme."
+      },
+      {
+        "at": 6.4,
+        "type": "action match with a clean hard cut",
+        "outgoing": "The left hand holds the open bottle while the right hand suspends one filled dropper directly above its neck.",
+        "incoming": "The next shot starts from that identical open-bottle and filled-dropper pose before moving toward the right cheek.",
+        "continuity": "Same open bottle, attached pipette, golden serum amount, using hands, body orientation and bathroom light; the second bottle never moves.",
+        "condition": "The dropper must already be withdrawn on both sides of the cut; do not repeat the unscrewing action or change which hand holds it.",
+        "dialogue": "The sentence ends at a natural pause before the cut; the following sentence begins afterward without clipping a syllable or phoneme."
+      },
+      {
+        "at": 10.4,
+        "type": "clean hard cut",
+        "outgoing": "The used bottle is capped and standing beside the second bottle; two drops rest on the right cheek and both hands have just released.",
+        "incoming": "The same capped bottles and two cheek drops remain in place as the right fingertips begin their first gentle stroke.",
+        "continuity": "No added or removed object, no change in serum placement, cap state, hand side, camera direction or warm exposure across the cut.",
+        "condition": "Cut after the capped bottle is fully stationary and before the first cheek stroke; no dropper remains floating in frame.",
+        "dialogue": "The previous sentence finishes completely before the cut and the next sentence starts after it, with no interrupted syllable or phoneme."
+      },
+      {
+        "at": 13,
+        "type": "clean hard cut",
+        "outgoing": "The serum is evenly spread on the right cheek, the right hand is lowered and the capped used bottle rests on the counter.",
+        "incoming": "The identical end state continues as the left hand begins lifting that same capped bottle for the final presentation.",
+        "continuity": "Same face, hairstyle, aqua outfit, capped bottle positions, second bottle, vanity and warm directional light; no reset of the applied serum.",
+        "condition": "Cut only after the second cheek stroke is complete and the right hand is clear of the face; the left hand must lift rather than teleport the bottle.",
+        "dialogue": "The sentence ends before the cut and the final short sentence starts afterward, preserving complete native syllables and phonemes."
+      }
+    ]
+  },
+  "replicateTopology": {
+    "bounds": [
+      0,
+      3.4,
+      6.4,
+      10.4,
+      13,
+      15.069
+    ],
+    "sourceBounds": [
+      0,
+      3.708,
+      6.917,
+      9.708,
+      15.069
+    ],
+    "keptCuts": [],
+    "mergedCuts": [],
+    "decisions": [
+      {
+        "at": 3.708,
+        "change": 59.3,
+        "before": 3.708,
+        "after": 3.209,
+        "decision": "keep",
+        "reason": "strong visual change 59.3"
+      },
+      {
+        "at": 6.917,
+        "change": 56.6,
+        "before": 3.209,
+        "after": 2.791,
+        "decision": "keep",
+        "reason": "strong visual change 56.6"
+      },
+      {
+        "at": 9.708,
+        "change": 33.6,
+        "before": 2.791,
+        "after": 5.361,
+        "decision": "keep",
+        "reason": "strong visual change 33.6"
+      }
+    ],
+    "errs": []
+  },
+  "speechBudget": [
+    {
+      "utterance": 1,
+      "shot": 1,
+      "startShot": 1,
+      "endShot": 2,
+      "t0": 0,
+      "t1": 6.4,
+      "window": 6.4,
+      "refSpeechSpan": 4.48,
+      "speechStart": 0.15,
+      "speechEnd": 4.63,
+      "targetChars": 9,
+      "ceilingChars": 17,
+      "timingSource": "natural_cross_cut_span",
+      "unit": "词"
+    },
+    {
+      "utterance": 2,
+      "shot": 3,
+      "startShot": 3,
+      "endShot": 3,
+      "t0": 6.4,
+      "t1": 10.4,
+      "window": 4,
+      "refSpeechSpan": 2.8,
+      "speechStart": 6.55,
+      "speechEnd": 9.35,
+      "targetChars": 6,
+      "ceilingChars": 11,
+      "timingSource": "natural_cross_cut_span",
+      "unit": "词"
+    },
+    {
+      "utterance": 3,
+      "shot": 4,
+      "startShot": 4,
+      "endShot": 5,
+      "t0": 10.4,
+      "t1": 15.069,
+      "window": 4.669,
+      "refSpeechSpan": 3.268,
+      "speechStart": 10.55,
+      "speechEnd": 13.818,
+      "targetChars": 7,
+      "ceilingChars": 13,
+      "timingSource": "natural_cross_cut_span",
+      "unit": "词"
+    }
+  ],
+  "replicateSellingPoints": [
+    "A simple dropper format for a measured nighttime skincare routine.",
+    "A silky, lightweight-feeling serum that spreads easily over the skin.",
+    "Skin is left feeling soft, comfortable and fresh without quoting an unverified numerical claim."
+  ],
+  "replicateUtterances": [
+    {
+      "startShot": 1,
+      "endShot": 1,
+      "text": "Advanced Night Repair is my nighttime skin reset."
+    },
+    {
+      "startShot": 2,
+      "endShot": 2,
+      "text": "The dropper makes it easy to use."
+    },
+    {
+      "startShot": 3,
+      "endShot": 3,
+      "text": "A few drops glide onto my skin without any mess."
+    },
+    {
+      "startShot": 4,
+      "endShot": 4,
+      "text": "It feels silky, light, and comfortable."
+    },
+    {
+      "startShot": 5,
+      "endShot": 5,
+      "text": "My skin feels fresh."
+    }
+  ],
+  "replicateLines": [
+    {
+      "shot": 1,
+      "text": "Advanced Night Repair is my nighttime skin reset.",
+      "spanEndShot": 1,
+      "source": "written"
+    },
+    {
+      "shot": 2,
+      "text": "The dropper makes it easy to use.",
+      "spanEndShot": 2,
+      "source": "written"
+    },
+    {
+      "shot": 3,
+      "text": "A few drops glide onto my skin without any mess.",
+      "spanEndShot": 3,
+      "source": "written"
+    },
+    {
+      "shot": 4,
+      "text": "It feels silky, light, and comfortable.",
+      "spanEndShot": 4,
+      "source": "written"
+    },
+    {
+      "shot": 5,
+      "text": "My skin feels fresh.",
+      "spanEndShot": 5,
+      "source": "written"
+    }
+  ],
+  "replicateScriptSource": "written",
+  "presenter": "Young East Asian woman, early 20s; black hair parted in the middle and braided into a single thick side braid draped over the right shoulder, jet-black; oval face with a slightly pointed chin; thin straight dark eyebrows; narrow almond-shaped eyes with deep brown irises; slim straight nose with a small tip; thin neutral pink lips; fair cool-toned skin with no visible moles or freckles",
+  "warnings": [],
+  "reproductionPath": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/reproduction.json",
+  "openmotionPrepared": {
+    "revision": null,
+    "versionId": null
+  },
+  "submissionStarted": true,
+  "videoTaskId": "a207b56b-65f9-498d-9e22-81d1084f7358",
+  "nativeVideoPath": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/replicate.mp4",
+  "openmotionExport": {
+    "state": "completed",
+    "checks": 0
+  },
+  "videoPath": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/replicate.mp4",
+  "qualityReport": {
+    "status": "pass",
+    "videoPath": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/replicate.mp4",
+    "issues": [],
+    "dialogue": {
+      "video": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/replicate.mp4",
+      "scriptFile": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/script.json",
+      "bounds": [
+        0,
+        3.4,
+        6.4,
+        10.4,
+        13,
+        16.020998
+      ],
+      "language": "en",
+      "videoDuration": 16,
+      "audioDuration": 16.020998,
+      "rows": [
+        {
+          "shot": 1,
+          "t0": 0,
+          "t1": 3.4,
+          "line": "Advanced Night Repair is my nighttime skin reset.",
+          "heard": 8,
+          "matched": 8,
+          "expected": 8,
+          "recall": 1,
+          "precision": 1,
+          "pass": true
+        },
+        {
+          "shot": 2,
+          "t0": 3.4,
+          "t1": 6.4,
+          "line": "The dropper makes it easy to use.",
+          "heard": 7,
+          "matched": 7,
+          "expected": 7,
+          "recall": 1,
+          "precision": 1,
+          "pass": true
+        },
+        {
+          "shot": 3,
+          "t0": 6.4,
+          "t1": 10.4,
+          "line": "A few drops glide onto my skin without any mess.",
+          "heard": 10,
+          "matched": 10,
+          "expected": 10,
+          "recall": 1,
+          "precision": 1,
+          "pass": true
+        },
+        {
+          "shot": 4,
+          "t0": 10.4,
+          "t1": 13,
+          "line": "It feels silky, light, and comfortable.",
+          "heard": 6,
+          "matched": 6,
+          "expected": 6,
+          "recall": 1,
+          "precision": 1,
+          "pass": true
+        },
+        {
+          "shot": 5,
+          "t0": 13,
+          "t1": 16.020998,
+          "line": "My skin feels fresh.",
+          "heard": 4,
+          "matched": 4,
+          "expected": 4,
+          "recall": 1,
+          "precision": 1,
+          "pass": true
+        }
+      ],
+      "fullFilm": {
+        "heard": 35,
+        "matched": 35,
+        "expected": 35,
+        "recall": 1,
+        "precision": 1,
+        "pass": true,
+        "pronunciationRisk": false
+      },
+      "windowAttributionIssues": [],
+      "errors": [],
+      "pass": true
+    },
+    "transitionReview": {
+      "expectedCuts": [
+        3.4,
+        6.4,
+        10.4,
+        13
+      ],
+      "detectedCuts": [
+        3.4,
+        6.4,
+        10.367,
+        12.933
+      ],
+      "boundaryFrames": [
+        {
+          "t": 3.333,
+          "frame": 100,
+          "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/transition-review/at-00.png"
+        },
+        {
+          "t": 3.433,
+          "frame": 103,
+          "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/transition-review/at-01.png"
+        },
+        {
+          "t": 6.333,
+          "frame": 190,
+          "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/transition-review/at-02.png"
+        },
+        {
+          "t": 6.433,
+          "frame": 193,
+          "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/transition-review/at-03.png"
+        },
+        {
+          "t": 10.333,
+          "frame": 310,
+          "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/transition-review/at-04.png"
+        },
+        {
+          "t": 10.433,
+          "frame": 313,
+          "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/transition-review/at-05.png"
+        },
+        {
+          "t": 12.933,
+          "frame": 388,
+          "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/transition-review/at-06.png"
+        },
+        {
+          "t": 13.033,
+          "frame": 391,
+          "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/transition-review/at-07.png"
+        }
+      ],
+      "instruction": "逐对检查上一镜尾帧与下一镜首帧：使用手、道具、视线、身体朝向、商品状态、构图与光线是否连续；机器切点检测不能替代动态目检"
+    },
+    "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/quality-report.json"
+  },
+  "videoUrl": "file:///root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/replicate.mp4"
+}

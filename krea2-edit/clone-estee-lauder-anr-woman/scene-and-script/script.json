@@ -1,0 +1,15 @@
+{
+  "language": "en-US",
+  "sellingPoints": [
+    "A simple dropper format for a measured nighttime skincare routine.",
+    "A silky, lightweight-feeling serum that spreads easily over the skin.",
+    "Skin is left feeling soft, comfortable and fresh without quoting an unverified numerical claim."
+  ],
+  "lines": [
+    { "shot": 1, "text": "Advanced Night Repair is my nighttime skin reset." },
+    { "shot": 2, "text": "The dropper makes it easy to use." },
+    { "shot": 3, "text": "A few drops glide onto my skin without any mess." },
+    { "shot": 4, "text": "It feels silky, light, and comfortable." },
+    { "shot": 5, "text": "My skin feels fresh." }
+  ]
+}

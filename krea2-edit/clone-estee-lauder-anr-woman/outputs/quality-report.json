@@ -1,0 +1,151 @@
+{
+  "status": "pass",
+  "videoPath": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/replicate.mp4",
+  "issues": [],
+  "dialogue": {
+    "video": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/replicate.mp4",
+    "scriptFile": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/script.json",
+    "bounds": [
+      0,
+      3.4,
+      6.4,
+      10.4,
+      13,
+      16.020998
+    ],
+    "language": "en",
+    "videoDuration": 16,
+    "audioDuration": 16.020998,
+    "rows": [
+      {
+        "shot": 1,
+        "t0": 0,
+        "t1": 3.4,
+        "line": "Advanced Night Repair is my nighttime skin reset.",
+        "heard": 8,
+        "matched": 8,
+        "expected": 8,
+        "recall": 1,
+        "precision": 1,
+        "pass": true
+      },
+      {
+        "shot": 2,
+        "t0": 3.4,
+        "t1": 6.4,
+        "line": "The dropper makes it easy to use.",
+        "heard": 7,
+        "matched": 7,
+        "expected": 7,
+        "recall": 1,
+        "precision": 1,
+        "pass": true
+      },
+      {
+        "shot": 3,
+        "t0": 6.4,
+        "t1": 10.4,
+        "line": "A few drops glide onto my skin without any mess.",
+        "heard": 10,
+        "matched": 10,
+        "expected": 10,
+        "recall": 1,
+        "precision": 1,
+        "pass": true
+      },
+      {
+        "shot": 4,
+        "t0": 10.4,
+        "t1": 13,
+        "line": "It feels silky, light, and comfortable.",
+        "heard": 6,
+        "matched": 6,
+        "expected": 6,
+        "recall": 1,
+        "precision": 1,
+        "pass": true
+      },
+      {
+        "shot": 5,
+        "t0": 13,
+        "t1": 16.020998,
+        "line": "My skin feels fresh.",
+        "heard": 4,
+        "matched": 4,
+        "expected": 4,
+        "recall": 1,
+        "precision": 1,
+        "pass": true
+      }
+    ],
+    "fullFilm": {
+      "heard": 35,
+      "matched": 35,
+      "expected": 35,
+      "recall": 1,
+      "precision": 1,
+      "pass": true,
+      "pronunciationRisk": false
+    },
+    "windowAttributionIssues": [],
+    "errors": [],
+    "pass": true
+  },
+  "transitionReview": {
+    "expectedCuts": [
+      3.4,
+      6.4,
+      10.4,
+      13
+    ],
+    "detectedCuts": [
+      3.4,
+      6.4,
+      10.367,
+      12.933
+    ],
+    "boundaryFrames": [
+      {
+        "t": 3.333,
+        "frame": 100,
+        "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/transition-review/at-00.png"
+      },
+      {
+        "t": 3.433,
+        "frame": 103,
+        "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/transition-review/at-01.png"
+      },
+      {
+        "t": 6.333,
+        "frame": 190,
+        "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/transition-review/at-02.png"
+      },
+      {
+        "t": 6.433,
+        "frame": 193,
+        "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/transition-review/at-03.png"
+      },
+      {
+        "t": 10.333,
+        "frame": 310,
+        "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/transition-review/at-04.png"
+      },
+      {
+        "t": 10.433,
+        "frame": 313,
+        "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/transition-review/at-05.png"
+      },
+      {
+        "t": 12.933,
+        "frame": 388,
+        "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/transition-review/at-06.png"
+      },
+      {
+        "t": 13.033,
+        "frame": 391,
+        "path": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/transition-review/at-07.png"
+      }
+    ],
+    "instruction": "逐对检查上一镜尾帧与下一镜首帧：使用手、道具、视线、身体朝向、商品状态、构图与光线是否连续；机器切点检测不能替代动态目检"
+  }
+}

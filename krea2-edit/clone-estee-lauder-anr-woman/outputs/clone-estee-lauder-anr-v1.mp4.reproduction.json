@@ -1,0 +1,289 @@
+{
+  "model": "wan3.0-video-prime",
+  "mode": "motion",
+  "parameters": {
+    "resolution": "720P",
+    "ratio": "3:4",
+    "audio": true,
+    "prompt_extend": false,
+    "duration": 16
+  },
+  "reference": {
+    "sha256": "0612a64a1c32c71fc8e214f4e1db63f7d5eba87fed058aab10f13bc1e912b877",
+    "uploadedAsMotionReference": false,
+    "audioStripped": null
+  },
+  "images": [
+    {
+      "id": 1,
+      "sha256": "0ea00464fca090ada389ba617e1cb8b11135ad1874eb74aac3ac1b584698a9ba"
+    },
+    {
+      "id": 2,
+      "sha256": "dee92d3168143bb34560cad0ea7dd50822c169e67ede40b4b321a1fb2bc4a950"
+    },
+    {
+      "id": 3,
+      "sha256": "ba2163eac0abf523dbb954b940eccc555776887d7298ec1fd4ea5783f7c53824"
+    }
+  ],
+  "map": null,
+  "bounds": [
+    0,
+    3.4,
+    6.4,
+    10.4,
+    13,
+    15.069
+  ],
+  "topology": {
+    "bounds": [
+      0,
+      3.4,
+      6.4,
+      10.4,
+      13,
+      15.069
+    ],
+    "sourceBounds": [
+      0,
+      3.708,
+      6.917,
+      9.708,
+      15.069
+    ],
+    "keptCuts": [],
+    "mergedCuts": [],
+    "decisions": [
+      {
+        "at": 3.708,
+        "change": 59.3,
+        "before": 3.708,
+        "after": 3.209,
+        "decision": "keep",
+        "reason": "strong visual change 59.3"
+      },
+      {
+        "at": 6.917,
+        "change": 56.6,
+        "before": 3.209,
+        "after": 2.791,
+        "decision": "keep",
+        "reason": "strong visual change 56.6"
+      },
+      {
+        "at": 9.708,
+        "change": 33.6,
+        "before": 2.791,
+        "after": 5.361,
+        "decision": "keep",
+        "reason": "strong visual change 33.6"
+      }
+    ],
+    "errs": []
+  },
+  "writtenScene": {
+    "product": "Estée Lauder Advanced Night Repair serum. Image 2 defines the rectangular amber glass bottle, gold collar, off-white dropper bulb, transparent pipette and visible packaging. Image 3 supplements only the dropper-to-face application and golden serum texture; its model, advertising copy, numerical claim and layout are not references. The source perfume and cream jar are never used.",
+    "character": "Exactly one adult East Asian woman from Image 1. Image 1 is a multi-view setting sheet of the same person, not multiple people. Preserve her face, long black side braid, aqua scarf, pale aqua sheer long-sleeve top, white lace V-neck sleeveless layer, long aqua skirt with white lace and blue floral panels, and cream flats. Never copy the reference woman's face, hair or blue robe.",
+    "environment": "A real modern home bathroom vanity with a white counter, a small daylight window on the left, warm wood wall panels and a white bathtub behind left, pale walls and ceiling with small recessed warm lights, and a dark open doorway on the right. Warm natural daylight mixed with subtle warm ceiling practicals; measured reference warmth 26.6 and mean luma 116.8, moderate mid-key exposure with soft natural shadows, not a studio set and not overlit. Two matching serum bottles exist throughout: the used bottle and one unopened second bottle resting at a fixed position on the counter.",
+    "camera": "Front-facing eye-level camera beside the bathroom vanity, with the reference's intimate direct-address medium close-ups and tighter hand/product details. Use stable framing, natural perspective and restrained movement. Each cut is a readable clean hard cut; no whip, dissolve, morph, split screen or multi-panel layout.",
+    "actions": [
+      "The woman stands at the vanity with her face visible, supporting one capped serum bottle in her left hand beside her shoulder while the second bottle stays on the counter. She presents the label to camera and finishes with her right fingertips resting on the closed gold cap, ready to open it.",
+      "In a tighter face-and-hands view, her left hand holds the same bottle steady over the counter while her right hand continuously unscrews the gold dropper cap and withdraws the attached pipette containing golden serum. She ends with the open bottle in her left hand and the filled dropper held just above its neck in her right hand.",
+      "Starting from that exact open-bottle and filled-dropper state, she moves the dropper to her right cheek and releases two discrete serum drops onto the skin. She returns the dropper to the bottle, rotates the cap closed with her right hand while her left hand stabilizes the bottle, then places the capped used bottle on the counter beside the stationary second bottle. The two drops remain visible on her right cheek as both hands release.",
+      "With both capped bottles standing on the counter and her face visible, she uses her right fingertips to spread the two serum drops over her right cheek in two slow, gentle upward strokes. She finishes with the serum evenly spread, her right hand lowered and her left hand resting near the used bottle.",
+      "Starting with the same capped bottles and freshly spread serum, she lifts the used bottle with her left hand and holds it beside her face with the label toward camera, while the second bottle remains on the counter. She relaxes her right hand, looks into the lens and gives a small natural smile."
+    ],
+    "framings": [
+      "Eye-level front-facing medium close-up, woman and held bottle equally readable, white vanity and second bottle visible below, left window and warm bathroom furnishings retained.",
+      "Tight chest-up front-facing detail with her mouth, both hands, bottle neck, gold cap and transparent dropper all visible; no extreme crop that hides the speaking mouth.",
+      "Front-facing medium close-up including her right cheek, both hands, the open bottle on the counter and enough space to show the dropper returning and the cap closing.",
+      "Front-facing close medium shot of her face and right hand with both capped bottles visible at the lower edge of the vanity; static camera and natural skin texture.",
+      "Return to the opening eye-level medium close-up, used bottle held beside her face and second bottle still on the counter, same bathroom and warm light."
+    ],
+    "physics": "The dropper bulb and transparent pipette remain attached to the gold cap. The cap rotates continuously around the bottle neck and never detaches from the pipette. Serum is drawn into the pipette through normal squeeze-and-release action; it is dispensed as two discrete gravity-driven drops, never sprayed or poured. The bottle stays rigid amber glass and the label remains attached. Fingers make continuous contact with the cheek without penetrating skin or sliding over unrelated areas. The used bottle and second bottle never vanish, duplicate or exchange positions; changes in cap state occur only through visible continuous actions inside shots.",
+    "identityAnchors": "One young adult East Asian woman; oval face, dark brown almond-shaped eyes, straight softly arched dark brows, natural softly pink lips, fair warm-undertone skin with visible pores and natural tonal variation, and a long black side braid over one shoulder. Keep the aqua scarf and complete aqua-and-white lace outfit from Image 1. No extra beauty marks, no identity drift, no second person.",
+    "transitions": [
+      {
+        "at": 3.4,
+        "type": "action match with a clean hard cut",
+        "outgoing": "The left hand supports the capped bottle and right fingertips touch its closed gold cap.",
+        "incoming": "The tighter shot begins with the same capped bottle and hand contact, then the right hand starts unscrewing.",
+        "continuity": "Same woman, aqua outfit, bottle, left-hand support and closed cap; the second bottle stays fixed on the white counter under the same warm window light.",
+        "condition": "Cut only while the bottle is still capped and both hands are in the same opening stage; no cap-state jump and no camera reversal.",
+        "dialogue": "The first sentence ends before the cut and the next sentence starts after it, with no split syllable or phoneme."
+      },
+      {
+        "at": 6.4,
+        "type": "action match with a clean hard cut",
+        "outgoing": "The left hand holds the open bottle while the right hand suspends one filled dropper directly above its neck.",
+        "incoming": "The next shot starts from that identical open-bottle and filled-dropper pose before moving toward the right cheek.",
+        "continuity": "Same open bottle, attached pipette, golden serum amount, using hands, body orientation and bathroom light; the second bottle never moves.",
+        "condition": "The dropper must already be withdrawn on both sides of the cut; do not repeat the unscrewing action or change which hand holds it.",
+        "dialogue": "The sentence ends at a natural pause before the cut; the following sentence begins afterward without clipping a syllable or phoneme."
+      },
+      {
+        "at": 10.4,
+        "type": "clean hard cut",
+        "outgoing": "The used bottle is capped and standing beside the second bottle; two drops rest on the right cheek and both hands have just released.",
+        "incoming": "The same capped bottles and two cheek drops remain in place as the right fingertips begin their first gentle stroke.",
+        "continuity": "No added or removed object, no change in serum placement, cap state, hand side, camera direction or warm exposure across the cut.",
+        "condition": "Cut after the capped bottle is fully stationary and before the first cheek stroke; no dropper remains floating in frame.",
+        "dialogue": "The previous sentence finishes completely before the cut and the next sentence starts after it, with no interrupted syllable or phoneme."
+      },
+      {
+        "at": 13,
+        "type": "clean hard cut",
+        "outgoing": "The serum is evenly spread on the right cheek, the right hand is lowered and the capped used bottle rests on the counter.",
+        "incoming": "The identical end state continues as the left hand begins lifting that same capped bottle for the final presentation.",
+        "continuity": "Same face, hairstyle, aqua outfit, capped bottle positions, second bottle, vanity and warm directional light; no reset of the applied serum.",
+        "condition": "Cut only after the second cheek stroke is complete and the right hand is clear of the face; the left hand must lift rather than teleport the bottle.",
+        "dialogue": "The sentence ends before the cut and the final short sentence starts afterward, preserving complete native syllables and phonemes."
+      }
+    ]
+  },
+  "scriptSource": "written",
+  "lines": [
+    {
+      "shot": 1,
+      "text": "Advanced Night Repair is my nighttime skin reset.",
+      "spanEndShot": 1,
+      "source": "written"
+    },
+    {
+      "shot": 2,
+      "text": "The dropper makes it easy to use.",
+      "spanEndShot": 2,
+      "source": "written"
+    },
+    {
+      "shot": 3,
+      "text": "A few drops glide onto my skin without any mess.",
+      "spanEndShot": 3,
+      "source": "written"
+    },
+    {
+      "shot": 4,
+      "text": "It feels silky, light, and comfortable.",
+      "spanEndShot": 4,
+      "source": "written"
+    },
+    {
+      "shot": 5,
+      "text": "My skin feels fresh.",
+      "spanEndShot": 5,
+      "source": "written"
+    }
+  ],
+  "scene": {
+    "environment": "A real modern home bathroom vanity with a white counter, a small daylight window on the left, warm wood wall panels and a white bathtub behind left, pale walls and ceiling with small recessed warm lights, and a dark open doorway on the right. Warm natural daylight mixed with subtle warm ceiling practicals; measured reference warmth 26.6 and mean luma 116.8, moderate mid-key exposure with soft natural shadows, not a studio set and not overlit. Two matching serum bottles exist throughout: the used bottle and one unopened second bottle resting at a fixed position on the counter.",
+    "camera": "Front-facing eye-level camera beside the bathroom vanity, with the reference's intimate direct-address medium close-ups and tighter hand/product details. Use stable framing, natural perspective and restrained movement. Each cut is a readable clean hard cut; no whip, dissolve, morph, split screen or multi-panel layout.",
+    "gestures": "",
+    "keep": "",
+    "actions": [
+      "The woman stands at the vanity with her face visible, supporting one capped serum bottle in her left hand beside her shoulder while the second bottle stays on the counter. She presents the label to camera and finishes with her right fingertips resting on the closed gold cap, ready to open it.",
+      "In a tighter face-and-hands view, her left hand holds the same bottle steady over the counter while her right hand continuously unscrews the gold dropper cap and withdraws the attached pipette containing golden serum. She ends with the open bottle in her left hand and the filled dropper held just above its neck in her right hand.",
+      "Starting from that exact open-bottle and filled-dropper state, she moves the dropper to her right cheek and releases two discrete serum drops onto the skin. She returns the dropper to the bottle, rotates the cap closed with her right hand while her left hand stabilizes the bottle, then places the capped used bottle on the counter beside the stationary second bottle. The two drops remain visible on her right cheek as both hands release.",
+      "With both capped bottles standing on the counter and her face visible, she uses her right fingertips to spread the two serum drops over her right cheek in two slow, gentle upward strokes. She finishes with the serum evenly spread, her right hand lowered and her left hand resting near the used bottle.",
+      "Starting with the same capped bottles and freshly spread serum, she lifts the used bottle with her left hand and holds it beside her face with the label toward camera, while the second bottle remains on the counter. She relaxes her right hand, looks into the lens and gives a small natural smile."
+    ],
+    "framings": [
+      "Eye-level front-facing medium close-up, woman and held bottle equally readable, white vanity and second bottle visible below, left window and warm bathroom furnishings retained.",
+      "Tight chest-up front-facing detail with her mouth, both hands, bottle neck, gold cap and transparent dropper all visible; no extreme crop that hides the speaking mouth.",
+      "Front-facing medium close-up including her right cheek, both hands, the open bottle on the counter and enough space to show the dropper returning and the cap closing.",
+      "Front-facing close medium shot of her face and right hand with both capped bottles visible at the lower edge of the vanity; static camera and natural skin texture.",
+      "Return to the opening eye-level medium close-up, used bottle held beside her face and second bottle still on the counter, same bathroom and warm light."
+    ],
+    "transitions": [
+      {
+        "at": 3.4,
+        "type": "action match with a clean hard cut",
+        "outgoing": "The left hand supports the capped bottle and right fingertips touch its closed gold cap.",
+        "incoming": "The tighter shot begins with the same capped bottle and hand contact, then the right hand starts unscrewing.",
+        "continuity": "Same woman, aqua outfit, bottle, left-hand support and closed cap; the second bottle stays fixed on the white counter under the same warm window light.",
+        "condition": "OUT The left hand supports the capped bottle and right fingertips touch its closed gold cap.; IN The tighter shot begins with the same capped bottle and hand contact, then the right hand starts unscrewing.; LOCK Same woman, aqua outfit, bottle, left-hand support and closed cap; the second bottle stays fixed on the white counter under the same warm window light.; CUT Cut only while the bottle is still capped and both hands are in the same opening stage; no cap-state jump and no camera reversal.; SPEECH The first sentence ends before the cut and the next sentence starts after it, with no split syllable or phoneme.",
+        "dialogue": "The first sentence ends before the cut and the next sentence starts after it, with no split syllable or phoneme."
+      },
+      {
+        "at": 6.4,
+        "type": "action match with a clean hard cut",
+        "outgoing": "The left hand holds the open bottle while the right hand suspends one filled dropper directly above its neck.",
+        "incoming": "The next shot starts from that identical open-bottle and filled-dropper pose before moving toward the right cheek.",
+        "continuity": "Same open bottle, attached pipette, golden serum amount, using hands, body orientation and bathroom light; the second bottle never moves.",
+        "condition": "OUT The left hand holds the open bottle while the right hand suspends one filled dropper directly above its neck.; IN The next shot starts from that identical open-bottle and filled-dropper pose before moving toward the right cheek.; LOCK Same open bottle, attached pipette, golden serum amount, using hands, body orientation and bathroom light; the second bottle never moves.; CUT The dropper must already be withdrawn on both sides of the cut; do not repeat the unscrewing action or change which hand holds it.; SPEECH The sentence ends at a natural pause before the cut; the following sentence begins afterward without clipping a syllable or phoneme.",
+        "dialogue": "The sentence ends at a natural pause before the cut; the following sentence begins afterward without clipping a syllable or phoneme."
+      },
+      {
+        "at": 10.4,
+        "type": "clean hard cut",
+        "outgoing": "The used bottle is capped and standing beside the second bottle; two drops rest on the right cheek and both hands have just released.",
+        "incoming": "The same capped bottles and two cheek drops remain in place as the right fingertips begin their first gentle stroke.",
+        "continuity": "No added or removed object, no change in serum placement, cap state, hand side, camera direction or warm exposure across the cut.",
+        "condition": "OUT The used bottle is capped and standing beside the second bottle; two drops rest on the right cheek and both hands have just released.; IN The same capped bottles and two cheek drops remain in place as the right fingertips begin their first gentle stroke.; LOCK No added or removed object, no change in serum placement, cap state, hand side, camera direction or warm exposure across the cut.; CUT Cut after the capped bottle is fully stationary and before the first cheek stroke; no dropper remains floating in frame.; SPEECH The previous sentence finishes completely before the cut and the next sentence starts after it, with no interrupted syllable or phoneme.",
+        "dialogue": "The previous sentence finishes completely before the cut and the next sentence starts after it, with no interrupted syllable or phoneme."
+      },
+      {
+        "at": 13,
+        "type": "clean hard cut",
+        "outgoing": "The serum is evenly spread on the right cheek, the right hand is lowered and the capped used bottle rests on the counter.",
+        "incoming": "The identical end state continues as the left hand begins lifting that same capped bottle for the final presentation.",
+        "continuity": "Same face, hairstyle, aqua outfit, capped bottle positions, second bottle, vanity and warm directional light; no reset of the applied serum.",
+        "condition": "OUT The serum is evenly spread on the right cheek, the right hand is lowered and the capped used bottle rests on the counter.; IN The identical end state continues as the left hand begins lifting that same capped bottle for the final presentation.; LOCK Same face, hairstyle, aqua outfit, capped bottle positions, second bottle, vanity and warm directional light; no reset of the applied serum.; CUT Cut only after the second cheek stroke is complete and the right hand is clear of the face; the left hand must lift rather than teleport the bottle.; SPEECH The sentence ends before the cut and the final short sentence starts afterward, preserving complete native syllables and phonemes.",
+        "dialogue": "The sentence ends before the cut and the final short sentence starts afterward, preserving complete native syllables and phonemes."
+      }
+    ]
+  },
+  "speechBudget": [
+    {
+      "utterance": 1,
+      "shot": 1,
+      "startShot": 1,
+      "endShot": 2,
+      "t0": 0,
+      "t1": 6.4,
+      "window": 6.4,
+      "refSpeechSpan": 4.48,
+      "speechStart": 0.15,
+      "speechEnd": 4.63,
+      "targetChars": 9,
+      "ceilingChars": 17,
+      "timingSource": "natural_cross_cut_span",
+      "unit": "词"
+    },
+    {
+      "utterance": 2,
+      "shot": 3,
+      "startShot": 3,
+      "endShot": 3,
+      "t0": 6.4,
+      "t1": 10.4,
+      "window": 4,
+      "refSpeechSpan": 2.8,
+      "speechStart": 6.55,
+      "speechEnd": 9.35,
+      "targetChars": 6,
+      "ceilingChars": 11,
+      "timingSource": "natural_cross_cut_span",
+      "unit": "词"
+    },
+    {
+      "utterance": 3,
+      "shot": 4,
+      "startShot": 4,
+      "endShot": 5,
+      "t0": 10.4,
+      "t1": 15.069,
+      "window": 4.669,
+      "refSpeechSpan": 3.268,
+      "speechStart": 10.55,
+      "speechEnd": 13.818,
+      "targetChars": 7,
+      "ceilingChars": 13,
+      "timingSource": "natural_cross_cut_span",
+      "unit": "词"
+    }
+  ],
+  "promptSha256": "843c69704b9071519a1efe2946ee07cac8277474bbc3338c8a43a4b068779e80",
+  "visualPolicy": "rule24: target-product demo flow (no reference action chain, mouth rhythm or cut times); reference scene/light/camera language only; target character and clothing; one person full frame",
+  "validation": "Not a guarantee of stochastic output; compare the candidate and run dialogue gates before delivery"
+}

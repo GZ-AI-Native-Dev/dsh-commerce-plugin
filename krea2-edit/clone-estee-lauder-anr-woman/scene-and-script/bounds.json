@@ -1,0 +1,8 @@
+{
+  "bounds": [0, 3.4, 6.4, 10.4, 13.0, 15.069],
+  "referenceDurationSec": 15.069002,
+  "outputGenerationDurationSec": 16,
+  "ratio": "3:4",
+  "resolution": "720P",
+  "note": "Custom shot boundaries for the target serum's own physically correct demonstration. The source action chain, mouth rhythm, source cut times and shot count are not inherited."
+}

@@ -1,0 +1,89 @@
+{
+  "video": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/replicate.mp4",
+  "scriptFile": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/outputs/plugin-jobs/estee-anr-motion-draft-20261127/script.json",
+  "bounds": [
+    0,
+    3.4,
+    6.4,
+    10.4,
+    13,
+    16.020998
+  ],
+  "language": "en",
+  "videoDuration": 16,
+  "audioDuration": 16.020998,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 3.4,
+      "line": "Advanced Night Repair is my nighttime skin reset.",
+      "heard": 8,
+      "matched": 8,
+      "expected": 8,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 2,
+      "t0": 3.4,
+      "t1": 6.4,
+      "line": "The dropper makes it easy to use.",
+      "heard": 7,
+      "matched": 7,
+      "expected": 7,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 3,
+      "t0": 6.4,
+      "t1": 10.4,
+      "line": "A few drops glide onto my skin without any mess.",
+      "heard": 10,
+      "matched": 10,
+      "expected": 10,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 4,
+      "t0": 10.4,
+      "t1": 13,
+      "line": "It feels silky, light, and comfortable.",
+      "heard": 6,
+      "matched": 6,
+      "expected": 6,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 5,
+      "t0": 13,
+      "t1": 16.020998,
+      "line": "My skin feels fresh.",
+      "heard": 4,
+      "matched": 4,
+      "expected": 4,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    }
+  ],
+  "fullFilm": {
+    "heard": 35,
+    "matched": 35,
+    "expected": 35,
+    "recall": 1,
+    "precision": 1,
+    "pass": true,
+    "pronunciationRisk": false
+  },
+  "windowAttributionIssues": [],
+  "errors": [],
+  "pass": true
+}

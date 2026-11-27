@@ -1,0 +1,45 @@
+{
+  "source": "/root/video-make/krea2-edit/3aa69d22-768c-4949-b96c-998d97265f4d-0612a64a1c32c71f.mp4",
+  "probe": {
+    "width": 676,
+    "height": 900,
+    "fps": 24,
+    "durationSec": 15.069002,
+    "pictureDurationSec": 15.042,
+    "codec": "h264",
+    "hasAudio": true,
+    "vfr": false,
+    "hdr": false
+  },
+  "look": {
+    "luma": 116.8,
+    "contrast": 55.2,
+    "saturation": 0.287,
+    "warmth": 26.6
+  },
+  "detectedSourceCutsForInspectionOnly": [3.708, 6.917, 9.708],
+  "visualInspection": {
+    "framesCheckedSec": [1.507, 3.014, 4.521, 6.028, 7.535, 9.041, 10.548, 12.055, 13.562],
+    "contentVerified": "The reference is a bathroom vanity beauty advertisement featuring one woman, a source perfume bottle and a separate cream jar. These source products and their usage steps are excluded from the target film.",
+    "composition": "Single-person full-frame vertical image, direct address, front-facing medium close-ups and tighter hand/product details; no split screen.",
+    "environment": "White vanity, small left daylight window, warm wood panels and white bathtub behind left, pale walls and ceiling with recessed warm practicals, dark doorway at right.",
+    "light": "Warm natural window light plus subtle warm ceiling practicals, moderate mid-key exposure and soft shadows; retain the measured look rather than brightening or grading.",
+    "adopted": "Bathroom setting, furnishings, warm exposure and direct-address camera language only.",
+    "excluded": "Source woman identity and robe, source perfume and cream jar, source action chain, product contents, exact cut times, shot count, mouth rhythm, dialogue, original audio and BGM."
+  },
+  "productAnalysis": {
+    "model": "Xcoder1.0",
+    "approvedRequests": 1,
+    "brand": "ESTĒE LAUDER",
+    "name": "Advanced Night Repair",
+    "category": "Dropper-bottle facial serum",
+    "usage": "Draw serum with the attached dropper and dispense onto facial skin, then spread gently with fingertips.",
+    "visibleText": [
+      "ESTĒE LAUDER",
+      "Advanced Night Repair",
+      "Synchronized Multi-Recovery Complex",
+      "Complexe multi-réparation synchronisée"
+    ],
+    "note": "The numerical moisture claim in Image 3 is not used in the dialogue. No source-video speech was adopted."
+  }
+}
