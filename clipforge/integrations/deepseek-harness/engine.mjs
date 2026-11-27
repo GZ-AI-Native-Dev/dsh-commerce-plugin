@@ -3607,7 +3607,7 @@ ${issues.join("\n")}` : "";
     const fallback = scenes.map((s) => ({ start: Number(s.start), end: Number(s.end), text: clean(s.dialogue) }));
     try {
       const r = await this.runtime();
-      const out = (await runMedia(process.execPath, [this.runtimeFile("transcribe-local.mjs"), path], { signal, env: { ...process.env, ASR_MODEL: "onnx-community/whisper-small_timestamped", ASR_LANG: String(job.input.language || "zh").split("-")[0], ASR_TIMESTAMPS: "1", CLIPFORGE_FFMPEG: r.ffmpeg } })).toString();
+      const out = (await runMedia(process.execPath, [this.runtimeFile("transcribe-local.mjs"), path], { signal, env: { ...process.env, ASR_MODEL: "onnx-community/whisper-small_timestamped", ASR_LANG: String(job.input.language || "zh").split("-")[0], ASR_TIMESTAMPS: "1", CLIPFORGE_FFMPEG: r.ffmpeg, NODE_PATH: [r.directory ? join5(r.directory, "node_modules") : "", process.env.NODE_PATH || ""].filter(Boolean).join(process.platform === "win32" ? ";" : ":") } })).toString();
       const m = out.match(/^CHUNKS .*? (\[.*\])$/m);
       if (!m) return fallback;
       const chunks = JSON.parse(m[1]).map(([start, end, text]) => ({ start: Number(start), end: Number(end), text: String(text || "") })).filter((x) => Number.isFinite(x.start) && Number.isFinite(x.end) && x.end > x.start);
