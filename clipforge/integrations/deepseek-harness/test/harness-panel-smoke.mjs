@@ -16,29 +16,28 @@ try{
  await page.getByLabel(/^广告模式/).waitFor();
  await page.waitForFunction(()=>document.querySelector('fieldset')?.disabled===false);
  if(process.argv.includes('--restart')){
-  assert.equal(await page.getByRole('combobox',{name:/^参考图精修/}).inputValue(),'off');
+  assert.equal(await page.getByRole('switch',{name:'参考图精修'}).getAttribute('aria-checked'),'off');
   assert.equal(await page.getByLabel(/^广告模式/).inputValue(),'fashion');
   assert.equal(await page.getByLabel(/^广告时长/).inputValue(),'8');
-  assert.equal(await page.getByLabel(/^成片字幕/).inputValue(),'false');
+  assert.equal(await page.getByRole('switch',{name:'成片字幕'}).getAttribute('aria-checked'),'false');
   assert.equal(await page.getByLabel(/^广告语言/).inputValue(),'ja-JP');
   assert.equal(await page.getByLabel(/^主播性别/).inputValue(),'male');
   assert.equal(await page.getByLabel(/^音色与语速/).inputValue(),'Low warm male voice');
   assert.equal(await page.getByLabel(/^参考图精修模型名称/).inputValue(),'panel-image-073');
   console.log('PASS: saved mode, duration and subtitle choice survive host restart');
  }else{
-  await page.getByRole('combobox',{name:/^参考图精修/}).selectOption('off');
+  await page.getByRole('switch',{name:'参考图精修'}).click();
   await page.getByLabel(/^广告模式/).selectOption('fashion');
-  assert.equal(await page.getByLabel(/^成片字幕/).inputValue(),'false');
+  assert.equal(await page.getByRole('switch',{name:'成片字幕'}).getAttribute('aria-checked'),'false');
   await page.getByLabel(/^广告时长/).selectOption('8');
   await page.getByLabel(/^广告语言/).selectOption('ja-JP');
   await page.getByLabel(/^主播性别/).selectOption('male');
   await page.getByLabel(/^生成模式/).selectOption('generate');
   await page.getByLabel(/^视频模型调用/).selectOption('true');
-  await page.locator('summary').filter({hasText:'自定义主播外观与场景'}).click();
-  await page.getByLabel(/^主播外观与场景/).fill('Adult man in a black coat');
+   await page.getByLabel(/^主播与场景/).fill('Adult man in a black coat');
   await page.getByLabel(/^音色与语速/).fill('Low warm male voice');
   await page.getByLabel(/^创意补充/).fill('Show tactile leather in soft daylight');
-  await page.getByLabel(/^商品图片文字翻译/).selectOption('off');
+  await page.getByLabel(/^图片文字翻译/).selectOption('off');
   for(const label of ['脚本与图片分析模型 · OpenAI 兼容接口','参考图精修模型','图片与脚本审核模型','视频生成模型','图片翻译模型'])await page.locator('summary').filter({hasText:new RegExp('^'+label+'$')}).click();
   for(const [label,value]of [['通用模型配置文件路径','/tmp/clipforge-073-ui.env'],['脚本模型名称','panel-script-073'],['参考图精修模型名称','panel-image-073'],['图片与脚本审核模型名称','panel-review-073'],['视频生成模型名称','panel-video-073'],['图片翻译模型名称','panel-translate-073'],['通用运行参数 JSON','{"requestTimeoutMs":0,"pollIntervalMs":10000}'],['参考图精修运行参数 JSON','{"requestTimeoutMs":1800000}']])await page.getByLabel(new RegExp('^'+label)).fill(value);
   await page.getByRole('button',{name:'保存设置',exact:true}).click();
@@ -47,7 +46,7 @@ try{
   const close=page.getByRole('button',{name:'Close',exact:true});if(await close.isVisible())await close.click();
   await page.getByRole('button',{name:'电商广告',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('fieldset')?.disabled===false);
-  assert.equal(await page.getByRole('combobox',{name:/^参考图精修/}).inputValue(),'off');
+  assert.equal(await page.getByRole('switch',{name:'参考图精修'}).getAttribute('aria-checked'),'off');
   assert.equal(await page.getByLabel(/^广告模式/).inputValue(),'fashion');
   assert.equal(await page.getByLabel(/^广告时长/).inputValue(),'8');
   assert.equal(await page.getByLabel(/^广告语言/).inputValue(),'ja-JP');

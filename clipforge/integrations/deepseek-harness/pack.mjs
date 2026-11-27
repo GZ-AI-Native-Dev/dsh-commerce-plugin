@@ -6,6 +6,31 @@ import { execFileSync } from 'node:child_process';
 import { buildNative } from './build-native.mjs';
 const root=dirname(fileURLToPath(import.meta.url)),sourceRoot=resolve(root,'../..');
 const pkg=JSON.parse(await readFile(join(root,'package.json'),'utf8'));const destination=resolve(process.argv[2]||root);
+const uiBaseIndex=process.argv.indexOf('--ui-base');
+if(uiBaseIndex!==-1){
+ const baseArg=process.argv[uiBaseIndex+1];if(!baseArg)throw new Error('--ui-base requires an existing universal archive');
+ const base=resolve(baseArg),archive=join(destination,`${pkg.name}-${pkg.version}-universal.tgz`);
+ try{await stat(archive);throw new Error('Refusing to overwrite existing archive: '+archive);}catch(e){if(e.code!=='ENOENT')throw e;}
+ const entries=execFileSync('tar',['-tzf',base],{encoding:'utf8',maxBuffer:32*1024*1024}).trim().split('\n');
+ if(entries.some(path=>!path.startsWith('package/')||path.split('/').includes('..')))throw new Error('Invalid base archive layout');
+ const stage=await mkdtemp(join(tmpdir(),'clipforge-ui-package-'));
+ try{
+  execFileSync('tar',['--no-same-owner','-xzf',base,'-C',stage]);
+  const payload=join(stage,'package'),metaPath=join(payload,'package.json');
+  const meta=JSON.parse(await readFile(metaPath,'utf8'));
+  if(meta.name!==pkg.name||meta.version===pkg.version)throw new Error('UI update requires the same plugin and a new version');
+  meta.version=pkg.version;await writeFile(metaPath,JSON.stringify(meta,null,2)+'\n');
+  const manifestPath=join(payload,'dsh-plugin.json'),manifest=JSON.parse(await readFile(manifestPath,'utf8'));
+  manifest.version=pkg.version;await writeFile(manifestPath,JSON.stringify(manifest,null,2)+'\n');
+  const catalog=JSON.parse(await readFile(join(payload,'languages.json'),'utf8'));
+  const client=await readFile(join(root,'client.js'),'utf8');
+  await writeFile(join(payload,'client.js'),client.replace(/const languages = .*?;\n/,`const languages = ${JSON.stringify(catalog)};\n`));
+  await mkdir(destination,{recursive:true});
+  execFileSync('tar',['-I','gzip -1','-cf',archive+'.tmp','-C',stage,'package']);
+  await rename(archive+'.tmp',archive);console.log(archive);
+ }finally{await rm(stage,{recursive:true,force:true});}
+ process.exit(0);
+}
 execFileSync(join(sourceRoot,'node_modules/.bin/esbuild'),[join(root,'native-engine.mjs'),'--bundle','--platform=node','--format=esm','--target=node22','--external:./native-runtime.mjs','--external:./runtime-options.mjs','--external:playwright',`--outfile=${join(root,'engine.mjs')}`],{stdio:'inherit'});
 const stage=await mkdtemp(join(tmpdir(),'clipforge-native-package-'));try{const payload=join(stage,'package');await mkdir(payload);
  for(const path of ['index.mjs','reference-set.mjs','reference-images.mjs','replicate-live.mjs','runtime-options.mjs','host-config.mjs','config.mjs','model-config-check.mjs','preferences.mjs','languages.json','jobs.mjs','engine.mjs','native-runtime.mjs','product-images.mjs','cli.mjs','client.js','package.json','dsh-plugin.json','cordis.patch.yml','README.md','LICENSE','skills'])await cp(join(root,path),join(payload,path),{recursive:true});
