@@ -1,0 +1,26 @@
+{
+  "environment": "a bright modern hotel-style bedroom: a large bed with a white duvet and a gray upholstered base behind the presenter, a tall full-length mirror leaning against the left wall, a black office chair with folded clothes at the left, a window with a sheer white curtain on the right letting in warm daylight, a bedside table with a lamp on the right, light oak wood floor, white walls and a white door in the background; warm window daylight from the right (measured warmth about 17, medium exposure mean luma about 123), soft shadows kept on the bedding and floor, not overlit",
+  "camera": "static front-facing camera at chest/eye level on a tripod; medium thighs-up framing in shot 1 stepping wider to full-body in shot 2; no fast moves, gentle static hold",
+  "outfit": "the promoted top is the off-white ivory linen-blend batwing blouse from [Image 3] (soft slub linen texture, wide dolman half sleeves ending near the elbow, high round boat neckline, relaxed oversized drapey fit, asymmetric uneven hem that drapes longer on one side); it is paired with the ivory-cream high-waisted wide-leg trousers and the black strappy heeled sandals with ankle ties worn by the presenter in [Image 2], plus her small stud earrings; the linen top is WORN in both shots (never held up), and the trousers, shoes, earrings and hair stay identical across the cut; do NOT copy the jeans, the handbag, the blonde hair or the person in [Image 3] — only the top garment is taken from it",
+  "identityAnchors": "a young East Asian woman in her early twenties; black hair centre-parted and smoothly pulled back into a low bun at the nape with two long loose face-framing strands falling on both sides of the face in front of the ears and a few wispy baby hairs; oval face; straight dark softly-arched brows; almond-shaped eyes with double eyelids and dark brown irises; a straight nose with a refined tip; soft full lips with a natural rose-peach matte tint; fair skin with a natural warm undertone; a small delicate stud earring; no freckles, no moles, no beauty marks",
+  "physics": "All object motion obeys physics: the linen top drapes softly under gravity; the wide batwing sleeves swing and settle with continuous inertia when she lifts her arms or turns, and the asymmetric hem sways then settles; the fabric never detaches, teleports or morphs; fingers never clip into the fabric; grip and contact points stay continuous; eased start/stop with natural motion blur; one main action per shot; OBJECT PERMANENCE: the top, trousers, shoes and earrings stay identical in every frame, and the bedroom set (bed, left mirror, chair, right sheer-curtain window, bedside lamp) stays fixed; nothing is added, removed or rearranged across the cut",
+  "actions": [
+    { "shot": 1, "action": "wearing the linen batwing top, she stands facing the camera in the bedroom and lightly pinches and lifts the wide sleeve once to show its relaxed drape, then smooths the asymmetric hem with one hand, talking to camera with a relaxed smile — one continuous motion chain with a settle beat, her hands settling at her sides at the end" },
+    { "shot": 2, "action": "still wearing the same linen top, she lifts one arm slightly to let the batwing sleeve drape, places both hands on her hips for a beat, then turns around once on her heels to show the back of the top, looks over her shoulder at the camera and smiles, then turns back to face front — one continuous motion chain with a settle beat" }
+  ],
+  "framings": [
+    { "shot": 1, "framing": "static front camera at chest height, medium thighs-up framing, presenter centred with the white bed and left full-length mirror behind, the linen top fully visible from neckline to hem, gentle static hold" },
+    { "shot": 2, "framing": "same front camera stepped back to full-body framing head to feet, presenter centred with the bed and right sheer-curtain window behind, same camera height and side, gentle static hold" }
+  ],
+  "transitions": [
+    {
+      "at": 3.9,
+      "type": "clean hard cut (shot size steps wider)",
+      "outgoing": "she has just smoothed the hem and her hands settle at her sides in the medium thighs-up framing",
+      "incoming": "the full-body framing opens with her hands at her sides in the same position, then she lifts one arm to show the sleeve drape",
+      "continuity": "same linen top worn, same cream wide-leg trousers and black heels, same hair and earrings, same bedroom set (bed, left mirror, chair, right sheer-curtain window, lamp), same warm window light, same camera side and height; only the shot size steps from thighs-up to full-body",
+      "condition": "her hands have just settled at her sides and her weight is centred, matching body position on both sides; the cut changes only the framing, not any object or clothing state",
+      "dialogue": "first sentence has ended with a full stop before the cut; second sentence starts after the cut; no syllable is split and lips rest closed at the cut"
+    }
+  ]
+}

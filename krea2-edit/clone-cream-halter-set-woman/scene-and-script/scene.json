@@ -1,0 +1,33 @@
+{
+  "product": "cream/butter two-piece set from product-source.webp: halter-neck crop top (deep plunging V, centre-front twist knot, lettuce-ruffle cropped hem) + matching low-rise maxi skirt (hip twist/ruching, lettuce trim, tiered ruffle hem). Fabric = smooth soft stretchy jersey knit, slight matte sheen; NOT lace, NOT linen, NO floral, NO sheer. Both top and skirt replace the character's original outfit.",
+  "character": "original target character (face/hair from identity-face.png tight crop, no lace garment signal); black hair low bun + face-framing strands; East Asian woman early twenties.",
+  "environment": "a bright modern hotel-style bedroom: large bed with white duvet + gray upholstered base, tall full-length mirror leaning on the left wall, black office chair with folded clothes at left, window with sheer white curtain on the right (warm daylight), bedside table with lamp on right, light oak floor, white walls + white door; warmth about 17, mean luma about 123, soft shadows, not overlit",
+  "camera": "static front-facing camera at chest/eye level; S1 medium thighs-up, S2 full-body head to feet; same camera side and height across the cut",
+  "structure": "try-on reveal (replicates the reference's signature hook): S1 holds up the halter top (wearing skirt + cream bandeau) -> clean physical hard cut -> S2 wearing the full set. Two separate generations + ffmpeg copy concat = guaranteed clean hard cut (no within-video clothing morph, no dissolve ghost).",
+  "actions": [
+    { "shot": 1, "action": "wearing the maxi skirt + plain cream bandeau, holds up the halter crop top by its straps at chest height, deep-V twist front to lens, one small lift then drape still, smiling/talking; hands settle at end" },
+    { "shot": 2, "action": "wearing the full set, lifts one arm to show halter neckline/bare shoulders, smooths skirt hip twist, hands on hips, turns once on heels to show backless top + tiered ruffle hem, looks over shoulder and smiles, turns back to front" }
+  ],
+  "framings": [
+    { "shot": 1, "framing": "static front camera chest height, medium thighs-up, presenter centred, bed + left mirror behind, held top fully visible" },
+    { "shot": 2, "framing": "static front camera, full-body head to feet, presenter centred, bed + right sheer-curtain window behind" }
+  ],
+  "transitions": [
+    {
+      "at": 4.0,
+      "type": "clean hard cut (try-on reveal)",
+      "outgoing": "S1 ends with the halter top still held in her hands, hands settling",
+      "incoming": "S2 opens already wearing the same halter top on the body",
+      "continuity": "same maxi skirt, same hair, same bedroom set, same warm window light, same camera side/height; only the top changes from held to worn (the intentional reveal)",
+      "condition": "physical hard cut via ffmpeg concat of two separate generations — no dissolve/cross-fade/ghosting possible",
+      "dialogue": "S1 sentence ends before the cut; S2 sentence starts after; no syllable split"
+    }
+  ],
+  "outfit": "S1: matching maxi skirt + plain smooth cream strapless bandeau, halter top held in hands. S2: full set (halter crop top + maxi skirt) worn + black strappy heeled sandals. Jersey knit fabric locked, no lace/linen/sheer.",
+  "identityAnchors": "young East Asian woman early twenties; black hair centre-parted low bun at nape + two long loose face-framing strands; oval face; straight dark softly-arched brows; almond double-lid eyes dark brown irises; straight nose; soft full lips rose-peach matte; fair warm-undertone skin; small stud earring; no freckles/moles/beauty marks",
+  "fixesVsLinenV1": [
+    "tight face-only identity crop removes the lace-garment signal that caused fabric bleed",
+    "explicit jersey-knit fabric lock + negatives (no lace/floral/sheer/linen)",
+    "try-on reveal restored (reference hook) via separate shots + physical hard cut, eliminating the dissolve ghost"
+  ]
+}
