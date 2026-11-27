@@ -171,21 +171,18 @@ test('全参考模式锁定角色穿搭并保留原片动作拓扑与交互道�
   }
 });
 
-test('真实打包引擎：分析逐次确认、缓存复用，失败不自动重试', async()=>{
+test('真实打包引擎：分析（xcoder）无需逐次确认、缓存复用，失败不自动重试', async()=>{
   const {NativeEngine}=await import('../engine.mjs');let calls=0;
   const engine=new NativeEngine({fetchImpl:async()=>{calls++;return new Response(JSON.stringify({choices:[{message:{content:'{"ok":true}'}}]}),{status:200});}});
   const job={input:{adMode:'replicate'}};
   const c={llm:{model:'fixture',baseUrl:'https://example.invalid',apiKey:'test'},usageJob:job,persistUsage:async()=>{}};
   const content=[{type:'text',text:'识别目标角色穿搭'}];
-  await assert.rejects(engine.ask(c,content),{code:'REPLICATE_APPROVAL_REQUIRED'});assert.equal(calls,0);
-  job.approvedCallId=job.pendingApproval.id;delete job.pendingApproval;
   assert.deepEqual(await engine.ask(c,content),{ok:true});assert.equal(calls,1);
   assert.deepEqual(await engine.ask(c,content),{ok:true});assert.equal(calls,1);
-  const other=[{type:'text',text:'另一项分析'}];await assert.rejects(engine.ask(c,other),{code:'REPLICATE_APPROVAL_REQUIRED'});
-  job.approvedCallId=job.pendingApproval.id;delete job.pendingApproval;
+  const other=[{type:'text',text:'另一项分析'}];assert.deepEqual(await engine.ask(c,other),{ok:true});assert.equal(calls,2);
   engine.fetch=async()=>{calls++;return new Response('{"message":"failed"}',{status:500});};
-  await assert.rejects(engine.ask(c,other),/HTTP 500/);assert.equal(calls,2);
-  await assert.rejects(engine.ask(c,other),{code:'REPLICATE_APPROVAL_REQUIRED'});assert.equal(calls,2);
+  await assert.rejects(engine.ask(c,[{type:'text',text:'第三项分析'}]),/HTTP 500/);assert.equal(calls,3);
+  await assert.rejects(engine.ask(c,[{type:'text',text:'第四项分析'}]),/HTTP 500/);assert.equal(calls,4);
 });
 
 test('实际提交体保留原片视频输入，强制720P/adaptive/原生音频',async()=>{
