@@ -41,7 +41,7 @@ try{
   if(!score.pass)windowIssues.push(`S${i+1} 完整率${score.recall.toFixed(2)} 纯净率${score.precision.toFixed(2)}`);
  }
  const fullHeard=texts[fullWav]||'';
- const fullScore=dialogueMatchScore(tokens(lines.map(l=>l.text).join('')),tokens(fullHeard));
+ const fullScore=dialogueMatchScore(tokens(lines.map(l=>l.text).join(' ')),tokens(fullHeard));
  const pronunciationRisk=fullScore.recall<0.98||fullScore.precision<0.98;
  console.log(`[gate-dialogue] 全片顺序比对 完整率=${fullScore.recall.toFixed(2)} 纯净率=${fullScore.precision.toFixed(2)} ${fullScore.pass?'PASS':'FAIL'}`);
  if(pronunciationRisk&&fullScore.pass)console.log('[gate-dialogue] 发音风险：全片通过完整性阈值，但存在局部音素差异（<0.98），须人工听检关键词清晰度');

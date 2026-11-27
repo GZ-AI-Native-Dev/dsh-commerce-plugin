@@ -405,7 +405,7 @@ export async function POST(
         }
       } else if (nativeAudio) {
         const mediaDur = await probeDuration(local);
-        if (mediaDur > 0) duration = body.preserveNativeTimeline ? mediaDur : Math.min(Math.max(mediaDur, 1.5), 20);
+        if (mediaDur > 0) duration = body.preserveNativeTimeline ? mediaDur : Math.max(mediaDur, 1.5);
         if (body.preserveNativeTimeline && typeof body.expectedDurationSec === 'number' && Math.abs(mediaDur - body.expectedDurationSec) > 0.25) throw new Error('Native UGC runtime mismatch; refusing speech trimming or time stretching');
       } else if (isVideo) {
         const mediaDur = await probeDuration(local);

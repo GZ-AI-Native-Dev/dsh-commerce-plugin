@@ -8,7 +8,7 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
-// clipforge/integrations/deepseek-harness/openmotion.mjs
+// openmotion.mjs
 var openmotion_exports = {};
 __export(openmotion_exports, {
   OpenMotionClient: () => OpenMotionClient
@@ -18,7 +18,7 @@ import { existsSync as existsSync2 } from "node:fs";
 import { join as join4 } from "node:path";
 var sleep, OpenMotionClient;
 var init_openmotion = __esm({
-  "clipforge/integrations/deepseek-harness/openmotion.mjs"() {
+  "openmotion.mjs"() {
     "use strict";
     sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     OpenMotionClient = class {
@@ -162,24 +162,24 @@ var init_openmotion = __esm({
   }
 });
 
-// clipforge/integrations/deepseek-harness/native-engine.mjs
+// native-engine.mjs
 import { requestOptions as requestOptions2, resolveRuntimeOptions as resolveRuntimeOptions2, timedSignal as timedSignal2 } from "./runtime-options.mjs";
 
-// clipforge/integrations/deepseek-harness/reference-set.mjs
+// reference-set.mjs
 import { readFile as readFile2, writeFile as writeFile2 } from "node:fs/promises";
 import { join as join2 } from "node:path";
 
-// clipforge/integrations/deepseek-harness/reference-images.mjs
+// reference-images.mjs
 import { requestOptions } from "./runtime-options.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-// clipforge/integrations/deepseek-harness/model-config-check.mjs
+// model-config-check.mjs
 function requireConnection(c, label) {
   for (const key of ["model", "baseUrl", "apiKey"]) if (!c?.[key]) throw new Error(`${label}\u7F3A\u5C11\u914D\u7F6E\uFF1A${key}`);
 }
 
-// clipforge/integrations/deepseek-harness/reference-images.mjs
+// reference-images.mjs
 var MB = 1024 * 1024;
 async function editReference(engine, connection, sourcePath, prompt, signal) {
   requireConnection(connection, "\u56FE\u50CF\u7F16\u8F91\u6A21\u578B");
@@ -274,7 +274,7 @@ async function refineReference(engine, c, job, image, signal) {
   return { ...results[0], ...results.length > 1 ? { additionalReferences: results.slice(1) } : {} };
 }
 
-// clipforge/integrations/deepseek-harness/reference-set.mjs
+// reference-set.mjs
 var roles = ["product-views", "product-detail", "product-kit", "presenter-product", "usage-scene"];
 function recordDegradation(c, job, stage, error) {
   let reason = String(error?.message || error).slice(0, 600);
@@ -441,7 +441,7 @@ async function prepareReferenceSet(engine, c, job, signal, persist = async () =>
   return [...job.referenceOutputs].sort((a, b) => a.id - b.id);
 }
 
-// clipforge/integrations/deepseek-harness/native-engine.mjs
+// native-engine.mjs
 import { mkdir as mkdir2, readFile as readFile3, writeFile as writeFile4, rename, stat, rm as rm2, readdir, copyFile, chmod } from "node:fs/promises";
 import { createWriteStream, createReadStream, readFileSync, existsSync as existsSync3 } from "node:fs";
 import { Readable, Transform } from "node:stream";
@@ -453,7 +453,7 @@ import { spawn as spawn2 } from "node:child_process";
 import { setTimeout as delay2 } from "node:timers/promises";
 import { prepareNativeRuntime } from "./native-runtime.mjs";
 
-// clipforge/integrations/deepseek-harness/agent-browser.mjs
+// agent-browser.mjs
 import { resolveRuntimeOptions, timedSignal } from "./runtime-options.mjs";
 import { chromium } from "playwright";
 import { existsSync } from "node:fs";
@@ -464,7 +464,7 @@ import { createRequire } from "node:module";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
-// clipforge/src/lib/ssrf-guard.ts
+// ../../src/lib/ssrf-guard.ts
 import { lookup } from "dns/promises";
 import net from "net";
 function isBlockedIp(ip) {
@@ -529,7 +529,7 @@ async function safeFetch(url, init = {}, maxRedirects = 4) {
   throw new Error("\u91CD\u5B9A\u5411\u6B21\u6570\u8FC7\u591A");
 }
 
-// clipforge/src/lib/tiktok-agent-browser.ts
+// ../../src/lib/tiktok-agent-browser.ts
 var TIKTOK_EXTRACT_JS = `(() => {
   const out = { ok: false, challenged: false, productId: '', title: '', priceText: null, description: null, gallery: [], detail: [], sku: [] };
   out.productId = (location.pathname.match(/\\/(\\d+)\\/?$/) || [])[1] || '';
@@ -787,7 +787,7 @@ var ALI1688_EXTRACT_JS = `(() => {
 `;
 var scrapeQueue = Promise.resolve();
 
-// clipforge/src/lib/agent-browser-scrape.ts
+// ../../src/lib/agent-browser-scrape.ts
 var REAL_CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
 var MAX_BROWSER_IMAGES = 60;
 var KNOWN_CDN_SUFFIXES = [
@@ -946,7 +946,7 @@ var UNIVERSAL_EXTRACT_JS = `(() => {
   return JSON.stringify(out);
 })()`;
 
-// clipforge/integrations/deepseek-harness/agent-browser.mjs
+// agent-browser.mjs
 var run = promisify(execFile);
 var installation;
 async function launch(runtime = resolveRuntimeOptions()) {
@@ -1051,7 +1051,7 @@ async function scrapeProductViaAgentBrowser(url, { signal, timeoutMs, runtime, m
   }
 }
 
-// clipforge/integrations/deepseek-harness/languages.json
+// languages.json
 var languages_default = [
   {
     locale: "zh-CN",
@@ -1335,7 +1335,7 @@ var languages_default = [
   }
 ];
 
-// clipforge/src/lib/image-translation.ts
+// ../../src/lib/image-translation.ts
 import { createHash } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 var IMAGE_TRANSLATION_MAX_RPM = 60;
@@ -1363,7 +1363,7 @@ async function queuedTranslation(key, region, signal, operation) {
   return result;
 }
 
-// clipforge/integrations/deepseek-harness/replicate-live.mjs
+// replicate-live.mjs
 var HASSELBLAD_STYLE = "Hasselblad medium-format photographic realism: SKIN MUST NOT BE OVER-SMOOTH OR OVER-BRIGHT \u2014 visible pores and micro-texture at 100% view, natural subsurface scattering, subtle real-skin variation (faint redness/blemishes/uneven tone), matte-satin skin sheen with specular highlights only on naturally oily zones, natural face exposure matching scene light (never brightened/airbrushed/beauty-filtered); real 80mm f/2.8 lens character with organic depth-of-field falloff and slight vignette, fine film grain, Hasselblad natural color science with gentle highlight rolloff, physical light falloff, real fabric weave and wrinkles, subtle handheld micro-motion, natural motion blur on moving hands and objects; NOT plastic/waxy/porcelain skin, NOT CG-smooth surfaces, NOT over-sharpened, NOT render-like uniform lighting.";
 var LIGHT_REALISM = "ENVIRONMENT LIGHT MUST NOT BE OVER-BRIGHT: natural indoor exposure matching the reference film measured level (medium-low key), directional window light with physical falloff, retained shadow detail and texture in walls/bedding, gentle highlight rolloff, no flood-filled bright ambient, no HDR over-lit look, no blown highlights; exposure stays consistent across shots.";
 var ACTION_PHYSICS = "All object motion obeys physics: box lid rotates continuously on its visible hinge pivot (never detached or floating), tissue paper crumples and deforms continuously while held by the same hand (never teleports between hands), fingers never intersect solid edges, grip and contact points stay continuous, eased start/stop with natural motion blur; one main action per beat, no morphing or teleporting; OBJECT PERMANENCE: once the tissue paper is revealed it remains visible in every subsequent frame until explicitly placed down on the bed beside the box (tissue trajectory: inside box under lid -> lifted out by left hand -> held left of box -> placed on bed and stays); no object may vanish or appear between frames.";
@@ -1460,6 +1460,10 @@ function fitShotWindow(refNeed, speechStart, speechEnd, flipStart, clipDur) {
   const need = Math.max(refNeed, (speechEnd || 0) - start);
   if (need > clipDur + 1e-6) return { error: `\u53F0\u8BCD\u8DE8\u5EA6 ${(speechEnd - start).toFixed(2)}s \u8D85\u7D20\u6750 ${clipDur}s\uFF0C\u987B\u7F29\u53E5\u6216\u91CD\u751F\u6210` };
   return { start: Number(start.toFixed(3)), need: Number(need.toFixed(3)), drift: Number((need - refNeed).toFixed(3)) };
+}
+function outputWindowSeconds(planned, rawDur, speechEnd) {
+  if (!(rawDur > planned + 0.05)) return Number(rawDur.toFixed(3));
+  return Number(Math.min(rawDur, Math.max(planned, (Number.isFinite(speechEnd) ? speechEnd : rawDur) + 0.25)).toFixed(3));
 }
 function speechSpanFromSilence(silences, clipDur) {
   const ev = [];
@@ -1858,7 +1862,7 @@ function speechBudgetCheck(windows, language) {
   return { errs, warns };
 }
 
-// clipforge/src/lib/dashscope-upload.ts
+// ../../src/lib/dashscope-upload.ts
 import { randomUUID } from "node:crypto";
 async function uploadTranslationImage(bytes, apiKey, region, model, signal, fetchImpl = fetch, baseUrl) {
   const host = region === "intl" ? "dashscope-intl" : "dashscope";
@@ -1883,7 +1887,7 @@ async function uploadTranslationImage(bytes, apiKey, region, model, signal, fetc
   return `oss://${key}`;
 }
 
-// clipforge/src/lib/ugc-plan.ts
+// ../../src/lib/ugc-plan.ts
 var WAN_OPTIMIZATION_RULES = `\u4E94\u6761\u4F18\u5316\u539F\u5219\uFF08\u751F\u6210\u4E0E\u5BA1\u6838\u90FD\u6267\u884C\uFF09\uFF1A
 1. \u6B63\u5411\u951A\u5B9A\u4F18\u5148\uFF1A\u5C06\u65E0BGM\u5B9A\u4E49\u4E3A\u7EAF\u7269\u7406\u73AF\u5883\u58F0\u7EAA\u5B9E\u97F3\u8F68\uFF0C\u53EA\u542B\u5177\u4F53\u73AF\u5883/\u52A8\u4F5C\u58F0\u4E0E\u4EBA\u58F0\uFF1B\u97F3\u8272\u5199\u660E\u786E\u97F3\u9AD8\u3001\u8D28\u611F\u3001\u8BED\u901F\u3002\u6C89\u9ED8\u6216\u5185\u5FC3OS\u7528\u773C\u795E\u3001\u547C\u5438\u3001\u4E0B\u988C\u5F20\u529B\u627F\u8F7D\u60C5\u7EEA\u3002
 2. \u6D88\u9664\u6B67\u4E49\uFF1A\u52A8\u4F5C\u3001\u97F3\u8F68\u3001\u4EBA\u7269\u8BBE\u5B9A\u4E0E\u53C2\u8003\u7ED1\u5B9A\u4E92\u76F8\u4E00\u81F4\uFF1Bdialogue\u4E3A\u5B9E\u9645\u53F0\u8BCD\uFF0Cdelivery\u533A\u5206on_camera / voiceover / inner_monologue\uFF0C\u540E\u4E24\u8005\u4E0D\u7528\u5F00\u53E3\u8BF4\u8BDD\u6216\u53E3\u578B\u540C\u6B65\u3002\u7528\u6237\u523B\u610F\u7684\u5916\u8C8C/\u97F3\u8272\u53CD\u5DEE\u5FC5\u987B\u4FDD\u7559\uFF0C\u4E0D\u64C5\u6539\u8EAB\u4EFD\u6216\u751F\u7406\u8BBE\u5B9A\uFF1B\u53EA\u4FEE\u590D\u975E\u523B\u610F\u51B2\u7A81\u3002
@@ -2036,7 +2040,7 @@ function compileUgcPrompt(plan, images, duration, language, packagingLock = "", 
   ].join("\n\n");
 }
 
-// clipforge/integrations/deepseek-harness/product-images.mjs
+// product-images.mjs
 import { open } from "node:fs/promises";
 import { isAbsolute } from "node:path";
 var MAX_IMAGE_BYTES = 20 * 1024 * 1024;
@@ -2097,7 +2101,7 @@ async function prepareImageInputs(images, readImage = readLocalImage, signal) {
   return result;
 }
 
-// clipforge/integrations/deepseek-harness/native-engine.mjs
+// native-engine.mjs
 var fashionSkill = readFileSync(new URL("./skills/clipforge-fashion-direction/SKILL.md", import.meta.url), "utf8").replace(/^---[\s\S]*?---\s*/, "");
 var wan3PeSkill = readFileSync(new URL("./skills/wan3-pe/SKILL.md", import.meta.url), "utf8").replace(/^---[\s\S]*?---\s*/, "");
 var MB2 = 1024 * 1024;
@@ -3614,7 +3618,17 @@ ${s.dialogue.replace(/<[^>]*>|\r|\n/g, " ")}
       await writeFile4(join5(dir, "subtitles.srt"), text);
       filter = "subtitles=filename=subtitles.srt:force_style='FontSize=20,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,Outline=2,MarginV=32'";
     }
-    const hasAudio = (await this.probe(job.nativeVideoPath, signal, c.runtime)).streams?.some((s) => s.codec_type === "audio");
+    const nativeProbe = await this.probe(job.nativeVideoPath, signal, c.runtime), hasAudio = nativeProbe.streams?.some((s) => s.codec_type === "audio");
+    const planned = Number(job.input.durationSec) || 0, nativeDur = Number(nativeProbe.format?.duration) || 0;
+    let keep = planned > 0 ? planned : nativeDur;
+    if (planned > 0 && nativeDur > planned + 0.05) {
+      const sil = (await runMedia(r.ffmpeg, ["-i", job.nativeVideoPath, "-af", "silencedetect=noise=-35dB:d=0.2", "-f", "null", "-"], { signal })).toString();
+      const spans = [];
+      for (const m of sil.matchAll(/silence_start: ([0-9.]+)/g)) spans.push({ start: Number(m[1]) });
+      for (const m of sil.matchAll(/silence_end: ([0-9.]+)/g)) spans.push({ end: Number(m[1]) });
+      keep = outputWindowSeconds(planned, nativeDur, speechSpanFromSilence(spans, nativeDur).end);
+      job.nativeKeptDuration = keep;
+    }
     if (bgmPath && !hasAudio) {
       args.push("-stream_loop", "-1", "-i", bgmPath, "-map", "0:v:0", "-map", "1:a:0", "-af", "volume=0.12");
     } else if (bgmPath) {
@@ -3622,7 +3636,9 @@ ${s.dialogue.replace(/<[^>]*>|\r|\n/g, " ")}
     } else args.push("-map", "0:v:0", "-map", "0:a:0?");
     if (filter) args.push("-vf", filter, "-c:v", "libx264", "-preset", "fast", "-crf", "18");
     else args.push("-c:v", "copy");
-    args.push("-c:a", bgmPath ? "aac" : "copy", "-movflags", "+faststart", "-t", String(job.input.durationSec), path);
+    args.push("-c:a", bgmPath ? "aac" : "copy", "-movflags", "+faststart");
+    if (keep < nativeDur - 0.05) args.push("-t", String(keep));
+    args.push(path);
     await runMedia(r.ffmpeg, args, { signal, cwd: dir, timeoutMs: resolveRuntimeOptions2(c.runtime).mediaTimeoutMs });
     return path;
   }
