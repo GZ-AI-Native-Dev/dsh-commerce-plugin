@@ -195,6 +195,8 @@ openmotion/.hyperframes/
 # ===== 复刻任务归档产物（质检/复现留痕/分析抽帧，仅本地保留，不入库）=====
 # 视频任务复现留痕目录（帧图、measure json、对话报告、提示词指纹等）
 *.reproduction/
+# 手命名的任务内复现留痕目录（同 *.reproduction/ 政策，仅本地保留）
+krea2-edit/*/reproduction-v*/
 # 视频质检报告（含中英命名）
 *qc.json
 *QC.json
