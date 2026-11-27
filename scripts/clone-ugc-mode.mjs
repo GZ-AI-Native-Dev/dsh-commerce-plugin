@@ -26,7 +26,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { join, resolve, basename } from 'node:path';
-import { fitShotWindow, speechSpanFromSilence, buildSingleGenPrompt, toneDrift, COLOR_TAGS, exposureGate, exposureGateBackground, EXPOSURE_BG_REGION, referenceTopologyBounds, transitionPlanErrors, transitionPromptPlan, normalizeTransitionPrompt, wan3PromptLengthErrors, referenceVideoBudget, referenceMediaPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt, lintReplicateAudioIsolation, speechBudgetPlan, silenceSpansFromDetect, speechBudgetCheck, speechChunksFromTranscript } from '../clipforge/integrations/deepseek-harness/replicate-live.mjs';
+import { fitShotWindow, speechSpanFromSilence, outputWindowSeconds, buildSingleGenPrompt, toneDrift, COLOR_TAGS, exposureGate, exposureGateBackground, EXPOSURE_BG_REGION, referenceTopologyBounds, transitionPlanErrors, transitionPromptPlan, normalizeTransitionPrompt, wan3PromptLengthErrors, referenceVideoBudget, referenceMediaPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt, lintReplicateAudioIsolation, speechBudgetPlan, silenceSpansFromDetect, speechBudgetCheck, speechChunksFromTranscript } from '../clipforge/integrations/deepseek-harness/replicate-live.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 ? process.argv[i + 1] : d; };
 const REF = resolve(arg('ref') || ''), CHAR = resolve(arg('character') || ''), PROD = resolve(arg('product') || '');
@@ -374,30 +374,42 @@ if (dur <= 30 && !process.argv.includes('--multi') && !arg('prompts-dir', '')) {
   // 复现留痕（规则：素材 SHA-256、参数、分镜、台词、预算、提示词指纹；无 seed，不保证随机结果一致）
   writeFileSync(join(REPRO_DIR, 'prompt.txt'), prompt); writeFileSync(join(REPRO_DIR, 'script.json'), JSON.stringify(SCRIPT, null, 2)); writeFileSync(join(REPRO_DIR, 'scene.json'), JSON.stringify(scene, null, 2));
   writeFileSync(join(REPRO_DIR, 'reproduction.json'), JSON.stringify({ mode: MODE, model: MODEL, parameters: { resolution: '720P', duration: Math.ceil(dur), ratio: AR, audio: true, prompt_extend: false }, assets: [REF, CHAR, PROD, ...[CHAR_FACE, OUTFIT].filter(Boolean)].map(path => ({ path, sha256: createHash('sha256').update(readFileSync(path)).digest('hex') })), map, bounds, note: '原片仅用于场景/机位/光线转写，未提交给模型；无 seed，重建方案=同素材同提示词重提', promptSha256: createHash('sha256').update(prompt).digest('hex'), stateAtSnapshot: 'prepared' }, null, 2));
-  if (!CONFIRM) { console.log('[clone] DRY-RUN：未发起付费请求；--confirm 提交单段整片'); process.exit(0); }
+  if (!CONFIRM && !process.argv.includes('--assemble-only')) { console.log('[clone] DRY-RUN：未发起付费请求；--confirm 提交单段整片'); process.exit(0); }
   const OMs = join(WORK, 'om-single-' + basename(OUT).replace(/\.mp4$/, '')); mkdirSync(join(OMs, 'assets'), { recursive: true });
   const body = { model: MODEL, input: { prompt, media: [...(CHAR_FACE ? [{ type: 'reference_image', url: b64(CHAR_FACE) }] : []), { type: 'reference_image', url: b64(CHAR) }, { type: 'reference_image', url: b64(PROD) }] }, parameters: { resolution: '720P', duration: Math.ceil(dur), ratio: AR, audio: true, prompt_extend: false } };
+  const rawS = join(OMs, 'assets', 'single-raw.mp4');
+  if (process.argv.includes('--assemble-only')) { if (!existsSync(rawS)) { console.error('[clone] 单片路径 --assemble-only 需已有 raw:', rawS); process.exit(2); } console.log('[clone] assemble-only：复用已有 raw，零付费请求', rawS); }
+  else {
   const res = await fetch(BASE + '/services/aigc/video-generation/video-synthesis', { method: 'POST', headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', 'X-DashScope-Async': 'enable' }, body: JSON.stringify(body) });
   const d0 = await res.json(); const tid = d0?.output?.task_id; if (!tid) { console.error('SUBMIT FAILED', JSON.stringify(d0).slice(0, 300)); process.exit(1); }
   console.log('[clone] 整片 submitted', tid);
   let url = null;
   while (!url) { await new Promise(r => setTimeout(r, 8000)); const t = await (await fetch(BASE + '/tasks/' + tid, { headers: { Authorization: `Bearer ${KEY}` } })).json(); const st = t?.output?.task_status; if (st === 'SUCCEEDED') url = t.output.video_url || t.output.results?.[0]?.url; else if (st === 'FAILED' || st === 'UNKNOWN') { console.error('TASK FAILED', JSON.stringify(t).slice(0, 300)); process.exit(1); } }
-  const rawS = join(OMs, 'assets', 'single-raw.mp4'); const vr = await fetch(url); writeFileSync(rawS, Buffer.from(await vr.arrayBuffer()));
+  const vr = await fetch(url); writeFileSync(rawS, Buffer.from(await vr.arrayBuffer()));
+  }
   const deliveryIssues = [];
+  // 规则11：输出窗以生成片全长为准，只裁掉台词结束后的静音尾巴，绝不按参考片时长裁掉台词。
+  const rawSec = Number(sh(`ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "${rawS}"`).trim());
+  const silRaw = sh(`ffmpeg -i "${rawS}" -af silencedetect=noise=-35dB:d=0.2 -f null - 2>&1`);
+  const silRawList = []; for (const m of silRaw.matchAll(/silence_start: ([0-9.]+)/g)) silRawList.push({ start: Number(m[1]) }); for (const m of silRaw.matchAll(/silence_end: ([0-9.]+)/g)) silRawList.push({ end: Number(m[1]) });
+  const speechEnd = speechSpanFromSilence(silRawList, rawSec).end;
+  const outDur = outputWindowSeconds(dur, rawSec, speechEnd);
+  console.log(`[clone] 输出窗 ${outDur.toFixed(3)}s（参考 ${dur.toFixed(3)}s，生成片 ${rawSec.toFixed(3)}s，语音结束 ${speechEnd.toFixed(3)}s）`);
+  if (outDur - dur > dur * 0.15) deliveryIssues.push({ check: 'duration_drift', details: [`输出 ${outDur.toFixed(2)}s 超参考时长15%（台词须完整念完，未裁）`] });
   const rl = hfJson(`measure look "${rawS}"`);
-  const expErrs = exposureGate(hfJson(`measure look "${rawS}" --start=0 --end=${dur.toFixed(3)}`), look);
+  const expErrs = exposureGate(hfJson(`measure look "${rawS}" --start=0 --end=${outDur.toFixed(3)}`), look);
   if (expErrs.length) deliveryIssues.push({ check: 'exposure', details: expErrs });
   const clipS = join(OMs, 'assets', 'shot1.mp4');
   // 规则9/16：wan3 原质保护——纯视频 copy 封装，不缩放不重编码不调色。
-  sh(`ffmpeg -v error -y -i "${rawS}" -t ${dur.toFixed(3)} -an -c:v copy "${clipS}"`);
-  const band = toneDrift(hfJson(`measure look "${clipS}"`), hfJson(`measure look "${rawS}" --start=0 --end=${dur.toFixed(3)}`));
+  sh(`ffmpeg -v error -y -i "${rawS}" -t ${outDur.toFixed(3)} -an -c:v copy "${clipS}"`);
+  const band = toneDrift(hfJson(`measure look "${clipS}"`), hfJson(`measure look "${rawS}" --start=0 --end=${outDur.toFixed(3)}`));
   if (band.length) deliveryIssues.push({ check: 'wan3_source_fidelity', details: band });
   const audioS = join(OMs, 'assets', 'audio.m4a');
-  if (BGM) sh(`ffmpeg -v error -y -i "${rawS}" -i "${BGM}" -filter_complex "[0:a]atrim=0:${dur},volume=1.0[v];[1:a]atrim=0:${dur},afade=t=out:st=${(dur - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]" -map "[a]" -c:a aac -b:a 192k "${audioS}"`);
-  else sh(`ffmpeg -v error -y -i "${rawS}" -af "atrim=0:${dur},loudnorm=I=-14:TP=-3:LRA=11" -c:a aac -b:a 192k "${audioS}"`);
-  writeFileSync(join(OMs, 'index.html'), `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#000}#main{position:relative;width:${W}px;height:${H}px;overflow:hidden}video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style></head><body><div id="main" data-composition-id="main" data-no-timeline data-start="0" data-duration="${dur.toFixed(3)}" data-width="${W}" data-height="${H}" data-fps="30"><video id="s1" class="clip" src="assets/shot1.mp4" data-start="0" data-duration="${dur.toFixed(3)}" data-track-index="1" data-track-kind="video" muted playsinline></video><audio id="soundtrack" class="clip" src="assets/audio.m4a" data-start="0" data-duration="${dur.toFixed(3)}" data-track-index="0" data-track-kind="audio"></audio></div></body></html>`);
+  if (BGM) sh(`ffmpeg -v error -y -i "${rawS}" -i "${BGM}" -filter_complex "[0:a]atrim=0:${outDur.toFixed(3)},volume=1.0[v];[1:a]atrim=0:${outDur.toFixed(3)},afade=t=out:st=${(outDur - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]" -map "[a]" -c:a aac -b:a 192k "${audioS}"`);
+  else sh(`ffmpeg -v error -y -i "${rawS}" -af "atrim=0:${outDur.toFixed(3)},loudnorm=I=-14:TP=-3:LRA=11" -c:a aac -b:a 192k "${audioS}"`);
+  writeFileSync(join(OMs, 'index.html'), `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#000}#main{position:relative;width:${W}px;height:${H}px;overflow:hidden}video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style></head><body><div id="main" data-composition-id="main" data-no-timeline data-start="0" data-duration="${outDur.toFixed(3)}" data-width="${W}" data-height="${H}" data-fps="30"><video id="s1" class="clip" src="assets/shot1.mp4" data-start="0" data-duration="${outDur.toFixed(3)}" data-track-index="1" data-track-kind="video" muted playsinline></video><audio id="soundtrack" class="clip" src="assets/audio.m4a" data-start="0" data-duration="${outDur.toFixed(3)}" data-track-index="0" data-track-kind="audio"></audio></div></body></html>`);
   sh(`ffmpeg -v error -y -i "${clipS}" -i "${audioS}" -map 0:v:0 -map 1:a:0 -c:v copy -c:a copy -movflags +faststart "${OUT}"`);
-  try { sh(`cd /root/video-make && node scripts/gate-dialogue.mjs "${OUT}" "${SCRIPT_FILE}" "${shots.map(s => s.t0.toFixed(3)).concat(shots[shots.length - 1].t1.toFixed(3)).join(',')}" --lang ${LANGUAGE}`); } catch (e) { deliveryIssues.push({ check: 'dialogue', details: [String(e.stdout || e.message).slice(0, 300)] }); }
+  try { sh(`cd /root/video-make && node scripts/gate-dialogue.mjs "${OUT}" "${SCRIPT_FILE}" "${shots.map(s => s.t0.toFixed(3)).concat(outDur.toFixed(3)).join(',')}" --lang ${LANGUAGE}`); } catch (e) { deliveryIssues.push({ check: 'dialogue', details: [String(e.stdout || e.message).slice(0, 300)] }); }
   const qcReport = OUT + '.qc.json'; writeFileSync(qcReport, JSON.stringify({ status: deliveryIssues.length ? 'delivered_with_issues' : 'pass', video: OUT, issues: deliveryIssues }, null, 2));
   console.log(deliveryIssues.length ? '[clone] DELIVERED_WITH_ISSUES(single-gen)' : '[clone] DELIVERED(single-gen)', OUT, '| 质检报告', qcReport); for (const issue of deliveryIssues) console.warn(`[clone] 检查发现 ${issue.check}: ${issue.details.join('; ')}`); process.exit(0);
 }

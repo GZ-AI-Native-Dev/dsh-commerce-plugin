@@ -56,6 +56,16 @@ test('fitShotWindow 台词完整性扩窗（口型安全，禁变速）', async 
   assert.deepEqual(fitShotWindow(1.0, 0.61, 1.22, 0.5, 2), { start: 0.5, need: 1.0, drift: 0 });
 });
 
+test('outputWindowSeconds 不按计划时长裁台词，只裁台词后的静音尾巴', async () => {
+  const { outputWindowSeconds } = await import('../replicate-live.mjs');
+  assert.equal(outputWindowSeconds(15, 16.021, 15.769), 16.019);
+  assert.equal(outputWindowSeconds(15, 18, 15.9), 16.15);
+  assert.equal(outputWindowSeconds(15, 16.021, 16.021), 16.021);
+  assert.equal(outputWindowSeconds(15, 18, 14), 15);
+  assert.equal(outputWindowSeconds(15, 14.5, 14.5), 14.5);
+  assert.equal(outputWindowSeconds(15, 15.04, 15.04), 15.04);
+});
+
 test('speechSpanFromSilence 静音补集=语音跨度', async () => {
   const { speechSpanFromSilence } = await import('../replicate-live.mjs');
   assert.deepEqual(speechSpanFromSilence([{ start: 0, end: 0.61 }, { start: 1.216, end: 1.535 }], 2), { start: 0.61, end: 2 });
