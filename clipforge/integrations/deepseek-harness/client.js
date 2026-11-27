@@ -246,8 +246,9 @@ window.__ModuleLoader__.load({
       if(value.referenceSetMode==='auto')value.referenceSetMode='on';
       const dirty = Object.keys(draft).length > 0;
       function change(key, next) {
+        if (key === 'subtitles' && value.adMode === 'replicate') return;
         if (!dirty) setRevision(state.revision);
-        setDraft(previous => ({ ...previous, [key]: next, ...(key === 'adMode' ? { subtitles: next !== 'fashion', durationSec: next === 'fashion' ? 15 : Math.max(15, value.durationSec || 30) } : {}) }));
+        setDraft(previous => ({ ...previous, [key]: next, ...(key === 'adMode' ? { subtitles: next === 'commerce', durationSec: next === 'commerce' ? Math.max(15, value.durationSec || 30) : next === 'fashion' ? 15 : (value.durationSec || 30) } : {}) }));
         setMessage(''); setFailed(false);
       }
       async function save(event) {
@@ -263,21 +264,21 @@ window.__ModuleLoader__.load({
         } catch { setMessage('保存失败，请检查 Harness 连接后重试。'); setFailed(true); }
         finally { setSaving(false); }
       }
-      const picker = (icon, key, name, description, options, current) => h('div', { className: 'cf-row', key },
+      const picker = (icon, key, name, description, options, current, disabled = false) => h('div', { className: 'cf-row', key },
         h('span', { className: 'cf-tile', 'data-icon': icon, 'aria-hidden': true }, h(Icon, { name: icon })),
         h('div', { className: 'cf-row-copy' }, h('label', { htmlFor: 'cf-' + key }, name), description && h('small', { id: 'cf-help-' + key, title: description }, description)),
         h('span', { className: 'cf-pick' },
-          h('select', { id: 'cf-' + key, 'aria-label': name, 'aria-describedby': description ? 'cf-help-' + key : undefined, title: options.find(([v]) => String(v) === String(current))?.[1], value: String(current ?? ''), onChange: event => change(key, options.find(([v]) => String(v) === event.target.value)[0]) },
+          h('select', { id: 'cf-' + key, disabled, 'aria-disabled': disabled || undefined, 'aria-label': name, 'aria-describedby': description ? 'cf-help-' + key : undefined, title: options.find(([v]) => String(v) === String(current))?.[1], value: String(current ?? ''), onChange: event => change(key, options.find(([v]) => String(v) === event.target.value)[0]) },
             options.map(([v, text]) => h('option', { key: String(v), value: String(v) }, text))),
           h(Icon, { name: 'chevron', size: 12, className: 'cf-pick-caret' })));
-      const toggle = (icon, key, name, description, on) => h('div', { className: 'cf-row', key },
+      const toggle = (icon, key, name, description, on, disabled = false) => h('div', { className: 'cf-row', key },
         h('span', { className: 'cf-tile', 'data-icon': icon, 'aria-hidden': true }, h(Icon, { name: icon })),
         h('div', { className: 'cf-row-copy' }, h('label', { htmlFor: 'cf-' + key }, name), description && h('small', { id: 'cf-help-' + key, title: description }, description)),
-        h('button', { id: 'cf-' + key, type: 'button', role: 'switch', 'aria-label': name, 'aria-describedby': description ? 'cf-help-' + key : undefined, 'aria-checked': on, className: 'cf-switch', onClick: () => change(key, key === 'referenceSetMode' ? (on ? 'off' : 'on') : !on) }));
-      const text = (icon, key, name, description, placeholder, maxLength, multiline) => {
+        h('button', { id: 'cf-' + key, type: 'button', role: 'switch', disabled, 'aria-disabled': disabled || undefined, 'aria-label': name, 'aria-describedby': description ? 'cf-help-' + key : undefined, 'aria-checked': on, className: 'cf-switch', onClick: () => change(key, key === 'referenceSetMode' ? (on ? 'off' : 'on') : !on) }));
+      const text = (icon, key, name, description, placeholder, maxLength, multiline, disabled = false) => {
         const tile = h('span', { className: 'cf-tile', 'data-icon': icon, 'aria-hidden': true }, h(Icon, { name: icon }));
         const copy = h('div', { className: 'cf-row-copy' }, h(multiline ? 'b' : 'label', multiline ? null : { htmlFor: 'cf-' + key }, name), h('small', { id: 'cf-help-' + key, title: description }, description));
-        const field = h(multiline ? 'textarea' : 'input', { id: 'cf-' + key, 'aria-label': name, 'aria-describedby': 'cf-help-' + key, className: 'cf-text', ...(multiline ? { rows: 3 } : { type: 'text', title: value[key] || placeholder }), placeholder, maxLength, value: value[key] ?? '', onChange: event => change(key, event.target.value) });
+        const field = h(multiline ? 'textarea' : 'input', { id: 'cf-' + key, disabled, 'aria-disabled': disabled || undefined, 'aria-label': name, 'aria-describedby': 'cf-help-' + key, className: 'cf-text', ...(multiline ? { rows: 3 } : { type: 'text', title: value[key] || placeholder }), placeholder, maxLength, value: value[key] ?? '', onChange: event => change(key, event.target.value) });
         return multiline
           ? h('details', { className: 'cf-editor', key },
               h('summary', { className: 'cf-row', 'aria-label': '编辑' + name }, tile, copy,
@@ -289,7 +290,7 @@ window.__ModuleLoader__.load({
       const gender = { female: '女性主播', male: '男性主播', auto: '自动选择' }[value.presenterGender] || '—';
       const replicate = value.adMode === 'replicate';
       const mode = modes.find(([id]) => id === value.adMode);
-      const durationOptions = Array.from({ length: 115 }, (_, i) => [i + 6, `${i + 6} 秒`]).filter(([v]) => replicate || value.adMode === 'fashion' || v >= 15);
+      const durationOptions = Array.from({ length: 115 }, (_, i) => [i + 6, `${i + 6} 秒`]).filter(([v]) => v >= (value.adMode === 'commerce' ? 15 : 6) && v <= (replicate ? 120 : 30));
       const retries = [...new Set([0, 1, 2, 3, 4, 5, value.referenceReviewRetries ?? 2])].map(n => [n, `${n} 次`]);
       const imageText = value.imageTranslationMode === 'off' ? '保留原图' : '按配置翻译';
       return h('form', { onSubmit: save, className: 'cf' },
@@ -317,9 +318,9 @@ window.__ModuleLoader__.load({
                   group('创作方向', [
                     picker('mode', 'adMode', '广告模式', mode?.[2], modes, value.adMode),
                     picker('language', 'language', '广告语言', '成片口播使用的语言', languages.map(item => [item.locale, item.label]), value.language),
-                    picker('user', 'presenterGender', '主播性别', '指定人物参考图时以参考图为准', choices.presenterGender, value.presenterGender),
-                    picker('clock', 'durationSec', '广告时长', replicate ? '6 – 120 秒' : value.adMode === 'fashion' ? '6 – 30 秒' : '15 – 30 秒', durationOptions, value.durationSec),
-                    toggle('captions', 'subtitles', '成片字幕', replicate || value.adMode === 'fashion' ? '当前模式默认关闭' : '在成片中显示口播字幕', value.subtitles),
+                    picker('user', 'presenterGender', '主播性别', replicate ? '复刻模式由人物参考图决定' : '指定人物参考图时以参考图为准', choices.presenterGender, value.presenterGender, replicate),
+                    picker('clock', 'durationSec', '广告时长', replicate ? '复刻时长跟随参考片' : value.adMode === 'fashion' ? '6 – 30 秒' : '15 – 30 秒', durationOptions, value.durationSec, replicate),
+                    toggle('captions', 'subtitles', '成片字幕', replicate ? '复刻模式固定关闭' : value.adMode === 'fashion' ? '时尚模式默认无对白；有口播时自动烧录' : '开启后生成完成自动烧录口播字幕', replicate ? false : value.subtitles, replicate),
                   ].concat(replicate ? [
                     picker('flow', 'replicateMode', '复刻工作流', value.replicateMode === 'reference_video' ? '原片直接作为运动参考输入' : '目检参考片后手写演示流程', choices.replicateMode, value.replicateMode),
                     h('div', { key: 'template', className: 'cf-row' },
@@ -328,22 +329,24 @@ window.__ModuleLoader__.load({
                       h('button', { type: 'button', className: 'cf-template', 'aria-label': '选择爆款模板', onClick: () => setTemplateModal(true) }, value.replicateTemplateId ? '更换模板' : '选择模板', h(Icon, { name: 'chevron', size: 12 }))),
                     text('link', 'replicateReferenceVideo', '参考视频链接', '与爆款模板二选一', '粘贴爆款视频链接', 2000, false),
                   ] : [])),
-                  text('audio', 'voice', '音色与语速', '自定义声音风格与节奏', '例如：温柔自然、语速适中', 100, false),
-                  text('scene', 'presenter', '主播与场景', '人物外观、穿搭与环境', '例如：年轻女性，在明亮的客厅中展示商品', 8000, true),
+                  replicate && h('p', { className: 'cf-note cf-warning', role: 'status' }, '复刻模式：时长跟随参考片，字幕固定关闭；主播性别、音色、主播与场景、参考图精修、精修返修、图片翻译不参与。'),
+                  text('audio', 'voice', '音色与语速', replicate ? '复刻模式由逐镜台词原生驱动' : '自定义声音风格与节奏', '例如：温柔自然、语速适中', 100, false, replicate),
+                  text('scene', 'presenter', '主播与场景', replicate ? '复刻模式由人物参考图与手写场景决定' : '人物外观、穿搭与环境', '例如：年轻女性，在明亮的客厅中展示商品', 8000, true, replicate),
                   group('制作偏好', [
-                    toggle('wand', 'referenceSetMode', '参考图精修', '生成前精修人物与商品参考图', value.referenceSetMode === 'on'),
+                    toggle('wand', 'referenceSetMode', '参考图精修', replicate ? '复刻模式固定使用用户原图' : '生成前精修人物与商品参考图', value.referenceSetMode === 'on', replicate),
                     picker('layers', 'generationMode', '生成模式', value.generationMode === 'generate' ? '确认后直接生成广告片' : '先准备参考图与分镜', choices.generationMode, value.generationMode),
                     toggle('video', 'videoGenerationEnabled', '视频模型调用', '开启后按模型计费', value.videoGenerationEnabled),
                     picker('resolution', 'videoResolution', '视频分辨率', '成片输出清晰度', choices.videoResolution, value.videoResolution),
-                    picker('retry', 'referenceReviewRetries', '精修返修次数', '审核不合格时自动返修', retries, value.referenceReviewRetries ?? 2),
+                    picker('retry', 'referenceReviewRetries', '精修返修次数', replicate ? '复刻模式不执行参考图精修' : '审核不合格时自动返修', retries, value.referenceReviewRetries ?? 2, replicate),
                     toggle('spark', 'wan3PromptEnhance', '提示词优化', '按 wan3-pe 五段式重整提示词', value.wan3PromptEnhance !== false),
                   ]),
                   value.generationMode === 'generate' && !value.videoGenerationEnabled && h('p', { className: 'cf-note cf-warning', role: 'status' }, '开启视频模型调用后，才能直接生成广告片。当前会先准备脚本。'),
                   text('edit', 'requirements', '创意补充', '想强调的卖点、开场方式或需要避免的内容', '想强调的卖点、开场方式，或需要避免的内容…', 20000, true),
                   group('商品图文字', [
-                    picker('language', 'imageTranslationMode', '图片文字翻译', '按目标语言处理包装与图片文字', choices.imageTranslationMode, value.imageTranslationMode),
-                    picker('globe', 'imageTranslationRegion', '翻译服务地域', '图片翻译服务的接入地域', choices.imageTranslationRegion, value.imageTranslationRegion),
-                  ])),
+                    picker('language', 'imageTranslationMode', '图片文字翻译', replicate ? '复刻模式使用用户原图与文字' : '按目标语言处理包装与图片文字', choices.imageTranslationMode, value.imageTranslationMode, replicate),
+                    picker('globe', 'imageTranslationRegion', '翻译服务地域', replicate ? '复刻模式不启用图片翻译' : '图片翻译服务的接入地域', choices.imageTranslationRegion, value.imageTranslationRegion, replicate),
+                  ]),
+                  h('p', { className: 'cf-note', role: 'status' }, replicate ? '复刻模式不启用图片翻译。' : value.imageTranslationMode === 'off' ? '关闭：保留原图文字。' : value.imageTranslationMode === 'required' ? '必须翻译：翻译服务未配置或失败时任务停止。' : '自动：翻译服务未配置时保留原图；配置后按目标语言处理。')),
                 h('div', { className: 'cf-config-foot' },
                   h('b', null, '当前预设 · ', language, ' · ', value.durationSec || '—', ' 秒 · ', value.videoResolution || '720P'),
                   h('div', { title: '模型、接口、密钥与运行参数由 Harness 进程环境变量统一注入，不在创作面板中保存。' }, h('span', null, '目标语言：', language, ' · ', value.imageTranslationMode === 'off' ? '保留原图' : '按配置翻译')), h('div', null, '配置栏可滚动 · 所有选项均保留'))),
