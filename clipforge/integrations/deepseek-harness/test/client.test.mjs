@@ -165,3 +165,38 @@ test('creative controls persist and model connection fields stay out of the pane
  for (const [key,value] of Object.entries({language:'en-US',presenterGender:'male',durationSec:18,subtitles:false,generationMode:'generate',videoGenerationEnabled:true,referenceSetMode:'on',imageTranslationMode:'off',videoResolution:'1080P',voice:'低沉自然男声',presenter:'成年男性，石墙前',requirements:'展示真实材质'}))assert.equal(state.value[key],value,key);
  const labels=nodes(render(),'label').map(node=>node.children[0]);for(const forbidden of ['脚本模型 API 地址','脚本模型名称','本机密钥文件路径','通用运行参数 JSON（毫秒）'])assert.ok(!labels.includes(forbidden),forbidden);
 });
+
+test('ad duration options stay inside each mode validation range',async()=>{
+ const {render,control}=await panel();
+ const options=()=>control(render(),'select','广告时长').children.map(option=>Number(option.props.value));
+ assert.equal(Math.min(...options()),15);assert.equal(Math.max(...options()),30);
+ control(render(),'select','广告模式').props.onChange({target:{value:'fashion'}});
+ assert.equal(Math.min(...options()),6);assert.equal(Math.max(...options()),30);
+ control(render(),'select','广告模式').props.onChange({target:{value:'replicate'}});
+ assert.equal(Math.min(...options()),6);assert.equal(Math.max(...options()),120);
+});
+
+test('replicate mode locks subtitles off and cannot save an ineffective caption flag',async()=>{
+ const {render,nodes,control,state}=await panel();
+ control(render(),'select','广告模式').props.onChange({target:{value:'replicate'}});
+ const toggle=control(render(),'button','成片字幕');
+ assert.equal(toggle.props.disabled,true);
+ assert.equal(toggle.props['aria-checked'],false);
+ toggle.props.onClick();
+ await nodes(render(),'form')[0].props.onSubmit({preventDefault(){}});
+ assert.equal(state.value.subtitles,false);
+ assert.match(JSON.stringify(render()),/复刻模式固定关闭/);
+});
+
+test('replicate mode disables controls that do not participate in the flow',async()=>{
+ const {render,nodes,control}=await panel();
+ control(render(),'select','广告模式').props.onChange({target:{value:'replicate'}});
+ for(const name of ['主播性别','广告时长','精修返修次数','图片文字翻译','翻译服务地域'])assert.equal(control(render(),'select',name).props.disabled,true,name);
+ assert.notEqual(control(render(),'select','视频分辨率').props.disabled,true);
+ for(const name of ['成片字幕','参考图精修'])assert.equal(control(render(),'button',name).props.disabled,true,name);
+ for(const id of ['cf-voice','cf-presenter'])assert.equal(nodes(render(),'input').concat(nodes(render(),'textarea')).find(n=>n.props.id===id).props.disabled,true,id);
+ for(const name of ['广告语言','复刻工作流','生成模式'])assert.notEqual(control(render(),'select',name).props.disabled,true,name);
+ for(const name of ['视频模型调用','提示词优化'])assert.notEqual(control(render(),'button',name).props.disabled,true,name);
+ assert.notEqual(nodes(render(),'textarea').find(n=>n.props.id==='cf-requirements').props.disabled,true);
+ assert.match(JSON.stringify(render()),/复刻模式：时长跟随参考片/);
+});
