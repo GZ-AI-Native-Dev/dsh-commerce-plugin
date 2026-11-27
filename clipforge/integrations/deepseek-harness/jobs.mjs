@@ -84,7 +84,11 @@ export class CommerceJobs{
  if(!job.nativeVideoPath){if(!c.videoGenerationEnabled)throw new Error('视频模型调用未开启');if((c.video.protocol||'dashscope-video')!=='dashscope-video')throw new Error('视频接口协议尚未适配，请配置兼容的 dashscope-video 协议');requireConnection(c.video,'视频模型');
  if(!job.videoTaskId){if(c.referenceSetMode==='on')assertReferenceSetReady(job.images,{requireEdited:true,model:c.imageRefinement.model});if(c.imageRefinement?.enabled&&c.referenceFailurePolicy!=='fallback'&&!job.images.every(image=>image.qualityVerified===true))throw new Error('旧任务参考图尚未精修审核，请创建新任务后生成视频');if(job.submissionStarted)throw new Error('提交结果不确定，不重复提交');job.submissionStarted=true;job.videoConnection={provider:c.video.provider,model:c.video.model,baseUrl:c.video.baseUrl,protocol:c.video.protocol,endpoint:c.video.endpoint,pollEndpoint:c.video.pollEndpoint,options:c.video.options};await this.save(c,job);job.videoTaskId=await step('native_ugc_video_submit',()=>this.engine.submit(c,job,signal));await this.save(c,job);}
  const pinned={...c,video:{...c.video,...job.videoConnection}};const url=await step('native_ugc_video_poll',()=>this.engine.poll(pinned,job.videoTaskId,signal));job.nativeVideoPath=await step('save_video',()=>this.engine.saveVideo(c,job,url,signal));await this.save(c,job);}
- job.videoPath=job.nativeVideoPath;delete job.quality;delete job.next;
+ job.videoPath=job.nativeVideoPath;delete job.quality;
+ if(job.input.subtitles&&job.input.adMode!=='replicate'&&job.plan?.scenes?.some(s=>String(s.dialogue||'').trim())){
+  try{job.videoPath=await step('burn_subtitles',()=>this.engine.compose(c,job,{subtitles:true},signal));job.subtitlesBurned=true;try{job.quality=await this.engine.gate(job.videoPath,job.nativeKeptDuration??job.input.durationSec,signal,{runtime:c.runtime,requireAudio:true});}catch(error){(job.warnings||=[]).push({stage:'subtitle_gate',reason:String(error.message||error).slice(0,300),at:new Date().toISOString()});}}catch(error){recordDegradation(c,job,'burn_subtitles',error);job.videoPath=job.nativeVideoPath;}
+ }
+ delete job.next;
  await step('deliver_video',()=>this.deliver(c,job));job.status='done';job.stage='finished';await this.save(c,job);}
  async postprocess(args,readMedia){
  const {jobId}=args;if(this.active.has(jobId))throw new Error('任务正在运行');

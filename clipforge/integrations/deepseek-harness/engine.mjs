@@ -2771,7 +2771,7 @@ ${transitionSkill}` }];
           job.referenceVideoMap = refMap;
           job.referenceVideoBudget = refBudget;
         }
-        const reproduction = { model: c.video.model, mode: p.replicateMode, parameters: { resolution: "720P", ratio: refVideoMode ? "adaptive" : ratio, audio: true, prompt_extend: false, duration: refBudget?.duration ?? Math.ceil(seconds) }, reference: { sha256: createHash2("sha256").update(await readFile3(refPath)).digest("hex"), uploadedAsMotionReference: refVideoMode, audioStripped: refVideoMode ? !p.replicateRefKeepAudio : null }, images: await Promise.all(job.images.map(async (x) => ({ id: x.id, sha256: createHash2("sha256").update(await readFile3(x.path)).digest("hex") }))), map: refMap, bounds, topology, writtenScene: job.writtenScene || null, scriptSource: job.replicateScriptSource || "model", lines, utterances, scene: { environment, camera, gestures, keep, actions, framings, transitions }, speechBudget, promptSha256: createHash2("sha256").update(prompt).digest("hex"), visualPolicy: refVideoMode ? "motion fluency and natural dialogue first; preserve key narrative shots; merge weak micro-cuts; target character and clothing; reference scene/camera/body motion; mouth articulation follows complete cross-cut utterances" : "rule24: target-product demo flow (no reference action chain, mouth rhythm or cut times); reference scene/light/camera language only; target character and clothing; one person full frame", validation: "Not a guarantee of stochastic output; compare the candidate and run dialogue gates before delivery" };
+        const reproduction = { model: c.video.model, mode: p.replicateMode, parameters: { resolution: c.preferences?.videoResolution || "720P", ratio: refVideoMode ? "adaptive" : ratio, audio: true, prompt_extend: false, duration: refBudget?.duration ?? Math.ceil(seconds) }, reference: { sha256: createHash2("sha256").update(await readFile3(refPath)).digest("hex"), uploadedAsMotionReference: refVideoMode, audioStripped: refVideoMode ? !p.replicateRefKeepAudio : null }, images: await Promise.all(job.images.map(async (x) => ({ id: x.id, sha256: createHash2("sha256").update(await readFile3(x.path)).digest("hex") }))), map: refMap, bounds, topology, writtenScene: job.writtenScene || null, scriptSource: job.replicateScriptSource || "model", lines, utterances, scene: { environment, camera, gestures, keep, actions, framings, transitions }, speechBudget, promptSha256: createHash2("sha256").update(prompt).digest("hex"), visualPolicy: refVideoMode ? "motion fluency and natural dialogue first; preserve key narrative shots; merge weak micro-cuts; target character and clothing; reference scene/camera/body motion; mouth articulation follows complete cross-cut utterances" : "rule24: target-product demo flow (no reference action chain, mouth rhythm or cut times); reference scene/light/camera language only; target character and clothing; one person full frame", validation: "Not a guarantee of stochastic output; compare the candidate and run dialogue gates before delivery" };
         await writeFile4(join5(dir, "reproduction.json"), JSON.stringify(reproduction, null, 2));
         job.reproductionPath = join5(dir, "reproduction.json");
         if (p.dryRun) {
@@ -3551,7 +3551,7 @@ ${issues.join("\n")}` : "";
     for (const image of job.images) media.push({ type: "reference_image", url: await this.dataImage(image.path) });
     if (job.referenceVideoUrl) media.push({ type: "reference_video", url: job.referenceVideoUrl });
     const ossResolve = job.referenceVideoUrl && job.referenceVideoUrl.startsWith("oss://");
-    const res = await this.fetch(c.video.baseUrl.replace(/\/$/, "") + (c.video.endpoint || "/services/aigc/video-generation/video-synthesis"), { method: "POST", headers: { Authorization: `Bearer ${c.video.apiKey}`, "Content-Type": "application/json", "X-DashScope-Async": "enable", ...ossResolve ? { "X-DashScope-OssResourceResolve": "enable" } : {} }, redirect: "error", ...requestOptions2(c.video, signal), body: JSON.stringify({ model: c.video.model, input: { prompt: job.wan3Prompt || job.nativePrompt, media }, parameters: { ...parameters, ...job.input.adMode === "replicate" ? { audio: true, resolution: "720P", prompt_extend: false } : {}, ...job.videoRatio ? { ratio: job.videoRatio } : {} } }) });
+    const res = await this.fetch(c.video.baseUrl.replace(/\/$/, "") + (c.video.endpoint || "/services/aigc/video-generation/video-synthesis"), { method: "POST", headers: { Authorization: `Bearer ${c.video.apiKey}`, "Content-Type": "application/json", "X-DashScope-Async": "enable", ...ossResolve ? { "X-DashScope-OssResourceResolve": "enable" } : {} }, redirect: "error", ...requestOptions2(c.video, signal), body: JSON.stringify({ model: c.video.model, input: { prompt: job.wan3Prompt || job.nativePrompt, media }, parameters: { ...parameters, ...job.input.adMode === "replicate" ? { audio: true, resolution: c.preferences?.videoResolution || "720P", prompt_extend: false } : {}, ...job.videoRatio ? { ratio: job.videoRatio } : {} } }) });
     if (!res.ok) throw new Error(`\u89C6\u9891\u63D0\u4EA4\u63A5\u53E3 HTTP ${res.status}\uFF1B\u8BF7\u68C0\u67E5\u914D\u7F6E\uFF0C\u672A\u81EA\u52A8\u91CD\u8BD5`);
     const data = await res.json();
     if (!data.output?.task_id) throw new Error("\u89C6\u9891\u63A5\u53E3\u672A\u8FD4\u56DE\u4EFB\u52A1\u56DE\u6267\uFF0C\u4E0D\u81EA\u52A8\u91CD\u8BD5");
@@ -3599,22 +3599,74 @@ ${issues.join("\n")}` : "";
     if (Math.abs(v.width / v.height - 9 / 16) > 0.035) throw new Error("\u6210\u7247\u4E0D\u662F 9:16 \u7AD6\u5C4F");
     return { status: "pass", duration: seconds, width: v.width, height: v.height, nativeAudio: !!a };
   }
+  // 字幕时间轴：优先用本地 whisper 时间戳对齐逐句台词；失败时回退到分镜计划边界。
+  async subtitleCues(c, job, path, signal) {
+    const scenes = (job.plan?.scenes || []).filter((s) => String(s.dialogue || "").trim());
+    if (!scenes.length) return null;
+    const clean = (s) => String(s).replace(/<[^>]*>|\r|\n/g, " ").trim();
+    const fallback = scenes.map((s) => ({ start: Number(s.start), end: Number(s.end), text: clean(s.dialogue) }));
+    try {
+      const r = await this.runtime();
+      const out = (await runMedia(process.execPath, [this.runtimeFile("transcribe-local.mjs"), path], { signal, env: { ...process.env, ASR_MODEL: "onnx-community/whisper-small_timestamped", ASR_LANG: String(job.input.language || "zh").split("-")[0], ASR_TIMESTAMPS: "1", CLIPFORGE_FFMPEG: r.ffmpeg } })).toString();
+      const m = out.match(/^CHUNKS .*? (\[.*\])$/m);
+      if (!m) return fallback;
+      const chunks = JSON.parse(m[1]).map(([start, end, text]) => ({ start: Number(start), end: Number(end), text: String(text || "") })).filter((x) => Number.isFinite(x.start) && Number.isFinite(x.end) && x.end > x.start);
+      if (!chunks.length) return fallback;
+      const tokens = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(/\s+/).filter(Boolean);
+      const cues = [];
+      let cursor = 0;
+      for (let i = 0; i < scenes.length; i++) {
+        if (cursor >= chunks.length) return fallback;
+        if (chunks.length === scenes.length) {
+          const ch = chunks[i];
+          cues.push({ start: ch.start, end: ch.end, text: clean(scenes[i].dialogue) });
+          cursor = i + 1;
+          continue;
+        }
+        const wanted = tokens(scenes[i].dialogue);
+        const acc = [];
+        let j = cursor;
+        while (j < chunks.length) {
+          acc.push(...tokens(chunks[j].text));
+          const seen = new Set(acc);
+          const hit = wanted.filter((t) => seen.has(t)).length / Math.max(1, wanted.length);
+          if (hit >= 0.55 || j === chunks.length - 1) break;
+          j++;
+        }
+        cues.push({ start: chunks[cursor].start, end: chunks[j].end, text: clean(scenes[i].dialogue) });
+        cursor = j + 1;
+      }
+      if (cues.length !== scenes.length) return fallback;
+      const duration = Number(job.input.durationSec) || Number(job.nativeKeptDuration) || 0;
+      for (let i = 0; i < cues.length; i++) {
+        cues[i].start = Math.max(0, cues[i].start - 0.05);
+        cues[i].end = cues[i].end + 0.05;
+        if (i > 0) cues[i].start = Math.max(cues[i].start, cues[i - 1].end + 0.02);
+        if (duration && cues[i].end > duration) cues[i].end = duration;
+        if (cues[i].end <= cues[i].start) cues[i].end = cues[i].start + 0.6;
+      }
+      return cues;
+    } catch {
+      return fallback;
+    }
+  }
   async compose(c, job, { subtitles = job.input.subtitles, bgmPath } = {}, signal) {
     const r = await this.runtime();
     const dir = this.directory(c, job), name = `final-${randomUUID2()}.mp4`, path = join5(dir, name);
     const args = ["-v", "error", "-y", "-i", job.nativeVideoPath];
     let filter;
-    if (subtitles && job.plan.scenes.some((s) => s.dialogue.trim())) {
+    if (subtitles && job.plan.scenes.some((s) => String(s.dialogue || "").trim())) {
+      const cues = await this.subtitleCues(c, job, job.nativeVideoPath, signal) || job.plan.scenes.filter((s) => String(s.dialogue || "").trim()).map((s) => ({ start: Number(s.start), end: Number(s.end), text: String(s.dialogue).replace(/<[^>]*>|\r|\n/g, " ") }));
       const time = (t) => {
         const ms = Math.round(t * 1e3);
         return `${String(Math.floor(ms / 36e5)).padStart(2, "0")}:${String(Math.floor(ms / 6e4) % 60).padStart(2, "0")}:${String(Math.floor(ms / 1e3) % 60).padStart(2, "0")},${String(ms % 1e3).padStart(3, "0")}`;
       };
-      const text = job.plan.scenes.filter((s) => s.dialogue.trim()).map((s, i) => `${i + 1}
-${time(s.start)} --> ${time(s.end)}
-${s.dialogue.replace(/<[^>]*>|\r|\n/g, " ")}
+      const text = cues.map((cue, i) => `${i + 1}
+${time(cue.start)} --> ${time(cue.end)}
+${cue.text}
 `).join("\n");
       await writeFile4(join5(dir, "subtitles.srt"), text);
-      filter = "subtitles=filename=subtitles.srt:force_style='FontSize=20,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,Outline=2,MarginV=32'";
+      filter = "subtitles=filename=subtitles.srt:force_style='FontName=Noto Sans CJK SC,FontSize=9,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=1.2,Shadow=0,MarginV=18,Alignment=2'";
     }
     const nativeProbe = await this.probe(job.nativeVideoPath, signal, c.runtime), hasAudio = nativeProbe.streams?.some((s) => s.codec_type === "audio");
     const planned = Number(job.input.durationSec) || 0, nativeDur = Number(nativeProbe.format?.duration) || 0;
