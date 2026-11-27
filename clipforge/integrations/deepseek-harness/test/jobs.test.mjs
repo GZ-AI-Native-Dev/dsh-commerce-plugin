@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,readFile,writeFile} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';
-import {CommerceJobs,toolDefinitions} from '../jobs.mjs';import {resolveConfig} from '../config.mjs';
+import {CommerceJobs,toolDefinitions} from '../jobs.mjs';import {resolveConfig} from '../config.mjs';import {NativeEngine} from '../engine.mjs';
 async function fixture({translate=false,failure}={}){const dir=await mkdtemp(join(tmpdir(),'native-commerce-test-'));const calls=[];const c={jobsDir:dir,llm:{model:'Xcoder1.0',baseUrl:'https://api.xcodex.vip/v1',apiKey:'test-key'},videoGenerationEnabled:true,video:{provider:'alibaba',model:'wan3.0-video-prime',baseUrl:'https://video.example/api/v1',apiKey:'video-key',options:{}},imageTranslation:{enabled:translate,apiKey:'image-key',region:'intl'},preferences:{language:'ja-JP',generationMode:'generate'}};let fail=failure;
  const engine={directory:()=>dir};const steps={ingest:{product:{title:'商品'},images:[{id:1,path:'/product.png'}]},translate:{id:1,path:'/translated.png'},plan:{plan:{scenes:[]},images:[{id:1}],prompt:'native voice prompt',planPath:'/plan.json',promptPath:'/prompt.txt'},optimizeWan3Prompt:'[Core Task]\noptimized five-section request',submit:'wan-task-123',poll:'https://cdn.example/video.mp4',saveVideo:join(dir,'native.mp4'),gate:{status:'pass'},review:{verdict:'accept',issues:[]},compose:join(dir,'final.mp4'),doctor:{hosting:'harness',standaloneBackendRequired:false,listeningPort:null}};
  for(const [name,result]of Object.entries(steps))engine[name]=async(...args)=>{calls.push({name,args});if(fail===name)throw new Error('fixture error');return result;};
@@ -68,7 +68,7 @@ test('one rejected reference prevents planning and video submission for the enti
  await jobs.start(args);await wait(jobs);const result=await jobs.status({jobId:args.requestId});assert.equal(result.status,'failed');assert.match(result.error,/参考素材/);assert.ok(!calls.some(x=>['plan','submit'].includes(x.name)));
 });
 
-test('generation delivers downloaded original even when subtitles are configured',async()=>{
+test('generation without dialogue delivers the native original even when subtitles are configured',async()=>{
  const {jobs,c,engine,calls}=await fixture();c.preferences.subtitles=true;
  engine.gate=engine.compose=async()=>{throw new Error('automatic postprocessing must not run');};
  let published; jobs.publishFile=async path=>{published=path;return {name:'original.mp4'};};
@@ -77,6 +77,27 @@ test('generation delivers downloaded original even when subtitles are configured
  assert.equal(result.videoPath,result.nativeVideoPath);assert.equal(published,result.nativeVideoPath);assert.equal(result.quality,undefined);
  assert.equal(calls.filter(x=>x.name==='saveVideo').length,1);
 });
+test('subtitle choice burns subtitles and delivers the composed file',async()=>{
+ const {jobs,c,engine,calls}=await fixture();c.preferences.subtitles=true;
+ engine.plan=async()=>({plan:{scenes:[{start:0,end:15,dialogue:'hello world',action:'hold',framing:'medium',presenterVisible:true,mouthVisible:true}]},images:[{id:1,path:'/p.png'}],prompt:'p',planPath:'/p.json',promptPath:'/p.txt'});
+ const final=join(c.jobsDir,'final.mp4');
+ engine.compose=async()=>{calls.push({name:'compose'});return final;};
+ engine.gate=async()=>({status:'pass'});
+ let published;jobs.publishFile=async path=>{published=path;return {name:'final.mp4'};};
+ await jobs.start(args);await wait(jobs);const result=await jobs.status({jobId:args.requestId});
+ assert.equal(result.status,'done');assert.equal(result.subtitlesBurned,true);
+ assert.equal(result.videoPath,final);assert.equal(result.nativeVideoPath,join(c.jobsDir,'native.mp4'));
+ assert.equal(published,final);assert.equal(calls.filter(x=>x.name==='compose').length,1);
+ assert.equal(result.quality.status,'pass');
+});
+
+test('panel videoResolution overrides runtime video options',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'resolution-'));const path=join(dir,'env');
+ await writeFile(path,['XCODER_BASE_URL=https://api.example/v1','XCODER_MODEL=m','XCODER_API_KEY=k','CLIPFORGE_VIDEO_BASE_URL=https://video.example/v1','CLIPFORGE_VIDEO_MODEL=wan3.0-video-prime','CLIPFORGE_VIDEO_API_KEY=v','CLIPFORGE_VIDEO_OPTIONS={"resolution":"720P"}'].join('\n'));
+ const c=await resolveConfig({videoResolution:'1080P'},{CLIPFORGE_ENV_FILE:path});
+ assert.equal(c.preferences.videoResolution,'1080P');assert.equal(c.video.options.resolution,'1080P');
+});
+
 test('failed download resumes existing task and delivers without postprocessing',async()=>{
  const {jobs,calls,clearFailure}=await fixture({failure:'saveVideo'});
  await jobs.start(args);await wait(jobs);assert.equal((await jobs.status({jobId:args.requestId})).status,'failed');
@@ -170,4 +191,32 @@ test('复刻两步（与 V1 一致）：未给手写场景→needsScene 就绪�
  assert.deepEqual(seen,{...seen,replicateScene:scene,replicateScript:script,replicateBounds:[0,3,6],replicateMode:'motion'});
  assert.equal((await jobs.status({jobId:'replica-written'})).stage,'ready_for_video');
  await assert.rejects(jobs.start({requestId:'replica-bad-scene',adMode:'replicate',images:['/character.png','/product.png'],replicateReferenceVideo:'/reference.mp4',replicateScene:{environment:'x'}}),/Invalid replicateScene/);
+});
+
+test('panel refinement toggle and retry count map to image refinement',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'refine-map-'));const path=join(dir,'env');
+ await writeFile(path,['XCODER_BASE_URL=https://api.example/v1','XCODER_MODEL=m','XCODER_API_KEY=k','CLIPFORGE_VIDEO_BASE_URL=https://video.example/v1','CLIPFORGE_VIDEO_MODEL=wan3.0-video-prime','CLIPFORGE_VIDEO_API_KEY=v'].join('\n'));
+ const on=await resolveConfig({referenceSetMode:'on',referenceReviewRetries:3},{CLIPFORGE_ENV_FILE:path});
+ assert.equal(on.imageRefinement.enabled,true);assert.equal(on.imageRefinement.reviewRetries,3);
+ const off=await resolveConfig({referenceSetMode:'off',referenceReviewRetries:3},{CLIPFORGE_ENV_FILE:path});
+ assert.equal(off.imageRefinement.enabled,false);
+});
+
+test('required image translation fails when the service is missing; auto stays off',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'translate-map-'));const path=join(dir,'env');
+ await writeFile(path,['XCODER_BASE_URL=https://api.example/v1','XCODER_MODEL=m','XCODER_API_KEY=k','CLIPFORGE_VIDEO_BASE_URL=https://video.example/v1','CLIPFORGE_VIDEO_MODEL=wan3.0-video-prime','CLIPFORGE_VIDEO_API_KEY=v'].join('\n'));
+ await assert.rejects(resolveConfig({imageTranslationMode:'required'},{CLIPFORGE_ENV_FILE:path}),/翻译配置不完整/);
+ const auto=await resolveConfig({imageTranslationMode:'auto'},{CLIPFORGE_ENV_FILE:path});
+ assert.equal(auto.imageTranslation.enabled,false);
+});
+
+
+test('replicate submit honors the panel video resolution',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'replicate-resolution-'));const png=join(dir,'p.png');
+ await writeFile(png,Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z4GQAAAAASUVORK5CYII=','base64'));
+ let captured;const engine=new NativeEngine({fetchImpl:async(_url,init)=>{captured=JSON.parse(init.body);return Response.json({output:{task_id:'t'}});}});
+ const c={jobsDir:dir,referenceSetMode:'off',imageRefinement:{enabled:false},preferences:{videoResolution:'1080P'},videoGenerationEnabled:true,video:{provider:'alibaba',model:'wan3.0-video-prime',baseUrl:'https://video.example/v1',endpoint:'/services/aigc/video-generation/video-synthesis',apiKey:'k',options:{}}};
+ const job={jobId:'r',images:[{id:1,path:png}],nativePrompt:'p',input:{adMode:'replicate',durationSec:15,aspectRatio:'9:16'}};
+ await engine.submit(c,job);
+ assert.equal(captured.parameters.resolution,'1080P');
 });

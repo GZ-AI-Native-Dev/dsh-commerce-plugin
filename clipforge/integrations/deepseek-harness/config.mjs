@@ -67,6 +67,8 @@ export async function resolveConfig(input, env = process.env) {
   video.pollEndpoint = envPick(await readSettings(env.CLIPFORGE_VIDEO_ENV_FILE || settingsFile), 'CLIPFORGE_VIDEO_POLL_ENDPOINT', '/tasks/{id}');
   if (!video.pollEndpoint.startsWith('/') || video.pollEndpoint.startsWith('//') || /[?#]|\.\./.test(video.pollEndpoint) || !video.pollEndpoint.includes('{id}')) throw new Error('Invalid video poll endpoint');
   const preferences = resolvePreferences(c);
+  // 面板分辨率优先于运行环境 videoOptionsJson；未显式选择时默认 720P。
+  video.options = { ...video.options, resolution: preferences.videoResolution };
   const translation = await connection('imageTranslation', 'CLIPFORGE_TRANSLATION', {protocol:'dashscope-image-translation',endpoint:'/services/aigc/image2image/image-synthesis'});
   const translationFile = await readSettings(env.CLIPFORGE_TRANSLATION_ENV_FILE || settingsFile);
   translation.apiKey ||= env.DASHSCOPE_API_KEY || translationFile.DASHSCOPE_API_KEY || '';
