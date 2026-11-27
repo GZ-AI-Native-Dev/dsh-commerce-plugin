@@ -1,4 +1,4 @@
-# ClipForge 新面板控件实测与修复报告（0.8.34，2026-11-27）
+# ClipForge 新面板控件实测与修复报告（0.8.35，2026-11-27）
 
 范围：`clipforge/integrations/deepseek-harness/client.js` 新面板（截图同款）。  
 约束：**未发起任何付费请求**；下游用 stub engine / stub fetch / 本地 whisper + ffmpeg 验证。  
@@ -63,3 +63,7 @@ node --test test/client.test.mjs test/jobs.test.mjs test/replicate-motion.test.m
 ```
 
 字幕实测产物：`/root/video-make/test6/jobs/commerce-cream-halter-20261127/final-*.mp4`（本地 ASR 对齐 0–4.05 / 4.07–10.05 / 10.07–15s，9 号字）。
+
+0.8.35 额外修复：universal 包内 `transcribe-local.mjs` 通过 NODE_PATH 使用原生运行时 sharp，避免包内 sharp 平台不匹配导致 ASR 失败、字幕回退分镜时间；已在解包后的 0.8.35 包内重跑 postprocess 验证时间轴仍为 0–4.05 / 4.07–10.05 / 10.07–15s。
+
+包：`/root/video-make/dist/dsh-clipforge-commerce-0.8.35-universal.tgz`（sha256 `a0bf3e5e…18c775`）。
