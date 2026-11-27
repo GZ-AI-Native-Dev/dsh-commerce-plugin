@@ -1,0 +1,221 @@
+<style>
+.cf{--cf-r-card:16px;--cf-r-ctl:8px;--cf-seg-r:10px;box-sizing:border-box;min-height:100%;padding:28px 40px 104px;color:var(--dsw-alias-label-primary);font:var(--dsw-font-s-14);font-family:var(--dsw-font-family)}
+.cf *{box-sizing:border-box}
+.cf button{margin:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.cf button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.cf h2,.cf h3,.cf p{margin:0}
+.cf-shell{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.cf-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding:4px 4px 8px}
+.cf h2{font:var(--dsw-font-l-20);color:var(--dsw-alias-label-primary)}
+.cf-head p{margin-top:4px;font:var(--dsw-font-s-14);color:var(--dsw-alias-label-tertiary)}
+.cf-saved{display:inline-flex;align-items:center;gap:8px;height:28px;font:var(--dsw-font-xs-13);color:var(--dsw-alias-label-tertiary);white-space:nowrap;padding-top:4px}
+.cf-saved i{width:10px;height:10px;border-radius:50%;background:var(--dsw-static-green-500);box-shadow:0 0 0 3px color-mix(in srgb,var(--dsw-static-green-500) 12%,transparent)}
+.cf-summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 4px 8px}
+.cf-pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:12px;background:var(--dsw-alias-bg-module-platform);color:var(--dsw-alias-label-secondary);font:var(--dsw-font-xxs-12)}
+.cf-pillStrong{background:var(--dsw-alias-label-primary);color:var(--dsw-alias-label-primary-inverted);font-weight:500}
+.cf-pillMuted{background:transparent;box-shadow:inset 0 0 0 .5px var(--dsw-alias-border-l4);color:var(--dsw-alias-label-tertiary)}
+.cf-card{background:var(--dsw-alias-bg-layer-1);border-radius:var(--cf-r-card);box-shadow:var(--dsw-elevation-panel);overflow:hidden}
+.cf-cardHead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 24px 12px}
+.cf-cardHead h3{font:500 14px/22px var(--dsw-font-family);color:var(--dsw-alias-label-primary)}
+.cf-cardHead span{font:var(--dsw-font-xxs-12);color:var(--dsw-alias-label-tertiary)}
+.cf-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:32px;padding:14px 24px;border-top:.5px solid var(--dsw-alias-border-l2)}
+.cf-rowStack{display:block;padding-bottom:16px}
+.cf-row>[data-dirty]:before,.cf-row[data-dirty]:before{content:'';position:absolute;left:10px;top:0;bottom:0;margin:auto;width:4px;height:4px;border-radius:50%;background:var(--dsw-static-deepseek-450)}
+.cf-text{min-width:0;display:flex;flex-direction:column;gap:2px;padding-right:8px}
+.cf-text b{font:400 14px/22px var(--dsw-font-family);font-weight:400;color:var(--dsw-alias-label-primary)}
+.cf-text small{font:var(--dsw-font-xxs-12);color:var(--dsw-alias-label-tertiary)}
+.cf-ctl{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:220px}
+.cf-stack .cf-text{padding:0 0 8px}
+.cf-stack .cf-ctl{justify-content:flex-start;min-width:0;width:100%;padding-right:120px}
+.cf-seg{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:var(--cf-seg-r);background:var(--dsw-alias-bg-module-platform)}
+.cf-seg span{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:28px;padding:0 14px;border-radius:8px;font:var(--dsw-font-xs-13);color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.cf-seg span[data-on]{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-weight:500;box-shadow:0 0 0 .5px var(--dsw-alias-border-l3),var(--dsw-shadow-lv1)}
+.cf-seg span i{font-style:normal;font:var(--dsw-font-xxs-12);color:var(--dsw-alias-label-caption)}
+.cf-select{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;height:36px;padding:0 12px 0 14px;border-radius:18px;background:var(--dsw-alias-bg-module-platform);color:var(--dsw-alias-label-primary);font:var(--dsw-font-s-14);min-width:208px}
+.cf-select svg{color:var(--dsw-alias-label-tertiary)}
+.cf-switch{position:relative;width:36px;height:20px;padding:2px;border-radius:10px;background:var(--dsw-alias-border-l3)}
+.cf-switch:after{content:'';display:block;width:16px;height:16px;border-radius:50%;background:var(--dsw-alias-label-primary-foreground);box-shadow:0 0 0 .5px #0000000a}
+.cf-switch[data-on]{background:var(--dsw-alias-brand-primary)}
+.cf-switch[data-on]:after{transform:translateX(16px)}
+.cf-input{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:.5px solid var(--dsw-alias-border-l4);border-radius:var(--cf-r-ctl);background:var(--dsw-alias-bg-layer-1);font:var(--dsw-font-s-14);color:var(--dsw-alias-label-primary);width:240px;min-width:0;white-space:nowrap;overflow:hidden}
+.cf-input>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf-input[data-focus]{border-color:var(--dsw-alias-brand-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--dsw-static-deepseek-450) 14%,transparent)}
+.cf-input:focus-within,.cf-area:focus-within{border-color:var(--dsw-alias-brand-primary)}
+.cf-input em,.cf-area em{font-style:normal;color:var(--dsw-alias-label-dimmed)}
+.cf-input svg{color:var(--dsw-alias-label-tertiary);flex:none}
+.cf-area{display:flex;flex-direction:column;gap:8px;min-height:76px;padding:8px 10px;border:.5px solid var(--dsw-alias-border-l4);border-radius:var(--cf-r-ctl);background:var(--dsw-alias-bg-layer-1);font:var(--dsw-font-s-14)}
+.cf-area em{color:var(--dsw-alias-label-dimmed)}
+.cf-area footer{margin-top:auto;text-align:right;font:var(--dsw-font-xxs-12);color:var(--dsw-alias-label-caption)}
+.cf-step{display:inline-flex;align-items:center;height:32px;border:.5px solid var(--dsw-alias-border-l4);border-radius:var(--cf-r-ctl);background:var(--dsw-alias-bg-layer-1);font:var(--dsw-font-s-14)}
+.cf-step span{display:grid;place-items:center;width:30px;height:30px;color:var(--dsw-alias-label-secondary)}
+.cf-step b{min-width:28px;text-align:center;font-weight:400}
+.cf-step span+span{border-left:.5px solid var(--dsw-alias-border-l2)}
+.cf-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border:0;border-radius:18px;background:transparent;color:var(--dsw-alias-label-primary);font:var(--dsw-font-s-14);white-space:nowrap}
+.cf-btnSm{height:28px;padding:0 10px;border-radius:14px;font:var(--dsw-font-xxs-12)}
+.cf-btnOutline{box-shadow:inset 0 0 0 .5px var(--dsw-alias-border-l3)}
+.cf-btnPrimary{background:var(--dsw-alias-button-primary-fill);color:var(--dsw-alias-label-primary-foreground)}
+.cf-btn[data-disabled]{opacity:.4}
+.cf-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px 24px 20px;border-top:.5px solid var(--dsw-alias-border-l2)}
+.cf-mode{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px 14px 12px;border-radius:12px;box-shadow:0 0 0 .5px var(--dsw-alias-border-l3);background:var(--dsw-alias-bg-layer-1);text-align:left}
+.cf-mode svg{color:var(--dsw-alias-label-tertiary)}
+.cf-mode b{padding-right:22px;font:500 13px/20px var(--dsw-font-family);color:var(--dsw-alias-label-primary)}
+.cf-mode small{font:var(--dsw-font-xxs-12);color:var(--dsw-alias-label-tertiary)}
+.cf-mode .cf-tick{position:absolute;right:12px;top:14px;color:var(--dsw-alias-brand-primary);opacity:0}
+.cf-mode[data-on]{box-shadow:inset 0 0 0 1px var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-bg-module-platform) 46%,var(--dsw-alias-bg-layer-1))}
+.cf-mode[data-on] svg{color:var(--dsw-alias-label-primary)}
+.cf-mode[data-on] .cf-tick{opacity:1}
+.cf-hint{display:flex;align-items:flex-start;gap:8px;padding:0 24px 16px;font:var(--dsw-font-xxs-12);color:var(--dsw-alias-label-tertiary)}
+.cf-hint svg{flex:none;margin-top:1px}
+.cf-repNote{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 14px;border-radius:var(--cf-r-ctl);background:var(--dsw-alias-bg-module-platform);font:var(--dsw-font-xxs-12);color:var(--dsw-alias-label-secondary)}
+.cf-repNote b{font-weight:500;color:var(--dsw-alias-label-primary)}
+.cf-lang{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 10%,transparent);color:var(--dsw-static-deepseek-500);font:500 var(--dsw-font-xxs-12)}
+.cf-notes{display:grid;gap:4px;padding:0 4px;font:var(--dsw-font-xxs-12);color:var(--dsw-alias-label-tertiary)}
+.cf-actions{position:fixed;left:0;right:0;bottom:24px;display:flex;justify-content:center;pointer-events:none;padding-left:var(--cf-sidebar,0px)}
+.cf-actions>div{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 16px;border-radius:22px;background:var(--dsw-alias-bg-layer-1);box-shadow:var(--dsw-elevation-prominent)}
+.cf-actions span{margin-right:12px;font:var(--dsw-font-xs-13);color:var(--dsw-alias-label-secondary)}
+.cf-actions i{display:inline-block;width:6px;height:6px;margin-right:8px;border-radius:50%;background:var(--dsw-static-deepseek-450)}
+.cf[data-mode="replicate"] [data-nonrep],.cf:not([data-dirty]) [data-only-dirty],.cf:not([data-mode="replicate"]) [data-only-replicate],.cf:not([data-mode="fashion"]) [data-only-fashion],.cf:not([data-mode="commerce"]) [data-only-commerce]{display:none!important}
+.cf[data-dirty] .cf-saved{display:none}
+@media(max-width:900px){.cf{padding:20px 20px 104px}.cf-modes{grid-template-columns:1fr}.cf-mode{flex-direction:row;align-items:center;gap:12px}.cf-mode b{padding:0}.cf-mode .cf-tick{top:50%;transform:translateY(-50%)}.cf-stack .cf-ctl{padding-right:0}.cf-head{flex-direction:column;gap:8px}.cf-actions{padding-left:0}}
+@media(max-width:620px){.cf-row{grid-template-columns:1fr;gap:10px;padding:14px 16px}.cf-ctl{justify-content:flex-start;flex-wrap:wrap}.cf-cardHead{padding:14px 16px 10px}.cf-modes{padding:12px 16px 16px}.cf-hint{padding:0 16px 14px}.cf-select{flex:1}.cf-input{flex:1}.cf-summary{padding:0 0 8px}}
+</style>
+<form class="cf" id="cf-mock" data-mode="commerce">
+  <div class="cf-shell">
+    <header class="cf-head">
+      <div>
+        <h2>视频广告</h2>
+        <p>为商品生成口播、时尚或爆款复刻视频。以下设置作为新任务的默认值。</p>
+      </div>
+      <span class="cf-saved"><i></i>所有更改已保存</span>
+    </header>
+
+    <div class="cf-summary" aria-label="当前成片预设">
+      <span class="cf-pill cf-pillStrong" data-p="mode">电商口播</span>
+      <span class="cf-pill" data-p="lang">简体中文 · 30 秒</span>
+      <span class="cf-pill" data-p="presenter">女性主播</span>
+      <span class="cf-pill" data-p="format">720P · 9:16 竖屏</span>
+      <span class="cf-pill" data-p="sub">有字幕</span>
+      <span class="cf-pill cf-pillMuted" data-p="gen">直接生成</span>
+    </div>
+
+    <section class="cf-card">
+      <div class="cf-cardHead"><h3>创作方向</h3><span>模式、语言与出镜人物</span></div>
+
+      <div class="cf-modes" role="radiogroup" aria-label="广告模式">
+        <button type="button" class="cf-mode" data-on data-m="commerce">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="1.75" width="4" height="8" rx="2"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5"/></svg>
+          <b>电商口播</b><small>主播讲解卖点，原生口型与商品展示</small>
+          <svg class="cf-tick" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>
+        </button>
+        <button type="button" class="cf-mode" data-m="fashion">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.75 9.6 6.4 14.25 8 9.6 9.6 8 14.25 6.4 9.6 1.75 8 6.4 6.4Z"/></svg>
+          <b>时尚广告</b><small>以造型、材质与节奏驱动的视觉表达</small>
+          <svg class="cf-tick" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>
+        </button>
+        <button type="button" class="cf-mode" data-m="replicate">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 3.5h-6a1 1 0 0 0-1 1v6"/></svg>
+          <b>复刻爆款</b><small>沿用爆款场景与镜头语言，按本商品重新设计演示</small>
+          <svg class="cf-tick" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>
+        </button>
+      </div>
+
+      <div class="cf-row">
+        <div class="cf-text" data-dirty><b>广告语言</b><small>口播语言，也是包装文字的翻译目标</small></div>
+        <div class="cf-ctl"><span class="cf-select">英语<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span></div>
+      </div>
+      <div class="cf-row">
+        <div class="cf-text" data-nonrep><b>主播性别</b></div>
+        <div class="cf-ctl"><span class="cf-seg"><span data-on>女性</span><span>男性</span><span>根据商品自动选择</span></span></div>
+      </div>
+      <div class="cf-row">
+        <div class="cf-text" data-nonrep><b>广告时长</b><small>电商口播 15–30 秒</small></div>
+        <div class="cf-ctl"><span class="cf-select">30 秒<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span></div>
+      </div>
+      <div class="cf-row cf-stack">
+        <div class="cf-text" data-nonrep><b>音色与语速</b><small>留空则由模型按商品与语言决定</small></div>
+        <div class="cf-ctl"><span class="cf-input">温柔自然，语速适中，带一点分享感<em style="display:none">例如：温柔自然、语速适中，带一点分享感</em></span></div>
+      </div>
+      <div class="cf-row cf-stack">
+        <div class="cf-text" data-nonrep><b>主播外观与场景</b><small>留空则按商品自动设定人物与环境</small></div>
+        <div class="cf-ctl"><span class="cf-area"><em>例如：年轻女性，在明亮的客厅中展示商品</em></span></div>
+      </div>
+
+      <div class="cf-row" data-only-replicate>
+        <div class="cf-text"><b>复刻工作流</b><small>决定原片参与生成的程度</small></div>
+        <div class="cf-ctl"><span class="cf-seg"><span data-on>参考图 + 文字</span><span>Wan 3.0 全参考</span></span></div>
+      </div>
+      <div class="cf-row" data-only-replicate>
+        <div class="cf-text" data-dirty><b>爆款参考</b><small>模板库效果与视频链接二选一</small></div>
+        <div class="cf-ctl">
+          <span class="cf-btn cf-btnSm cf-btnOutline"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="4.6" height="4.6" rx="1.2"/><rect x="8.9" y="2.5" width="4.6" height="4.6" rx="1.2"/><rect x="2.5" y="8.9" width="4.6" height="4.6" rx="1.2"/><rect x="8.9" y="8.9" width="4.6" height="4.6" rx="1.2"/></svg>更换模板</span>
+          <span class="cf-input" style="width:224px"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 9.5 3-3M7 4.6l1.2-1.2a2.3 2.3 0 0 1 3.3 3.3L10.3 7.9M9 11.4l-1.2 1.2a2.3 2.3 0 0 1-3.3-3.3l1.2-1.2"/></svg><em>或粘贴爆款视频链接</em></span>
+        </div>
+      </div>
+      <div class="cf-hint" data-only-replicate>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.5v3.5M8 5.1v.1"/></svg>
+        <span>原片只提供场景、光线与镜头语言。任务先给出参考片目检帧，演示流程与分镜按本商品的真实用法重新设计，不复刻原片动作、台词与语速。</span>
+      </div>
+    </section>
+
+    <section class="cf-card">
+      <div class="cf-cardHead"><h3>成片与生成</h3><span>输出规格与计费相关的调用</span></div>
+      <div class="cf-row">
+        <div class="cf-text"><b>视频分辨率</b></div>
+        <div class="cf-ctl"><span class="cf-seg"><span data-on>720P</span><span>1080P</span><span>480P</span></span></div>
+      </div>
+      <div class="cf-row" data-only-commerce>
+        <div class="cf-text"><b>成片字幕</b><small>按已审核的脚本烧录对白字幕</small></div>
+        <div class="cf-ctl"><span class="cf-switch" data-on></span></div>
+      </div>
+      <div class="cf-row">
+        <div class="cf-text"><b>生成模式</b></div>
+        <div class="cf-ctl"><span class="cf-seg"><span>仅准备素材</span><span data-on>直接生成</span></span></div>
+      </div>
+      <div class="cf-row">
+        <div class="cf-text"><b>视频模型调用</b><small data-p="genDesc">每次付费提交前仍会逐次征求确认</small></div>
+        <div class="cf-ctl"><span class="cf-switch" data-on></span></div>
+      </div>
+      <div class="cf-row" data-only-commerce>
+        <div class="cf-text"><b>参考图精修</b><small>用图像模型精修参考图，精修结果须经你确认后才进入视频</small></div>
+        <div class="cf-ctl"><span class="cf-switch" data-on></span></div>
+      </div>
+      <div class="cf-row" data-only-commerce>
+        <div class="cf-text"><b>精修审核不合格返修次数</b><small>超过次数后停止并报告</small></div>
+        <div class="cf-ctl"><span class="cf-step"><span>−</span><b>2</b><span>+</span></span></div>
+      </div>
+      <div class="cf-row cf-stack">
+        <div class="cf-text"><b>创意补充</b><small>想强调的卖点、开场方式，或需要避免的内容</small></div>
+        <div class="cf-ctl"><span class="cf-area"><em>可选。也可以直接在对话中说明。</em><footer>0 / 20000</footer></span></div>
+      </div>
+    </section>
+
+    <section class="cf-card">
+      <div class="cf-cardHead"><h3>商品图文字</h3><span>包装与图片内文字的处理方式</span></div>
+      <div class="cf-row">
+        <div class="cf-text"><b>图片文字翻译</b><small>把包装上的文字翻译成目标语言后再生效</small></div>
+        <div class="cf-ctl"><span class="cf-seg"><span data-on>自动</span><span>必须翻译</span><span>关闭</span></span></div>
+      </div>
+      <div class="cf-row">
+        <div class="cf-text"><b>服务地域</b></div>
+        <div class="cf-ctl"><span class="cf-seg"><span data-on>新加坡（国际）</span><span>北京（中国内地）</span></span></div>
+      </div>
+      <div class="cf-row">
+        <div class="cf-text"><b>目标语言</b><small>跟随上方「广告语言」</small></div>
+        <div class="cf-ctl"><span class="cf-lang" data-p="langtag">英语</span></div>
+      </div>
+    </section>
+
+    <div class="cf-notes">
+      <span>在对话中发送商品链接或上传商品图即可开始；对话中明确给出的要求优先于此处的默认值。</span>
+      <span>模型、密钥与接口由 Harness 运行环境统一管理，不在此面板保存。</span>
+    </div>
+  </div>
+
+  <div class="cf-actions" data-only-dirty style="left:var(--cf-sidebar,0px)">
+    <div>
+      <span><i></i><b data-p="dirtyCount">1</b> 项未保存</span>
+      <button type="button" class="cf-btn cf-btnSm">放弃更改</button>
+      <button type="button" class="cf-btn cf-btnPrimary">保存设置</button>
+    </div>
+  </div>
+</form>
