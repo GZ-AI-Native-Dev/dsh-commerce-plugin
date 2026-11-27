@@ -1,0 +1,13 @@
+{
+  "environment": "a warm residential living room: a sheer white curtain on the right, a tall leafy green plant on the left, a wooden table and a wall mirror in the background; warm window daylight from the right window (measured warmth about 17, medium exposure mean luma about 123), soft shadows kept on the furniture, not overlit",
+  "camera": "eye-level front-facing camera at arm's length, medium waist-up framing throughout; gentle handheld micro-motion, no fast moves",
+  "actions": [
+    { "shot": 1, "action": "the presenter stands facing the camera wearing the white T-shirt; she tugs the loose hem once to show the relaxed fit, turns around once on her heels to show the back, turns back, then lightly rubs the fabric at her chest to show its softness, ending with a relaxed smile — one continuous motion chain with a settle beat" }
+  ],
+  "framings": [
+    { "shot": 1, "framing": "eye-level front-facing camera at arm's length, medium waist-up framing throughout, gentle handheld micro-motion" }
+  ],
+  "outfit": "the white loose heathered cotton T-shirt from [Image 3] as the top (wide balloon sleeves, uneven cropped hem), paired with simple light-wash straight-leg jeans; the top is the promoted product, the rest of the outfit stays neutral",
+  "physics": "the T-shirt fabric drapes and swings with the body's continuous rotation (never detaches or teleports), the hem follows the turn with natural inertia and settles, fingers never clip into the fabric, grip and contact points stay continuous, eased start/stop with natural motion blur; object permanence: no object is added, removed or swapped between frames",
+  "identityAnchors": "a young East Asian woman, black hair pulled back low with loose face-framing strands falling on both sides, oval face, straight dark brows, almond-shaped eyes with double lids and brown irises, a straight nose, soft full lips with a natural rose tint, fair skin with a natural warm undertone; no freckles, no moles, no beauty marks"
+}

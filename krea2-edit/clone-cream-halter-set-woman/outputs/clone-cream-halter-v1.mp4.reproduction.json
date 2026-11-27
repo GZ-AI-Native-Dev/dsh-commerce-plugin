@@ -1,0 +1,53 @@
+{
+  "mode": "multi (separate shots + physical hard-cut concat)",
+  "model": "wan3.0-video-prime",
+  "parameters": {
+    "resolution": "720P",
+    "ratio": "9:16",
+    "audio": true,
+    "prompt_extend": false,
+    "shotDurations": [
+      4,
+      9
+    ]
+  },
+  "assets": [
+    {
+      "path": "inputs/reference-video.mp4",
+      "role": "reference",
+      "sha256": "4d2c34a8e125aebf503c96dd5393ae416c46db562b5434561da7e9f92695bfbf"
+    },
+    {
+      "path": "inputs/character-turnaround.png",
+      "role": "character-turnaround",
+      "sha256": "3b0e399ac1a8494245468c0c60bc713e5c5319c5e0b2d1031480349c660a4327"
+    },
+    {
+      "path": "inputs/identity-face.png",
+      "role": "identity-face",
+      "sha256": "b7a7358777cfda89cebe73c6b4e958afbcc5853c72d6d2e7d3751916757194f6"
+    },
+    {
+      "path": "inputs/product-source.webp",
+      "role": "product",
+      "sha256": "9c9dc7873d0570af91ca3b7662c1d80e3798c6c6fb534e1ae6d1697bfdbfb9ca"
+    }
+  ],
+  "map": {
+    "personFace": 1,
+    "product": 2
+  },
+  "bounds": [
+    0,
+    4.03,
+    13.1
+  ],
+  "structure": "try-on reveal: S1 holds halter top (skirt+bandeau) -> clean hard cut -> S2 wears full set",
+  "promptSha256": {
+    "shot1": "f38fe8855102c89acce668f315aacdd7227d6aed0ee6b150781da498f4242796",
+    "shot2": "1127671f46584092a99e7e262925d4f004b077b663c7b1821bea11eb80c0dc3c"
+  },
+  "billedSeconds": 13,
+  "note": "原片仅用于场景/机位/光线转写，未提交给模型；两段分开生成+ffmpeg copy concat=物理硬切；无seed，重建=同素材同提示词重提",
+  "stateAtSnapshot": "delivered"
+}

@@ -1,0 +1,50 @@
+{
+  "video": "krea2-edit/clone-cream-halter-set-woman/outputs/clone-cream-halter-v1.mp4",
+  "scriptFile": "krea2-edit/clone-cream-halter-set-woman/scene-and-script/script.json",
+  "bounds": [
+    0,
+    4.03,
+    13.1
+  ],
+  "language": "zh",
+  "videoDuration": 13.039974,
+  "audioDuration": 13.1,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 4.03,
+      "line": "这套挂脖扭结上衣，深V超显身材。",
+      "heard": 14,
+      "matched": 13,
+      "expected": 14,
+      "recall": 0.9285714285714286,
+      "precision": 0.9285714285714286,
+      "pass": true
+    },
+    {
+      "shot": 2,
+      "t0": 4.03,
+      "t1": 13.1,
+      "line": "木耳边褶皱精致又有设计感，配上同款半裙，度假穿一套就够好看。",
+      "heard": 26,
+      "matched": 26,
+      "expected": 26,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    }
+  ],
+  "fullFilm": {
+    "heard": 40,
+    "matched": 39,
+    "expected": 40,
+    "recall": 0.975,
+    "precision": 0.975,
+    "pass": true,
+    "pronunciationRisk": true
+  },
+  "windowAttributionIssues": [],
+  "errors": [],
+  "pass": true
+}
