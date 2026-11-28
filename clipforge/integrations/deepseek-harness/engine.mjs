@@ -2440,7 +2440,12 @@ ${prompt}` }];
     const out = await this.ask(c, content, signal);
     const request = typeof out.request === "string" ? out.request.trim() : "";
     if (!request) throw new Error("wan3-pe \u4F18\u5316\u672A\u8FD4\u56DE\u6709\u6548\u8BF7\u6C42\u4F53");
-    return request;
+    let checked = request;
+    if (!/Hasselblad medium-format/.test(checked)) checked = checked.replace("[Plot Summary]", HASSELBLAD_STYLE + "\n\n[Plot Summary]");
+    if (!/OVER-BRIGHT/.test(checked)) checked = checked.replace("[Plot Summary]", "ENVIRONMENT LIGHT MUST NOT BE OVER-BRIGHT: natural indoor exposure (medium-low key), directional window light with physical falloff, retained shadow detail and texture in walls and fabrics, gentle highlight rolloff, no flood-filled bright ambient, no HDR over-lit look, no blown highlights; exposure stays consistent across shots.\n\n[Plot Summary]");
+    if (!/hinge pivot/.test(checked)) checked = checked.replace("[Plot Summary]", GENERIC_PHYSICS + "\n\n[Plot Summary]");
+    if (!/airbrushed skin/.test(checked)) checked = checked.replace("[Negative Prompts]", "[Negative Prompts]\nplastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, finger clipping, extra fingers, missing fingers");
+    return checked;
   }
   // reference_video 的分析能力随插件交付；源码开发态才兼容已有 OpenMotion 安装。
   runtimeFile(name) {
