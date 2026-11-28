@@ -3631,11 +3631,12 @@ ${issues.join("\n")}` : "";
         const wanted = tokens(scenes[i].dialogue);
         const acc = [];
         let j = cursor;
+        const last = wanted.at(-1);
         while (j < chunks.length) {
           acc.push(...tokens(chunks[j].text));
           const seen = new Set(acc);
           const hit = wanted.filter((t) => seen.has(t)).length / Math.max(1, wanted.length);
-          if (hit >= 0.55 || j === chunks.length - 1) break;
+          if (hit >= 0.9 && (!last || seen.has(last)) || j === chunks.length - 1) break;
           j++;
         }
         cues.push({ start: chunks[cursor].start, end: chunks[j].end, text: clean(scenes[i].dialogue) });
