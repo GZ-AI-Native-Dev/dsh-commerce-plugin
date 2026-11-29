@@ -1,0 +1,475 @@
+{
+  "jobId": "commerce-cream-halter-20261127",
+  "engine": "harness-native-v1",
+  "configurationSource": {
+    "kind": "host-profile",
+    "path": "/root/video-make/test6/clipforge.profile.yml",
+    "entryId": "clipforge-commerce"
+  },
+  "input": {
+    "adMode": "commerce",
+    "images": [
+      "/root/video-make/krea2-edit/commerce-cream-halter-woman-15s/inputs/character-turnaround.png",
+      "/root/video-make/krea2-edit/commerce-cream-halter-woman-15s/inputs/product-source.webp"
+    ],
+    "productName": "奶油色挂脖扭结两件套（短上衣+高腰长裙）",
+    "productDescription": "Cream/ivory two-piece set: a halter-neck crop top with a deep plunging V, centre-front twist knot and lettuce-ruffle cropped hem; a matching high-waisted maxi skirt with hip twist/ruching, lettuce trim and tiered ruffle hem. Fabric is smooth, soft, stretchy jersey knit with a slight matte sheen. NOT lace, NOT linen, NO floral print, NO sheer fabric.",
+    "durationSec": 15,
+    "language": "en-US",
+    "presenterGender": "female",
+    "presenter": "",
+    "voice": "",
+    "requirements": "15 秒竖屏电商口播。只有一个女模（图1），全程单人整幅，正对镜头说话。图1只锁定脸、发型、肤色和身材，不提供服装；成片服装必须 100% 换成图2的奶油色/象牙白挂脖两件套：深V挂脖扭结短上衣（荷叶边下摆）+ 同色扭结高腰长裙（荷叶边分层裙摆），光滑有弹性的针织面料，微哑光，不是蕾丝、不是亚麻、不透。禁止保留图1的青色围巾、白色蕾丝马甲、薄荷绿长裙和米色平底鞋；也禁止复制图2模特的姿势、花园背景和 T-Chic 水印。场景：明亮的现代卧室，左侧大窗与白纱帘、白色床品、浅木地板、全身镜，暖午后自然光，真实居家，不棚拍。英文口播，原生对口型；镜头以正面中近景为主，可切一次全身展示套装、一次细节特写（扭结/荷叶边/面料），动作自然、有停顿，不僵硬摆拍。不要第二个人、不要分屏、不要画面内文字或贴纸。不要 BGM，只保留人声与环境声。",
+    "packagingLock": "",
+    "presenterReferenceId": 1,
+    "productReferenceId": 2,
+    "outfitDescription": "",
+    "allowFallbackMulti": false,
+    "subtitles": true,
+    "aspectRatio": "9:16",
+    "dryRun": false
+  },
+  "status": "done",
+  "stage": "finished",
+  "createdAt": "2026-11-27T14:07:17.557Z",
+  "model": "Xcoder1.0",
+  "updatedAt": "2026-11-27T15:27:08.337Z",
+  "usageReport": {
+    "modelCalls": [
+      {
+        "stage": "ugc_plan",
+        "model": "Xcoder1.0",
+        "startedAt": "2026-11-27T14:07:18.029Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 317,
+          "completion_tokens_details": {
+            "reasoning_tokens": 114
+          },
+          "prompt_tokens": 2589,
+          "prompt_tokens_details": {
+            "cached_tokens": 2560,
+            "image_tokens": 1344
+          },
+          "reasoning_tokens": 114,
+          "total_tokens": 2906
+        }
+      },
+      {
+        "stage": "ugc_plan",
+        "model": "Xcoder1.0",
+        "startedAt": "2026-11-27T14:07:22.533Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 6609,
+          "completion_tokens_details": {
+            "reasoning_tokens": 5501
+          },
+          "prompt_tokens": 4011,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024
+          },
+          "reasoning_tokens": 5501,
+          "total_tokens": 10620
+        }
+      },
+      {
+        "stage": "ugc_plan",
+        "model": "Xcoder1.0",
+        "startedAt": "2026-11-27T14:07:39.981Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 8192,
+          "completion_tokens_details": {
+            "reasoning_tokens": 8192
+          },
+          "prompt_tokens": 4945,
+          "prompt_tokens_details": {
+            "cached_tokens": 3968
+          },
+          "reasoning_tokens": 8192,
+          "total_tokens": 13137
+        }
+      },
+      {
+        "stage": "ugc_plan",
+        "model": "Xcoder1.0",
+        "startedAt": "2026-11-27T14:08:06.580Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 2137,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1042
+          },
+          "prompt_tokens": 4976,
+          "prompt_tokens_details": {
+            "cached_tokens": 4928
+          },
+          "reasoning_tokens": 1042,
+          "total_tokens": 7113
+        }
+      },
+      {
+        "stage": "wan3_pe_optimize",
+        "model": "Xcoder1.0",
+        "startedAt": "2026-11-27T14:08:11.439Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 4123,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2976
+          },
+          "prompt_tokens": 8397,
+          "prompt_tokens_details": {
+            "cached_tokens": 7296
+          },
+          "reasoning_tokens": 2976,
+          "total_tokens": 12520
+        }
+      }
+    ],
+    "imageSubmissions": [],
+    "operations": [
+      {
+        "stage": "ingest",
+        "startedAt": "2026-11-27T14:07:17.558Z",
+        "status": "completed",
+        "finishedAt": "2026-11-27T14:07:17.968Z"
+      },
+      {
+        "stage": "ugc_plan",
+        "startedAt": "2026-11-27T14:07:17.969Z",
+        "status": "completed",
+        "finishedAt": "2026-11-27T14:08:11.438Z"
+      },
+      {
+        "stage": "wan3_pe_optimize",
+        "startedAt": "2026-11-27T14:08:11.439Z",
+        "status": "completed",
+        "finishedAt": "2026-11-27T14:08:19.858Z"
+      },
+      {
+        "stage": "native_ugc_video_submit",
+        "startedAt": "2026-11-27T14:10:28.463Z",
+        "status": "completed",
+        "finishedAt": "2026-11-27T14:10:30.948Z"
+      },
+      {
+        "stage": "native_ugc_video_poll",
+        "startedAt": "2026-11-27T14:10:30.950Z",
+        "status": "completed",
+        "finishedAt": "2026-11-27T14:12:11.830Z"
+      },
+      {
+        "stage": "save_video",
+        "startedAt": "2026-11-27T14:12:11.831Z",
+        "status": "completed",
+        "finishedAt": "2026-11-27T14:12:14.060Z"
+      },
+      {
+        "stage": "deliver_video",
+        "startedAt": "2026-11-27T14:12:14.061Z",
+        "status": "completed",
+        "finishedAt": "2026-11-27T14:12:14.061Z"
+      }
+    ],
+    "cost": null,
+    "costStatus": "供应商未提供可核实账单；提交失败也可能计费，请按回执核对。"
+  },
+  "operations": [
+    {
+      "stage": "ingest",
+      "startedAt": "2026-11-27T14:07:17.558Z",
+      "status": "completed",
+      "finishedAt": "2026-11-27T14:07:17.968Z"
+    },
+    {
+      "stage": "ugc_plan",
+      "startedAt": "2026-11-27T14:07:17.969Z",
+      "status": "completed",
+      "finishedAt": "2026-11-27T14:08:11.438Z"
+    },
+    {
+      "stage": "wan3_pe_optimize",
+      "startedAt": "2026-11-27T14:08:11.439Z",
+      "status": "completed",
+      "finishedAt": "2026-11-27T14:08:19.858Z"
+    },
+    {
+      "stage": "native_ugc_video_submit",
+      "startedAt": "2026-11-27T14:10:28.463Z",
+      "status": "completed",
+      "finishedAt": "2026-11-27T14:10:30.948Z"
+    },
+    {
+      "stage": "native_ugc_video_poll",
+      "startedAt": "2026-11-27T14:10:30.950Z",
+      "status": "completed",
+      "finishedAt": "2026-11-27T14:12:11.830Z"
+    },
+    {
+      "stage": "save_video",
+      "startedAt": "2026-11-27T14:12:11.831Z",
+      "status": "completed",
+      "finishedAt": "2026-11-27T14:12:14.060Z"
+    },
+    {
+      "stage": "deliver_video",
+      "startedAt": "2026-11-27T14:12:14.061Z",
+      "status": "completed",
+      "finishedAt": "2026-11-27T14:12:14.061Z"
+    }
+  ],
+  "product": {
+    "title": "奶油色挂脖扭结两件套（短上衣+高腰长裙）",
+    "description": "Cream/ivory two-piece set: a halter-neck crop top with a deep plunging V, centre-front twist knot and lettuce-ruffle cropped hem; a matching high-waisted maxi skirt with hip twist/ruching, lettuce trim and tiered ruffle hem. Fabric is smooth, soft, stretchy jersey knit with a slight matte sheen. NOT lace, NOT linen, NO floral print, NO sheer fabric."
+  },
+  "images": [
+    {
+      "id": 1,
+      "path": "/root/video-make/test6/jobs/commerce-cream-halter-20261127/product-1.png"
+    },
+    {
+      "id": 2,
+      "path": "/root/video-make/test6/jobs/commerce-cream-halter-20261127/product-2.png"
+    }
+  ],
+  "modelCalls": [
+    {
+      "stage": "ugc_plan",
+      "model": "Xcoder1.0",
+      "startedAt": "2026-11-27T14:07:18.029Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 317,
+        "completion_tokens_details": {
+          "reasoning_tokens": 114
+        },
+        "prompt_tokens": 2589,
+        "prompt_tokens_details": {
+          "cached_tokens": 2560,
+          "image_tokens": 1344
+        },
+        "reasoning_tokens": 114,
+        "total_tokens": 2906
+      }
+    },
+    {
+      "stage": "ugc_plan",
+      "model": "Xcoder1.0",
+      "startedAt": "2026-11-27T14:07:22.533Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 6609,
+        "completion_tokens_details": {
+          "reasoning_tokens": 5501
+        },
+        "prompt_tokens": 4011,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "reasoning_tokens": 5501,
+        "total_tokens": 10620
+      }
+    },
+    {
+      "stage": "ugc_plan",
+      "model": "Xcoder1.0",
+      "startedAt": "2026-11-27T14:07:39.981Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 8192,
+        "completion_tokens_details": {
+          "reasoning_tokens": 8192
+        },
+        "prompt_tokens": 4945,
+        "prompt_tokens_details": {
+          "cached_tokens": 3968
+        },
+        "reasoning_tokens": 8192,
+        "total_tokens": 13137
+      }
+    },
+    {
+      "stage": "ugc_plan",
+      "model": "Xcoder1.0",
+      "startedAt": "2026-11-27T14:08:06.580Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 2137,
+        "completion_tokens_details": {
+          "reasoning_tokens": 1042
+        },
+        "prompt_tokens": 4976,
+        "prompt_tokens_details": {
+          "cached_tokens": 4928
+        },
+        "reasoning_tokens": 1042,
+        "total_tokens": 7113
+      }
+    },
+    {
+      "stage": "wan3_pe_optimize",
+      "model": "Xcoder1.0",
+      "startedAt": "2026-11-27T14:08:11.439Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 4123,
+        "completion_tokens_details": {
+          "reasoning_tokens": 2976
+        },
+        "prompt_tokens": 8397,
+        "prompt_tokens_details": {
+          "cached_tokens": 7296
+        },
+        "reasoning_tokens": 2976,
+        "total_tokens": 12520
+      }
+    }
+  ],
+  "plan": {
+    "presenter": "Adult female from Image 1: long black hair in a side braid, fair natural skin, slim proportion.",
+    "voice": "Native en-US woman, warm mid-pitch, natural pacing, intimate phone-selfie delivery.",
+    "environment": "Bright modern bedroom with sheer curtain window, white bedding, light oak floor, warm afternoon light.",
+    "overview": "A woman films a 15-second bedroom selfie in a cream halter two-piece, showing the knot, waist ruching, and matte ruffle detail. Warm confident pacing with a close CTA.",
+    "referenceBindings": [
+      "Image 1 locks face, hair, skin, body only.",
+      "Image 2 locks cream halter crop top and high-waisted maxi skirt style only."
+    ],
+    "sounds": "Her natural en-US speech, soft room tone, light fabric rustle, quiet footstep; no music.",
+    "style": "Hasselblad realism: 80mm f/2.8, warm afternoon light, calm confident mood.",
+    "negatives": [
+      "mint scarf or green skirt",
+      "T-Chic text, garden, watermark",
+      "lace, linen, floral, sheer"
+    ],
+    "productLocks": [
+      "Cream ivory halter crop top with deep V, centre twist knot, lettuce-ruffle hem",
+      "Matching high-waisted maxi skirt with hip ruching and tiered ruffle lettuce trim",
+      "Smooth stretchy matte jersey knit, not lace, not linen, not sheer"
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 5,
+        "framing": "Front medium-close selfie, face and top knot in frame",
+        "action": "She faces the phone, lightly steadies the front twist knot, then speaks while smiling.",
+        "anchors": [
+          "Image 1 face and long black side braid",
+          "cream halter top, centre knot visible"
+        ],
+        "sounds": "Warm en-US speech, soft room tone, light fabric rustle from top knot adjustment.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm f/2.8, shallow depth, warm window light, slight handheld sway",
+        "dialogue": "This cream halter set is what I'm wearing today.",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 5,
+        "end": 10,
+        "framing": "Full-body front bedroom view beside mirror, full outfit",
+        "action": "She steps a small distance from the mirror, shows the full two-piece, pauses, and speaks.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Close-up ends with gaze fixed on the centre knot.",
+          "incoming": "Full-body view continues same front axis and mirror reflection."
+        },
+        "anchors": [
+          "cream halter top and high-waisted maxi skirt",
+          "same model face, long black side braid"
+        ],
+        "sounds": "Warm en-US speech, quiet indoor footstep on wood, soft skirt rustle.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm f/2.8, full body, natural mirror reflection, warm daylight",
+        "dialogue": "The high waist is softly ruched, and the ruffles move when I step.",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 10,
+        "end": 15,
+        "framing": "Extreme close-up of centre knot, lettuce hem, jersey weave",
+        "action": "Her left hand gently lifts the ruffle edge to reveal fabric and lettuce trim.",
+        "transition": {
+          "type": "graphic",
+          "outgoing": "Full body ends on skirt ruffle hem near floor.",
+          "incoming": "Close-up begins on same ruffle edge and knot detail."
+        },
+        "anchors": [
+          "lettuce ruffle hem, matte jersey knit",
+          "centre twist knot held by left hand"
+        ],
+        "sounds": "Warm en-US speech, delicate fabric lift sound, minimal room tone.",
+        "delivery": "on_camera",
+        "aesthetic": "macro-like close focus, shallow depth, soft specular fabric sheen",
+        "dialogue": "Smooth matte jersey, lettuce hems — no lace, no sheer.",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      }
+    ]
+  },
+  "nativePrompt": "A woman films a 15-second bedroom selfie in a cream halter two-piece, showing the knot, waist ruching, and matte ruffle detail. Warm confident pacing with a close CTA. 15 seconds, 9:16. One continuous selfie take with seamless timed beats. Presenter: Adult female from Image 1: long black hair in a side braid, fair natural skin, slim proportion.. Setting: Bright modern bedroom with sheer curtain window, white bedding, light oak floor, warm afternoon light. Presenter appearance references Image 1. Product appearance references Image 2. Product: Cream ivory halter crop top with deep V, centre twist knot, lettuce-ruffle hem; Matching high-waisted maxi skirt with hip ruching and tiered ruffle lettuce trim; Smooth stretchy matte jersey knit, not lace, not linen, not sheer. Dialogue language: en-US. Voice: Native en-US woman, warm mid-pitch, natural pacing, intimate phone-selfie delivery.\n\nShot 1 (00:00-00:05): Front medium-close selfie, face and top knot in frame. She faces the phone, lightly steadies the front twist knot, then speaks while smiling. 80mm f/2.8, shallow depth, warm window light, slight handheld sway. Image 1 face and long black side braid. cream halter top, centre knot visible. Voice: Native en-US woman, warm mid-pitch, natural pacing, intimate phone-selfie delivery. Sound: Warm en-US speech, soft room tone, light fabric rustle from top knot adjustment.; only these physical sounds and the specified voice. End cue: Close-up ends with gaze fixed on the centre knot. The presenter says: \"This cream halter set is what I'm wearing today.\" (lip sync).\n\nShot 2 (00:05-00:10): Full-body front bedroom view beside mirror, full outfit. Opening (motivated_cut): Full-body view continues same front axis and mirror reflection. She steps a small distance from the mirror, shows the full two-piece, pauses, and speaks. 80mm f/2.8, full body, natural mirror reflection, warm daylight. cream halter top and high-waisted maxi skirt. same model face, long black side braid. Voice: Native en-US woman, warm mid-pitch, natural pacing, intimate phone-selfie delivery. Sound: Warm en-US speech, quiet indoor footstep on wood, soft skirt rustle.; only these physical sounds and the specified voice. End cue: Full body ends on skirt ruffle hem near floor. The presenter says: \"The high waist is softly ruched, and the ruffles move when I step.\" (lip sync).\n\nShot 3 (00:10-00:15): Extreme close-up of centre knot, lettuce hem, jersey weave. Opening (graphic): Close-up begins on same ruffle edge and knot detail. Her left hand gently lifts the ruffle edge to reveal fabric and lettuce trim. macro-like close focus, shallow depth, soft specular fabric sheen. lettuce ruffle hem, matte jersey knit. centre twist knot held by left hand. Voice: Native en-US woman, warm mid-pitch, natural pacing, intimate phone-selfie delivery. Sound: Warm en-US speech, delicate fabric lift sound, minimal room tone.; only these physical sounds and the specified voice. The presenter says: \"Smooth matte jersey, lettuce hems — no lace, no sheer.\" (lip sync).\n\nStyle and mood: Hasselblad realism: 80mm f/2.8, warm afternoon light, calm confident mood. Her natural en-US speech, soft room tone, light fabric rustle, quiet footstep; no music.\n\nNegative prompt list: No subtitles or advertising overlays, no watermarks, mint scarf or green skirt, T-Chic text, garden, watermark, lace, linen, floral, sheer.",
+  "imageReferences": [
+    {
+      "id": 1,
+      "description": "一位女性正面近景及全身多角度（正、侧、背）展示。她穿着薄荷绿长裙，搭配白色蕾丝背心和薄荷绿围巾，脚穿平底鞋。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/commerce-cream-halter-20261127/product-1.png",
+      "url": "file:///root/video-make/test6/jobs/commerce-cream-halter-20261127/product-1.png"
+    },
+    {
+      "id": 2,
+      "description": "一位女性在户外花园石墙旁展示一件奶油色两件套。包含深V领挂脖短上衣，腰部有扭结和荷叶边下摆；下身是高腰长裙，带有侧边褶皱/扭结和层叠荷叶边下摆。",
+      "packagingText": [],
+      "advertisingText": [
+        "T-Chic"
+      ],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/commerce-cream-halter-20261127/product-2.png",
+      "url": "file:///root/video-make/test6/jobs/commerce-cream-halter-20261127/product-2.png"
+    }
+  ],
+  "planPath": "/root/video-make/test6/jobs/commerce-cream-halter-20261127/plan.json",
+  "promptPath": "/root/video-make/test6/jobs/commerce-cream-halter-20261127/prompt.txt",
+  "wan3Prompt": "[Core Task]\nGenerate a bedroom selfie video of a woman wearing a cream halter two-piece, showing the centre twist knot, waist ruching, and matte ruffle detail in one continuous selfie take with seamless timed beats. The whole film uses Hasselblad realism: 80mm f/2.8, warm afternoon light, calm confident mood. Presenter: Adult female from Image 1, adopting long black hair in a side braid, fair natural skin, and slim proportion. Product: Cream ivory halter crop top and matching high-waisted maxi skirt from Image 2, adopting deep V, centre twist knot, lettuce-ruffle hem, hip ruching, tiered ruffle lettuce trim, and smooth stretchy matte jersey knit; not lace, not linen, not sheer. Setting: Bright modern bedroom with sheer curtain window, white bedding, light oak floor, and warm afternoon light. Dialogue language: en-US. Voice: Native en-US woman, warm mid-pitch, natural pacing, intimate phone-selfie delivery.\n\nHasselblad medium-format photographic realism: SKIN MUST NOT BE OVER-SMOOTH OR OVER-BRIGHT — visible pores and micro-texture at 100% view, natural subsurface scattering, subtle real-skin variation (faint redness/blemishes/uneven tone), matte-satin skin sheen with specular highlights only on naturally oily zones, natural face exposure matching scene light (never brightened/airbrushed/beauty-filtered); real 80mm f/2.8 lens character with organic depth-of-field falloff and slight vignette, fine film grain, Hasselblad natural color science with gentle highlight rolloff, physical light falloff, real fabric weave and wrinkles, subtle handheld micro-motion, natural motion blur on moving hands and objects; NOT plastic/waxy/porcelain skin, NOT CG-smooth surfaces, NOT over-sharpened, NOT render-like uniform lighting.\n\nAny hinged part rotates continuously on its visible hinge pivot (never detached or floating); lids are seated and lifted by visible hands. Held objects travel continuously with the same hand (never teleport between hands), fingers never intersect solid edges, grip and contact points stay continuous, eased start/stop with natural motion blur; one main action per beat, no morphing or teleporting; OBJECT PERMANENCE: once an object is revealed it remains visible in every subsequent frame until explicitly placed down; no object may vanish or appear between frames.\n\n[Plot Summary]\n1. Shot 1 00:00-00:05: Front medium-close selfie, face and top knot in frame. She faces the phone, lightly steadies the front twist knot, then speaks while smiling. 80mm f/2.8, shallow depth, warm window light, slight handheld sway. Image 1 face and long black side braid. cream halter top, centre knot visible. Voice: Native en-US woman, warm mid-pitch, natural pacing, intimate phone-selfie delivery. Sound: Warm en-US speech, soft room tone, light fabric rustle from top knot adjustment.; only these physical sounds and the specified voice. End cue: Close-up ends with gaze fixed on the centre knot. The presenter says: \"This cream halter set is what I'm wearing today.\" (lip sync).\n2. Shot 2 00:05-00:10: Full-body front bedroom view beside mirror, full outfit. Opening (motivated_cut): Full-body view continues same front axis and mirror reflection. She steps a small distance from the mirror, shows the full two-piece, pauses, and speaks. 80mm f/2.8, full body, natural mirror reflection, warm daylight. cream halter top and high-waisted maxi skirt. same model face, long black side braid. Voice: Native en-US woman, warm mid-pitch, natural pacing, intimate phone-selfie delivery. Sound: Warm en-US speech, quiet indoor footstep on wood, soft skirt rustle.; only these physical sounds and the specified voice. End cue: Full body ends on skirt ruffle hem near floor. The presenter says: \"The high waist is softly ruched, and the ruffles move when I step.\" (lip sync).\n3. Shot 3 00:10-00:15: Extreme close-up of centre knot, lettuce hem, jersey weave. Opening (graphic): Close-up begins on same ruffle edge and knot detail. Her left hand gently lifts the ruffle edge to reveal fabric and lettuce trim. macro-like close focus, shallow depth, soft specular fabric sheen. lettuce ruffle hem, matte jersey knit. centre twist knot held by left hand. Voice: Native en-US woman, warm mid-pitch, natural pacing, intimate phone-selfie delivery. Sound: Warm en-US speech, delicate fabric lift sound, minimal room tone.; only these physical sounds and the specified voice. The presenter says: \"Smooth matte jersey, lettuce hems — no lace, no sheer.\" (lip sync).\n\n[Audio Style]\nHer natural en-US speech, soft room tone, light fabric rustle, quiet footstep; no music. Sound per shot: shot 1 warm en-US speech, soft room tone, light fabric rustle from top knot adjustment; shot 2 warm en-US speech, quiet indoor footstep on wood, soft skirt rustle; shot 3 warm en-US speech, delicate fabric lift sound, minimal room tone; only these physical sounds and the specified voice in every shot.\n\n[Camera & Core Constraints]\nHasselblad realism: 80mm f/2.8, warm afternoon light, calm confident mood. One continuous selfie take with seamless timed beats. Shot 1: front medium-close selfie, shallow depth, warm window light, slight handheld sway. Shot 2: full body, natural mirror reflection, warm daylight. Shot 3: macro-like close focus, shallow depth, soft specular fabric sheen. Her natural en-US speech, soft room tone, light fabric rustle, quiet footstep; no music.\n\n[Transitions & Cuts]\nShot 1 (00:00-00:05): End cue: Close-up ends with gaze fixed on the centre knot.\nShot 2 (00:05-00:10): Opening (motivated_cut): Full-body view continues same front axis and mirror reflection. End cue: Full body ends on skirt ruffle hem near floor.\nShot 3 (00:10-00:15): Opening (graphic): Close-up begins on same ruffle edge and knot detail.\n\n[Negative Prompts]\nplastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, finger clipping, extra fingers, missing fingers\nNo subtitles or advertising overlays, no watermarks, mint scarf or green skirt, T-Chic text, garden, watermark, lace, linen, floral, sheer.",
+  "submissionStarted": true,
+  "videoConnection": {
+    "provider": "alibaba",
+    "model": "wan3.0-video-prime",
+    "baseUrl": "https://dashscope-intl.aliyuncs.com/api/v1",
+    "protocol": "dashscope-video",
+    "endpoint": "/services/aigc/video-generation/video-synthesis",
+    "pollEndpoint": "/tasks/{id}",
+    "options": {
+      "resolution": "720P",
+      "audioEnabled": true
+    }
+  },
+  "videoTaskId": "40dd3656-c32b-4461-85a6-1af2ed6c3130",
+  "nativeVideoPath": "/root/video-make/test6/jobs/commerce-cream-halter-20261127/native.mp4",
+  "videoPath": "/root/video-make/test6/jobs/commerce-cream-halter-20261127/final-512538b3-098f-4158-84e7-ace8b27ea71f.mp4",
+  "videoUrl": "file:///root/video-make/test6/jobs/commerce-cream-halter-20261127/final-512538b3-098f-4158-84e7-ace8b27ea71f.mp4",
+  "originalVideoPath": "/root/video-make/test6/jobs/commerce-cream-halter-20261127/native.mp4",
+  "quality": {
+    "status": "pass",
+    "duration": 15.022993,
+    "width": 720,
+    "height": 1280,
+    "nativeAudio": true
+  }
+}
