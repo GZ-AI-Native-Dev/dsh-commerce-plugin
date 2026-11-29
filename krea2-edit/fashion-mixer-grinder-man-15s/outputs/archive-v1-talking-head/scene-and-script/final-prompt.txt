@@ -1,0 +1,27 @@
+[Core Task]
+Generate an editorial fashion film from an observational POV in which one model uses a stainless steel electric grinder; warm kitchen light, tactile materials, quiet rhythm from reveal to calm finish, rhythmic editorial shots. The whole film adopts a warm modern editorial style. Presenter: model from Image 1, short dark hair, grey crew tee, dark grey sweatpants, grey slides; appearance references Image 1. Product: clear plastic lid and black side handle; brushed stainless bowl with four-blade cutter; chrome and black base; appearance references Image 2. Setting: warm modern kitchen, light wood counter, white wall, left window, bean jar, green plant.
+
+Hasselblad medium-format photographic realism: SKIN MUST NOT BE OVER-SMOOTH OR OVER-BRIGHT — visible pores and micro-texture at 100% view, natural subsurface scattering, subtle real-skin variation (faint redness/blemishes/uneven tone), matte-satin skin sheen with specular highlights only on naturally oily zones, natural face exposure matching scene light (never brightened/airbrushed/beauty-filtered); real 80mm f/2.8 lens character with organic depth-of-field falloff and slight vignette, fine film grain, Hasselblad natural color science with gentle highlight rolloff, physical light falloff, real fabric weave and wrinkles, subtle handheld micro-motion, natural motion blur on moving hands and objects; NOT plastic/waxy/porcelain skin, NOT CG-smooth surfaces, NOT over-sharpened, NOT render-like uniform lighting.
+
+Any hinged part rotates continuously on its visible hinge pivot (never detached or floating); lids are seated and lifted by visible hands. Held objects travel continuously with the same hand (never teleport between hands), fingers never intersect solid edges, grip and contact points stay continuous, eased start/stop with natural motion blur; one main action per beat, no morphing or teleporting; OBJECT PERMANENCE: once an object is revealed it remains visible in every subsequent frame until explicitly placed down; no object may vanish or appear between frames.
+
+[Plot Summary]
+1. Shot 1 00:00-00:04: medium full body, slow push-in from counter to open lid. model walks to counter, picks up grinder, flips clear lid open; hand reaches toward coffee bean jar. warm window side light, shallow depth on grinder. grey tee model lifts grinder. clear lid opens over stainless bowl. End cue: clear lid open, empty stainless bowl, model's hand moving toward coffee bean jar. The presenter says: "Fresh coffee starts right here on my counter." (lip sync).
+2. Shot 2 00:04-00:08: close detail on bowl, static with slight tilt. hand tilts coffee bean jar, beans fall into brushed steel bowl, jar lowers, he glances at bowl. soft window light on beans, shallow focus. bean jar tilted into bowl. brushed steel bowl receiving beans. End cue: bean jar lowered, last beans settling, model's attention on lid. The presenter says: "Just the right beans, straight into the bowl." (lip sync).
+3. Shot 3 00:08-00:12: medium close on lid and hand, gentle push-in. he closes clear lid, then presses black base control; grinder buzzes briefly and stops. controlled highlight on clear lid, warm shadow. closed clear lid on grinder. black base control pressed. End cue: grinder silent, lid closed, his hand resting near black handle. The presenter says: "Close the lid, one press — it grinds, then stops." (lip sync).
+4. Shot 4 00:12-00:15: detail to medium, slow pull-back to finish. he lifts clear lid, ground coffee fills the stainless bowl, then sets it down calmly. final soft window light on steel, calm hold. lid lifted to show grounds. stainless bowl filled with ground coffee. The presenter says: "Fine, even grounds, ready to brew." (lip sync).
+
+[Audio Style]
+Dialogue language: en-US. Voice: male, warm low-mid, calm conversational pace, natural lip-sync. Shot 1 sound: soft kitchen room tone, light slide step, clear lid click. Shot 2 sound: bean pour, grains tapping steel, quiet room tone. Shot 3 sound: lid click, soft start press, short grinder buzz, sudden stop. Shot 4 sound: lid click, soft grounds shift, quiet room tone. Overall: soft kitchen room tone, lid clicks, bean pour, short grinder buzz, final gentle grounds shift.
+
+[Camera & Core Constraints]
+Observational POV; rhythmic editorial shots; quiet rhythm from reveal to calm finish. Camera: Shot 1 medium full body, slow push-in from counter to open lid; Shot 2 close detail on bowl, static with slight tilt; Shot 3 medium close on lid and hand, gentle push-in; Shot 4 detail to medium, slow pull-back to finish. Style and mood: warm modern editorial; soft window key light; muted wood and steel tones.
+
+[Negative Prompts]
+plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, finger clipping, extra fingers, missing fingers
+subtitles or advertising overlays, watermarks, on-screen text or stickers, second person or split screen, product warping or lid distortion
+
+[Transitions & Cuts]
+Shot 1 to Shot 2: Opening (motivated_cut): coffee bean jar tilted above bowl, beans beginning to fall.
+Shot 2 to Shot 3: Opening (motivated_cut): hand returns clear lid onto grinder, finger ready on black control.
+Shot 3 to Shot 4: Opening (action): same hand lifts clear lid, ground coffee becomes visible.

@@ -1,0 +1,463 @@
+{
+  "jobId": "commerce-mixer-grinder-20261128",
+  "engine": "harness-native-v1",
+  "configurationSource": {
+    "kind": "host-profile",
+    "path": "/root/video-make/test6/clipforge.profile.yml",
+    "entryId": "clipforge-commerce"
+  },
+  "input": {
+    "adMode": "commerce",
+    "images": [
+      "/root/video-make/krea2-edit/commerce-mixer-grinder-man-15s/inputs/character-sheet.png",
+      "/root/video-make/krea2-edit/commerce-mixer-grinder-man-15s/inputs/product.png"
+    ],
+    "productName": "Stainless steel electric coffee grinder",
+    "productDescription": "Stainless steel electric coffee grinder with a clear plastic lid, black side handle, brushed stainless bowl, four-blade stainless cutter and a chrome/black base. It grinds coffee beans, spices and whole grains; the product image also has advertising text and three food bowls that are NOT part of the product.",
+    "durationSec": 15,
+    "language": "en-US",
+    "presenterGender": "male",
+    "presenter": "",
+    "voice": "",
+    "requirements": "15 秒竖屏电商口播。只有一个男模（图1），全程单人整幅，正对镜头说话。图1锁定脸、发型、灰色短袖T恤、深灰卫裤和灰色拖鞋，不要换装。商品是图2的不锈钢电动咖啡研磨机：透明上盖、黑色把手、镀铬底座、黑色底盘、不锈钢杯体和四叶刀片；只参考商品结构和材质，不要渲染图2的 VERSATILE GRINDING 文字、三个食材碗或广告排版。场景：暖调现代厨房，浅木台面、白墙、左侧窗光，背景有咖啡豆罐和绿植，真实居家，不棚拍。英文口播，原生对口型；镜头以正面中近景为主，可切一次产品特写（透明盖/不锈钢杯/刀片/镀铬底座）和一次研磨结果展示（咖啡粉）；动作自然、有停顿，不僵硬摆拍。不要第二个人、不要分屏、不要画面内文字或贴纸。不要 BGM，只保留人声与环境声。",
+    "packagingLock": "",
+    "presenterReferenceId": 1,
+    "productReferenceId": 2,
+    "outfitDescription": "",
+    "allowFallbackMulti": false,
+    "subtitles": true,
+    "aspectRatio": "9:16",
+    "dryRun": false
+  },
+  "status": "done",
+  "stage": "finished",
+  "createdAt": "2026-11-28T12:29:40.595Z",
+  "model": "Xcoder1.0",
+  "updatedAt": "2026-11-28T12:39:33.674Z",
+  "usageReport": {
+    "modelCalls": [
+      {
+        "stage": "ugc_plan",
+        "model": "Xcoder1.0",
+        "startedAt": "2026-11-28T12:29:41.170Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 927,
+          "completion_tokens_details": {
+            "reasoning_tokens": 745
+          },
+          "prompt_tokens": 2809,
+          "prompt_tokens_details": {
+            "cached_tokens": 2752,
+            "image_tokens": 1600
+          },
+          "reasoning_tokens": 745,
+          "total_tokens": 3736
+        }
+      },
+      {
+        "stage": "ugc_plan",
+        "model": "Xcoder1.0",
+        "startedAt": "2026-11-28T12:30:06.500Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 11665,
+          "completion_tokens_details": {
+            "reasoning_tokens": 10539
+          },
+          "prompt_tokens": 3974,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024
+          },
+          "reasoning_tokens": 10539,
+          "total_tokens": 15639
+        }
+      },
+      {
+        "stage": "ugc_plan",
+        "model": "Xcoder1.0",
+        "startedAt": "2026-11-28T12:30:40.916Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 5409,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4334
+          },
+          "prompt_tokens": 4925,
+          "prompt_tokens_details": {
+            "cached_tokens": 3008
+          },
+          "reasoning_tokens": 4334,
+          "total_tokens": 10334
+        }
+      },
+      {
+        "stage": "wan3_pe_optimize",
+        "model": "Xcoder1.0",
+        "startedAt": "2026-11-28T12:30:57.117Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 11681,
+          "completion_tokens_details": {
+            "reasoning_tokens": 10648
+          },
+          "prompt_tokens": 8377,
+          "prompt_tokens_details": {
+            "cached_tokens": 7296
+          },
+          "reasoning_tokens": 10648,
+          "total_tokens": 20058
+        }
+      }
+    ],
+    "imageSubmissions": [],
+    "operations": [
+      {
+        "stage": "ingest",
+        "startedAt": "2026-11-28T12:29:40.596Z",
+        "status": "completed",
+        "finishedAt": "2026-11-28T12:29:41.093Z"
+      },
+      {
+        "stage": "ugc_plan",
+        "startedAt": "2026-11-28T12:29:41.094Z",
+        "status": "completed",
+        "finishedAt": "2026-11-28T12:30:57.116Z"
+      },
+      {
+        "stage": "wan3_pe_optimize",
+        "startedAt": "2026-11-28T12:30:57.117Z",
+        "status": "completed",
+        "finishedAt": "2026-11-28T12:31:19.695Z"
+      },
+      {
+        "stage": "native_ugc_video_submit",
+        "startedAt": "2026-11-28T12:35:39.765Z",
+        "status": "completed",
+        "finishedAt": "2026-11-28T12:35:42.450Z"
+      },
+      {
+        "stage": "native_ugc_video_poll",
+        "startedAt": "2026-11-28T12:35:42.451Z",
+        "status": "completed",
+        "finishedAt": "2026-11-28T12:37:06.590Z"
+      },
+      {
+        "stage": "save_video",
+        "startedAt": "2026-11-28T12:37:06.590Z",
+        "status": "completed",
+        "finishedAt": "2026-11-28T12:37:08.935Z"
+      },
+      {
+        "stage": "burn_subtitles",
+        "startedAt": "2026-11-28T12:37:08.936Z",
+        "status": "completed",
+        "finishedAt": "2026-11-28T12:37:13.845Z"
+      },
+      {
+        "stage": "deliver_video",
+        "startedAt": "2026-11-28T12:37:13.866Z",
+        "status": "completed",
+        "finishedAt": "2026-11-28T12:37:13.867Z"
+      }
+    ],
+    "cost": null,
+    "costStatus": "供应商未提供可核实账单；提交失败也可能计费，请按回执核对。"
+  },
+  "operations": [
+    {
+      "stage": "ingest",
+      "startedAt": "2026-11-28T12:29:40.596Z",
+      "status": "completed",
+      "finishedAt": "2026-11-28T12:29:41.093Z"
+    },
+    {
+      "stage": "ugc_plan",
+      "startedAt": "2026-11-28T12:29:41.094Z",
+      "status": "completed",
+      "finishedAt": "2026-11-28T12:30:57.116Z"
+    },
+    {
+      "stage": "wan3_pe_optimize",
+      "startedAt": "2026-11-28T12:30:57.117Z",
+      "status": "completed",
+      "finishedAt": "2026-11-28T12:31:19.695Z"
+    },
+    {
+      "stage": "native_ugc_video_submit",
+      "startedAt": "2026-11-28T12:35:39.765Z",
+      "status": "completed",
+      "finishedAt": "2026-11-28T12:35:42.450Z"
+    },
+    {
+      "stage": "native_ugc_video_poll",
+      "startedAt": "2026-11-28T12:35:42.451Z",
+      "status": "completed",
+      "finishedAt": "2026-11-28T12:37:06.590Z"
+    },
+    {
+      "stage": "save_video",
+      "startedAt": "2026-11-28T12:37:06.590Z",
+      "status": "completed",
+      "finishedAt": "2026-11-28T12:37:08.935Z"
+    },
+    {
+      "stage": "burn_subtitles",
+      "startedAt": "2026-11-28T12:37:08.936Z",
+      "status": "completed",
+      "finishedAt": "2026-11-28T12:37:13.845Z"
+    },
+    {
+      "stage": "deliver_video",
+      "startedAt": "2026-11-28T12:37:13.866Z",
+      "status": "completed",
+      "finishedAt": "2026-11-28T12:37:13.867Z"
+    }
+  ],
+  "product": {
+    "title": "Stainless steel electric coffee grinder",
+    "description": "Stainless steel electric coffee grinder with a clear plastic lid, black side handle, brushed stainless bowl, four-blade stainless cutter and a chrome/black base. It grinds coffee beans, spices and whole grains; the product image also has advertising text and three food bowls that are NOT part of the product."
+  },
+  "images": [
+    {
+      "id": 1,
+      "path": "/root/video-make/test6/jobs/commerce-mixer-grinder-20261128/product-1.png"
+    },
+    {
+      "id": 2,
+      "path": "/root/video-make/test6/jobs/commerce-mixer-grinder-20261128/product-2.png"
+    }
+  ],
+  "modelCalls": [
+    {
+      "stage": "ugc_plan",
+      "model": "Xcoder1.0",
+      "startedAt": "2026-11-28T12:29:41.170Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 927,
+        "completion_tokens_details": {
+          "reasoning_tokens": 745
+        },
+        "prompt_tokens": 2809,
+        "prompt_tokens_details": {
+          "cached_tokens": 2752,
+          "image_tokens": 1600
+        },
+        "reasoning_tokens": 745,
+        "total_tokens": 3736
+      }
+    },
+    {
+      "stage": "ugc_plan",
+      "model": "Xcoder1.0",
+      "startedAt": "2026-11-28T12:30:06.500Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 11665,
+        "completion_tokens_details": {
+          "reasoning_tokens": 10539
+        },
+        "prompt_tokens": 3974,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "reasoning_tokens": 10539,
+        "total_tokens": 15639
+      }
+    },
+    {
+      "stage": "ugc_plan",
+      "model": "Xcoder1.0",
+      "startedAt": "2026-11-28T12:30:40.916Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 5409,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4334
+        },
+        "prompt_tokens": 4925,
+        "prompt_tokens_details": {
+          "cached_tokens": 3008
+        },
+        "reasoning_tokens": 4334,
+        "total_tokens": 10334
+      }
+    },
+    {
+      "stage": "wan3_pe_optimize",
+      "model": "Xcoder1.0",
+      "startedAt": "2026-11-28T12:30:57.117Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 11681,
+        "completion_tokens_details": {
+          "reasoning_tokens": 10648
+        },
+        "prompt_tokens": 8377,
+        "prompt_tokens_details": {
+          "cached_tokens": 7296
+        },
+        "reasoning_tokens": 10648,
+        "total_tokens": 20058
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "stage": "reviewed_plan_validation",
+      "reason": "Opening shot cannot have an incoming transition",
+      "at": "2026-11-28T12:30:57.115Z",
+      "action": "保留已完成成果，使用现有来源素材继续；未自动重试付费生成"
+    }
+  ],
+  "plan": {
+    "presenter": "Young male with black short hair, gray crew-neck T-shirt, dark gray trousers, and dark slip-on shoes.",
+    "voice": "Clear young male voice, natural mid-range pitch, steady conversational pace.",
+    "environment": "Warm modern kitchen with light wood countertop, white walls, left-side window light, coffee can, and plant.",
+    "overview": "Male presenter demonstrates a stainless steel electric grinder in a warm kitchen, with natural handheld shots, clear product details, and a calm UGC tone.",
+    "referenceBindings": [
+      "Image 1 locks the presenter's face, hairstyle, clothing, and full-body proportions; no multi-view or white background.",
+      "Image 2 locks the grinder's clear lid, black handle, brushed stainless bowl, four-blade cutter, chrome and black base; excludes advertising text and food bowls."
+    ],
+    "sounds": "On-camera male voice, light kitchen room tone, machine switch click, electric grinder whirring, beans rattling, lid hinge click, coffee powder settling.",
+    "style": "Hasselblad medium-format photographic realism; warm natural kitchen tones with soft left window light; calm, helpful, authentic UGC mood.",
+    "negatives": [
+      "coffee powder vanishing between frames",
+      "hands clipping through stainless bowl",
+      "advertising text printed on grinder"
+    ],
+    "productLocks": [
+      "Clear plastic lid, black side handle, and brushed stainless bowl.",
+      "Four-blade stainless cutter inside the bowl.",
+      "Chrome and black base supporting the bowl."
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 5,
+        "framing": "Close-up selfie",
+        "action": "Presenter lifts the grinder from the countertop, holds it at chest height, turns it slightly to show the clear lid and chrome base, then sets it back down on the countertop.",
+        "anchors": [
+          "male presenter in gray crew-neck T-shirt",
+          "grinder with clear lid and chrome base"
+        ],
+        "sounds": "Male voice speaking, light kitchen room tone, machine placed down softly.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm f/2.8, shallow depth of field, soft left window light, slight handheld micro-motion.",
+        "dialogue": "This one grinder handles coffee, spices, and grains.",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 5,
+        "end": 10,
+        "framing": "Close-up selfie with face above grinder",
+        "action": "He adds coffee beans to the bowl, closes the clear lid, presses the switch, the grinder runs, and he lifts the lid to reveal coffee powder.",
+        "transition": {
+          "type": "continuous",
+          "outgoing": "Presenter sets grinder on countertop, facing camera, hands releasing",
+          "incoming": "Same grinder on countertop, hand enters from side to add beans and close lid"
+        },
+        "anchors": [
+          "four-blade cutter spinning under clear lid",
+          "coffee powder in brushed stainless bowl"
+        ],
+        "sounds": "Bean pouring, lid hinge click, electric grinder whirring, coffee powder settling.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm f/2.8, close focus on grinder, face softly out of focus above.",
+        "dialogue": "Watch the four-blade cutter turn beans into fresh coffee powder.",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 10,
+        "end": 15,
+        "framing": "Close-up selfie",
+        "action": "Presenter holds the grinder with both hands, nods, speaks directly to camera, then lowers it onto the countertop.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Clear lid open, coffee powder visible in bowl, hand releasing the lid",
+          "incoming": "Presenter holds grinder at chest height, facing camera, mouth moving"
+        },
+        "anchors": [
+          "male presenter in gray crew-neck T-shirt",
+          "chrome and black base held steady"
+        ],
+        "sounds": "Male voice speaking, light kitchen room tone, machine placed down softly.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm f/2.8, shallow depth of field, soft left window light, slight handheld micro-motion.",
+        "dialogue": "Grab it for fresh ground coffee, spices, or whole grains.",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      }
+    ]
+  },
+  "nativePrompt": "Male presenter demonstrates a stainless steel electric grinder in a warm kitchen, with natural handheld shots, clear product details, and a calm UGC tone. 15 seconds, 9:16. One continuous selfie take with seamless timed beats. Presenter: Young male with black short hair, gray crew-neck T-shirt, dark gray trousers, and dark slip-on shoes.. Setting: Warm modern kitchen with light wood countertop, white walls, left-side window light, coffee can, and plant. Presenter appearance references Image 1. Product appearance references Image 2. Product: Clear plastic lid, black side handle, and brushed stainless bowl.; Four-blade stainless cutter inside the bowl.; Chrome and black base supporting the bowl. Dialogue language: en-US. Voice: Clear young male voice, natural mid-range pitch, steady conversational pace.\n\nShot 1 (00:00-00:05): Close-up selfie. Presenter lifts the grinder from the countertop, holds it at chest height, turns it slightly to show the clear lid and chrome base, then sets it back down on the countertop. 80mm f/2.8, shallow depth of field, soft left window light, slight handheld micro-motion. male presenter in gray crew-neck T-shirt. grinder with clear lid and chrome base. Voice: Clear young male voice, natural mid-range pitch, steady conversational pace. Sound: Male voice speaking, light kitchen room tone, machine placed down softly.; only these physical sounds and the specified voice. End cue: Presenter sets grinder on countertop, facing camera, hands releasing. The presenter says: \"This one grinder handles coffee, spices, and grains.\" (lip sync).\n\nShot 2 (00:05-00:10): Close-up selfie with face above grinder. Opening (continuous): Same grinder on countertop, hand enters from side to add beans and close lid. He adds coffee beans to the bowl, closes the clear lid, presses the switch, the grinder runs, and he lifts the lid to reveal coffee powder. 80mm f/2.8, close focus on grinder, face softly out of focus above. four-blade cutter spinning under clear lid. coffee powder in brushed stainless bowl. Voice: Clear young male voice, natural mid-range pitch, steady conversational pace. Sound: Bean pouring, lid hinge click, electric grinder whirring, coffee powder settling.; only these physical sounds and the specified voice. End cue: Clear lid open, coffee powder visible in bowl, hand releasing the lid. The presenter says: \"Watch the four-blade cutter turn beans into fresh coffee powder.\" (lip sync).\n\nShot 3 (00:10-00:15): Close-up selfie. Opening (motivated_cut): Presenter holds grinder at chest height, facing camera, mouth moving. Presenter holds the grinder with both hands, nods, speaks directly to camera, then lowers it onto the countertop. 80mm f/2.8, shallow depth of field, soft left window light, slight handheld micro-motion. male presenter in gray crew-neck T-shirt. chrome and black base held steady. Voice: Clear young male voice, natural mid-range pitch, steady conversational pace. Sound: Male voice speaking, light kitchen room tone, machine placed down softly.; only these physical sounds and the specified voice. The presenter says: \"Grab it for fresh ground coffee, spices, or whole grains.\" (lip sync).\n\nStyle and mood: Hasselblad medium-format photographic realism; warm natural kitchen tones with soft left window light; calm, helpful, authentic UGC mood. On-camera male voice, light kitchen room tone, machine switch click, electric grinder whirring, beans rattling, lid hinge click, coffee powder settling.\n\nNegative prompt list: No subtitles or advertising overlays, no watermarks, coffee powder vanishing between frames, hands clipping through stainless bowl, advertising text printed on grinder.",
+  "imageReferences": [
+    {
+      "id": 1,
+      "description": "年轻男性模特，黑色短发，穿灰色混纺圆领短袖T恤、深灰色长裤，脚穿深色平底拖鞋，白色背景棚拍，含面部特写及正面、侧面、背面三视图，展示服装版型",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/commerce-mixer-grinder-20261128/product-1.png",
+      "url": "file:///root/video-make/test6/jobs/commerce-mixer-grinder-20261128/product-1.png"
+    },
+    {
+      "id": 2,
+      "description": "不锈钢电动咖啡研磨机，透明塑料盖、黑色侧把手、拉丝不锈钢研磨碗、四叶不锈钢刀片、铬色与黑色底座，多机位展示，右侧俯视图可见碗内四叶刀头；下方三个食物碗（咖啡豆、红色香料粉、黄豆）仅为用途示意，非产品部件",
+      "packagingText": [],
+      "advertisingText": [
+        "VERSATILE GRINDING",
+        "Coffee Beans",
+        "Fine Spices",
+        "Whole Grains"
+      ],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/commerce-mixer-grinder-20261128/product-2.png",
+      "url": "file:///root/video-make/test6/jobs/commerce-mixer-grinder-20261128/product-2.png"
+    }
+  ],
+  "planPath": "/root/video-make/test6/jobs/commerce-mixer-grinder-20261128/plan.json",
+  "promptPath": "/root/video-make/test6/jobs/commerce-mixer-grinder-20261128/prompt.txt",
+  "wan3Prompt": "[Core Task]\nGenerate a male presenter demonstration video of a stainless steel electric grinder in a warm kitchen, with natural handheld shots, clear product details, and a calm UGC tone; one continuous selfie take with seamless timed beats. The presenter appearance references Image 1, adopting facial features, hairstyle, gray crew-neck T-shirt, dark gray trousers, and dark slip-on shoes. The product appearance references Image 2, adopting clear plastic lid, black side handle, brushed stainless bowl, four-blade stainless cutter inside the bowl, and chrome and black base supporting the bowl. The scene is a warm modern kitchen with light wood countertop, white walls, left-side window light, coffee can, and plant. The whole film adopts Hasselblad medium-format photographic realism; warm natural kitchen tones with soft left window light; calm, helpful, authentic UGC mood. Dialogue language: en-US. Voice: Clear young male voice, natural mid-range pitch, steady conversational pace.\n\nENVIRONMENT LIGHT MUST NOT BE OVER-BRIGHT: natural indoor exposure (medium-low key), directional window light with physical falloff, retained shadow detail and texture in walls and fabrics, gentle highlight rolloff, no flood-filled bright ambient, no HDR over-lit look, no blown highlights; exposure stays consistent across shots.\n\nAny hinged part rotates continuously on its visible hinge pivot (never detached or floating); lids are seated and lifted by visible hands. Held objects travel continuously with the same hand (never teleport between hands), fingers never intersect solid edges, grip and contact points stay continuous, eased start/stop with natural motion blur; one main action per beat, no morphing or teleporting; OBJECT PERMANENCE: once an object is revealed it remains visible in every subsequent frame until explicitly placed down; no object may vanish or appear between frames.\n\n[Plot Summary]\n1. Shot 1 00:00-00:05: Close-up selfie. Presenter lifts the grinder from the countertop, holds it at chest height, turns it slightly to show the clear lid and chrome base, then sets it back down on the countertop. 80mm f/2.8, shallow depth of field, soft left window light, slight handheld micro-motion. male presenter in gray crew-neck T-shirt. grinder with clear lid and chrome base. Sound: Male voice speaking, light kitchen room tone, machine placed down softly.; only these physical sounds and the specified voice. End cue: Presenter sets grinder on countertop, facing camera, hands releasing. The presenter says: \"This one grinder handles coffee, spices, and grains.\" (lip sync). Voice: Clear young male voice, natural mid-range pitch, steady conversational pace.\n2. Shot 2 00:05-00:10: Close-up selfie with face above grinder. Opening (continuous): Same grinder on countertop, hand enters from side to add beans and close lid. He adds coffee beans to the bowl, closes the clear lid, presses the switch, the grinder runs, and he lifts the lid to reveal coffee powder. 80mm f/2.8, close focus on grinder, face softly out of focus above. four-blade cutter spinning under clear lid. coffee powder in brushed stainless bowl. Sound: Bean pouring, lid hinge click, electric grinder whirring, coffee powder settling.; only these physical sounds and the specified voice. End cue: Clear lid open, coffee powder visible in bowl, hand releasing the lid. The presenter says: \"Watch the four-blade cutter turn beans into fresh coffee powder.\" (lip sync). Voice: Clear young male voice, natural mid-range pitch, steady conversational pace.\n3. Shot 3 00:10-00:15: Close-up selfie. Opening (motivated_cut): Presenter holds grinder at chest height, facing camera, mouth moving. Presenter holds the grinder with both hands, nods, speaks directly to camera, then lowers it onto the countertop. 80mm f/2.8, shallow depth of field, soft left window light, slight handheld micro-motion. male presenter in gray crew-neck T-shirt. chrome and black base held steady. Sound: Male voice speaking, light kitchen room tone, machine placed down softly.; only these physical sounds and the specified voice. The presenter says: \"Grab it for fresh ground coffee, spices, or whole grains.\" (lip sync). Voice: Clear young male voice, natural mid-range pitch, steady conversational pace.\n\n[Audio Style]\nDialogue language: en-US. Voice: Clear young male voice, natural mid-range pitch, steady conversational pace. On-camera male voice, light kitchen room tone, machine switch click, electric grinder whirring, beans rattling, lid hinge click, coffee powder settling.\n\n[Camera & Core Constraints]\nNatural handheld shots; close-up selfie framing; one continuous selfie take with seamless timed beats; clear product details; 80mm f/2.8, shallow depth of field, soft left window light, slight handheld micro-motion (Shot 1 and Shot 3); 80mm f/2.8, close focus on grinder, face softly out of focus above (Shot 2).\n\n[Transitions & Cuts]\nShot 1 to Shot 2 boundary: Opening (continuous): Same grinder on countertop, hand enters from side to add beans and close lid.\nShot 2 to Shot 3 boundary: Opening (motivated_cut): Presenter holds grinder at chest height, facing camera, mouth moving.\n\n[Negative Prompts]\nplastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, finger clipping, extra fingers, missing fingers\nNo subtitles or advertising overlays, no watermarks, coffee powder vanishing between frames, hands clipping through stainless bowl, advertising text printed on grinder.",
+  "submissionStarted": true,
+  "videoConnection": {
+    "provider": "alibaba",
+    "model": "wan3.0-video-prime",
+    "baseUrl": "https://dashscope-intl.aliyuncs.com/api/v1",
+    "protocol": "dashscope-video",
+    "endpoint": "/services/aigc/video-generation/video-synthesis",
+    "pollEndpoint": "/tasks/{id}",
+    "options": {
+      "resolution": "720P",
+      "audioEnabled": true
+    }
+  },
+  "videoTaskId": "6fc1a93a-2285-4c0d-9bf6-ef8bf1f5a987",
+  "nativeVideoPath": "/root/video-make/test6/jobs/commerce-mixer-grinder-20261128/native.mp4",
+  "videoPath": "/root/video-make/test6/jobs/commerce-mixer-grinder-20261128/final-5d3a4222-3109-42d1-ade6-e011eac690fc.mp4",
+  "subtitlesBurned": true,
+  "quality": {
+    "status": "pass",
+    "duration": 15.022993,
+    "width": 720,
+    "height": 1280,
+    "nativeAudio": true
+  },
+  "videoUrl": "file:///root/video-make/test6/jobs/commerce-mixer-grinder-20261128/final-5d3a4222-3109-42d1-ade6-e011eac690fc.mp4",
+  "originalVideoPath": "/root/video-make/test6/jobs/commerce-mixer-grinder-20261128/final-e4df3eaa-bb27-4a7a-8a5b-6e0f700e33cf.mp4"
+}

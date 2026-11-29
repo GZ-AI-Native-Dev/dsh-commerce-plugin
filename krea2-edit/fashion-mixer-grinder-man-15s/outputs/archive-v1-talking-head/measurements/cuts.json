@@ -1,0 +1,22 @@
+{
+ "ok": true,
+ "video": "final-eb6f61da-d9a0-468b-b36f-232ab4a13e26.mp4",
+ "start": 0,
+ "end": 15.023,
+ "fps": 30,
+ "cuts": [
+  { "t": 4.1, "frame": 123, "change": 44.4 },
+  { "t": 5.8, "frame": 174, "change": 54 },
+  { "t": 7.6, "frame": 228, "change": 35.2 },
+  { "t": 11.633, "frame": 349, "change": 42.1 }
+ ],
+ "not_cuts": [],
+ "shots": [
+  { "start": 0, "end": 4.1, "seconds": 4.1 },
+  { "start": 4.1, "end": 5.8, "seconds": 1.7 },
+  { "start": 5.8, "end": 7.6, "seconds": 1.8 },
+  { "start": 7.6, "end": 11.633, "seconds": 4.03 },
+  { "start": 11.633, "end": 15.023, "seconds": 3.39 }
+ ],
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.104", "updateAvailable": true }
+}

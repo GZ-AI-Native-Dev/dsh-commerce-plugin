@@ -1,0 +1,41 @@
+{
+  "video": "outputs/fashion-mixer-grinder-v1.mp4",
+  "inspectedFrames": [
+    "outputs/qc-frames/every-0.5s-1.jpg",
+    "outputs/qc-frames/every-0.5s-2.jpg"
+  ],
+  "shotByShot": [
+    "0.0-3.6s：中景，男模在木桌前倒咖啡豆入不锈钢杯；无对白。",
+    "3.6-5.9s：手部/透明盖特写，合盖。",
+    "5.9-8.9s：按键/底座特写，研磨启动。",
+    "8.9-11.2s：开盖，咖啡粉与四叶刀片特写。",
+    "11.2-15.0s：回到人物/研磨机中景，13.5-14.5s 出现人物与机身半透明叠影，14.9s 落到干净机身特写。"
+  ],
+  "boundaryReview": [
+    {
+      "at": 3.6,
+      "verdict": "PASS：倒豆→合盖连续。"
+    },
+    {
+      "at": 5.933,
+      "verdict": "PASS：合盖→按键连续。"
+    },
+    {
+      "at": 8.933,
+      "verdict": "PASS：研磨→开盖展示粉连续。"
+    },
+    {
+      "at": 11.233,
+      "verdict": "PASS：粉特写→中景收尾；收尾内部有叠影伪影。"
+    }
+  ],
+  "singlePerson": "PASS",
+  "identityConsistency": "PASS",
+  "outfitMatch": "PASS",
+  "environmentMatch": "PASS",
+  "productDetails": "PASS",
+  "subtitles": "none",
+  "dialogue": "none",
+  "bgm": "none",
+  "overall": "v2 是真正的时尚视觉片（无口播/无字幕），商品/身份/动作成立；主要瑕疵是收尾 13.5-14.5s 的人物/机身半透明叠影，以及商品图食材碗轻度泄漏。"
+}

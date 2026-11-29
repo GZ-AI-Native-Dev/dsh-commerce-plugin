@@ -1,0 +1,40 @@
+{
+  "video": "outputs/fashion-mixer-grinder-v1.mp4",
+  "inspectedFrames": [
+    "outputs/qc-frames/every-0.5s-1.jpg",
+    "outputs/qc-frames/every-0.5s-2.jpg"
+  ],
+  "shotByShot": [
+    "0.0-4.1s：全身/中景，男模从厨房门口走到台面，拿起不锈钢研磨机，透明盖迎窗光；英文字幕第1句。",
+    "4.1-7.6s：倒豆近景，手拿咖啡豆罐向杯体倒豆，豆子落入不锈钢杯；两次近景微切。",
+    "7.6-11.6s：合盖、按键研磨，透明盖与杯体特写；字幕第3句。",
+    "11.6-15.0s：开盖展示咖啡粉，随后放回台面；字幕第4句，收尾。"
+  ],
+  "boundaryReview": [
+    {
+      "at": 4.1,
+      "verdict": "PASS：同一人物/服装/研磨机，从持机到倒豆连续。"
+    },
+    {
+      "at": 5.8,
+      "verdict": "PASS：倒豆动作继续，近景更紧，豆子状态连续。"
+    },
+    {
+      "at": 7.6,
+      "verdict": "PASS：从豆子近景回到合盖/按键，研磨机状态连续。"
+    },
+    {
+      "at": 11.633,
+      "verdict": "PASS：开盖展示咖啡粉，杯体/粉状态连续。"
+    }
+  ],
+  "singlePerson": "PASS",
+  "identityConsistency": "PASS",
+  "outfitMatch": "PASS",
+  "environmentMatch": "PASS：暖厨房、浅木台面、白墙、左窗光、咖啡豆罐、绿植",
+  "productDetails": "PASS：不锈钢杯、透明盖、黑把手、镀铬黑底座、四叶刀片；无广告字/三联食材图",
+  "subtitles": "英文自动烧录，9号白字黑边，底部居中，2行内换行",
+  "dialogue": "全片1.00/1.00 PASS；S2/S3逐窗归属因连续口播略低",
+  "bgm": "none",
+  "overall": "单次确认的时尚模式成片；身份/服装/商品/场景与字幕均成立，主要瑕疵是背景香料碗轻度借用商品图道具与两次额外近景微切。"
+}

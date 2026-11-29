@@ -1,0 +1,119 @@
+{
+  "presenter": "model from Image 1: short dark hair, grey crew tee, dark grey sweatpants, grey slides",
+  "voice": "male, warm low-mid, calm conversational pace, natural lip-sync",
+  "environment": "warm modern kitchen, light wood counter, white wall, left window, bean jar, green plant",
+  "overview": "A vertical editorial fashion film from an observational POV follows one model using a stainless steel electric grinder; warm kitchen light, tactile materials, quiet rhythm from reveal to calm finish.",
+  "referenceBindings": [
+    "Image 1 locks presenter face, hair, grey tee, dark sweatpants, grey slides",
+    "Image 2 locks grinder structure and material only; no packaging text or bowls"
+  ],
+  "sounds": "soft kitchen room tone, lid clicks, bean pour, short grinder buzz, final gentle grounds shift",
+  "style": "warm modern editorial; soft window key light; muted wood and steel tones",
+  "negatives": [
+    "no on-screen text or stickers",
+    "no second person or split screen",
+    "no product warping or lid distortion"
+  ],
+  "productLocks": [
+    "clear plastic lid and black side handle",
+    "brushed stainless bowl with four-blade cutter",
+    "chrome and black base"
+  ],
+  "scenes": [
+    {
+      "start": 0,
+      "end": 4,
+      "framing": "medium full body, slow push-in from counter to open lid",
+      "action": "model walks to counter, picks up grinder, flips clear lid open; hand reaches toward coffee bean jar",
+      "anchors": [
+        "grey tee model lifts grinder",
+        "clear lid opens over stainless bowl"
+      ],
+      "sounds": "soft kitchen room tone, light slide step, clear lid click",
+      "delivery": "on_camera",
+      "aesthetic": "warm window side light, shallow depth on grinder",
+      "dialogue": "Fresh coffee starts right here on my counter.",
+      "referenceIds": [
+        1,
+        2
+      ],
+      "presenterVisible": true,
+      "mouthVisible": true
+    },
+    {
+      "start": 4,
+      "end": 8,
+      "framing": "close detail on bowl, static with slight tilt",
+      "action": "hand tilts coffee bean jar, beans fall into brushed steel bowl, jar lowers, he glances at bowl",
+      "transition": {
+        "type": "motivated_cut",
+        "outgoing": "clear lid open, empty stainless bowl, model's hand moving toward coffee bean jar",
+        "incoming": "coffee bean jar tilted above bowl, beans beginning to fall"
+      },
+      "anchors": [
+        "bean jar tilted into bowl",
+        "brushed steel bowl receiving beans"
+      ],
+      "sounds": "bean pour, grains tapping steel, quiet room tone",
+      "delivery": "on_camera",
+      "aesthetic": "soft window light on beans, shallow focus",
+      "dialogue": "Just the right beans, straight into the bowl.",
+      "referenceIds": [
+        1,
+        2
+      ],
+      "presenterVisible": true,
+      "mouthVisible": true
+    },
+    {
+      "start": 8,
+      "end": 12,
+      "framing": "medium close on lid and hand, gentle push-in",
+      "action": "he closes clear lid, then presses black base control; grinder buzzes briefly and stops",
+      "transition": {
+        "type": "motivated_cut",
+        "outgoing": "bean jar lowered, last beans settling, model's attention on lid",
+        "incoming": "hand returns clear lid onto grinder, finger ready on black control"
+      },
+      "anchors": [
+        "closed clear lid on grinder",
+        "black base control pressed"
+      ],
+      "sounds": "lid click, soft start press, short grinder buzz, sudden stop",
+      "delivery": "on_camera",
+      "aesthetic": "controlled highlight on clear lid, warm shadow",
+      "dialogue": "Close the lid, one press — it grinds, then stops.",
+      "referenceIds": [
+        1,
+        2
+      ],
+      "presenterVisible": true,
+      "mouthVisible": true
+    },
+    {
+      "start": 12,
+      "end": 15,
+      "framing": "detail to medium, slow pull-back to finish",
+      "action": "he lifts clear lid, ground coffee fills the stainless bowl, then sets it down calmly",
+      "transition": {
+        "type": "action",
+        "outgoing": "grinder silent, lid closed, his hand resting near black handle",
+        "incoming": "same hand lifts clear lid, ground coffee becomes visible"
+      },
+      "anchors": [
+        "lid lifted to show grounds",
+        "stainless bowl filled with ground coffee"
+      ],
+      "sounds": "lid click, soft grounds shift, quiet room tone",
+      "delivery": "on_camera",
+      "aesthetic": "final soft window light on steel, calm hold",
+      "dialogue": "Fine, even grounds, ready to brew.",
+      "referenceIds": [
+        1,
+        2
+      ],
+      "presenterVisible": true,
+      "mouthVisible": true
+    }
+  ]
+}

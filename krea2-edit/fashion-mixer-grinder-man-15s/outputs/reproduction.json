@@ -1,0 +1,33 @@
+{
+  "model": "wan3.0-video-prime",
+  "mode": "fashion",
+  "videoTaskId": "b2d07087-44b2-4d05-82d4-13997df41cd1",
+  "parameters": {
+    "resolution": "720P",
+    "ratio": "9:16",
+    "durationSec": 15,
+    "audio": true,
+    "prompt_extend": false
+  },
+  "inputs": [
+    {
+      "id": 1,
+      "path": "/root/video-make/test6/jobs/fashion-mixer-grinder-v2-20261129/product-1.png",
+      "sha256": "d1fe99581cfe73f7d94f9466c98757570f6f5da8ac3456ab2c1c7986e51f84ca"
+    },
+    {
+      "id": 2,
+      "path": "/root/video-make/test6/jobs/fashion-mixer-grinder-v2-20261129/product-2.png",
+      "sha256": "05e5cac064d921734777f858e581a43132e4d53889cca9f132d371190d58b7ad"
+    }
+  ],
+  "plan": "outputs/plan.json",
+  "compiledPrompt": "outputs/compiled-prompt.txt",
+  "submittedPrompt": "outputs/final-prompt.txt",
+  "submittedPromptSha256": "9c2b93931ec42e509a9f8e71ffd55b05af66daf91bc550feb51a8ce1fbd08c60",
+  "rawSha256": "b9ba157c18b73b896029eae7aed1afeccd7428e3dd792963fce01024d13b9929",
+  "finalSha256": "b9ba157c18b73b896029eae7aed1afeccd7428e3dd792963fce01024d13b9929",
+  "rawEqualsDelivered": true,
+  "subtitles": "none",
+  "note": "v2 true fashion replacement; v1 talking-head archived in outputs/archive-v1-talking-head"
+}

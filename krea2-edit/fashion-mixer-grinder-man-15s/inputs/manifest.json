@@ -1,0 +1,15 @@
+{
+  "task": "fashion-mixer-grinder-man-15s",
+  "inputs": {
+    "character-sheet.png": {
+      "role": "Image 1: target man identity, hairstyle and complete outfit (grey tee, dark grey sweatpants, grey slippers)",
+      "source": "/root/video-make/krea2-edit/mixer-grinder-ref/character-sheet.png",
+      "sha256": "01f784011822730d6d0132441a43b8818cc04a982b2f87f3021b65559fe9091f"
+    },
+    "product.png": {
+      "role": "Image 2: stainless steel electric coffee grinder structure (clear lid, black handle, chrome base, stainless bowl, blade); its VERSATILE GRINDING text, three food bowls and advertising layout are NOT references",
+      "source": "/root/video-make/krea2-edit/mixer-grinder-ref/product.png",
+      "sha256": "718fe80b2384225321d5410f22f6df052932185f7b7df1d20b38fef75c5c3e92"
+    }
+  }
+}

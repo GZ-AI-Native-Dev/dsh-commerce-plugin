@@ -1,0 +1,32 @@
+{
+  "model": "wan3.0-video-prime",
+  "mode": "commerce",
+  "videoTaskId": "6fc1a93a-2285-4c0d-9bf6-ef8bf1f5a987",
+  "parameters": {
+    "resolution": "720P",
+    "ratio": "9:16",
+    "durationSec": 15,
+    "audio": true,
+    "prompt_extend": false
+  },
+  "inputs": [
+    {
+      "id": 1,
+      "path": "/root/video-make/test6/jobs/commerce-mixer-grinder-20261128/product-1.png",
+      "sha256": "d1fe99581cfe73f7d94f9466c98757570f6f5da8ac3456ab2c1c7986e51f84ca"
+    },
+    {
+      "id": 2,
+      "path": "/root/video-make/test6/jobs/commerce-mixer-grinder-20261128/product-2.png",
+      "sha256": "05e5cac064d921734777f858e581a43132e4d53889cca9f132d371190d58b7ad"
+    }
+  ],
+  "plan": "outputs/plan.json",
+  "compiledPrompt": "outputs/compiled-prompt.txt",
+  "submittedPrompt": "outputs/final-prompt.txt",
+  "submittedPromptSha256": "930f003f9a0847092db1e38134eba1700b346357ced340281eaca991d7b703c3",
+  "rawSha256": "bb4d5435b46264d6de8e2ed4c6cf3198c68de808a125f07115309e41dca12592",
+  "finalSha256": "edd67c2ada01196b248db529d890cd4a14a57d6c0874170ccf22d621ccdaf39f",
+  "subtitles": "outputs/subtitles-en.srt (burned; ASR-aligned)",
+  "validation": "single delivered candidate from one confirmed Wan3 request"
+}
