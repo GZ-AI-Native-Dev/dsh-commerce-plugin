@@ -1,0 +1,17 @@
+{
+  "task": "commerce-cream-halter-woman-15s",
+  "mode": "commerce / UGC on-camera talking-head with English native voiceover and burned English subtitles",
+  "language": "en-US",
+  "inputs": {
+    "character-turnaround.png": {
+      "role": "Image 1: target woman identity, hairstyle and body only; her aqua scarf/white lace vest/mint skirt are NOT the outfit",
+      "source": "/root/video-make/krea2-edit/clone-estee-lauder-anr-woman/inputs/character-turnaround.png",
+      "sha256": "2e704ca07388a479036de9583439eb0e61c39f1046305c9bb65a79d6fdbf668b"
+    },
+    "product-source.webp": {
+      "role": "Image 2: cream/ivory halter two-piece set structure, fabric and colour; its model, pose, garden and T-Chic watermark are NOT references",
+      "source": "/root/video-make/krea2-edit/clone-cream-halter-set-woman/inputs/product-source.webp",
+      "sha256": "9c9dc7873d0570af91ca3b7662c1d80e3798c6c6fb534e1ae6d1697bfdbfb9ca"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "model": "wan3.0-video-prime",
+  "mode": "commerce",
+  "videoTaskId": "40dd3656-c32b-4461-85a6-1af2ed6c3130",
+  "parameters": {
+    "resolution": "720P",
+    "ratio": "9:16",
+    "durationSec": 15,
+    "audio": true,
+    "prompt_extend": false
+  },
+  "inputs": [
+    { "id": 1, "role": "presenter identity/hair/body only; original outfit excluded", "sha256": "2e704ca07388a479036de9583439eb0e61c39f1046305c9bb65a79d6fdbf668b" },
+    { "id": 2, "role": "product garment structure/fabric/colour; model, pose, garden and watermark excluded", "sha256": "9c9dc7873d0570af91ca3b7662c1d80e3798c6c6fb534e1ae6d1697bfdbfb9ca" }
+  ],
+  "plan": "outputs/plan.json",
+  "compiledPrompt": "outputs/compiled-prompt.txt",
+  "submittedPrompt": "outputs/final-prompt.txt",
+  "submittedPromptSha256": "e6c048ae63e24f9a9a2eeef709c43fad35cfbb0f51ac2a62dede69e69fe54931",
+  "rawSha256": "3880b0b1829b804ebbed479cbd3bb65b7bab2ce418ebfc29ae833f7a42aa00cc",
+  "finalSha256": "3ca7f144c272bd228a82c931fe0092a04c92f45f94a70204b5db3fa6bc8eb206",
+  "subtitles": "outputs/subtitles-en.srt (burned into the final; timing from local ASR 0-4 / 4-10 / 10-15s)",
+  "scriptEdits": [
+    "planner hair corrected from 'brown long curly hair' to 'long black hair in a side braid'",
+    "opening line shortened",
+    "ending CTA 'Tap to see it' removed"
+  ],
+  "validation": "single delivered candidate from one pre-confirmed Wan3 request; not a best-of-several selection"
+}

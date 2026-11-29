@@ -1,0 +1,23 @@
+{
+  "model": "wan3.0-video-prime",
+  "mode": "fashion",
+  "videoTaskId": "86cb550e-9549-4ae9-9da9-f0b4d44fa9b9",
+  "parameters": {
+    "resolution": "720P",
+    "ratio": "9:16",
+    "durationSec": 15,
+    "audio": true,
+    "prompt_extend": false
+  },
+  "inputs": [
+    { "id": 1, "role": "presenter identity/hair/body only; original outfit excluded", "sha256": "2e704ca07388a479036de9583439eb0e61c39f1046305c9bb65a79d6fdbf668b" },
+    { "id": 2, "role": "product garment structure/fabric/colour; model, pose, garden and watermark excluded", "sha256": "9c9dc7873d0570af91ca3b7662c1d80e3798c6c6fb534e1ae6d1697bfdbfb9ca" }
+  ],
+  "plan": "outputs/plan.json",
+  "compiledPrompt": "outputs/compiled-prompt.txt",
+  "submittedPrompt": "outputs/final-prompt.txt",
+  "submittedPromptSha256": "7ee399e7d333a43aa65c07a3bfd8a2f62988c7f267c83ea94e25ffe586e77ca6",
+  "outputSha256": "db4afc4c8108320857d1c7c5411ec4ad3f488c4e2679eb19c1d763d19d4f6d19",
+  "rawEqualsDelivered": true,
+  "validation": "single delivered candidate from one pre-confirmed Wan3 request; not a best-of-several selection"
+}

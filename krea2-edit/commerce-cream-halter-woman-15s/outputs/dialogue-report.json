@@ -1,0 +1,65 @@
+{
+  "video": "outputs/commerce-cream-halter-v1.mp4",
+  "scriptFile": "/root/video-make/test6/jobs/commerce-cream-halter-20261127/script-for-gate.json",
+  "bounds": [
+    0,
+    4,
+    10,
+    15.021
+  ],
+  "language": "en",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 4,
+      "line": "This cream halter set is what I'm wearing today.",
+      "heard": 9,
+      "matched": 9,
+      "expected": 9,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 2,
+      "t0": 4,
+      "t1": 10,
+      "line": "The high waist is softly ruched, and the ruffles move when I step.",
+      "heard": 13,
+      "matched": 13,
+      "expected": 13,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 3,
+      "t0": 10,
+      "t1": 15.021,
+      "line": "Smooth matte jersey, lettuce hems — no lace, no sheer.",
+      "heard": 9,
+      "matched": 7,
+      "expected": 9,
+      "recall": 0.7777777777777778,
+      "precision": 0.7777777777777778,
+      "pass": false
+    }
+  ],
+  "fullFilm": {
+    "heard": 31,
+    "matched": 31,
+    "expected": 31,
+    "recall": 1,
+    "precision": 1,
+    "pass": true,
+    "pronunciationRisk": false
+  },
+  "windowAttributionIssues": [
+    "S3 完整率0.78 纯净率0.78"
+  ],
+  "errors": [],
+  "pass": true
+}

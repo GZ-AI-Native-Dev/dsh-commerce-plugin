@@ -1,0 +1,27 @@
+{
+  "video": "outputs/fashion-cream-halter-v1.mp4",
+  "inspectedFrames": [
+    "outputs/qc-frames/overview-1.jpg",
+    "outputs/qc-frames/overview-2.jpg"
+  ],
+  "shotByShot": [
+    "0.0-3.2s: full-body garden shot. The woman stands by the stone wall with one hand on her hip, then slowly turns; the cream halter top and long tiered skirt read clearly. No aqua scarf, lace vest or mint skirt.",
+    "3.2-7.4s: medium shot. Her hand moves along the deep-V twist knot and lettuce hem; she lifts her head and looks toward camera. Wind moves the braid and ruffles.",
+    "7.4-12.4s: walking/detail section. She steps forward on gravel; the tiered skirt sways and the jersey catches the hard sun. Close detail on the twist knot and waistband; no fabric tearing or clipping.",
+    "12.4-15.0s: medium close-up. She stops, turns her head back over the shoulder, then faces camera as the ruffles settle."
+  ],
+  "boundaryReview": [
+    { "at": 3.167, "verdict": "PASS: same outfit and garden; full body -> medium, hand continues from hip to waist." },
+    { "at": 7.433, "verdict": "PASS: same walking action and skirt state; detail framing of the same garment." },
+    { "at": 12.367, "verdict": "PASS: same woman and outfit; walking stops and the over-shoulder look begins." }
+  ],
+  "singlePerson": "PASS",
+  "identityConsistency": "PARTIAL: braid/features recognizable, but skin is more tanned and glossier than Image 1; face slightly fuller in close-ups",
+  "outfitMatch": "PASS: cream halter crop top + high-waisted tiered maxi skirt, jersey knit; original aqua/lace/mint outfit absent",
+  "environmentMatch": "PASS: Mediterranean garden with stone wall, pink flowers, cypress, gravel, hard warm light",
+  "productDetails": "PASS: deep V, centre twist knot, lettuce hem, hip twist, tiered ruffles, matte stretch jersey",
+  "dialogue": "none by design",
+  "subtitles": "none",
+  "bgm": "none",
+  "overall": "Single confirmed Wan3 fashion candidate. Outfit replacement and garden art direction are correct; the main imperfection is the tanned/glossy skin drift from the target character."
+}
