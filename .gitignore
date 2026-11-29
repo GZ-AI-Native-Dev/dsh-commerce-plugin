@@ -210,3 +210,19 @@ krea2-edit/gummy-repro-v3/
 *_serving_output_*.png
 # 本地诊断截屏（持续新增，统一忽略）
 /截屏*.png
+
+# 任务生成媒体（视频/图片不入库；保留 JSON/MD 记录）
+/krea2-edit/**/*.mp4
+/krea2-edit/**/*.mov
+/krea2-edit/**/*.webm
+/krea2-edit/**/*.png
+/krea2-edit/**/*.jpg
+/krea2-edit/**/*.jpeg
+/krea2-edit/**/*.webp
+/test6/jobs/**/*.mp4
+/test6/jobs/**/*.mov
+/test6/jobs/**/*.webm
+/test6/jobs/**/*.png
+/test6/jobs/**/*.jpg
+/test6/jobs/**/*.jpeg
+/test6/jobs/**/*.webp
