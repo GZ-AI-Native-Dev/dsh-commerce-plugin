@@ -1,0 +1,13 @@
+{
+ "ok": true,
+ "video": "outputs/fashion-prada-sunglasses-v1.mp4",
+ "start": 0,
+ "end": 15.022993,
+ "frames": 30,
+ "luma": 109.7,
+ "contrast": 49.9,
+ "saturation": 0.28,
+ "bw_share": 0,
+ "warmth": 28,
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.102", "updateAvailable": true }
+}

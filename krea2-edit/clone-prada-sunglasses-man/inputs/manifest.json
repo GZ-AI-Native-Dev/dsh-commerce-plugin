@@ -1,0 +1,22 @@
+{
+  "task": "clone-prada-sunglasses-man",
+  "mode": "plugin replicate / motion (rule 24: reference image + text; reference video inspected locally only, never uploaded)",
+  "language": "en-US",
+  "inputs": {
+    "character-turnaround.png": {
+      "role": "Image 1: target character identity, hairstyle and complete outfit (multi-view sheet of the same one man)",
+      "source": "/root/video-make/krea2-edit/character-views/white-henley-man-turnaround.png",
+      "sha256": "915f8a2d5727b2d7a59efba1ad9802f84f3b845266376077270522554267cf21"
+    },
+    "product-source.jpg": {
+      "role": "Image 2: Prada black oval acetate sunglasses structure, material, colour and temple lettering",
+      "source": "/root/video-make/krea2-edit/images (3).jpg",
+      "sha256": "85c5c5117430fcb0b344b371dae775f4399eca802c69f9822f599837288f2321"
+    },
+    "reference-video.mp4": {
+      "role": "reference film for local inspection only: scene, furnishings, warm daylight, exposure level, camera language, overall rhythm and total duration; its earbuds action chain, mouth rhythm, speech and BGM are NOT used",
+      "source": "/root/video-make/krea2-edit/a254d42a-4d6d-4787-b973-a4a579994543-74ea5a90c5936b4c.mp4",
+      "sha256": "74ea5a90c5936b4cdb96a6665f855735984f2024bd0739e9c041dabd19ec37ac"
+    }
+  }
+}

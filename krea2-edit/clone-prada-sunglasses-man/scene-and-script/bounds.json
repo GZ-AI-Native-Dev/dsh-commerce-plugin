@@ -1,0 +1,11 @@
+{
+  "bounds": [0, 2.9, 6.2, 10.5, 12.0, 15.069],
+  "shots": [
+    { "shot": 1, "t0": 0, "t1": 2.9, "seconds": 2.9 },
+    { "shot": 2, "t0": 2.9, "t1": 6.2, "seconds": 3.3 },
+    { "shot": 3, "t0": 6.2, "t1": 10.5, "seconds": 4.3 },
+    { "shot": 4, "t0": 10.5, "t1": 12.0, "seconds": 1.5 },
+    { "shot": 5, "t0": 12.0, "t1": 15.069, "seconds": 3.069 }
+  ],
+  "note": "Self-authored boundaries for the target-product demo flow (rule 24). Only the total duration and overall rhythm follow the reference film; cut times are ours and are not frame-exact copies."
+}

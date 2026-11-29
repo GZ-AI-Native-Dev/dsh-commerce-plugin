@@ -1,0 +1,16 @@
+{
+  "reference": "inputs/reference-video.mp4",
+  "sha256": "74ea5a90c5936b4cdb96a6665f855735984f2024bd0739e9c041dabd19ec37ac",
+  "probe": { "width": 676, "height": 900, "fps": 24, "duration": 15.069, "frames": 361, "audio": true, "codec": "h264" },
+  "cuts": [2.875, 6.167, 10.5, 12.0],
+  "look": { "luma": 108.6, "contrast": 51.2, "saturation": 0.207, "warmth": 22.5, "reading": "warm daylight, mid-key exposure, moderate contrast" },
+  "audio": { "kind": "voice", "loudnessLufs": -15.6, "truePeakDbtp": -1.3 },
+  "visual_check": {
+    "frames": ["outputs/reference-check/at-00.png", "outputs/reference-check/at-04.png", "outputs/reference-check/at-08.png", "outputs/reference-check/every-0.75s-sheet.jpg"],
+    "composition": "one woman, full-frame, front-facing selfie-style medium shot; one tight product insert 10.5-12.0s; no split screen",
+    "environment": "warm loft living room: exposed concrete ceiling with pipes, open white shelving with colourful decor and plush toys on the right, large leafy plant on the left, cream boucle sofa and dark low coffee table behind, black-and-white patterned rug on pale stone floor, warm directional window light from the left",
+    "product_in_reference": "white/pink TrueSoundpeats-style wireless earbuds charging case with a small colour screen; the woman opens the case and shows the earbuds",
+    "reference_speech": "English, about changing songs on an earbuds case screen and a matte finish; ends with a Soundpeats recommendation",
+    "decision": "The reference advertises earbuds, not sunglasses. Its speech, BGM, action chain (open case, show buds), mouth rhythm and cut times are excluded. Only scene, furnishings, warm light/exposure level, camera language, total duration and overall rhythm are reused (rule 24)."
+  }
+}

@@ -1,0 +1,13 @@
+{
+ "ok": true,
+ "video": "outputs/clone-prada-sunglasses-v1.mp4",
+ "start": 0,
+ "end": 16.020998,
+ "frames": 32,
+ "luma": 129.2,
+ "contrast": 50.5,
+ "saturation": 0.264,
+ "bw_share": 0,
+ "warmth": 28.2,
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.102", "updateAvailable": true }
+}

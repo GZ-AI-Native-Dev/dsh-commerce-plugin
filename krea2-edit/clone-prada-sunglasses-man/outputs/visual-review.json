@@ -1,0 +1,37 @@
+{
+  "video": "outputs/clone-prada-sunglasses-v1.mp4",
+  "inspectedFrames": [
+    "outputs/qc-frames/overview-1.jpg",
+    "outputs/qc-frames/overview-2.jpg",
+    "outputs/qc-frames/cuts/at-00.png .. at-09.png (planned cut pairs + the 8.4/8.5s pair)",
+    "outputs/qc-frames/logo/at-00.png .. at-04.png (10.55 / 10.9 / 11.2 / 11.6 / 11.9s temple detail)"
+  ],
+  "shotByShot": [
+    "S1 0.0-2.9s: front-facing medium shot in the warm loft; folded sunglasses held at chest, both hands on the frame; new English line spoken. Single person, outfit and identity match the target sheet.",
+    "S2 2.9-6.2s: tighter chest-up; both temples open continuously and the open oval front is shown to camera; no finger clipping observed in the inspected frames.",
+    "S3 6.2-10.5s: lift and settle the sunglasses on the nose; both hands then leave frame; a small head turn. An extra framing change appears at 8.467s while the glasses are already on the face.",
+    "S4 10.5-12.0s: tight three-quarter close-up wearing the sunglasses; frame/lens shape reads correctly, but the temple lettering is garbled AI text rather than the PRADA wordmark.",
+    "S5 12.0-16.0s: turns back to camera, removes the sunglasses by the right temple, lowers them, small closed-mouth smile; the final line completes before the picture ends."
+  ],
+  "boundaryReview": [
+    { "at": 2.9, "pair": "cuts/at-00.png / at-01.png", "verdict": "PASS: folded sunglasses and both hands continuous; only shot size tightens." },
+    { "at": 6.2, "pair": "cuts/at-02.png / at-03.png", "verdict": "PASS: open frames held in both hands on both sides; same grip and front-facing rim." },
+    { "at": 8.467, "pair": "cuts/at-04.png / at-05.png", "verdict": "ADVISORY: unplanned framing jump; sunglasses already worn on both sides, no object-state change." },
+    { "at": 10.5, "pair": "cuts/at-06.png / at-07.png", "verdict": "PASS: worn sunglasses and head angle continue; close-up reveals the garbled temple lettering." },
+    { "at": 12.0, "pair": "cuts/at-08.png / at-09.png", "verdict": "PASS: worn state continues from close-up back to medium; removal starts only afterwards." }
+  ],
+  "productDetailReview": {
+    "frame": "outputs/qc-frames/logo/at-00.png",
+    "shapeMaterial": "black glossy acetate, narrow oval/cat-eye, smoke lenses: matches the product image",
+    "templeLettering": "garbled, reads like 'PILIN'; NOT the correct PRADA wordmark",
+    "verdict": "product structure PASS, product label FAIL"
+  },
+  "singlePerson": "PASS",
+  "identityConsistency": "PASS",
+  "outfitMatch": "PASS",
+  "environmentMatch": "PASS on set/light direction; brightness higher than reference (luma +19%)",
+  "dialogue": "PASS by gate-dialogue (1.00/1.00 per shot and whole film); final timbre/lip-sync remains a human check",
+  "subtitles": "none",
+  "bgm": "none",
+  "overall": "Delivered as-is (single pre-authorized Wan3 request) with issues: over-bright exposure, garbled temple lettering, one unplanned framing cut at 8.467s. Visual continuity and dialogue are otherwise sound."
+}

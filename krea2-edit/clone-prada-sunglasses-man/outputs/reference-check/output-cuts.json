@@ -1,0 +1,24 @@
+{
+ "ok": true,
+ "video": "outputs/clone-prada-sunglasses-v1.mp4",
+ "start": 0,
+ "end": 16.021,
+ "fps": 30,
+ "cuts": [
+  { "t": 2.9, "frame": 87, "change": 49.9 },
+  { "t": 6.167, "frame": 185, "change": 26.7 },
+  { "t": 8.467, "frame": 254, "change": 12.1 },
+  { "t": 10.467, "frame": 314, "change": 44.3 },
+  { "t": 11.967, "frame": 359, "change": 43.1 }
+ ],
+ "not_cuts": [],
+ "shots": [
+  { "start": 0, "end": 2.9, "seconds": 2.9 },
+  { "start": 2.9, "end": 6.167, "seconds": 3.27 },
+  { "start": 6.167, "end": 8.467, "seconds": 2.3 },
+  { "start": 8.467, "end": 10.467, "seconds": 2 },
+  { "start": 10.467, "end": 11.967, "seconds": 1.5 },
+  { "start": 11.967, "end": 16.021, "seconds": 4.05 }
+ ],
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.102", "updateAvailable": true }
+}
