@@ -1,0 +1,30 @@
+{
+  "video": "outputs/fashion-prada-sunglasses-v1.mp4",
+  "inspectedFrames": [
+    "outputs/qc-frames/overview-1.jpg",
+    "outputs/qc-frames/overview-2.jpg",
+    "outputs/qc-frames/at-00.png .. at-06.png (0.2 / 3.4 / 8.2 / 9.9 / 10.4 / 11.0 / 14.8s details)"
+  ],
+  "shotByShot": [
+    "0.0-3.6s: full-body loft shot. Starts turned toward the left window, then rotates to camera already wearing the black oval sunglasses; white henley, cream trousers and brown loafers read clearly.",
+    "3.6-8.1s: medium framing. Hand rises to the right temple, fingers adjust the acetate rim, lens catches the window light; calm weight shift.",
+    "8.1-9.8s: medium close-up. Fingers stay on the temple, head turns slightly into the warm light; the smoke lens and glossy rim fill more of the frame.",
+    "9.8-11.2s: extreme close-up of the lens and cheek; warm rim light, visible skin pores; the temple lettering is soft/partly garbled.",
+    "11.2-15.0s: back to medium close, hand leaves the temple; at the end he smooths the open collar and takes one step toward the lens, body settles."
+  ],
+  "boundaryReview": [
+    { "at": 3.6, "verdict": "PASS: same identity, outfit and worn sunglasses; shot size changes from full to medium." },
+    { "at": 8.133, "verdict": "PASS: same temple touch continues from medium into medium close-up." },
+    { "at": 9.833, "verdict": "PASS: tighter lens/temple detail of the same worn glasses; no object state change." },
+    { "at": 11.233, "verdict": "PASS: returns to medium close with the glasses still worn; hand movement continuous." }
+  ],
+  "singlePerson": "PASS",
+  "identityConsistency": "PASS",
+  "outfitMatch": "PASS",
+  "environmentMatch": "PASS: warm loft set, concrete ceiling, shelving, plant, beige sofa, dark table, patterned rug, left window light",
+  "productReview": "Frame shape, glossy black acetate and smoke lenses match the product image; temple lettering is soft/garbled (minor)",
+  "dialogue": "none by design (fashion mode default no dialogue)",
+  "subtitles": "none",
+  "bgm": "none (ambient room tone/cloth/footsteps only)",
+  "overall": "Delivered as the single confirmed Wan3 fashion candidate. Editorial flow, identity, outfit, set and product silhouette are sound; only the small temple lettering is imperfect."
+}

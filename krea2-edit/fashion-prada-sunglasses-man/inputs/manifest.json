@@ -1,0 +1,18 @@
+{
+  "task": "fashion-prada-sunglasses-man",
+  "mode": "plugin fashion ad (15s, 9:16, no dialogue, ambient sound only)",
+  "language": "en-US",
+  "inputs": {
+    "character-turnaround.png": {
+      "role": "Image 1: target man identity, hairstyle and complete outfit (multi-view sheet of the same one man)",
+      "source": "/root/video-make/krea2-edit/character-views/white-henley-man-turnaround.png",
+      "sha256": "915f8a2d5727b2d7a59efba1ad9802f84f3b845266376077270522554267cf21"
+    },
+    "product-source.jpg": {
+      "role": "Image 2: Prada black oval acetate sunglasses structure, material, colour and temple lettering",
+      "source": "/root/video-make/krea2-edit/images (3).jpg",
+      "sha256": "85c5c5117430fcb0b344b371dae775f4399eca802c69f9822f599837288f2321"
+    }
+  },
+  "reference_video": "none for fashion mode; the warm loft set, shelving, plant, sofa, rug and left window light were written into the requirements from the earlier brief"
+}

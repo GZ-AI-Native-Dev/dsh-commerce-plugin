@@ -1,0 +1,23 @@
+{
+  "model": "wan3.0-video-prime",
+  "mode": "fashion",
+  "videoTaskId": "a5763732-2403-41e5-9328-07f5ccb24b23",
+  "parameters": {
+    "resolution": "720P",
+    "ratio": "9:16",
+    "durationSec": 15,
+    "audio": true,
+    "prompt_extend": false
+  },
+  "inputs": [
+    { "id": 1, "role": "presenter", "sha256": "915f8a2d5727b2d7a59efba1ad9802f84f3b845266376077270522554267cf21" },
+    { "id": 2, "role": "product", "sha256": "85c5c5117430fcb0b344b371dae775f4399eca802c69f9822f599837288f2321" }
+  ],
+  "plan": "outputs/plan.json",
+  "compiledPrompt": "outputs/compiled-prompt.txt",
+  "submittedPrompt": "outputs/final-prompt.txt",
+  "submittedPromptSha256": "dc935cc7592f7bca3f6154a1182af1d666095f43bb1aa17d8b87f73cfc70c27a",
+  "outputSha256": "02ff721b2b5f09e0827db6b03c0086b26c1c05827e31fdefb98f4cf1b7bf605e",
+  "rawEqualsDelivered": true,
+  "validation": "single delivered candidate from one pre-confirmed Wan3 request; not a best-of-several selection"
+}

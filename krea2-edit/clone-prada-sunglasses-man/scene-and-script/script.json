@@ -1,0 +1,17 @@
+{
+  "language": "en",
+  "sellingPoints": [
+    "Thick black oval acetate frame, a retro silhouette that lifts a plain linen outfit",
+    "Temples open smoothly and the front sits steady when shown to camera",
+    "Light, close fit on the face with the frame settling on the nose bridge",
+    "Smoke-tinted lenses keep bright daylight soft on the eyes",
+    "Small silver PRADA lettering on the right temple as the finishing detail"
+  ],
+  "lines": [
+    { "shot": 1, "text": "Black oval frames do all the talking." },
+    { "shot": 2, "text": "Open the temples, and the shape clicks." },
+    { "shot": 3, "text": "They sit light, close to the face." },
+    { "shot": 4, "text": "Smoked lenses stay soft." },
+    { "shot": 5, "text": "Prada on the temple. That's the finish." }
+  ]
+}
