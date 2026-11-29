@@ -1,0 +1,29 @@
+[Core Task]
+Generate a quiet night-repair ritual fashion film, referencing the presenter's appearance in Image 1, adopting the black side braid, mint scarf, white lace vest, long dress, beige shoes, and face; referencing the product appearance in Image 2, adopting the rectangular amber glass bottle with gold collar, white rubber dropper bulb, transparent pipette, front label reads ESTÉE LAUDER Advanced Night Repair, exact product lettering: ESTÉE LAUDER, Advanced Night Repair, Synchronized Multi-Recovery Complex, Complexe multi-réparation synchronisée; Image 3 only informs dropper-to-face contact and golden serum texture, not its model, claim, text, or layout. The setting is a warm luxury bathroom vanity with white stone, wood wall, small window, and soft daylight. The whole film adopts warm amber editorial, soft window light, intimate calm fashion film, slow deliberate rhythm. Rhythmic editorial shots. No dialogue or voiceover.
+
+Hasselblad medium-format photographic realism: SKIN MUST NOT BE OVER-SMOOTH OR OVER-BRIGHT — visible pores and micro-texture at 100% view, natural subsurface scattering, subtle real-skin variation (faint redness/blemishes/uneven tone), matte-satin skin sheen with specular highlights only on naturally oily zones, natural face exposure matching scene light (never brightened/airbrushed/beauty-filtered); real 80mm f/2.8 lens character with organic depth-of-field falloff and slight vignette, fine film grain, Hasselblad natural color science with gentle highlight rolloff, physical light falloff, real fabric weave and wrinkles, subtle handheld micro-motion, natural motion blur on moving hands and objects; NOT plastic/waxy/porcelain skin, NOT CG-smooth surfaces, NOT over-sharpened, NOT render-like uniform lighting.
+
+Any hinged part rotates continuously on its visible hinge pivot (never detached or floating); lids are seated and lifted by visible hands. Held objects travel continuously with the same hand (never teleport between hands), fingers never intersect solid edges, grip and contact points stay continuous, eased start/stop with natural motion blur; one main action per beat, no morphing or teleporting; OBJECT PERMANENCE: once an object is revealed it remains visible in every subsequent frame until explicitly placed down; no object may vanish or appear between frames.
+
+[Plot Summary]
+1. One woman performs a quiet night-repair ritual: bottle turned in window light, dropper lifted, golden serum applied, skin glows, then a poised finish. No dialogue or voiceover.
+2. Shot 1 (00:00-00:04): medium full, slow drift toward vanity, clean cut. She stands at the vanity, turns the amber bottle slowly toward the window, pauses on the gold collar, then begins to open it with calm focus. soft window light, warm amber, shallow focus. black side braid and mint scarf. amber bottle gold collar. Sound: soft room air, gentle bottle turn, tiny glass click. End cue: hand on gold collar, bottle upright.
+3. Shot 2 (00:04-00:08): extreme close-up of hand and bottle, static, action cut. Opening (action): white bulb lifted, dropper tip close. Her fingers release the gold collar, the white bulb lifts, and a thin amber strand forms at the dropper tip. rim light on glass, warm shadow, slow. gold collar and white dropper bulb. amber glass bottle upright. Sound: quiet bulb release, faint glass rattle. End cue: white bulb lifted, dropper tip with amber strand.
+4. Shot 3 (00:08-00:12): close cheek, slow push, motivated cut. Opening (action): dropper touches cheek, golden bead ready. The dropper meets her cheek, a tiny golden bead releases, she watches the drop settle, then gently smears it with one finger. warm skin light, soft highlight, shallow. Image 1 face, black braid. golden serum bead on skin. Sound: soft skin contact, faint drip, room breath. End cue: finger smearing cheek, face toward mirror.
+5. Shot 4 (00:12-00:15): medium close, slow pull, final hold. Opening (motivated_cut): same face slightly turned, bottle in frame. She turns slightly, the braid swings, her hand rests near her chin, and the amber bottle on the vanity catches the last window light. warm glow, mirror reflection, calm. mint scarf and white lace vest. amber bottle beside vanity. Sound: soft hair shift, room ambience, quiet finish.
+
+[Audio Style]
+No dialogue or voiceover. soft bathroom air, gentle bottle turn, glass dropper click, faint drip, quiet finish.
+
+[Camera & Core Constraints]
+Rhythmic editorial shots. warm amber editorial, soft window light, intimate calm fashion film, slow deliberate rhythm.
+
+[Transitions & Cuts]
+Shot 1 to Shot 2: clean cut; End cue: hand on gold collar, bottle upright; Opening (action): white bulb lifted, dropper tip close.
+Shot 2 to Shot 3: action cut; End cue: white bulb lifted, dropper tip with amber strand; Opening (action): dropper touches cheek, golden bead ready.
+Shot 3 to Shot 4: motivated cut; End cue: finger smearing cheek, face toward mirror; Opening (motivated_cut): same face slightly turned, bottle in frame.
+Shot 4: final hold.
+
+[Negative Prompts]
+plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, finger clipping, extra fingers, missing fingers
+no subtitles or advertising overlays, no watermarks, no second person, no on-screen text, subtitles, or watermark, no deformed bottle label or melted serum

@@ -1,0 +1,31 @@
+{
+  "video": "outputs/fashion-estee-anr-v1.mp4",
+  "inspectedFrames": [
+    "outputs/qc-frames/every-0.5s-1.jpg",
+    "outputs/qc-frames/every-0.5s-2.jpg"
+  ],
+  "shotByShot": [
+    "0.0-7.3s：暖调浴室全景，女模站在梳妆台前，琥珀瓶在窗光中；随后切/推进到瓶身与滴管特写。",
+    "7.3-12.6s：滴管提起、金色精华拉丝，滴到右颊并涂抹；近景脸部出现右颊痣。",
+    "12.6-15.0s：她侧身/回眸，手靠近下颌，瓶身在台面，镜面反射同一个人。"
+  ],
+  "boundaryReview": [
+    {
+      "at": 7.27,
+      "verdict": "PASS：同一人物/服装/瓶身，从全景到瓶身特写连续。"
+    },
+    {
+      "at": 12.567,
+      "verdict": "PASS：从涂抹近景回到中近景收尾，精华/人物状态连续。"
+    }
+  ],
+  "singlePerson": "PASS",
+  "identityConsistency": "PARTIAL：新增右颊痣，近景脸型略不同",
+  "outfitMatch": "PASS",
+  "environmentMatch": "PASS",
+  "productDetails": "PASS",
+  "subtitles": "none",
+  "dialogue": "计划无对白；ASR 检测到 0-2s 的 'Thank you.'（模型自加，未配字幕）",
+  "bgm": "none",
+  "overall": "单次确认的时尚模式成片；商品/场景/服装成立，主要瑕疵是近景新增痣与脸型轻微漂移，以及 4 段计划合并成 3 镜。"
+}

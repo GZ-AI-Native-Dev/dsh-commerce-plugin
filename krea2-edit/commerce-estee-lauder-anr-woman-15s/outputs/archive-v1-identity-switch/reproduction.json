@@ -1,0 +1,37 @@
+{
+  "model": "wan3.0-video-prime",
+  "mode": "commerce",
+  "videoTaskId": "89218eb3-75ee-49df-b86f-eb9708e3dee2",
+  "parameters": {
+    "resolution": "720P",
+    "ratio": "9:16",
+    "durationSec": 15,
+    "audio": true,
+    "prompt_extend": false
+  },
+  "inputs": [
+    {
+      "id": 1,
+      "path": "/root/video-make/test6/jobs/commerce-estee-anr-20261129/product-1.png",
+      "sha256": "0ea00464fca090ada389ba617e1cb8b11135ad1874eb74aac3ac1b584698a9ba"
+    },
+    {
+      "id": 2,
+      "path": "/root/video-make/test6/jobs/commerce-estee-anr-20261129/product-2.png",
+      "sha256": "dee92d3168143bb34560cad0ea7dd50822c169e67ede40b4b321a1fb2bc4a950"
+    },
+    {
+      "id": 3,
+      "path": "/root/video-make/test6/jobs/commerce-estee-anr-20261129/product-3.png",
+      "sha256": "ba2163eac0abf523dbb954b940eccc555776887d7298ec1fd4ea5783f7c53824"
+    }
+  ],
+  "plan": "outputs/plan.json",
+  "compiledPrompt": "outputs/compiled-prompt.txt",
+  "submittedPrompt": "outputs/final-prompt.txt",
+  "submittedPromptSha256": "fe948a5742b1a2efe35ac226113211ce621021d9b689251ee9ad5e2b56181a7f",
+  "rawSha256": "0cac230aa264770ff059b52ec3f81d413d6589fccb61670ab627b6fcb075d0d3",
+  "finalSha256": "8b8610eb8bc9104e83d18eabb38b33f64f06e649768a5ccce3af4995e3b753fb",
+  "rawEqualsDelivered": false,
+  "subtitles": "outputs/subtitles-en.srt (burned)"
+}

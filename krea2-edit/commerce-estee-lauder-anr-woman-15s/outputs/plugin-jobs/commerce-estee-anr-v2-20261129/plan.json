@@ -1,0 +1,94 @@
+{
+  "presenter": "Adult East Asian woman with black side braid, fair skin, light makeup, cyan scarf, white lace vest, long skirt, beige flats",
+  "voice": "Natural mid-range female voice, clear en-US, calm pace, slight breath on consonants",
+  "environment": "Bright modern bathroom vanity, white countertop, left window, warm wood wall, white bathtub, real home",
+  "overview": "A single woman presents the Estée Lauder serum in a home bathroom, holding the real bottle and demonstrating a dropper application. The tone is calm, personal, and steady, moving from a simple hook to a quiet closing.",
+  "referenceBindings": [
+    "Image 1 locks the presenter's face, black side braid, cyan scarf, white lace vest and pale sheer sleeves",
+    "Image 2 locks the product's amber square bottle, gold collar, white dropper bulb, clear pipette and label"
+  ],
+  "sounds": "Live female voice, soft bathroom room tone, faint glass creak, subtle skin contact, no BGM or added music",
+  "style": "Hasselblad medium-format realism, natural skin texture, soft window light, warm wood tones, calm personal tone",
+  "negatives": [
+    "No second model or mixed face",
+    "No subtitles, stickers, or watermark",
+    "No product deformation or floating dropper"
+  ],
+  "productLocks": [
+    "Amber square glass bottle, gold metal collar, white dropper bulb, transparent pipette, visible label",
+    "Label text exactly matches Image 2, printed flat on the glass, low reflection",
+    "No second bottle, no floating liquid, no detached cap"
+  ],
+  "scenes": [
+    {
+      "start": 0,
+      "end": 5,
+      "framing": "Medium close-up selfie, chest-up, front-facing, steady hand-held",
+      "action": "Woman speaks to camera, lifts the amber Estée Lauder bottle into frame, pauses with a natural breath.",
+      "anchors": [
+        "black side braid, cyan scarf, white lace V-vest",
+        "amber square bottle, gold collar, white dropper bulb"
+      ],
+      "sounds": "Live female voice, quiet bathroom room tone, faint glass movement, no music",
+      "delivery": "on_camera",
+      "aesthetic": "80mm f/2.8, shallow depth of field, soft left window light, gentle micro-motion",
+      "dialogue": "Tired skin? I start my night with this one serum.",
+      "referenceIds": [
+        1,
+        2
+      ],
+      "presenterVisible": true,
+      "mouthVisible": true
+    },
+    {
+      "start": 5,
+      "end": 10,
+      "framing": "Close-up selfie, bottle at chest height, face above product, same frame",
+      "action": "Same hand rotates the bottle slowly to show the label, then holds it steady.",
+      "transition": {
+        "type": "action",
+        "outgoing": "bottle held steady at chest, label facing lens, hand relaxed",
+        "incoming": "hand rotates bottle slowly, label edges sweep into view"
+      },
+      "anchors": [
+        "amber square bottle, printed label, gold collar",
+        "black side braid, cyan scarf, white lace V-vest"
+      ],
+      "sounds": "Live female voice continues, subtle glass creak against fingers, quiet bathroom ambience",
+      "delivery": "on_camera",
+      "aesthetic": "80mm f/2.8, focus on label and pipette, warm wood wall behind, slight specular on glass",
+      "dialogue": "This is the Estée Lauder bottle, gold cap, white dropper, clear pipette.",
+      "referenceIds": [
+        1,
+        2
+      ],
+      "presenterVisible": true,
+      "mouthVisible": true
+    },
+    {
+      "start": 10,
+      "end": 15,
+      "framing": "Close-up selfie, face and dropper at cheek, same frame, steady",
+      "action": "Same hand pulls the dropper out, then glides it down the cheek once.",
+      "transition": {
+        "type": "action",
+        "outgoing": "label still facing lens, dropper bulb visible above bottle",
+        "incoming": "same hand pulls dropper out, moves toward cheek"
+      },
+      "anchors": [
+        "white dropper bulb, transparent pipette, clear label",
+        "black side braid, cyan scarf, white lace V-vest"
+      ],
+      "sounds": "Live female voice ending, faint skin contact whisper, soft bathroom room tone, no music",
+      "delivery": "on_camera",
+      "aesthetic": "80mm f/2.8, visible skin texture, natural subsurface scattering, matte-satin sheen, slight motion blur",
+      "dialogue": "I press it to my cheek, and that's my real routine.",
+      "referenceIds": [
+        1,
+        2
+      ],
+      "presenterVisible": true,
+      "mouthVisible": true
+    }
+  ]
+}
