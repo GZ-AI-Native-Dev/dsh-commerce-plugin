@@ -1,0 +1,37 @@
+{
+  "model": "wan3.0-video-prime",
+  "mode": "fashion",
+  "videoTaskId": "949a65ce-e8c2-416b-b756-03b12e98fca2",
+  "parameters": {
+    "resolution": "720P",
+    "ratio": "9:16",
+    "durationSec": 15,
+    "audio": true,
+    "prompt_extend": false
+  },
+  "inputs": [
+    {
+      "id": 1,
+      "path": "/root/video-make/test6/jobs/fashion-estee-anr-20261129/product-1.png",
+      "sha256": "0ea00464fca090ada389ba617e1cb8b11135ad1874eb74aac3ac1b584698a9ba"
+    },
+    {
+      "id": 2,
+      "path": "/root/video-make/test6/jobs/fashion-estee-anr-20261129/product-2.png",
+      "sha256": "dee92d3168143bb34560cad0ea7dd50822c169e67ede40b4b321a1fb2bc4a950"
+    },
+    {
+      "id": 3,
+      "path": "/root/video-make/test6/jobs/fashion-estee-anr-20261129/product-3.png",
+      "sha256": "ba2163eac0abf523dbb954b940eccc555776887d7298ec1fd4ea5783f7c53824"
+    }
+  ],
+  "plan": "outputs/plan.json",
+  "compiledPrompt": "outputs/compiled-prompt.txt",
+  "submittedPrompt": "outputs/final-prompt.txt",
+  "submittedPromptSha256": "116c3ebef13b7b31651c0f5970840e2295ca7845708f45c74b2933226e2c70b5",
+  "rawSha256": "92529c6d568c66286f5f91d3ba80d1e396abd15607697ac8d36fe41423e3f9e6",
+  "finalSha256": "92529c6d568c66286f5f91d3ba80d1e396abd15607697ac8d36fe41423e3f9e6",
+  "rawEqualsDelivered": true,
+  "subtitles": "none"
+}

@@ -1,0 +1,13 @@
+{
+ "ok": true,
+ "video": "outputs/commerce-estee-anr-v1.mp4",
+ "start": 0,
+ "end": 15.022993,
+ "frames": 30,
+ "luma": 112,
+ "contrast": 53.6,
+ "saturation": 0.298,
+ "bw_share": 0,
+ "warmth": 25.7,
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.104", "updateAvailable": true }
+}

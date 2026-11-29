@@ -1,0 +1,13 @@
+{
+ "ok": true,
+ "video": "outputs/fashion-estee-anr-v1.mp4",
+ "start": 0,
+ "end": 15.022993,
+ "frames": 30,
+ "luma": 89.7,
+ "contrast": 48.9,
+ "saturation": 0.398,
+ "bw_share": 0,
+ "warmth": 37.6,
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.104", "updateAvailable": true }
+}

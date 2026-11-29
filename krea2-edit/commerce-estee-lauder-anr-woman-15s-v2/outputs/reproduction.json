@@ -1,0 +1,32 @@
+{
+  "model": "wan3.0-video-prime",
+  "mode": "commerce",
+  "videoTaskId": "96e24648-1d78-4637-b36c-cc2aa38e1c9f",
+  "parameters": {
+    "resolution": "720P",
+    "ratio": "9:16",
+    "durationSec": 15,
+    "audio": true,
+    "prompt_extend": false
+  },
+  "inputs": [
+    {
+      "id": 1,
+      "path": "/root/video-make/test6/jobs/commerce-estee-anr-v2-20261129/product-1.png",
+      "sha256": "0ea00464fca090ada389ba617e1cb8b11135ad1874eb74aac3ac1b584698a9ba"
+    },
+    {
+      "id": 2,
+      "path": "/root/video-make/test6/jobs/commerce-estee-anr-v2-20261129/product-2.png",
+      "sha256": "dee92d3168143bb34560cad0ea7dd50822c169e67ede40b4b321a1fb2bc4a950"
+    }
+  ],
+  "plan": "outputs/plan.json",
+  "compiledPrompt": "outputs/compiled-prompt.txt",
+  "submittedPrompt": "outputs/final-prompt.txt",
+  "submittedPromptSha256": "b17fa39fd4034fa71fc4d920a5cfe41c3b071001714ffb509975f8a1106d8a5b",
+  "rawSha256": "e37de874ac2193d55b323a3db616314b167f98fbe1d654acab9c9fe4a9f91eaf",
+  "finalSha256": "59a02765ec98782f83d4ba961209e6a40dbc557708a9757041ed30a39b0a2c5e",
+  "subtitles": "outputs/subtitles-en.srt (burned)",
+  "note": "v2 removes product-usage.webp and adds hard identity lock/negatives to avoid identity switch"
+}

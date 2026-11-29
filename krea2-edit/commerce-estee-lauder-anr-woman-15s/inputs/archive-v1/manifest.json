@@ -1,0 +1,17 @@
+{
+  "task": "commerce-estee-lauder-anr-woman-15s",
+  "inputs": {
+    "character-turnaround.png": {
+      "role": "Image 1: target woman identity, hairstyle and complete outfit; multi-view sheet of the same one person",
+      "sha256": "2e704ca07388a479036de9583439eb0e61c39f1046305c9bb65a79d6fdbf668b"
+    },
+    "product-duo.webp": {
+      "role": "Image 2: Estée Lauder Advanced Night Repair bottle structure, amber glass, gold collar, dropper and label",
+      "sha256": "273e910318f6c7da7ca9e9118c961fcd849b2776b518d6de5e49c6eb8dea5086"
+    },
+    "product-usage.webp": {
+      "role": "Image 3: only dropper-to-face application and serum texture; its model, +128% moisture claim, text and layout are NOT references",
+      "sha256": "2258a84cf29c50f764d500aaa3b53c699d25d4b23cbd52a4ec0c77c151b60060"
+    }
+  }
+}

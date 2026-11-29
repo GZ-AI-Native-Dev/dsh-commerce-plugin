@@ -1,0 +1,18 @@
+{
+ "ok": true,
+ "video": "outputs/commerce-estee-anr-v1.mp4",
+ "start": 0,
+ "end": 15.023,
+ "fps": 30,
+ "cuts": [
+  { "t": 5.1, "frame": 153, "change": 60.1 },
+  { "t": 10.9, "frame": 327, "change": 54.2 }
+ ],
+ "not_cuts": [],
+ "shots": [
+  { "start": 0, "end": 5.1, "seconds": 5.1 },
+  { "start": 5.1, "end": 10.9, "seconds": 5.8 },
+  { "start": 10.9, "end": 15.023, "seconds": 4.12 }
+ ],
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.104", "updateAvailable": true }
+}

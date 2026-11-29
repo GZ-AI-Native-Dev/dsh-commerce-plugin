@@ -1,0 +1,14 @@
+{
+  "task": "commerce-estee-lauder-anr-woman-15s-v2",
+  "note": "v2 removes product-usage.webp to avoid the usage-photo model contaminating the target identity",
+  "inputs": {
+    "character-turnaround.png": {
+      "role": "Image 1: target woman identity, hairstyle and complete outfit",
+      "sha256": "2e704ca07388a479036de9583439eb0e61c39f1046305c9bb65a79d6fdbf668b"
+    },
+    "product-duo.webp": {
+      "role": "Image 2: Estée Lauder ANR bottle structure, amber glass, gold cap, dropper and label",
+      "sha256": "273e910318f6c7da7ca9e9118c961fcd849b2776b518d6de5e49c6eb8dea5086"
+    }
+  }
+}

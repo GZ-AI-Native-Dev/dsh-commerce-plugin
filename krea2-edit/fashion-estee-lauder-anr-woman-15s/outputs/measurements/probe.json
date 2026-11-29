@@ -1,0 +1,18 @@
+{
+ "ok": true,
+ "video": "outputs/fashion-estee-anr-v1.mp4",
+ "width": 720,
+ "height": 1280,
+ "fps": 30,
+ "fps_text": "30",
+ "duration": 15.023,
+ "frames": 450,
+ "picture_duration": 15,
+ "audio": true,
+ "vfr": false,
+ "hdr": false,
+ "codec": "h264",
+ "canvas": { "width": 720, "height": 1280, "fps": "30", "duration": 15, "note": "data-width, data-height and data-duration (the picture's length) on the root composition; render with --fps at this rate" },
+ "notes": [],
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.104", "updateAvailable": true }
+}

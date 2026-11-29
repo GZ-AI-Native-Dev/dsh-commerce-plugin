@@ -1,0 +1,18 @@
+{
+ "ok": true,
+ "video": "outputs/fashion-estee-anr-v1.mp4",
+ "start": 0,
+ "end": 15.023,
+ "fps": 30,
+ "cuts": [
+  { "t": 7.267, "frame": 218, "change": 60.8 },
+  { "t": 12.567, "frame": 377, "change": 48.4 }
+ ],
+ "not_cuts": [],
+ "shots": [
+  { "start": 0, "end": 7.267, "seconds": 7.27 },
+  { "start": 7.267, "end": 12.567, "seconds": 5.3 },
+  { "start": 12.567, "end": 15.023, "seconds": 2.46 }
+ ],
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.104", "updateAvailable": true }
+}

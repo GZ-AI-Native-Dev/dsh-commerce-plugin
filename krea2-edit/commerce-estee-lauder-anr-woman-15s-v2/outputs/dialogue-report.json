@@ -1,0 +1,63 @@
+{
+  "video": "test6/jobs/commerce-estee-anr-v2-20261129/final-2bc6b7b5-9587-4cad-a826-b3d41228e474.mp4",
+  "scriptFile": "krea2-edit/commerce-estee-lauder-anr-woman-15s-v2/scene-and-script/script.json",
+  "bounds": [
+    0,
+    5,
+    10,
+    15.021
+  ],
+  "language": "en",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 5,
+      "line": "Tired skin? I start my night with this one serum.",
+      "heard": 10,
+      "matched": 10,
+      "expected": 10,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 2,
+      "t0": 5,
+      "t1": 10,
+      "line": "This is the Estée Lauder bottle, gold cap, white dropper, clear pipette.",
+      "heard": 12,
+      "matched": 11,
+      "expected": 12,
+      "recall": 0.9166666666666666,
+      "precision": 0.9166666666666666,
+      "pass": true
+    },
+    {
+      "shot": 3,
+      "t0": 10,
+      "t1": 15.021,
+      "line": "I press it to my cheek, and that's my real routine.",
+      "heard": 11,
+      "matched": 11,
+      "expected": 11,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    }
+  ],
+  "fullFilm": {
+    "heard": 33,
+    "matched": 32,
+    "expected": 33,
+    "recall": 0.9696969696969697,
+    "precision": 0.9696969696969697,
+    "pass": true,
+    "pronunciationRisk": true
+  },
+  "windowAttributionIssues": [],
+  "errors": [],
+  "pass": true
+}

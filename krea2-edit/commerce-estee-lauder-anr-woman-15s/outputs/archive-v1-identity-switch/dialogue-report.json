@@ -1,0 +1,63 @@
+{
+  "video": "test6/jobs/commerce-estee-anr-20261129/final-1bd2bb8f-ade6-4180-a5fa-1a517a24f62b.mp4",
+  "scriptFile": "krea2-edit/commerce-estee-lauder-anr-woman-15s/scene-and-script/script.json",
+  "bounds": [
+    0,
+    5,
+    10,
+    15.021
+  ],
+  "language": "en",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 5,
+      "line": "If your skin feels tired, keep this serum close.",
+      "heard": 9,
+      "matched": 9,
+      "expected": 9,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 2,
+      "t0": 5,
+      "t1": 10,
+      "line": "The gold cap comes off, and the dropper fills with serum.",
+      "heard": 11,
+      "matched": 11,
+      "expected": 11,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 3,
+      "t0": 10,
+      "t1": 15.021,
+      "line": "I press a few drops on my cheek before sleep.",
+      "heard": 10,
+      "matched": 10,
+      "expected": 10,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    }
+  ],
+  "fullFilm": {
+    "heard": 30,
+    "matched": 30,
+    "expected": 30,
+    "recall": 1,
+    "precision": 1,
+    "pass": true,
+    "pronunciationRisk": false
+  },
+  "windowAttributionIssues": [],
+  "errors": [],
+  "pass": true
+}

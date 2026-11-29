@@ -1,0 +1,31 @@
+{
+  "video": "outputs/commerce-estee-anr-v2.mp4",
+  "inspectedFrames": [
+    "outputs/qc-frames/every-0.5s-1.jpg",
+    "outputs/qc-frames/every-0.5s-2.jpg"
+  ],
+  "shotByShot": [
+    "0.0-4.6s：正面中近景，图1女模对镜头说第1句，举瓶入画。",
+    "4.6-9.97s：近景展示瓶身/金盖/白滴管/透明滴管，第2句。",
+    "9.97-15s：滴管上脸、涂抹，第3句；全程同一张脸。"
+  ],
+  "boundaryReview": [
+    {
+      "at": 4.6,
+      "verdict": "PASS：同一人物/服装/瓶身，从举瓶到瓶身近景连续。"
+    },
+    {
+      "at": 9.967,
+      "verdict": "PASS：从瓶身/滴管到上脸，动作与身份连续。"
+    }
+  ],
+  "singlePerson": "PASS",
+  "identityConsistency": "PASS：无身份切换",
+  "outfitMatch": "PASS",
+  "environmentMatch": "PASS（偏冷）",
+  "productDetails": "PASS",
+  "subtitles": "英文自动烧录，9号白字黑边",
+  "dialogue": "全片 0.97/0.97 PASS",
+  "bgm": "none",
+  "overall": "v2 已消除身份切换：全程同一目标女模，字幕/口播/商品/场景成立；主要小问题是浴室光偏冷、Estée 读音有轻微音素差异。"
+}

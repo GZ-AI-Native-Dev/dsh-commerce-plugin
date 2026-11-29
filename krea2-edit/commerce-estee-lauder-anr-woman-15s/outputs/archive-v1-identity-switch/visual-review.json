@@ -1,0 +1,31 @@
+{
+  "video": "outputs/commerce-estee-anr-v1.mp4",
+  "inspectedFrames": [
+    "outputs/qc-frames/every-0.5s-1.jpg",
+    "outputs/qc-frames/every-0.5s-2.jpg"
+  ],
+  "shotByShot": [
+    "0.0-5.1s：浴室中近景，图1女模举着琥珀瓶对镜头说第1句；英文字幕。",
+    "5.1-10.9s：开金盖、滴管取液，瓶身/滴管特写；第2句；仍是图1女模。",
+    "10.9-15.0s：滴管上脸、滴到右颊并涂抹；约 11.5s 起脸切换成图3用法图模特（深肤色/卷发/眼周痣），第3句与字幕继续。"
+  ],
+  "boundaryReview": [
+    {
+      "at": 5.1,
+      "verdict": "PASS：同一人物/服装/瓶身，从举瓶到开盖取液连续。"
+    },
+    {
+      "at": 10.9,
+      "verdict": "PASS：从滴管特写到了上脸，产品/动作连续；但随后身份切换。"
+    }
+  ],
+  "singlePerson": "PASS（同时只有一个人）",
+  "identityConsistency": "FAIL：后 3.5s 切换为图3模特",
+  "outfitMatch": "PASS",
+  "environmentMatch": "PASS",
+  "productDetails": "PASS",
+  "subtitles": "英文自动烧录，9号白字黑边，底部居中",
+  "dialogue": "英文口播 1.00/1.00 PASS",
+  "bgm": "none",
+  "overall": "单次确认的口播模式成片；台词/字幕/商品/场景成立，但后段身份切换为图3模特，属严重身份一致性缺陷，按要求交付并标记 delivered_with_issues。"
+}
