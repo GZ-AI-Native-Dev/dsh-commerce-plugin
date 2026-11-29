@@ -1,0 +1,13 @@
+{
+ "ok": true,
+ "video": "final-eb6f61da-d9a0-468b-b36f-232ab4a13e26.mp4",
+ "start": 0,
+ "end": 15.022993,
+ "frames": 30,
+ "luma": 103.4,
+ "contrast": 47.2,
+ "saturation": 0.308,
+ "bw_share": 0,
+ "warmth": 34.9,
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.104", "updateAvailable": true }
+}

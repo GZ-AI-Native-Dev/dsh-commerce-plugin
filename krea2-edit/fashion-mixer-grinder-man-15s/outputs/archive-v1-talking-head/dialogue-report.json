@@ -1,0 +1,79 @@
+{
+  "video": "test6/jobs/fashion-mixer-grinder-20261128/final-eb6f61da-d9a0-468b-b36f-232ab4a13e26.mp4",
+  "scriptFile": "krea2-edit/fashion-mixer-grinder-man-15s/scene-and-script/script.json",
+  "bounds": [
+    0,
+    4,
+    8,
+    12,
+    15.021
+  ],
+  "language": "en",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 4,
+      "line": "Fresh coffee starts right here on my counter.",
+      "heard": 8,
+      "matched": 8,
+      "expected": 8,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 2,
+      "t0": 4,
+      "t1": 8,
+      "line": "Just the right beans, straight into the bowl.",
+      "heard": 9,
+      "matched": 7,
+      "expected": 8,
+      "recall": 0.875,
+      "precision": 0.7777777777777778,
+      "pass": false
+    },
+    {
+      "shot": 3,
+      "t0": 8,
+      "t1": 12,
+      "line": "Close the lid, one press — it grinds, then stops.",
+      "heard": 8,
+      "matched": 8,
+      "expected": 9,
+      "recall": 0.8888888888888888,
+      "precision": 1,
+      "pass": false
+    },
+    {
+      "shot": 4,
+      "t0": 12,
+      "t1": 15.021,
+      "line": "Fine, even grounds, ready to brew.",
+      "heard": 6,
+      "matched": 6,
+      "expected": 6,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    }
+  ],
+  "fullFilm": {
+    "heard": 31,
+    "matched": 31,
+    "expected": 31,
+    "recall": 1,
+    "precision": 1,
+    "pass": true,
+    "pronunciationRisk": false
+  },
+  "windowAttributionIssues": [
+    "S2 完整率0.88 纯净率0.78",
+    "S3 完整率0.89 纯净率1.00"
+  ],
+  "errors": [],
+  "pass": true
+}

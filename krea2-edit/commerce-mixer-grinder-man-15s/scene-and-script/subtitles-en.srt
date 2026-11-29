@@ -1,0 +1,11 @@
+1
+00:00:00,000 --> 00:00:03,510
+This one grinder handles coffee, spices, and grains.
+
+2
+00:00:03,530 --> 00:00:11,210
+Watch the four-blade cutter turn beans into fresh coffee powder.
+
+3
+00:00:11,230 --> 00:00:14,290
+Grab it for fresh ground coffee, spices, or whole grains.

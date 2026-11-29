@@ -1,0 +1,68 @@
+{
+  "video": "test6/jobs/commerce-mixer-grinder-20261128/final-5d3a4222-3109-42d1-ade6-e011eac690fc.mp4",
+  "scriptFile": "krea2-edit/commerce-mixer-grinder-man-15s/scene-and-script/script.json",
+  "bounds": [
+    0,
+    5,
+    10,
+    15.021
+  ],
+  "language": "en",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 5,
+      "line": "This one grinder handles coffee, spices, and grains.",
+      "heard": 8,
+      "matched": 8,
+      "expected": 8,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 2,
+      "t0": 5,
+      "t1": 10,
+      "line": "Watch the four-blade cutter turn beans into fresh coffee powder.",
+      "heard": 10,
+      "matched": 6,
+      "expected": 11,
+      "recall": 0.5454545454545454,
+      "precision": 0.6,
+      "pass": false
+    },
+    {
+      "shot": 3,
+      "t0": 10,
+      "t1": 15.021,
+      "line": "Grab it for fresh ground coffee, spices, or whole grains.",
+      "heard": 15,
+      "matched": 10,
+      "expected": 10,
+      "recall": 1,
+      "precision": 0.6666666666666666,
+      "pass": false
+    }
+  ],
+  "fullFilm": {
+    "heard": 33,
+    "matched": 29,
+    "expected": 29,
+    "recall": 1,
+    "precision": 0.8787878787878788,
+    "pass": false,
+    "pronunciationRisk": true
+  },
+  "windowAttributionIssues": [
+    "S2 完整率0.55 纯净率0.60",
+    "S3 完整率1.00 纯净率0.67"
+  ],
+  "errors": [
+    "全片台词不完整或有额外填词：完整率1.00，纯净率0.88，均须≥0.9"
+  ],
+  "pass": false
+}

@@ -1,0 +1,38 @@
+[Core Task]
+Generate a quiet fashion film of one male model grinding coffee with a stainless steel grinder, moving slowly from beans to ground coffee, ending on metal texture. The whole film adopts an editorial kitchen light style with warm neutral tones, restrained motion, tactile metal and wood, and a calm rhythm.
+Material references: Presenter appearance references Image 1, adopting facial features, hairstyle, and clothing. Product appearance references Image 2, adopting structure, material, and color; advertising words, food bowls, and collage layout are excluded.
+Setting: warm modern kitchen, light wood table, white wall, left window light, coffee jar and plant.
+
+Hasselblad medium-format photographic realism: SKIN MUST NOT BE OVER-SMOOTH OR OVER-BRIGHT — visible pores and micro-texture at 100% view, natural subsurface scattering, subtle real-skin variation (faint redness/blemishes/uneven tone), matte-satin skin sheen with specular highlights only on naturally oily zones, natural face exposure matching scene light (never brightened/airbrushed/beauty-filtered); real 80mm f/2.8 lens character with organic depth-of-field falloff and slight vignette, fine film grain, Hasselblad natural color science with gentle highlight rolloff, physical light falloff, real fabric weave and wrinkles, subtle handheld micro-motion, natural motion blur on moving hands and objects; NOT plastic/waxy/porcelain skin, NOT CG-smooth surfaces, NOT over-sharpened, NOT render-like uniform lighting.
+
+Any hinged part rotates continuously on its visible hinge pivot (never detached or floating); lids are seated and lifted by visible hands. Held objects travel continuously with the same hand (never teleport between hands), fingers never intersect solid edges, grip and contact points stay continuous, eased start/stop with natural motion blur; one main action per beat, no morphing or teleporting; OBJECT PERMANENCE: once an object is revealed it remains visible in every subsequent frame until explicitly placed down; no object may vanish or appear between frames.
+
+ No dialogue, no voiceover, no spoken words: the model keeps his mouth naturally closed, never speaks to camera and never lip-syncs.
+
+[Plot Summary]
+1. Shot 1 00:00-00:03: medium shot, slow push-in, motivated cut to hand action. model stands by table, pours beans into bowl, rests hand on lid, lid half closed. left window light, soft depth, slow push-in. grey tee, dark grey trousers. stainless grinder, black handle. Sound: soft bean pour, quiet kitchen tone.
+2. Shot 2 00:03-00:06: close-up detail, static to slow tilt, action transition. hand presses clear lid, lid clicks shut, fingers release. tight focus on lid seam, controlled highlight. clear plastic lid. brushed stainless bowl. Sound: plastic lid click, room tone.
+3. Shot 3 00:06-00:09: close-up on control, slow push, motivated cut. thumb presses start button, motor hums, thumb lifts, hand slides to lid edge. shallow focus on button and bowl edge. black base. brushed stainless bowl. Sound: low motor hum, quiet kitchen tone.
+4. Shot 4 00:09-00:12: macro detail, slow pull, action transition. hand lifts lid, ground coffee settles, hand moves to base. macro texture, directional side light. four-blade cutter. ground coffee. Sound: fading motor, light coffee settle.
+5. Shot 5 00:12-00:15: medium detail, slow pull back, clean ending. model glances at bowl, lifts grinder slightly, film ends on metal bowl. warm window light, soft background. grey tee. stainless grinder. Sound: quiet room tone, faint slide on wood.
+
+[Audio Style]
+quiet kitchen room tone, soft bean pour, low grinder motor, small mechanical clicks, no music.
+
+[Camera & Core Constraints]
+Rhythmic editorial shots. The camera style is editorial, with slow push-ins, pulls, tilts, and motivated cuts. Motion is restrained. No fast cuts, no dynamic moves beyond the specified slow movements.
+
+[Transitions & Cuts]
+Shot 1 End cue: hand on lid, lid half closed.
+Shot 2 Opening (action): hand presses lid downward.
+Shot 2 End cue: lid closed, hand released.
+Shot 3 Opening (motivated_cut): thumb approaches button from same side.
+Shot 3 End cue: motor stopped, hand at lid edge.
+Shot 4 Opening (action): hand lifts lid from same side.
+Shot 4 End cue: bowl open, hand at base.
+Shot 5 Opening (motivated_cut): hand lifts grinder upward from same position.
+
+[Negative Prompts]
+talking, lip sync, voiceover, speech, subtitles, captions, direct-to-camera address, UGC selfie, 
+plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, finger clipping, extra fingers, missing fingers
+No subtitles or advertising overlays, no watermarks, no second person, no split screen, no on-screen text or stickers.

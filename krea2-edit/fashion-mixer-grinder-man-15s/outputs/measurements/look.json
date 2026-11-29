@@ -1,0 +1,13 @@
+{
+ "ok": true,
+ "video": "native.mp4",
+ "start": 0,
+ "end": 15.022993,
+ "frames": 30,
+ "luma": 111.5,
+ "contrast": 47.1,
+ "saturation": 0.22,
+ "bw_share": 0,
+ "warmth": 23.9,
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.104", "updateAvailable": true }
+}

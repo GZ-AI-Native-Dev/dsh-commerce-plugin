@@ -1,0 +1,31 @@
+{
+  "video": "outputs/commerce-mixer-grinder-v1.mp4",
+  "inspectedFrames": [
+    "outputs/qc-frames/every-0.5s-1.jpg",
+    "outputs/qc-frames/every-0.5s-2.jpg"
+  ],
+  "shotByShot": [
+    "0.0-4.3s：正面中近景，男模举着不锈钢研磨机对镜头说第1句；透明盖/黑把手/镀铬底座清晰。",
+    "4.3-11.2s：倒入咖啡豆、合盖、按键研磨、开盖展示粉末；第2句口播（音频出现重复）。",
+    "11.2-15.0s：双手持机对镜收尾，第3句；随后放回台面。"
+  ],
+  "boundaryReview": [
+    {
+      "at": 4.267,
+      "verdict": "PASS：同一人物/服装/研磨机，从举机到倒豆连续。"
+    },
+    {
+      "at": 11.233,
+      "verdict": "PASS：从粉末特写回到双手持机，产品状态连续。"
+    }
+  ],
+  "singlePerson": "PASS",
+  "identityConsistency": "PASS",
+  "outfitMatch": "PASS",
+  "environmentMatch": "PASS：暖厨房、浅木台面、白墙、左窗光、咖啡豆罐、绿植",
+  "productDetails": "PASS：不锈钢杯、透明盖、黑把手、镀铬黑底座、四叶刀片；无广告字/三联食材图",
+  "subtitles": "英文自动烧录，9号白字黑边，底部居中；S2 长句两行",
+  "dialogue": "S1/S3 好；S2 音频重复‘turn beans into fresh’，全片纯净率0.88 FAIL；字幕完整单句",
+  "bgm": "none",
+  "overall": "单次确认的口播模式成片；画面/字幕/商品成立，主要问题是 S2 口播重复导致全片台词纯净率未过 0.9，按要求交付并标记 delivered_with_issues。"
+}
