@@ -1,0 +1,294 @@
+{
+  "model": "wan3.0-video-prime",
+  "mode": "motion",
+  "parameters": {
+    "resolution": "720P",
+    "ratio": "3:4",
+    "audio": true,
+    "prompt_extend": false,
+    "duration": 16
+  },
+  "reference": {
+    "sha256": "74ea5a90c5936b4cdb96a6665f855735984f2024bd0739e9c041dabd19ec37ac",
+    "uploadedAsMotionReference": false,
+    "audioStripped": null
+  },
+  "images": [
+    {
+      "id": 1,
+      "sha256": "68085266a3ca472e2e5ecf0385788ff0c54ab01cd185d209c05501ed9a854ac6"
+    },
+    {
+      "id": 2,
+      "sha256": "d0eb83aa297e8efb4a0570e7df3053bc3a1bd546132eac8e1d1e2dc5743b0ce2"
+    }
+  ],
+  "map": null,
+  "bounds": [
+    0,
+    2.9,
+    6.2,
+    10.5,
+    12,
+    15.069
+  ],
+  "topology": {
+    "bounds": [
+      0,
+      2.9,
+      6.2,
+      10.5,
+      12,
+      15.069
+    ],
+    "sourceBounds": [
+      0,
+      2.875,
+      6.167,
+      10.5,
+      12,
+      15.069
+    ],
+    "keptCuts": [],
+    "mergedCuts": [],
+    "decisions": [
+      {
+        "at": 2.875,
+        "change": 37.2,
+        "before": 2.875,
+        "after": 3.292,
+        "decision": "keep",
+        "reason": "strong visual change 37.2"
+      },
+      {
+        "at": 6.167,
+        "change": 58,
+        "before": 3.292,
+        "after": 4.333,
+        "decision": "keep",
+        "reason": "strong visual change 58"
+      },
+      {
+        "at": 10.5,
+        "change": 60.6,
+        "before": 4.333,
+        "after": 1.5,
+        "decision": "keep",
+        "reason": "strong visual change 60.6"
+      },
+      {
+        "at": 12,
+        "change": 15.7,
+        "before": 1.5,
+        "after": 3.069,
+        "decision": "keep",
+        "reason": "preserves a complete narrative shot"
+      }
+    ],
+    "errs": []
+  },
+  "writtenScene": {
+    "product": "Prada black oval acetate sunglasses from product-source.jpg: thick glossy black acetate rims with a narrow oval/cat-eye silhouette, slim keyhole bridge, dark smoke-tinted lenses, and small silver PRADA lettering on the outer right temple. Rigid acetate frame; lenses fixed in the rims; no packaging and no other product in frame.",
+    "character": "Exactly one adult man from Image 1 (white-henley-man-turnaround.png). The image is a multi-view setting sheet of the SAME one person, not multiple people. Preserve his face, light-brown side-parted hair, white linen band-collar henley shirt, cream linen trousers and brown leather penny loafers. Never copy the reference woman's face, hair, yellow striped outfit or nail polish.",
+    "environment": "A real lived-in loft living room in warm afternoon daylight: exposed pale concrete ceiling with thin pipes, off-white walls, an open white shelving unit on the right filled with colourful small decorative objects and plush toys, a large leafy green plant on the left, a cream boucle sofa and a dark low coffee table in the mid background, a black-and-white patterned rug over a pale stone floor; soft warm directional window light from the left with gentle falloff, measured warmth about 22 and a mid-key exposure around luma 108, natural shadows, not overlit and not a studio backdrop.",
+    "camera": "Static front-facing camera at eye level on the same side and height for shots 1, 2, 3 and 5, with shot 4 as a tighter three-quarter detail of the same face and sunglasses; stable framing, natural perspective, no zoom, no whip pan, no handheld shake.",
+    "actions": [
+      "Stands front-facing at chest height and holds the folded black oval sunglasses up beside his right shoulder in his right hand, front of the frames toward the lens; his left hand rises toward the glasses as he speaks, and he ends with both hands just meeting on the still-folded frame.",
+      "Starting from the folded sunglasses held in both hands at chest height, he opens the two temples outward in one continuous motion, turns the open front toward the camera to show the oval smoke lenses and thick black rim, then holds them open and steady at chest height.",
+      "Starting from the open sunglasses at chest height, he lifts them with both hands and puts them on in one continuous motion, settles them on the bridge of his nose, lowers both hands out of frame, then makes one small natural head turn to his left, showing the right temple, and holds that three-quarter angle.",
+      "Tight three-quarter close-up of the same sunglasses worn on his face from that same small head turn: head steady, eyes visible through the dark smoke lenses, the black oval rim and the small silver PRADA lettering on the right temple readable, with only a subtle natural blink and micro-movement.",
+      "Starting from the same three-quarter angle with the sunglasses on, he turns back to face the camera, raises his right hand, takes the sunglasses off by the right temple in one continuous motion, and lowers them to chest height with the front of the frames toward the lens, giving a small closed-mouth smile."
+    ],
+    "framings": [
+      "Static front-facing camera at eye level, medium chest-up shot, presenter centred, folded sunglasses and both hands fully visible, warm loft background readable.",
+      "Static front-facing camera, slightly tighter chest-up shot, both hands and the open front of the sunglasses fully visible, no crop through the hands.",
+      "Static front-facing camera at eye level, medium chest-up, head and both hands visible through the lift and settle, with headroom for the small head turn.",
+      "Static tight three-quarter close-up of the face and sunglasses, lenses centred, right-temple lettering readable at the frame edge, background softly out of focus.",
+      "Static front-facing camera at eye level, medium chest-up, presenter centred, sunglasses and right hand visible through the removal, same warm loft background."
+    ],
+    "physics": "The sunglasses are rigid black acetate with fixed smoke-tinted lenses. Both temples rotate continuously on their visible hinges and never detach, bend or swap sides; the oval rims keep their shape and the lenses never pop out, bend or reflect a camera crew. Fingers grip only the frame edges and temples and never pass through the lenses or the face. The glasses travel continuously from hand to face and back, settle on the nose bridge with the temples over the ears, and are removed by the right hand in one continuous motion. The silver PRADA lettering stays on the outer right temple and never moves, duplicates or flips.",
+    "identityAnchors": "One young adult man, early-to-mid twenties, Caucasian, fair warm-toned skin with visible pores and natural tonal variation, light-brown hair with a side part swept back and slightly tousled, strong square jaw, straight dark-blond brows, light blue eyes, straight nose, natural full lips, clean-shaven with a faint natural shadow; no earrings, no necklace, no watch, no added moles, freckles or scars; his face, hair and body stay identical in every shot.",
+    "transitions": [
+      {
+        "at": 2.9,
+        "type": "action match with a clean hard cut",
+        "outgoing": "Both hands have just met on the still-folded sunglasses beside his right shoulder; the frame is closed and the front faces the lens.",
+        "incoming": "The tighter shot opens on the same folded sunglasses now held in both hands at chest height, the right thumb already resting on the left temple hinge.",
+        "continuity": "Same man, white linen henley, folded frame, both hands on the glasses, same camera side and height, same warm loft light and background shelving.",
+        "condition": "Cut only while the sunglasses are still fully folded and both hands are in contact with the frame; no hinge movement and no fold-state change may happen across the cut.",
+        "dialogue": "The first sentence ends on a natural pause before the cut and the next sentence starts after it, with no syllable or phoneme split."
+      },
+      {
+        "at": 6.2,
+        "type": "action match with a clean hard cut",
+        "outgoing": "Both hands hold the fully open sunglasses at chest height, left temple in the left hand and right temple in the right hand, front of the frames toward the lens.",
+        "incoming": "The next shot opens on that identical open state and immediately begins the continuous lift toward his face.",
+        "continuity": "Same open sunglasses, same two-hand grip, same front-facing oval rim, same body orientation and warm window light; the background objects stay in their positions.",
+        "condition": "Cut only after both temples are fully open and before the lift starts; the glasses must already be open and held by both hands on both sides of the cut.",
+        "dialogue": "The sentence finishes completely before the cut and the following sentence begins afterward, without clipping a syllable or phoneme."
+      },
+      {
+        "at": 10.5,
+        "type": "graphic match of the oval rim with a clean hard cut",
+        "outgoing": "The sunglasses are settled on his nose with both hands lowered out of frame, his head in a small three-quarter turn to his left.",
+        "incoming": "The tighter three-quarter close-up opens on the same worn sunglasses at the same head angle, the oval rims centred in frame.",
+        "continuity": "Glasses worn on the face, same head angle and eye line, same warm light and softly blurred shelving, both hands absent on both sides of the cut.",
+        "condition": "Cut only after both hands have fully left the frame and the glasses are stable on the nose; the head angle and the position of the rims must not jump across the cut.",
+        "dialogue": "The previous sentence ends before the cut and the short lens sentence starts after it, at a natural pause with no split phoneme."
+      },
+      {
+        "at": 12,
+        "type": "clean hard cut",
+        "outgoing": "The close-up ends with the sunglasses still worn, eyes visible through the smoke lenses, right temple lettering readable.",
+        "incoming": "The medium shot opens with the identical worn glasses and head angle as his right hand begins rising toward the right temple.",
+        "continuity": "Same worn sunglasses, same three-quarter head angle, same identity, outfit, background and warm exposure; the right fingertips have not yet touched the temple.",
+        "condition": "Cut only while the glasses are fully on the face and the right hand is still below the frame edge; the removal action exists only inside the final shot.",
+        "dialogue": "The lens sentence finishes before the cut and the final sentence starts afterward, with no interrupted syllable or phoneme."
+      }
+    ]
+  },
+  "scriptSource": "written",
+  "lines": [
+    {
+      "shot": 1,
+      "text": "Black oval frames do all the talking.",
+      "spanEndShot": 1,
+      "source": "written"
+    },
+    {
+      "shot": 2,
+      "text": "Open the temples, and the shape clicks.",
+      "spanEndShot": 2,
+      "source": "written"
+    },
+    {
+      "shot": 3,
+      "text": "They sit light, close to the face.",
+      "spanEndShot": 3,
+      "source": "written"
+    },
+    {
+      "shot": 4,
+      "text": "Smoked lenses stay soft.",
+      "spanEndShot": 4,
+      "source": "written"
+    },
+    {
+      "shot": 5,
+      "text": "Prada on the temple. That's the finish.",
+      "spanEndShot": 5,
+      "source": "written"
+    }
+  ],
+  "scene": {
+    "environment": "A real lived-in loft living room in warm afternoon daylight: exposed pale concrete ceiling with thin pipes, off-white walls, an open white shelving unit on the right filled with colourful small decorative objects and plush toys, a large leafy green plant on the left, a cream boucle sofa and a dark low coffee table in the mid background, a black-and-white patterned rug over a pale stone floor; soft warm directional window light from the left with gentle falloff, measured warmth about 22 and a mid-key exposure around luma 108, natural shadows, not overlit and not a studio backdrop.",
+    "camera": "Static front-facing camera at eye level on the same side and height for shots 1, 2, 3 and 5, with shot 4 as a tighter three-quarter detail of the same face and sunglasses; stable framing, natural perspective, no zoom, no whip pan, no handheld shake.",
+    "gestures": "",
+    "keep": "",
+    "actions": [
+      "Stands front-facing at chest height and holds the folded black oval sunglasses up beside his right shoulder in his right hand, front of the frames toward the lens; his left hand rises toward the glasses as he speaks, and he ends with both hands just meeting on the still-folded frame.",
+      "Starting from the folded sunglasses held in both hands at chest height, he opens the two temples outward in one continuous motion, turns the open front toward the camera to show the oval smoke lenses and thick black rim, then holds them open and steady at chest height.",
+      "Starting from the open sunglasses at chest height, he lifts them with both hands and puts them on in one continuous motion, settles them on the bridge of his nose, lowers both hands out of frame, then makes one small natural head turn to his left, showing the right temple, and holds that three-quarter angle.",
+      "Tight three-quarter close-up of the same sunglasses worn on his face from that same small head turn: head steady, eyes visible through the dark smoke lenses, the black oval rim and the small silver PRADA lettering on the right temple readable, with only a subtle natural blink and micro-movement.",
+      "Starting from the same three-quarter angle with the sunglasses on, he turns back to face the camera, raises his right hand, takes the sunglasses off by the right temple in one continuous motion, and lowers them to chest height with the front of the frames toward the lens, giving a small closed-mouth smile."
+    ],
+    "framings": [
+      "Static front-facing camera at eye level, medium chest-up shot, presenter centred, folded sunglasses and both hands fully visible, warm loft background readable.",
+      "Static front-facing camera, slightly tighter chest-up shot, both hands and the open front of the sunglasses fully visible, no crop through the hands.",
+      "Static front-facing camera at eye level, medium chest-up, head and both hands visible through the lift and settle, with headroom for the small head turn.",
+      "Static tight three-quarter close-up of the face and sunglasses, lenses centred, right-temple lettering readable at the frame edge, background softly out of focus.",
+      "Static front-facing camera at eye level, medium chest-up, presenter centred, sunglasses and right hand visible through the removal, same warm loft background."
+    ],
+    "transitions": [
+      {
+        "at": 2.9,
+        "type": "action match with a clean hard cut",
+        "outgoing": "Both hands have just met on the still-folded sunglasses beside his right shoulder; the frame is closed and the front faces the lens.",
+        "incoming": "The tighter shot opens on the same folded sunglasses now held in both hands at chest height, the right thumb already resting on the left temple hinge.",
+        "continuity": "Same man, white linen henley, folded frame, both hands on the glasses, same camera side and height, same warm loft light and background shelving.",
+        "condition": "OUT Both hands have just met on the still-folded sunglasses beside his right shoulder; the frame is closed and the front faces the lens.; IN The tighter shot opens on the same folded sunglasses now held in both hands at chest height, the right thumb already resting on the left temple hinge.; LOCK Same man, white linen henley, folded frame, both hands on the glasses, same camera side and height, same warm loft light and background shelving.; CUT Cut only while the sunglasses are still fully folded and both hands are in contact with the frame; no hinge movement and no fold-state change may happen across the cut.; SPEECH The first sentence ends on a natural pause before the cut and the next sentence starts after it, with no syllable or phoneme split.",
+        "dialogue": "The first sentence ends on a natural pause before the cut and the next sentence starts after it, with no syllable or phoneme split."
+      },
+      {
+        "at": 6.2,
+        "type": "action match with a clean hard cut",
+        "outgoing": "Both hands hold the fully open sunglasses at chest height, left temple in the left hand and right temple in the right hand, front of the frames toward the lens.",
+        "incoming": "The next shot opens on that identical open state and immediately begins the continuous lift toward his face.",
+        "continuity": "Same open sunglasses, same two-hand grip, same front-facing oval rim, same body orientation and warm window light; the background objects stay in their positions.",
+        "condition": "OUT Both hands hold the fully open sunglasses at chest height, left temple in the left hand and right temple in the right hand, front of the frames toward the lens.; IN The next shot opens on that identical open state and immediately begins the continuous lift toward his face.; LOCK Same open sunglasses, same two-hand grip, same front-facing oval rim, same body orientation and warm window light; the background objects stay in their positions.; CUT Cut only after both temples are fully open and before the lift starts; the glasses must already be open and held by both hands on both sides of the cut.; SPEECH The sentence finishes completely before the cut and the following sentence begins afterward, without clipping a syllable or phoneme.",
+        "dialogue": "The sentence finishes completely before the cut and the following sentence begins afterward, without clipping a syllable or phoneme."
+      },
+      {
+        "at": 10.5,
+        "type": "graphic match of the oval rim with a clean hard cut",
+        "outgoing": "The sunglasses are settled on his nose with both hands lowered out of frame, his head in a small three-quarter turn to his left.",
+        "incoming": "The tighter three-quarter close-up opens on the same worn sunglasses at the same head angle, the oval rims centred in frame.",
+        "continuity": "Glasses worn on the face, same head angle and eye line, same warm light and softly blurred shelving, both hands absent on both sides of the cut.",
+        "condition": "OUT The sunglasses are settled on his nose with both hands lowered out of frame, his head in a small three-quarter turn to his left.; IN The tighter three-quarter close-up opens on the same worn sunglasses at the same head angle, the oval rims centred in frame.; LOCK Glasses worn on the face, same head angle and eye line, same warm light and softly blurred shelving, both hands absent on both sides of the cut.; CUT Cut only after both hands have fully left the frame and the glasses are stable on the nose; the head angle and the position of the rims must not jump across the cut.; SPEECH The previous sentence ends before the cut and the short lens sentence starts after it, at a natural pause with no split phoneme.",
+        "dialogue": "The previous sentence ends before the cut and the short lens sentence starts after it, at a natural pause with no split phoneme."
+      },
+      {
+        "at": 12,
+        "type": "clean hard cut",
+        "outgoing": "The close-up ends with the sunglasses still worn, eyes visible through the smoke lenses, right temple lettering readable.",
+        "incoming": "The medium shot opens with the identical worn glasses and head angle as his right hand begins rising toward the right temple.",
+        "continuity": "Same worn sunglasses, same three-quarter head angle, same identity, outfit, background and warm exposure; the right fingertips have not yet touched the temple.",
+        "condition": "OUT The close-up ends with the sunglasses still worn, eyes visible through the smoke lenses, right temple lettering readable.; IN The medium shot opens with the identical worn glasses and head angle as his right hand begins rising toward the right temple.; LOCK Same worn sunglasses, same three-quarter head angle, same identity, outfit, background and warm exposure; the right fingertips have not yet touched the temple.; CUT Cut only while the glasses are fully on the face and the right hand is still below the frame edge; the removal action exists only inside the final shot.; SPEECH The lens sentence finishes before the cut and the final sentence starts afterward, with no interrupted syllable or phoneme.",
+        "dialogue": "The lens sentence finishes before the cut and the final sentence starts afterward, with no interrupted syllable or phoneme."
+      }
+    ]
+  },
+  "speechBudget": [
+    {
+      "utterance": 1,
+      "shot": 1,
+      "startShot": 1,
+      "endShot": 2,
+      "t0": 0,
+      "t1": 6.2,
+      "window": 6.2,
+      "refSpeechSpan": 4.34,
+      "speechStart": 0.15,
+      "speechEnd": 4.49,
+      "targetChars": 9,
+      "ceilingChars": 17,
+      "timingSource": "natural_cross_cut_span",
+      "unit": "词"
+    },
+    {
+      "utterance": 2,
+      "shot": 3,
+      "startShot": 3,
+      "endShot": 3,
+      "t0": 6.2,
+      "t1": 10.5,
+      "window": 4.3,
+      "refSpeechSpan": 3.01,
+      "speechStart": 6.35,
+      "speechEnd": 9.36,
+      "targetChars": 6,
+      "ceilingChars": 12,
+      "timingSource": "natural_cross_cut_span",
+      "unit": "词"
+    },
+    {
+      "utterance": 3,
+      "shot": 4,
+      "startShot": 4,
+      "endShot": 5,
+      "t0": 10.5,
+      "t1": 15.069,
+      "window": 4.569,
+      "refSpeechSpan": 3.198,
+      "speechStart": 10.65,
+      "speechEnd": 13.848,
+      "targetChars": 6,
+      "ceilingChars": 12,
+      "timingSource": "natural_cross_cut_span",
+      "unit": "词"
+    }
+  ],
+  "promptSha256": "6819130abe30d5e9c9cfbcd0d715d57d04ba09a1030b642a9ae825e023719121",
+  "visualPolicy": "rule24: target-product demo flow (no reference action chain, mouth rhythm or cut times); reference scene/light/camera language only; target character and clothing; one person full frame",
+  "validation": "Not a guarantee of stochastic output; compare the candidate and run dialogue gates before delivery"
+}

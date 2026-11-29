@@ -1,0 +1,481 @@
+{
+  "jobId": "fashion-estee-anr-20261129",
+  "engine": "harness-native-v1",
+  "configurationSource": {
+    "kind": "host-profile",
+    "path": "/root/video-make/test6/clipforge.profile.yml",
+    "entryId": "clipforge-commerce"
+  },
+  "input": {
+    "adMode": "fashion",
+    "images": [
+      "/root/video-make/krea2-edit/fashion-estee-lauder-anr-woman-15s/inputs/character-turnaround.png",
+      "/root/video-make/krea2-edit/fashion-estee-lauder-anr-woman-15s/inputs/product-duo.webp",
+      "/root/video-make/krea2-edit/fashion-estee-lauder-anr-woman-15s/inputs/product-usage.webp"
+    ],
+    "productName": "Estée Lauder Advanced Night Repair",
+    "productDescription": "Estée Lauder Advanced Night Repair synchronized multi-recovery complex serum: rectangular amber glass bottle with a gold collar, white dropper bulb, transparent pipette and visible label. The usage image only supplements the dropper-to-face application and golden serum texture; its model, +128% moisture claim, text and layout are not references.",
+    "durationSec": 15,
+    "language": "en-US",
+    "presenterGender": "female",
+    "presenter": "",
+    "voice": "",
+    "requirements": "15 秒竖屏时尚广告。只有一个女模（图1），全程单人整幅；图1锁定脸、黑色长侧辫、青色围巾、浅青薄纱长袖、白色蕾丝V领马甲、长裙和米色鞋，不要换装。商品是图2的 Estée Lauder Advanced Night Repair 精华：琥珀色方瓶、金色瓶盖、白色滴管胶头、透明滴管；只参考商品结构、材质和标签，不要复制图2的白底排版。图3只参考滴管上脸用法和精华金色质地，不带入其模特、+128% 保湿宣称、文字和排版。场景：暖调高级浴室梳妆台，白色石材台面、左侧小窗、暖木墙板、白色浴缸，柔和自然光；真实居家，不棚拍。无对白，仅环境声、瓶盖声和滴管声；用时尚片语言：瓶身在窗光中缓慢转动、滴管提起、金色精华滴落/拉丝、上脸涂抹、肤光特写；动作缓慢自然、有停顿。不要第二个人、不要分屏、不要画面内字幕或文字贴片。",
+    "packagingLock": "",
+    "presenterReferenceId": 1,
+    "productReferenceId": 2,
+    "outfitDescription": "",
+    "allowFallbackMulti": false,
+    "subtitles": false,
+    "aspectRatio": "9:16",
+    "dryRun": false
+  },
+  "status": "done",
+  "stage": "finished",
+  "createdAt": "2026-11-29T10:12:03.146Z",
+  "model": "Xcoder1.0",
+  "updatedAt": "2026-11-29T10:20:03.959Z",
+  "usageReport": {
+    "modelCalls": [
+      {
+        "stage": "ugc_plan",
+        "model": "Xcoder1.0",
+        "startedAt": "2026-11-29T10:12:03.579Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 810,
+          "completion_tokens_details": {
+            "reasoning_tokens": 294
+          },
+          "prompt_tokens": 2826,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024,
+            "image_tokens": 1601
+          },
+          "reasoning_tokens": 294,
+          "total_tokens": 3636
+        }
+      },
+      {
+        "stage": "ugc_plan",
+        "model": "Xcoder1.0",
+        "startedAt": "2026-11-29T10:12:07.430Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 5148,
+          "completion_tokens_details": {
+            "reasoning_tokens": 3901
+          },
+          "prompt_tokens": 5155,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024
+          },
+          "reasoning_tokens": 3901,
+          "total_tokens": 10303
+        }
+      },
+      {
+        "stage": "ugc_plan",
+        "model": "Xcoder1.0",
+        "startedAt": "2026-11-29T10:12:23.698Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 7295,
+          "completion_tokens_details": {
+            "reasoning_tokens": 6077
+          },
+          "prompt_tokens": 6113,
+          "prompt_tokens_details": {
+            "cached_tokens": 5120
+          },
+          "reasoning_tokens": 6077,
+          "total_tokens": 13408
+        }
+      },
+      {
+        "stage": "wan3_pe_optimize",
+        "model": "Xcoder1.0",
+        "startedAt": "2026-11-29T10:12:39.904Z",
+        "status": "responded",
+        "usage": {
+          "completion_tokens": 6958,
+          "completion_tokens_details": {
+            "reasoning_tokens": 6021
+          },
+          "prompt_tokens": 8436,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024
+          },
+          "reasoning_tokens": 6021,
+          "total_tokens": 15394
+        }
+      }
+    ],
+    "imageSubmissions": [],
+    "operations": [
+      {
+        "stage": "ingest",
+        "startedAt": "2026-11-29T10:12:03.147Z",
+        "status": "completed",
+        "finishedAt": "2026-11-29T10:12:03.524Z"
+      },
+      {
+        "stage": "ugc_plan",
+        "startedAt": "2026-11-29T10:12:03.524Z",
+        "status": "completed",
+        "finishedAt": "2026-11-29T10:12:39.903Z"
+      },
+      {
+        "stage": "wan3_pe_optimize",
+        "startedAt": "2026-11-29T10:12:39.903Z",
+        "status": "completed",
+        "finishedAt": "2026-11-29T10:12:59.618Z"
+      },
+      {
+        "stage": "native_ugc_video_submit",
+        "startedAt": "2026-11-29T10:18:19.529Z",
+        "status": "completed",
+        "finishedAt": "2026-11-29T10:18:22.022Z"
+      },
+      {
+        "stage": "native_ugc_video_poll",
+        "startedAt": "2026-11-29T10:18:22.023Z",
+        "status": "completed",
+        "finishedAt": "2026-11-29T10:20:02.680Z"
+      },
+      {
+        "stage": "save_video",
+        "startedAt": "2026-11-29T10:20:02.681Z",
+        "status": "completed",
+        "finishedAt": "2026-11-29T10:20:03.957Z"
+      },
+      {
+        "stage": "deliver_video",
+        "startedAt": "2026-11-29T10:20:03.958Z",
+        "status": "completed",
+        "finishedAt": "2026-11-29T10:20:03.959Z"
+      }
+    ],
+    "cost": null,
+    "costStatus": "供应商未提供可核实账单；提交失败也可能计费，请按回执核对。"
+  },
+  "operations": [
+    {
+      "stage": "ingest",
+      "startedAt": "2026-11-29T10:12:03.147Z",
+      "status": "completed",
+      "finishedAt": "2026-11-29T10:12:03.524Z"
+    },
+    {
+      "stage": "ugc_plan",
+      "startedAt": "2026-11-29T10:12:03.524Z",
+      "status": "completed",
+      "finishedAt": "2026-11-29T10:12:39.903Z"
+    },
+    {
+      "stage": "wan3_pe_optimize",
+      "startedAt": "2026-11-29T10:12:39.903Z",
+      "status": "completed",
+      "finishedAt": "2026-11-29T10:12:59.618Z"
+    },
+    {
+      "stage": "native_ugc_video_submit",
+      "startedAt": "2026-11-29T10:18:19.529Z",
+      "status": "completed",
+      "finishedAt": "2026-11-29T10:18:22.022Z"
+    },
+    {
+      "stage": "native_ugc_video_poll",
+      "startedAt": "2026-11-29T10:18:22.023Z",
+      "status": "completed",
+      "finishedAt": "2026-11-29T10:20:02.680Z"
+    },
+    {
+      "stage": "save_video",
+      "startedAt": "2026-11-29T10:20:02.681Z",
+      "status": "completed",
+      "finishedAt": "2026-11-29T10:20:03.957Z"
+    },
+    {
+      "stage": "deliver_video",
+      "startedAt": "2026-11-29T10:20:03.958Z",
+      "status": "completed",
+      "finishedAt": "2026-11-29T10:20:03.959Z"
+    }
+  ],
+  "product": {
+    "title": "Estée Lauder Advanced Night Repair",
+    "description": "Estée Lauder Advanced Night Repair synchronized multi-recovery complex serum: rectangular amber glass bottle with a gold collar, white dropper bulb, transparent pipette and visible label. The usage image only supplements the dropper-to-face application and golden serum texture; its model, +128% moisture claim, text and layout are not references."
+  },
+  "images": [
+    {
+      "id": 1,
+      "path": "/root/video-make/test6/jobs/fashion-estee-anr-20261129/product-1.png"
+    },
+    {
+      "id": 2,
+      "path": "/root/video-make/test6/jobs/fashion-estee-anr-20261129/product-2.png"
+    },
+    {
+      "id": 3,
+      "path": "/root/video-make/test6/jobs/fashion-estee-anr-20261129/product-3.png"
+    }
+  ],
+  "modelCalls": [
+    {
+      "stage": "ugc_plan",
+      "model": "Xcoder1.0",
+      "startedAt": "2026-11-29T10:12:03.579Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 810,
+        "completion_tokens_details": {
+          "reasoning_tokens": 294
+        },
+        "prompt_tokens": 2826,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024,
+          "image_tokens": 1601
+        },
+        "reasoning_tokens": 294,
+        "total_tokens": 3636
+      }
+    },
+    {
+      "stage": "ugc_plan",
+      "model": "Xcoder1.0",
+      "startedAt": "2026-11-29T10:12:07.430Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 5148,
+        "completion_tokens_details": {
+          "reasoning_tokens": 3901
+        },
+        "prompt_tokens": 5155,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "reasoning_tokens": 3901,
+        "total_tokens": 10303
+      }
+    },
+    {
+      "stage": "ugc_plan",
+      "model": "Xcoder1.0",
+      "startedAt": "2026-11-29T10:12:23.698Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 7295,
+        "completion_tokens_details": {
+          "reasoning_tokens": 6077
+        },
+        "prompt_tokens": 6113,
+        "prompt_tokens_details": {
+          "cached_tokens": 5120
+        },
+        "reasoning_tokens": 6077,
+        "total_tokens": 13408
+      }
+    },
+    {
+      "stage": "wan3_pe_optimize",
+      "model": "Xcoder1.0",
+      "startedAt": "2026-11-29T10:12:39.904Z",
+      "status": "responded",
+      "usage": {
+        "completion_tokens": 6958,
+        "completion_tokens_details": {
+          "reasoning_tokens": 6021
+        },
+        "prompt_tokens": 8436,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "reasoning_tokens": 6021,
+        "total_tokens": 15394
+      }
+    }
+  ],
+  "plan": {
+    "presenter": "Image 1 woman, black side braid, mint scarf, white lace vest, long dress, beige shoes",
+    "voice": "No dialogue",
+    "environment": "warm luxury bathroom vanity, white stone, wood wall, small window, soft daylight",
+    "overview": "One woman performs a quiet night-repair ritual: bottle turned in window light, dropper lifted, golden serum applied, skin glows, then a poised finish.",
+    "referenceBindings": [
+      "Image 1 locks the model’s face, black side braid, mint scarf, lace vest, dress, and beige shoes.",
+      "Image 2 locks the amber glass bottle, gold collar, white dropper bulb, transparent pipette, and label.",
+      "Image 3 only informs dropper-to-face contact and golden serum texture, not its model, claim, text, or layout."
+    ],
+    "sounds": "soft bathroom air, gentle bottle turn, glass dropper click, faint drip, quiet finish",
+    "style": "warm amber editorial, soft window light, intimate calm fashion film, slow deliberate rhythm",
+    "negatives": [
+      "no second person",
+      "no on-screen text, subtitles, or watermark",
+      "no deformed bottle label or melted serum"
+    ],
+    "productLocks": [
+      "Rectangular amber glass bottle with gold collar.",
+      "White rubber dropper bulb and transparent pipette.",
+      "Front label reads ESTEE LAUDER Advanced Night Repair."
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 4,
+        "framing": "medium full, slow drift toward vanity, clean cut",
+        "action": "She stands at the vanity, turns the amber bottle slowly toward the window, pauses on the gold collar, then begins to open it with calm focus.",
+        "anchors": [
+          "black side braid and mint scarf",
+          "amber bottle gold collar"
+        ],
+        "sounds": "soft room air, gentle bottle turn, tiny glass click",
+        "delivery": "on_camera",
+        "aesthetic": "soft window light, warm amber, shallow focus",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 4,
+        "end": 8,
+        "framing": "extreme close-up of hand and bottle, static, action cut",
+        "action": "Her fingers release the gold collar, the white bulb lifts, and a thin amber strand forms at the dropper tip.",
+        "transition": {
+          "type": "action",
+          "outgoing": "hand on gold collar, bottle upright",
+          "incoming": "white bulb lifted, dropper tip close"
+        },
+        "anchors": [
+          "gold collar and white dropper bulb",
+          "amber glass bottle upright"
+        ],
+        "sounds": "quiet bulb release, faint glass rattle",
+        "delivery": "on_camera",
+        "aesthetic": "rim light on glass, warm shadow, slow",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": false
+      },
+      {
+        "start": 8,
+        "end": 12,
+        "framing": "close cheek, slow push, motivated cut",
+        "action": "The dropper meets her cheek, a tiny golden bead releases, she watches the drop settle, then gently smears it with one finger.",
+        "transition": {
+          "type": "action",
+          "outgoing": "white bulb lifted, dropper tip with amber strand",
+          "incoming": "dropper touches cheek, golden bead ready"
+        },
+        "anchors": [
+          "Image 1 face, black braid",
+          "golden serum bead on skin"
+        ],
+        "sounds": "soft skin contact, faint drip, room breath",
+        "delivery": "on_camera",
+        "aesthetic": "warm skin light, soft highlight, shallow",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          2,
+          3
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 12,
+        "end": 15,
+        "framing": "medium close, slow pull, final hold",
+        "action": "She turns slightly, the braid swings, her hand rests near her chin, and the amber bottle on the vanity catches the last window light.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "finger smearing cheek, face toward mirror",
+          "incoming": "same face slightly turned, bottle in frame"
+        },
+        "anchors": [
+          "mint scarf and white lace vest",
+          "amber bottle beside vanity"
+        ],
+        "sounds": "soft hair shift, room ambience, quiet finish",
+        "delivery": "on_camera",
+        "aesthetic": "warm glow, mirror reflection, calm",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      }
+    ]
+  },
+  "nativePrompt": "One woman performs a quiet night-repair ritual: bottle turned in window light, dropper lifted, golden serum applied, skin glows, then a poised finish. 15 seconds, 9:16. Rhythmic editorial shots. Presenter: Image 1 woman, black side braid, mint scarf, white lace vest, long dress, beige shoes. Setting: warm luxury bathroom vanity, white stone, wood wall, small window, soft daylight. Presenter appearance references Image 1. Product appearance references Image 2. Image 3 only informs dropper-to-face contact and golden serum texture, not its model, claim, text, or layout. Product: Rectangular amber glass bottle with gold collar.; White rubber dropper bulb and transparent pipette.; Front label reads ESTÉE LAUDER Advanced Night Repair. Exact product lettering: ESTÉE LAUDER, Advanced Night Repair, Synchronized Multi-Recovery Complex, Complexe multi-réparation synchronisée. No dialogue or voiceover.\n\nShot 1 (00:00-00:04): medium full, slow drift toward vanity, clean cut. She stands at the vanity, turns the amber bottle slowly toward the window, pauses on the gold collar, then begins to open it with calm focus. soft window light, warm amber, shallow focus. black side braid and mint scarf. amber bottle gold collar. Sound: soft room air, gentle bottle turn, tiny glass click. End cue: hand on gold collar, bottle upright.\n\nShot 2 (00:04-00:08): extreme close-up of hand and bottle, static, action cut. Opening (action): white bulb lifted, dropper tip close. Her fingers release the gold collar, the white bulb lifts, and a thin amber strand forms at the dropper tip. rim light on glass, warm shadow, slow. gold collar and white dropper bulb. amber glass bottle upright. Sound: quiet bulb release, faint glass rattle. End cue: white bulb lifted, dropper tip with amber strand.\n\nShot 3 (00:08-00:12): close cheek, slow push, motivated cut. Opening (action): dropper touches cheek, golden bead ready. The dropper meets her cheek, a tiny golden bead releases, she watches the drop settle, then gently smears it with one finger. warm skin light, soft highlight, shallow. Image 1 face, black braid. golden serum bead on skin. Sound: soft skin contact, faint drip, room breath. End cue: finger smearing cheek, face toward mirror.\n\nShot 4 (00:12-00:15): medium close, slow pull, final hold. Opening (motivated_cut): same face slightly turned, bottle in frame. She turns slightly, the braid swings, her hand rests near her chin, and the amber bottle on the vanity catches the last window light. warm glow, mirror reflection, calm. mint scarf and white lace vest. amber bottle beside vanity. Sound: soft hair shift, room ambience, quiet finish.\n\nStyle and mood: warm amber editorial, soft window light, intimate calm fashion film, slow deliberate rhythm. soft bathroom air, gentle bottle turn, glass dropper click, faint drip, quiet finish.\n\nNegative prompt list: No subtitles or advertising overlays, no watermarks, no second person, no on-screen text, subtitles, or watermark, no deformed bottle label or melted serum.",
+  "imageReferences": [
+    {
+      "id": 1,
+      "description": "同一位女性模特的四个视图（正面特写、正面全身、侧面全身、背面全身），白底棚拍。模特为东亚面孔，黑色长直发编成单条松辫垂于胸前/背侧，肤色白皙，淡妆。身穿薄荷绿（蒂芙尼蓝/水绿）薄纱长袖内搭，外罩白色蕾丝钩花无袖背心，颈部缠绕同色薄荷绿薄纱围巾，下着薄荷绿与白蕾丝相间、带蓝白刺绣花边的长裙，脚穿米白色平底鞋。无可见产品或文字。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/fashion-estee-anr-20261129/product-1.png",
+      "url": "file:///root/video-make/test6/jobs/fashion-estee-anr-20261129/product-1.png"
+    },
+    {
+      "id": 2,
+      "description": "两瓶并排摆放的方形琥珀色玻璃瓶装精华，白灰渐变背景，带柔和投影。每瓶配金色金属瓶盖、白色橡胶滴管 bulb 与透明玻璃滴管，瓶身正面印有金色字样。无人物。",
+      "packagingText": [
+        "ESTEE LAUDER",
+        "Advanced Night Repair",
+        "Synchronized Multi-Recovery Complex",
+        "Complexe multi-réparation synchronisée"
+      ],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/fashion-estee-anr-20261129/product-2.png",
+      "url": "file:///root/video-make/test6/jobs/fashion-estee-anr-20261129/product-2.png"
+    },
+    {
+      "id": 3,
+      "description": "广告使用图（非产品参考）。一位深棕色皮肤、黑色卷发向后梳起的女性模特，面带微笑，露出整齐牙齿，左脸颊有一颗痣，戴金色 hoop 耳环与深蓝色衣领。她一只手举着带金色瓶盖和白色 bulb 的滴管，透明滴管尖端悬于右脸颊旁，正滴落金色/琥珀色精华液。左下角为宣传文字。",
+      "packagingText": [],
+      "advertisingText": [
+        "IN JUST ONE SLEEP",
+        "+128% moisture*",
+        "*Clinical testing on 148 women after 1 product application."
+      ],
+      "uncertainText": [
+        "滴管金色瓶盖侧面隐约的字母（疑似品牌标志，但模糊无法确认）"
+      ],
+      "path": "/root/video-make/test6/jobs/fashion-estee-anr-20261129/product-3.png",
+      "url": "file:///root/video-make/test6/jobs/fashion-estee-anr-20261129/product-3.png"
+    }
+  ],
+  "planPath": "/root/video-make/test6/jobs/fashion-estee-anr-20261129/plan.json",
+  "promptPath": "/root/video-make/test6/jobs/fashion-estee-anr-20261129/prompt.txt",
+  "wan3Prompt": "[Core Task]\nGenerate a quiet night-repair ritual fashion film, referencing the presenter's appearance in Image 1, adopting the black side braid, mint scarf, white lace vest, long dress, beige shoes, and face; referencing the product appearance in Image 2, adopting the rectangular amber glass bottle with gold collar, white rubber dropper bulb, transparent pipette, front label reads ESTÉE LAUDER Advanced Night Repair, exact product lettering: ESTÉE LAUDER, Advanced Night Repair, Synchronized Multi-Recovery Complex, Complexe multi-réparation synchronisée; Image 3 only informs dropper-to-face contact and golden serum texture, not its model, claim, text, or layout. The setting is a warm luxury bathroom vanity with white stone, wood wall, small window, and soft daylight. The whole film adopts warm amber editorial, soft window light, intimate calm fashion film, slow deliberate rhythm. Rhythmic editorial shots. No dialogue or voiceover.\n\nHasselblad medium-format photographic realism: SKIN MUST NOT BE OVER-SMOOTH OR OVER-BRIGHT — visible pores and micro-texture at 100% view, natural subsurface scattering, subtle real-skin variation (faint redness/blemishes/uneven tone), matte-satin skin sheen with specular highlights only on naturally oily zones, natural face exposure matching scene light (never brightened/airbrushed/beauty-filtered); real 80mm f/2.8 lens character with organic depth-of-field falloff and slight vignette, fine film grain, Hasselblad natural color science with gentle highlight rolloff, physical light falloff, real fabric weave and wrinkles, subtle handheld micro-motion, natural motion blur on moving hands and objects; NOT plastic/waxy/porcelain skin, NOT CG-smooth surfaces, NOT over-sharpened, NOT render-like uniform lighting.\n\nAny hinged part rotates continuously on its visible hinge pivot (never detached or floating); lids are seated and lifted by visible hands. Held objects travel continuously with the same hand (never teleport between hands), fingers never intersect solid edges, grip and contact points stay continuous, eased start/stop with natural motion blur; one main action per beat, no morphing or teleporting; OBJECT PERMANENCE: once an object is revealed it remains visible in every subsequent frame until explicitly placed down; no object may vanish or appear between frames.\n\n[Plot Summary]\n1. One woman performs a quiet night-repair ritual: bottle turned in window light, dropper lifted, golden serum applied, skin glows, then a poised finish. No dialogue or voiceover.\n2. Shot 1 (00:00-00:04): medium full, slow drift toward vanity, clean cut. She stands at the vanity, turns the amber bottle slowly toward the window, pauses on the gold collar, then begins to open it with calm focus. soft window light, warm amber, shallow focus. black side braid and mint scarf. amber bottle gold collar. Sound: soft room air, gentle bottle turn, tiny glass click. End cue: hand on gold collar, bottle upright.\n3. Shot 2 (00:04-00:08): extreme close-up of hand and bottle, static, action cut. Opening (action): white bulb lifted, dropper tip close. Her fingers release the gold collar, the white bulb lifts, and a thin amber strand forms at the dropper tip. rim light on glass, warm shadow, slow. gold collar and white dropper bulb. amber glass bottle upright. Sound: quiet bulb release, faint glass rattle. End cue: white bulb lifted, dropper tip with amber strand.\n4. Shot 3 (00:08-00:12): close cheek, slow push, motivated cut. Opening (action): dropper touches cheek, golden bead ready. The dropper meets her cheek, a tiny golden bead releases, she watches the drop settle, then gently smears it with one finger. warm skin light, soft highlight, shallow. Image 1 face, black braid. golden serum bead on skin. Sound: soft skin contact, faint drip, room breath. End cue: finger smearing cheek, face toward mirror.\n5. Shot 4 (00:12-00:15): medium close, slow pull, final hold. Opening (motivated_cut): same face slightly turned, bottle in frame. She turns slightly, the braid swings, her hand rests near her chin, and the amber bottle on the vanity catches the last window light. warm glow, mirror reflection, calm. mint scarf and white lace vest. amber bottle beside vanity. Sound: soft hair shift, room ambience, quiet finish.\n\n[Audio Style]\nNo dialogue or voiceover. soft bathroom air, gentle bottle turn, glass dropper click, faint drip, quiet finish.\n\n[Camera & Core Constraints]\nRhythmic editorial shots. warm amber editorial, soft window light, intimate calm fashion film, slow deliberate rhythm.\n\n[Transitions & Cuts]\nShot 1 to Shot 2: clean cut; End cue: hand on gold collar, bottle upright; Opening (action): white bulb lifted, dropper tip close.\nShot 2 to Shot 3: action cut; End cue: white bulb lifted, dropper tip with amber strand; Opening (action): dropper touches cheek, golden bead ready.\nShot 3 to Shot 4: motivated cut; End cue: finger smearing cheek, face toward mirror; Opening (motivated_cut): same face slightly turned, bottle in frame.\nShot 4: final hold.\n\n[Negative Prompts]\nplastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, finger clipping, extra fingers, missing fingers\nno subtitles or advertising overlays, no watermarks, no second person, no on-screen text, subtitles, or watermark, no deformed bottle label or melted serum",
+  "submissionStarted": true,
+  "videoConnection": {
+    "provider": "alibaba",
+    "model": "wan3.0-video-prime",
+    "baseUrl": "https://dashscope-intl.aliyuncs.com/api/v1",
+    "protocol": "dashscope-video",
+    "endpoint": "/services/aigc/video-generation/video-synthesis",
+    "pollEndpoint": "/tasks/{id}",
+    "options": {
+      "resolution": "720P",
+      "audioEnabled": true
+    }
+  },
+  "videoTaskId": "949a65ce-e8c2-416b-b756-03b12e98fca2",
+  "nativeVideoPath": "/root/video-make/test6/jobs/fashion-estee-anr-20261129/native.mp4",
+  "videoPath": "/root/video-make/test6/jobs/fashion-estee-anr-20261129/native.mp4",
+  "videoUrl": "file:///root/video-make/test6/jobs/fashion-estee-anr-20261129/native.mp4"
+}

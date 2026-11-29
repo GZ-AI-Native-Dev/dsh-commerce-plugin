@@ -1,0 +1,94 @@
+{
+  "presenter": "Adult female from Image 1: long black hair in a side braid, fair natural skin, slim proportion.",
+  "voice": "Native en-US woman, warm mid-pitch, natural pacing, intimate phone-selfie delivery.",
+  "environment": "Bright modern bedroom with sheer curtain window, white bedding, light oak floor, warm afternoon light.",
+  "overview": "A woman films a 15-second bedroom selfie in a cream halter two-piece, showing the knot, waist ruching, and matte ruffle detail. Warm confident pacing with a close CTA.",
+  "referenceBindings": [
+    "Image 1 locks face, hair, skin, body only.",
+    "Image 2 locks cream halter crop top and high-waisted maxi skirt style only."
+  ],
+  "sounds": "Her natural en-US speech, soft room tone, light fabric rustle, quiet footstep; no music.",
+  "style": "Hasselblad realism: 80mm f/2.8, warm afternoon light, calm confident mood.",
+  "negatives": [
+    "mint scarf or green skirt",
+    "T-Chic text, garden, watermark",
+    "lace, linen, floral, sheer"
+  ],
+  "productLocks": [
+    "Cream ivory halter crop top with deep V, centre twist knot, lettuce-ruffle hem",
+    "Matching high-waisted maxi skirt with hip ruching and tiered ruffle lettuce trim",
+    "Smooth stretchy matte jersey knit, not lace, not linen, not sheer"
+  ],
+  "scenes": [
+    {
+      "start": 0,
+      "end": 5,
+      "framing": "Front medium-close selfie, face and top knot in frame",
+      "action": "She faces the phone, lightly steadies the front twist knot, then speaks while smiling.",
+      "anchors": [
+        "Image 1 face and long black side braid",
+        "cream halter top, centre knot visible"
+      ],
+      "sounds": "Warm en-US speech, soft room tone, light fabric rustle from top knot adjustment.",
+      "delivery": "on_camera",
+      "aesthetic": "80mm f/2.8, shallow depth, warm window light, slight handheld sway",
+      "dialogue": "This cream halter set is what I'm wearing today.",
+      "referenceIds": [
+        1,
+        2
+      ],
+      "presenterVisible": true,
+      "mouthVisible": true
+    },
+    {
+      "start": 5,
+      "end": 10,
+      "framing": "Full-body front bedroom view beside mirror, full outfit",
+      "action": "She steps a small distance from the mirror, shows the full two-piece, pauses, and speaks.",
+      "transition": {
+        "type": "motivated_cut",
+        "outgoing": "Close-up ends with gaze fixed on the centre knot.",
+        "incoming": "Full-body view continues same front axis and mirror reflection."
+      },
+      "anchors": [
+        "cream halter top and high-waisted maxi skirt",
+        "same model face, long black side braid"
+      ],
+      "sounds": "Warm en-US speech, quiet indoor footstep on wood, soft skirt rustle.",
+      "delivery": "on_camera",
+      "aesthetic": "80mm f/2.8, full body, natural mirror reflection, warm daylight",
+      "dialogue": "The high waist is softly ruched, and the ruffles move when I step.",
+      "referenceIds": [
+        1,
+        2
+      ],
+      "presenterVisible": true,
+      "mouthVisible": true
+    },
+    {
+      "start": 10,
+      "end": 15,
+      "framing": "Extreme close-up of centre knot, lettuce hem, jersey weave",
+      "action": "Her left hand gently lifts the ruffle edge to reveal fabric and lettuce trim.",
+      "transition": {
+        "type": "graphic",
+        "outgoing": "Full body ends on skirt ruffle hem near floor.",
+        "incoming": "Close-up begins on same ruffle edge and knot detail."
+      },
+      "anchors": [
+        "lettuce ruffle hem, matte jersey knit",
+        "centre twist knot held by left hand"
+      ],
+      "sounds": "Warm en-US speech, delicate fabric lift sound, minimal room tone.",
+      "delivery": "on_camera",
+      "aesthetic": "macro-like close focus, shallow depth, soft specular fabric sheen",
+      "dialogue": "Smooth matte jersey, lettuce hems — no lace, no sheer.",
+      "referenceIds": [
+        1,
+        2
+      ],
+      "presenterVisible": true,
+      "mouthVisible": true
+    }
+  ]
+}
