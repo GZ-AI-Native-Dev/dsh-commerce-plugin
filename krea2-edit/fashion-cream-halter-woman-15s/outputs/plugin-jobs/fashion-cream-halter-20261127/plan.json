@@ -1,0 +1,143 @@
+{
+  "plan": {
+    "presenter": "Young Asian woman, black side braid, natural skin, slim build.",
+    "voice": "No dialogue, ambient and fabric sounds only",
+    "environment": "Sunlit Mediterranean garden with stone wall, pink flowers, cypress trees, gravel ground, hard warm light.",
+    "overview": "A young Asian model in a cream halter twist knot two-piece set explores Mediterranean garden textures through slow turns and fabric motion.",
+    "referenceBindings": [
+      "Image 1 only locks facial identity, black side braid, skin tone, and body proportions; Image 2 only locks the cream two-piece set's style, color, and fabric, excluding its pose, garden background, and T-Chic watermark."
+    ],
+    "sounds": "No dialogue. Only ambient garden birds, wind, soft fabric rustle, and distant traffic.",
+    "style": "Editorial fashion film, natural hard light, warm ivory and cream tones, restrained color palette, cinematic depth of field.",
+    "negatives": [
+      "No second person, no split screen, no subtitles or text overlays.",
+      "No T-Chic watermark, no mint green scarf, no white lace vest, no floral print.",
+      "No studio lighting, no smooth cinematic blur, no exaggerated fabric deformation."
+    ],
+    "productLocks": [
+      "Cream halter crop top with deep V, center twist knot, and lettuce ruffle hem.",
+      "Matching high-waisted maxi skirt with hip twist, ruffle tiers, and matte stretch jersey.",
+      "Smooth soft stretch fabric with slight sheen, not lace, not linen, not sheer."
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 3,
+        "framing": "Full body, static camera.",
+        "action": "Model stands by stone wall, right hand on hip, left hand gently touches skirt waist, then slowly turns right, skirt ruffles sway.",
+        "anchors": [
+          "cream halter twist top",
+          "black side braid"
+        ],
+        "sounds": "Soft fabric rustle, distant garden birds, wind.",
+        "delivery": "on_camera",
+        "aesthetic": "Wide lens, deep focus, hard sunlight from side, slow turn.",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 3,
+        "end": 6,
+        "framing": "Medium shot, follow hand gesture.",
+        "action": "Left hand traces deep V twist knot, head lifts, gaze shifts to camera.",
+        "transition": {
+          "type": "action",
+          "outgoing": "Model mid-turn, right shoulder forward, left hand moving toward chest.",
+          "incoming": "Same left hand on twist knot, right-side profile facing camera."
+        },
+        "anchors": [
+          "deep V twist knot",
+          "lettuce ruffle hem"
+        ],
+        "sounds": "Cloth stretch, subtle rustle, birdsong.",
+        "delivery": "on_camera",
+        "aesthetic": "Mid lens, shallow focus, sunlight on fabric sheen.",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 6,
+        "end": 10,
+        "framing": "Close-up detail, follow stepping motion.",
+        "action": "Model walks forward on gravel, tiered ruffles sway, matte jersey catches hard light.",
+        "transition": {
+          "type": "action",
+          "outgoing": "Hand leaves knot, body begins forward step, skirt hem lifts.",
+          "incoming": "Skirt hem swings left and right with each step."
+        },
+        "anchors": [
+          "high-waisted twist skirt",
+          "matte stretch jersey"
+        ],
+        "sounds": "Soft footsteps on gravel, fabric swish, wind.",
+        "delivery": "on_camera",
+        "aesthetic": "Close lens, shallow focus, directional sunlight, movement tracking.",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 10,
+        "end": 15,
+        "framing": "Medium close-up, slow push-in.",
+        "action": "Model halts, head turns back over shoulder, ruffles settle, subtle breath.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Model stops stepping, head turning back over shoulder, skirt settling.",
+          "incoming": "Side profile, head returns forward, gaze meets camera, fabric rest."
+        },
+        "anchors": [
+          "cream two-piece set",
+          "black side braid"
+        ],
+        "sounds": "Final fabric settle, ambient garden, wind fading.",
+        "delivery": "on_camera",
+        "aesthetic": "Mid close lens, shallow focus, warm rim light, slow push.",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      }
+    ]
+  },
+  "images": [
+    {
+      "id": 1,
+      "description": "左侧为一名年轻亚洲女性的面部近景特写；右侧为同一模特的正面、侧面与背面三张全身照。模特黑色长发编成单条侧辫垂于胸前，颈部围一条薄荷绿/青色薄纱围巾，内搭浅灰白色半透明长袖打底衫，外罩白色镂空蕾丝无袖背心，下身穿薄荷绿/青色长裙，裙身中部拼接一层蓝白色花纹蕾丝，裙摆为荷叶边拼接，脚穿米白色平底单鞋，背景为纯白色影棚。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/fashion-cream-halter-20261127/product-1.png",
+      "url": "file:///root/video-make/test6/jobs/fashion-cream-halter-20261127/product-1.png"
+    },
+    {
+      "id": 2,
+      "description": "一名女性模特站立于户外石砌矮墙旁，背景为绿色灌木与粉紫色花丛。模特棕褐色头发盘起，侧脸朝向镜头，涂红色指甲油。身穿一套奶油色/象牙白两件套：上身是挂脖深V领短款上衣，前中有扭结设计，下摆带荷叶边褶皱；下身是同色高腰长裙，髋部有扭结/抽褶，腰下与裙摆处为分层荷叶边，面料光滑柔软略带哑光光泽。模特一手搭在石墙上，一手置于髋侧。",
+      "packagingText": [],
+      "advertisingText": [
+        "T-Chic"
+      ],
+      "uncertainText": [],
+      "path": "/root/video-make/test6/jobs/fashion-cream-halter-20261127/product-2.png",
+      "url": "file:///root/video-make/test6/jobs/fashion-cream-halter-20261127/product-2.png"
+    }
+  ],
+  "prompt": "A young Asian model in a cream halter twist knot two-piece set explores Mediterranean garden textures through slow turns and fabric motion. 15 seconds, 9:16. Rhythmic editorial shots. Presenter: Young Asian woman, black side braid, natural skin, slim build.. Setting: Sunlit Mediterranean garden with stone wall, pink flowers, cypress trees, gravel ground, hard warm light. Presenter appearance references Image 1. Product appearance references Image 2. Product: Cream halter crop top with deep V, center twist knot, and lettuce ruffle hem.; Matching high-waisted maxi skirt with hip twist, ruffle tiers, and matte stretch jersey.; Smooth soft stretch fabric with slight sheen, not lace, not linen, not sheer. No dialogue or voiceover.\n\nShot 1 (00:00-00:03): Full body, static camera. Model stands by stone wall, right hand on hip, left hand gently touches skirt waist, then slowly turns right, skirt ruffles sway. Wide lens, deep focus, hard sunlight from side, slow turn. cream halter twist top. black side braid. Sound: Soft fabric rustle, distant garden birds, wind. End cue: Model mid-turn, right shoulder forward, left hand moving toward chest.\n\nShot 2 (00:03-00:06): Medium shot, follow hand gesture. Opening (action): Same left hand on twist knot, right-side profile facing camera. Left hand traces deep V twist knot, head lifts, gaze shifts to camera. Mid lens, shallow focus, sunlight on fabric sheen. deep V twist knot. lettuce ruffle hem. Sound: Cloth stretch, subtle rustle, birdsong. End cue: Hand leaves knot, body begins forward step, skirt hem lifts.\n\nShot 3 (00:06-00:10): Close-up detail, follow stepping motion. Opening (action): Skirt hem swings left and right with each step. Model walks forward on gravel, tiered ruffles sway, matte jersey catches hard light. Close lens, shallow focus, directional sunlight, movement tracking. high-waisted twist skirt. matte stretch jersey. Sound: Soft footsteps on gravel, fabric swish, wind. End cue: Model stops stepping, head turning back over shoulder, skirt settling.\n\nShot 4 (00:10-00:15): Medium close-up, slow push-in. Opening (motivated_cut): Side profile, head returns forward, gaze meets camera, fabric rest. Model halts, head turns back over shoulder, ruffles settle, subtle breath. Mid close lens, shallow focus, warm rim light, slow push. cream two-piece set. black side braid. Sound: Final fabric settle, ambient garden, wind fading.\n\nStyle and mood: Editorial fashion film, natural hard light, warm ivory and cream tones, restrained color palette, cinematic depth of field. No dialogue. Only ambient garden birds, wind, soft fabric rustle, and distant traffic.\n\nNegative prompt list: No subtitles or advertising overlays, no watermarks, No second person, no split screen, no subtitles or text overlays., No T-Chic watermark, no mint green scarf, no white lace vest, no floral print., No studio lighting, no smooth cinematic blur, no exaggerated fabric deformation."
+}

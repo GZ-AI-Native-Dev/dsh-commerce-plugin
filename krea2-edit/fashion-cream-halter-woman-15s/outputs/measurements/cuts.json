@@ -1,0 +1,20 @@
+{
+ "ok": true,
+ "video": "outputs/fashion-cream-halter-v1.mp4",
+ "start": 0,
+ "end": 15.023,
+ "fps": 30,
+ "cuts": [
+  { "t": 3.167, "frame": 95, "change": 40.9 },
+  { "t": 7.433, "frame": 223, "change": 42.1 },
+  { "t": 12.367, "frame": 371, "change": 28.7 }
+ ],
+ "not_cuts": [],
+ "shots": [
+  { "start": 0, "end": 3.167, "seconds": 3.17 },
+  { "start": 3.167, "end": 7.433, "seconds": 4.27 },
+  { "start": 7.433, "end": 12.367, "seconds": 4.93 },
+  { "start": 12.367, "end": 15.023, "seconds": 2.66 }
+ ],
+ "_meta": { "version": "0.9.7", "latestVersion": "0.9.102", "updateAvailable": true }
+}

@@ -1,0 +1,26 @@
+{
+  "video": "outputs/commerce-cream-halter-v1.mp4",
+  "inspectedFrames": [
+    "outputs/qc-frames/every-0.5s-1.jpg",
+    "outputs/qc-frames/every-0.5s-2.jpg",
+    "subtitled check frames at 2s / 7s / 12.5s"
+  ],
+  "shotByShot": [
+    "0.0-3.5s: front medium-close phone-selfie shot in the bedroom. She faces the lens, touches the centre twist knot and speaks line 1; English subtitle at the bottom. Black side braid and fair skin match Image 1.",
+    "3.5-10.2s: full-body mirror shot. She steps back, shows the complete cream halter top and tiered maxi skirt, and speaks line 2; subtitle at the bottom, not covering the face.",
+    "10.2-15.0s: tight detail of the centre knot, lettuce hem and jersey, with her hand lifting the ruffle. Line 3 is an off-camera voiceover; subtitle at the bottom."
+  ],
+  "boundaryReview": [
+    { "at": 3.533, "verdict": "PASS: same woman, same outfit and bedroom; medium -> full-body, phone and mirror position continuous." },
+    { "at": 10.233, "verdict": "PASS: full-body -> product detail; the same garment and hands continue, no object jump." }
+  ],
+  "singlePerson": "PASS",
+  "identityConsistency": "PASS: black side braid, fair skin, East Asian features match Image 1",
+  "outfitMatch": "PASS: cream halter crop top with deep V/centre knot/lettuce hem + high-waisted twist maxi skirt with tiered ruffles; original aqua scarf/lace vest/mint skirt absent",
+  "environmentMatch": "PASS: bright bedroom, white bedding, sheer curtain, light oak floor, full mirror, warm daylight",
+  "productDetails": "PASS",
+  "subtitles": "English, burned, bottom-centred, 2-3 lines, white with black outline; legible. S1 cue runs 0-4.0s and overlaps the 3.53s picture cut by 0.47s because it follows the voice, not the cut.",
+  "dialogue": "English native voiceover; S1/S2 on-camera lip sync, S3 off-camera over product detail; whole-film ASR gate 1.00/1.00 PASS",
+  "bgm": "none",
+  "overall": "Delivered as the single confirmed Wan3 commerce candidate. Outfit replacement, identity, English voiceover and English subtitles are correct; the main imperfection is the high-key bedroom exposure."
+}

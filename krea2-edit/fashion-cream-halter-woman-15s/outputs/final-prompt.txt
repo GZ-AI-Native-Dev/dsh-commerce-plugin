@@ -1,0 +1,30 @@
+[Core Task]
+Generate an editorial fashion film of a young Asian model in a cream halter twist knot two-piece set exploring Mediterranean garden textures through slow turns and fabric motion. Presenter: Young Asian woman, black side braid, natural skin, slim build. Presenter appearance references Image 1. Product appearance references Image 2. Product: Cream halter crop top with deep V, center twist knot, and lettuce ruffle hem.; Matching high-waisted maxi skirt with hip twist, ruffle tiers, and matte stretch jersey.; Smooth soft stretch fabric with slight sheen, not lace, not linen, not sheer. The Mediterranean garden scene is bound to the textual setting: sunlit Mediterranean garden with stone wall, pink flowers, cypress trees, gravel ground, and hard warm light. The whole film adopts rhythmic editorial shots and an editorial fashion-film mood with natural hard light, warm ivory and cream tones, restrained color palette, and cinematic depth of field.
+
+Hasselblad medium-format photographic realism: SKIN MUST NOT BE OVER-SMOOTH OR OVER-BRIGHT — visible pores and micro-texture at 100% view, natural subsurface scattering, subtle real-skin variation (faint redness/blemishes/uneven tone), matte-satin skin sheen with specular highlights only on naturally oily zones, natural face exposure matching scene light (never brightened/airbrushed/beauty-filtered); real 80mm f/2.8 lens character with organic depth-of-field falloff and slight vignette, fine film grain, Hasselblad natural color science with gentle highlight rolloff, physical light falloff, real fabric weave and wrinkles, subtle handheld micro-motion, natural motion blur on moving hands and objects; NOT plastic/waxy/porcelain skin, NOT CG-smooth surfaces, NOT over-sharpened, NOT render-like uniform lighting.
+
+Any hinged part rotates continuously on its visible hinge pivot (never detached or floating); lids are seated and lifted by visible hands. Held objects travel continuously with the same hand (never teleport between hands), fingers never intersect solid edges, grip and contact points stay continuous, eased start/stop with natural motion blur; one main action per beat, no morphing or teleporting; OBJECT PERMANENCE: once an object is revealed it remains visible in every subsequent frame until explicitly placed down; no object may vanish or appear between frames.
+
+[Plot Summary]
+1. Shot 1 00:00-00:03: Full body, static camera. Model stands by stone wall, right hand on hip, left hand gently touches skirt waist, then slowly turns right, skirt ruffles sway. Wide lens, deep focus, hard sunlight from side, slow turn. cream halter twist top. black side braid. Sound: Soft fabric rustle, distant garden birds, wind. End cue: Model mid-turn, right shoulder forward, left hand moving toward chest.
+2. Shot 2 00:03-00:06: Medium shot, follow hand gesture. Opening (action): Same left hand on twist knot, right-side profile facing camera. Left hand traces deep V twist knot, head lifts, gaze shifts to camera. Mid lens, shallow focus, sunlight on fabric sheen. deep V twist knot. lettuce ruffle hem. Sound: Cloth stretch, subtle rustle, birdsong. End cue: Hand leaves knot, body begins forward step, skirt hem lifts.
+3. Shot 3 00:06-00:10: Close-up detail, follow stepping motion. Opening (action): Skirt hem swings left and right with each step. Model walks forward on gravel, tiered ruffles sway, matte jersey catches hard light. Close lens, shallow focus, directional sunlight, movement tracking. high-waisted twist skirt. matte stretch jersey. Sound: Soft footsteps on gravel, fabric swish, wind. End cue: Model stops stepping, head turning back over shoulder, skirt settling.
+4. Shot 4 00:10-00:15: Medium close-up, slow push-in. Opening (motivated_cut): Side profile, head returns forward, gaze meets camera, fabric rest. Model halts, head turns back over shoulder, ruffles settle, subtle breath. Mid close lens, shallow focus, warm rim light, slow push. cream two-piece set. black side braid. Sound: Final fabric settle, ambient garden, wind fading.
+
+[Audio Style]
+No dialogue or voiceover. Only ambient garden birds, wind, soft fabric rustle, and distant traffic; per-shot sounds are preserved as written in the plot nodes.
+
+[Camera & Core Constraints]
+Rhythmic editorial shots. Editorial fashion film, natural hard light, warm ivory and cream tones, restrained color palette, cinematic depth of field. No dialogue.
+
+[Negative Prompts]
+plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, finger clipping, extra fingers, missing fingers
+No subtitles or advertising overlays, no watermarks, No second person, no split screen, no subtitles or text overlays., No T-Chic watermark, no mint green scarf, no white lace vest, no floral print., No studio lighting, no smooth cinematic blur, no exaggerated fabric deformation.
+
+[Transitions & Cuts]
+Shot 1 End cue: Model mid-turn, right shoulder forward, left hand moving toward chest.
+Shot 2 Opening (action): Same left hand on twist knot, right-side profile facing camera.
+Shot 2 End cue: Hand leaves knot, body begins forward step, skirt hem lifts.
+Shot 3 Opening (action): Skirt hem swings left and right with each step.
+Shot 3 End cue: Model stops stepping, head turning back over shoulder, skirt settling.
+Shot 4 Opening (motivated_cut): Side profile, head returns forward, gaze meets camera, fabric rest.
