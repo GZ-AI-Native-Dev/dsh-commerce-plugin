@@ -33,29 +33,34 @@ export async function resolveConfig(input, env = process.env) {
   }
   const runtime = resolveRuntimeOptions(envPick(settings,'CLIPFORGE_RUNTIME_OPTIONS','{}'));
   async function connection(prefix, variable, defaults = {}) {
-    const file = await readSettings(env[`${variable}_ENV_FILE`] || settingsFile);
-    const credential = `${variable}_API_KEY`;
+    // 面板/Config 中的连接字段参与解析（而非只认环境变量/dotenv）；密钥仍只从环境或密钥文件读取。
+    const panel = suffix => c[prefix + suffix];
+    const file = await readSettings(panel('EnvFile') || env[`${variable}_ENV_FILE`] || settingsFile);
+    const pickP = (suffix, envKey, fallback = '') => panel(suffix) || envPick(file, envKey, fallback);
+    const credential = panel('ApiKeyEnv') || `${variable}_API_KEY`;
     const result = {
-      runtime: resolveRuntimeOptions(runtime,envPick(file,`${variable}_RUNTIME`,'{}')),
-      provider: envPick(file, `${variable}_PROVIDER`),
-      protocol: envPick(file, `${variable}_PROTOCOL`, defaults.protocol || ''),
-      model: envPick(file, `${variable}_MODEL`),
-      baseUrl: envPick(file, `${variable}_BASE_URL`).replace(/\/+$/, ''),
-      endpoint: envPick(file, `${variable}_ENDPOINT`, defaults.endpoint || ''),
+      runtime: resolveRuntimeOptions(runtime, pickP('RuntimeJson', `${variable}_RUNTIME`, '{}')),
+      provider: pickP('Provider', `${variable}_PROVIDER`),
+      protocol: pickP('Protocol', `${variable}_PROTOCOL`, defaults.protocol || ''),
+      model: pickP('Model', `${variable}_MODEL`),
+      baseUrl: pickP('BaseUrl', `${variable}_BASE_URL`).replace(/\/+$/, ''),
+      endpoint: pickP('Endpoint', `${variable}_ENDPOINT`, defaults.endpoint || ''),
       apiKey: env[credential] || file[credential] || '',
-      options: json(envPick(file, `${variable}_OPTIONS`, '{}'), prefix),
+      options: json(pickP('OptionsJson', `${variable}_OPTIONS`, '{}'), prefix),
     };
     validateUrl(result.baseUrl);
     if (result.endpoint && (!result.endpoint.startsWith('/') || result.endpoint.startsWith('//') || /[?#]|\.\./.test(result.endpoint))) throw new Error(`Invalid ${prefix} endpoint path`);
     return result;
   }
+  const llmFile = await readSettings(c.envFile || env.CLIPFORGE_ENV_FILE || settingsFile);
+  const llmKeyEnv = c.apiKeyEnv || 'XMODELS_API_KEY';
   const llm = {
-    runtime: resolveRuntimeOptions(runtime,envPick(settings,'XCODER_RUNTIME','{}')),
-    baseUrl: envPick(settings, 'XCODER_BASE_URL').replace(/\/+$/, ''),
-    model: envPick(settings, 'XCODER_MODEL'),
-    options: json(envPick(settings, 'XCODER_OPTIONS', '{}'), 'script'),
-    endpoint: envPick(settings, 'XCODER_ENDPOINT', '/chat/completions'),
-    apiKey: env.XCODER_API_KEY || settings.XCODER_API_KEY || env.XMODELS_API_KEY || settings.XMODELS_API_KEY || '',
+    runtime: resolveRuntimeOptions(runtime, c.xcoderRuntimeJson || envPick(llmFile, 'XCODER_RUNTIME', '{}')),
+    baseUrl: (c.xcoderBaseUrl || envPick(llmFile, 'XCODER_BASE_URL')).replace(/\/+$/, ''),
+    model: c.xcoderModel || envPick(llmFile, 'XCODER_MODEL'),
+    options: json(c.xcoderOptionsJson || envPick(llmFile, 'XCODER_OPTIONS', '{}'), 'script'),
+    endpoint: c.xcoderEndpoint || envPick(llmFile, 'XCODER_ENDPOINT', '/chat/completions'),
+    apiKey: env[llmKeyEnv] || llmFile[llmKeyEnv] || env.XCODER_API_KEY || llmFile.XCODER_API_KEY || '',
   };
   validateUrl(llm.baseUrl);
   if (!llm.endpoint.startsWith('/') || llm.endpoint.startsWith('//') || /[?#]|\.\./.test(llm.endpoint)) throw new Error('Invalid script endpoint path');
@@ -64,7 +69,7 @@ export async function resolveConfig(input, env = process.env) {
   if (!review.model && !review.baseUrl && !review.apiKey) { const options={...llm.options,...review.options}; Object.assign(review, llm, {options,runtime:resolveRuntimeOptions(llm.runtime,envPick(await readSettings(env.CLIPFORGE_REVIEW_ENV_FILE||settingsFile),'CLIPFORGE_REVIEW_RUNTIME','{}'))}); }
   const image = await connection('image', 'CLIPFORGE_IMAGE', {protocol:'dashscope-multimodal',endpoint:'/services/aigc/multimodal-generation/generation'});
   const video = await connection('video', 'CLIPFORGE_VIDEO', {protocol:'dashscope-video',endpoint:'/services/aigc/video-generation/video-synthesis'});
-  video.pollEndpoint = envPick(await readSettings(env.CLIPFORGE_VIDEO_ENV_FILE || settingsFile), 'CLIPFORGE_VIDEO_POLL_ENDPOINT', '/tasks/{id}');
+  video.pollEndpoint = c.videoPollEndpoint || envPick(await readSettings(c.videoEnvFile || env.CLIPFORGE_VIDEO_ENV_FILE || settingsFile), 'CLIPFORGE_VIDEO_POLL_ENDPOINT', '/tasks/{id}');
   if (!video.pollEndpoint.startsWith('/') || video.pollEndpoint.startsWith('//') || /[?#]|\.\./.test(video.pollEndpoint) || !video.pollEndpoint.includes('{id}')) throw new Error('Invalid video poll endpoint');
   const preferences = resolvePreferences(c);
   // 面板分辨率优先于运行环境 videoOptionsJson；未显式选择时默认 720P。
@@ -74,6 +79,9 @@ export async function resolveConfig(input, env = process.env) {
   translation.apiKey ||= env.DASHSCOPE_API_KEY || translationFile.DASHSCOPE_API_KEY || '';
   const complete = x => Boolean(x.model && x.baseUrl && x.apiKey);
   const partial = x => Boolean(x.model || x.baseUrl || x.apiKey);
+  // 生图/精修/翻译/生视频必须有有限超时，避免 0=无限等待把任务挂死；用户显式配置的值优先。
+  const withDefaultTimeout=(connection,ms)=>Number(connection.runtime?.requestTimeoutMs)>0?connection:{...connection,runtime:{...connection.runtime,requestTimeoutMs:ms}};
+  const imageBounded=withDefaultTimeout(image,300000),translationBounded=withDefaultTimeout(translation,300000),videoBounded=withDefaultTimeout(video,120000);
   if (preferences.imageTranslationMode !== 'off' && (preferences.imageTranslationMode === 'required' || partial(translation)) && !complete(translation)) throw new Error('图片翻译配置不完整：请配置 model、baseUrl、API Key，或明确关闭翻译');
   const reviewRetries=Number(c.referenceReviewRetries ?? env.CLIPFORGE_REFERENCE_REVIEW_RETRIES ?? settings.CLIPFORGE_REFERENCE_REVIEW_RETRIES ?? 2);
   if(!Number.isInteger(reviewRetries)||reviewRetries<0)throw new Error('Reference review retries must be a nonnegative integer');
@@ -89,11 +97,11 @@ export async function resolveConfig(input, env = process.env) {
   return {
     referenceSetMode, referenceFailurePolicy, planning,
     preferences, llm, review, runtime,
-    imageTranslation: {...translation, enabled:preferences.imageTranslationMode !== 'off' && complete(translation), region:preferences.imageTranslationRegion},
-    imageRefinement: {...image, enabled:referenceSetMode!=='off', minSide, reviewRetries},
+    imageTranslation: {...translationBounded, enabled:preferences.imageTranslationMode !== 'off' && complete(translation), region:preferences.imageTranslationRegion},
+    imageRefinement: {...imageBounded, enabled:referenceSetMode!=='off', minSide, reviewRetries},
     videoGenerationEnabled: c.videoGenerationEnabled === true || (c.videoGenerationEnabled === undefined && env.CLIPFORGE_VIDEO_GENERATION_ENABLED === 'true'),
     openmotion: { dir: c.openmotionDir || env.CLIPFORGE_OPENMOTION_DIR || settings.CLIPFORGE_OPENMOTION_DIR || '', browser: c.openmotionBrowser || env.CLIPFORGE_OPENMOTION_BROWSER || env.MOTION_BROWSER_PATH || '', url: c.openmotionUrl || env.CLIPFORGE_OPENMOTION_URL || 'http://localhost:4173' },
-    video,
+    video: videoBounded,
     jobsDir: c.jobsDir || env.CLIPFORGE_JOBS_DIR || join(homedir(), '.dsh', 'clipforge-jobs'),
   };
 }

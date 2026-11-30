@@ -12,6 +12,7 @@
 - 0.8.38：参考图精修默认关闭（与面板默认一致）；只有显式开启或 profile 写 `referenceSetMode: on` 才会精修，避免“没开也精修”。
 - 0.8.39：面板每次保存都强制写入当前参考图精修开关状态（默认 off），profile 缺省/旧值不能绕过面板。
 - 0.8.40：参考集规划遗漏目标人物槽位时，自动在保留全部商品槽位的前提下补入 presenter-product；9 张满且缺人物时停报；提交前校验人物绑定，防止商品/用法图替换人物参考。Wan3 仍接收最多 9 张参考图，不缩减商品参考数量。
+- 0.8.41：所有计费模型调用（生图/精修/图像翻译/生视频）在提交前统一暂停到 `awaiting_approval`，逐次展示模型、用途、次数与费用；脚本/审核/分析 LLM 不需要审批。新增 `clipforge_commerce_cancel` 取消任务并按任务 AbortController 中止当前阶段；图像精修/翻译/视频默认有限超时；`doctor` 返回 `pluginVersion`/`hostRestartRequired`；校验错误指明镜头号、字段与值；成片增加人物/服装/商品/单人内容质检，失败标记 `finished_with_issues` 但仍交付。
 
 插件提供三种广告模式：**电商口播（commerce）、时尚广告（fashion）、复刻爆款视频（replicate）**。配置和创建接口均只接受这三种模式。
 

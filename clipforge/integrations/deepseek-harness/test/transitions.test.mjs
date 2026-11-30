@@ -12,7 +12,7 @@ for(const valid of [true,false])test(`bundled planning checks transition boundar
  const c={llm:{model:'configured-writer'},review:{model:'configured-reviewer'}};
  const job={images:[{id:1,path:'/fixture.png'}],product:{title:'Dress'},input:{adMode:'fashion',durationSec:8,language:'en-US',requirements:'',presenter:'Adult model',voice:'No dialogue'}};
  if(valid){const result=await engine.plan(c,job,new AbortController().signal);const text=await readFile(result.promptPath,'utf8');assert.match(text,/End cue: Shoulders turn halfway right/);assert.match(text,/Opening \(action\): Continue the right turn from halfway/);assert.equal(result.plan.scenes.length,2);}
- else await assert.rejects(engine.plan(c,job,new AbortController().signal),/Missing transition/);
+ else await assert.rejects(engine.plan(c,job,new AbortController().signal),/缺少转场/);
  assert.equal(calls.length,3);assert.equal(calls[2].c.llm.model,'configured-reviewer');assert.match(calls[1].text,/相邻镜头连续性/);assert.match(calls[2].text,/逐对检查相邻镜头/);
 });
 

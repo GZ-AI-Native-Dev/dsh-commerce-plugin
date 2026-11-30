@@ -113,39 +113,40 @@ export function validateUgcPlan(value: unknown, images: UgcImage[], duration: nu
   if (!Array.isArray(p.scenes) || p.scenes.length < (limits?.minScenes ?? (fashion ? 2 : 4)) || (limits ? limits.maxScenes>0 && p.scenes.length>limits.maxScenes : p.scenes.length>8)) throw new Error(fashion ? 'Fashion requires 2–8 timed scenes' : 'UGC requires 4–8 timed scenes');
   for (const [index, scene] of p.scenes.entries()) {
     const t = scene.transition;
-    if (index === 0 && t !== undefined) throw new Error('Opening shot cannot have an incoming transition');
-    if (index > 0 && requireTransitions && !t) throw new Error(`Missing transition into shot ${index + 1}`);
+    if (index === 0 && t !== undefined) throw new Error('镜头1（开头）不应有 incoming transition');
+    if (index > 0 && requireTransitions && !t) throw new Error(`镜头${index + 1}缺少转场：requireTransitions=true 时必须给出 transition（type/outgoing/incoming）`);
     if (t !== undefined) {
-      if (!t || !['continuous','action','graphic','eyeline','occlusion','whip','motivated_cut'].includes(t.type)) throw new Error('Invalid transition type');
+      if (!t || !['continuous','action','graphic','eyeline','occlusion','whip','motivated_cut'].includes(t.type)) throw new Error(`镜头${index + 1} transition.type=${JSON.stringify(t?.type)} 无效；允许 continuous/action/graphic/eyeline/occlusion/whip/motivated_cut`);
       for (const key of ['outgoing','incoming'] as const) {
-        if (typeof t[key] !== 'string' || !t[key].trim() || t[key].trim().split(/\s+/).length > 20 || t[key].length > 240) throw new Error(`Invalid transition ${key}`);
+        if (typeof t[key] !== 'string' || !t[key].trim() || t[key].trim().split(/\s+/).length > 20 || t[key].length > 240) throw new Error(`镜头${index + 1} transition.${key} 无效：须为不超过20词、240字符的非空连接状态`);
       }
     }
   }
   let end = 0;
-  for (const s of p.scenes) {
-    if (!Number.isFinite(s.start) || !Number.isFinite(s.end) || s.start !== end || s.end <= s.start) throw new Error('UGC timeline must be contiguous');
-    for (const key of ['framing','action'] as const) if (typeof s[key] !== 'string' || !s[key].trim()) throw new Error(`Missing scene ${key}`);
-    if (s.delivery !== undefined && !['on_camera','voiceover','inner_monologue'].includes(s.delivery)) throw new Error('Invalid dialogue delivery');
-    if (s.anchors !== undefined && (!Array.isArray(s.anchors) || s.anchors.length > 2 || s.anchors.some(a => typeof a !== 'string' || !a.trim()))) throw new Error('Invalid scene anchors');
-    if (s.sounds !== undefined && (typeof s.sounds !== 'string' || !s.sounds.trim())) throw new Error('Invalid scene sounds');
-    if (typeof s.dialogue !== 'string' || (!fashion && !s.dialogue.trim())) throw new Error('Missing scene dialogue');
-    if (s.aesthetic !== undefined && (typeof s.aesthetic !== 'string' || !s.aesthetic.trim())) throw new Error(`Invalid scene aesthetic at ${s.start}s`);
-    if (typeof s.presenterVisible !== 'boolean' || typeof s.mouthVisible !== 'boolean') throw new Error('Missing on-camera flags');
-    if (!Array.isArray(s.referenceIds) || !s.referenceIds.length || s.referenceIds.some(id => !images.some(i => i.id === id))) throw new Error('Unknown image reference');
+  for (const [index, s] of p.scenes.entries()) {
+    const shot = index + 1;
+    if (!Number.isFinite(s.start) || !Number.isFinite(s.end) || s.start !== end || s.end <= s.start) throw new Error(`镜头${shot}时间轴不连续：需要 start=${end}s 且 end>start，实际 start=${s.start}s end=${s.end}s`);
+    for (const key of ['framing','action'] as const) if (typeof s[key] !== 'string' || !s[key].trim()) throw new Error(`镜头${shot}缺少 ${key}（须为非空字符串）`);
+    if (s.delivery !== undefined && !['on_camera','voiceover','inner_monologue'].includes(s.delivery)) throw new Error(`镜头${shot} dialogue.delivery=${JSON.stringify(s.delivery)} 无效；允许 on_camera / voiceover / inner_monologue`);
+    if (s.anchors !== undefined && (!Array.isArray(s.anchors) || s.anchors.length > 2 || s.anchors.some(a => typeof a !== 'string' || !a.trim()))) throw new Error(`镜头${shot} anchors 无效：须为最多2个非空字符串`);
+    if (s.sounds !== undefined && (typeof s.sounds !== 'string' || !s.sounds.trim())) throw new Error(`镜头${shot} sounds 无效：须为非空字符串`);
+    if (typeof s.dialogue !== 'string' || (!fashion && !s.dialogue.trim())) throw new Error(`镜头${shot}缺少 dialogue（非时尚模式每镜必须有台词）`);
+    if (s.aesthetic !== undefined && (typeof s.aesthetic !== 'string' || !s.aesthetic.trim())) throw new Error(`镜头${shot} aesthetic 无效（start=${s.start}s）`);
+    if (typeof s.presenterVisible !== 'boolean' || typeof s.mouthVisible !== 'boolean') throw new Error(`镜头${shot}缺少 presenterVisible/mouthVisible 布尔标记`);
+    if (!Array.isArray(s.referenceIds) || !s.referenceIds.length || s.referenceIds.some(id => !images.some(i => i.id === id))) throw new Error(`镜头${shot} referenceIds 引用了不存在的图片编号：${JSON.stringify(s.referenceIds)}；可用编号 ${images.map(i=>i.id).join(',')}`);
     // Official Wan 3.0 shot pacing: every segment runs 2–5 seconds. Long beats are the
     // documented cause of temporal drift, and the guide's timecode spec is explicit.
-    if (limits ? (s.end-s.start<limits.minSceneSec || limits.maxSceneSec>0 && s.end-s.start>limits.maxSceneSec) : (s.end - s.start < 2 || s.end - s.start > 5)) throw new Error(`Scene ${s.start}s must run 2–5 seconds, got ${s.end - s.start}s`);
+    if (limits ? (s.end-s.start<limits.minSceneSec || limits.maxSceneSec>0 && s.end-s.start>limits.maxSceneSec) : (s.end - s.start < 2 || s.end - s.start > 5)) throw new Error(`镜头${shot}时长 ${s.end - s.start}s 不符合 2–5 秒；请调整 start/end`);
     // Dialogue language is reviewed by the configured model for all supported locales.
     // Single-framing guarantee: the camera must stay a close-up on the face + hand-held product.
     // Require an explicit face/close-up marker in the framing. A body / medium / full-body shot
     // has none — that reframe is what collapsed Wan's temporal consistency into the roll2
     // identity drift. A positive check avoids false-flagging good framings that merely say
     // "不切身体/包装特写" or "不拉远到全身".
-    if (!limits && !fashion && !/近景|中近景|自拍|只拍脸|面部特写|脸部特写|面部近景|close[- ]up|selfie/i.test(s.framing)) throw new Error(`Scene ${s.start}s framing is not a face close-up: ${s.framing}`);
+    if (!limits && !fashion && !/近景|中近景|自拍|只拍脸|面部特写|脸部特写|面部近景|close[- ]up|selfie/i.test(s.framing)) throw new Error(`镜头${shot} framing 不是面部近景：${JSON.stringify(s.framing)}；须含近景/中近景/自拍/close-up 等标记`);
     end = s.end;
   }
-  if (end !== duration) throw new Error('UGC timeline does not match requested runtime');
+  if (end !== duration) throw new Error(`镜头时间轴总长 ${end}s 与请求时长 ${duration}s 不一致`);
   const first = p.scenes[0], last = p.scenes.at(-1)!;
   if (!limits && !fashion && (first.end > 3 || !first.presenterVisible || ((!first.delivery || first.delivery === 'on_camera') && !first.mouthVisible) || !last.presenterVisible || ((!last.delivery || last.delivery === 'on_camera') && !last.mouthVisible) || p.scenes.filter(s => s.presenterVisible).length < 3)) throw new Error('UGC requires visible speaking presenter at opening, demonstration and close');
   if (limits?.firstSceneMaxSec && first.end>limits.firstSceneMaxSec) throw new Error('Opening exceeds configured limit');
