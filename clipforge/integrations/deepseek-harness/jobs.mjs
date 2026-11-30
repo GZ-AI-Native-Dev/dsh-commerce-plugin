@@ -65,7 +65,9 @@ export class CommerceJobs{
   }
   if(!references.length||references.length>9||references.some((image,index)=>image.id!==index+1||(!image.qualityVerified&&c.referenceFailurePolicy!=='fallback')))throw new Error('参考素材尚未全部通过用途与质量审核');
   if(c.referenceSetMode==='on')assertReferenceSetReady(references,{requireEdited:true,model:c.imageRefinement.model});
-  job.images=references;job.preparedReferenceBindings={presenterReferenceId:references.find(x=>x.referenceRole==='presenter-product')?.id||references.find(x=>x.sourceIds?.includes(job.input.presenterReferenceId))?.id,productReferenceId:references.find(x=>['product-views','product-detail','product-kit'].includes(x.referenceRole))?.id||references[0].id};await this.save(c,job);
+  const presenterReferenceId=references.find(x=>x.referenceRole==='presenter-product')?.id||references.find(x=>x.sourceIds?.includes(job.input.presenterReferenceId))?.id;
+  if(job.input.presenterReferenceId&&!presenterReferenceId)throw new Error('参考集缺少目标人物参考，禁止提交；请关闭参考图精修或保留人物槽位');
+  job.images=references;job.preparedReferenceBindings={presenterReferenceId,productReferenceId:references.find(x=>['product-views','product-detail','product-kit'].includes(x.referenceRole))?.id||references.find(x=>x.sourceIds?.includes(job.input.productReferenceId))?.id||references[0].id};await this.save(c,job);
  }else{
   job.refinementSources||=job.images;job.refinedImages||=[];
   for(const image of job.refinementSources){
