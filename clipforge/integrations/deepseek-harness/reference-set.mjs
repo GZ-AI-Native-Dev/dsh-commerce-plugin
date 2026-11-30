@@ -28,6 +28,14 @@ async function reviewUsage(engine,c,slot,originals,path,signal){
 }
 function acceptedUsage(review,slot){return [...checks,'accurateStructure','textPreserved',...usageChecksFor(slot)].every(k=>review?.checks?.[k]===true)&&Array.isArray(review.issues)&&!review.issues.length&&typeof review.description==='string';}
 
+export function ensurePresenterReferenceSlot(plan,presenterReferenceId){
+ if(!presenterReferenceId||!plan||!Array.isArray(plan.slots))return plan;
+ if(plan.slots.some(slot=>slot.role==='presenter-product'))return plan;
+ if(plan.slots.length>=9)throw new Error('参考集已满9张且缺少目标人物参考；请保留人物槽位后再提交，不得丢弃人物能力');
+ plan.slots.unshift({role:'presenter-product',action:'keep',sourceIds:[presenterReferenceId],checks:{fitsRole:true,sameProduct:true,clearDetails:true},brief:'Preserve the exact target presenter identity, face, hairstyle, skin tone and complete wardrobe from the source; do not invent, blend or replace this person.',reason:'explicit presenter reference must remain in the reference set'});
+ return plan;
+}
+
 export function validateReferenceSetPlan(plan,images,{multiPresenter=false}={}){
  if(!Array.isArray(plan?.slots)||plan.slots.length<1||plan.slots.length>9)throw new Error('参考素材规划须按需提供1至9张素材，不要求固定数量');
  const retained=new Set();
@@ -64,6 +72,7 @@ export async function prepareReferenceSet(engine,c,job,signal,persist=async()=>{
   for(const source of sources)content.push({type:'text',text:`来源 ${source.id}`},{type:'image_url',image_url:{url:await engine.visionImage(source.path)}});
   const assessed=await engine.ask({...c,llm:c.review||c.llm},content,signal);
   for(const slot of assessed.slots||[])if(['product-detail','product-kit'].includes(slot.role)&&slot.sourceIds?.length===1&&job.input.approvedProductReferenceIds?.includes(slot.sourceIds[0])&&slot.checks?.sameProduct===true&&slot.checks?.clearDetails===true){slot.action='keep';slot.checks.fitsRole=true;slot.reason='用户已明确认可该用途，保留原图';}
+  ensurePresenterReferenceSlot(assessed,job.input.presenterReferenceId);
   job.referenceSetPlan=validateReferenceSetPlan(assessed,sources,{multiPresenter:job.input.adMode==='showcase'});
   await engine.json(join(dir,'reference-selection.json'),job.referenceSetPlan);await persist();
  }

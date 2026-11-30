@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,readFile} from 'node:fs/promises';
-import {assertReferenceSetReady,prepareReferenceSet,validateReferenceSetPlan,referenceRoleConnection} from '../reference-set.mjs';
+import {assertReferenceSetReady,prepareReferenceSet,validateReferenceSetPlan,referenceRoleConnection,ensurePresenterReferenceSlot} from '../reference-set.mjs';
 const roles=['product-views','product-detail','product-kit','presenter-product','usage-scene'];
 const usage={function:'Wear to keep warm',evidence:'Product is a coat',environment:'Cool outdoor weather',operation:'Wear coat over torso with arms in sleeves'};
 const usageReview={checks:Object.fromEntries(['fitsRole','sameProduct','clearDetails','accurateStructure','textPreserved','functionSupported','sceneAppropriate','correctOperation','naturalInteraction','samePresenter','noUnsupportedEffects','noAdvertisingOverlay'].map(k=>[k,true])),issues:[],description:'An adult wearing the coat outdoors'};
@@ -117,4 +117,22 @@ for(const scenario of ['repair','exhausted','network'])test(`quality correction 
  assert.equal(edits,scenario==='network'?1:2);
  if(edits===2){const inputs=payloads[1].input.messages[0].content;assert.equal(inputs.filter(x=>x.image).length,2);assert.match(inputs.find(x=>x.text).text,/Pendant stretched/);assert.equal(Buffer.from(inputs.filter(x=>x.image)[1].image.split(',')[1],'base64').toString(),'candidate-1');assert.equal(job.referenceSetAttempts[1].runs[0].status,'quality_rejected');}
  else assert.equal(job.referenceSetAttempts[1].runs[0].status,'submitted_or_unknown');
+});
+
+
+test('presenter slot is injected without removing product slots',()=>{
+ const plan={slots:[{role:'product-detail',action:'keep',sourceIds:[2],checks,brief:'detail'},{role:'usage-scene',action:'keep',sourceIds:[3],checks,brief:'usage',usage:{...usage,presenter:false}}]};
+ ensurePresenterReferenceSlot(plan,1);
+ assert.equal(plan.slots.length,3);
+ assert.equal(plan.slots[0].role,'presenter-product');
+ assert.deepEqual(plan.slots[0].sourceIds,[1]);
+ assert.equal(plan.slots[1].role,'product-detail');
+ assert.equal(plan.slots[2].role,'usage-scene');
+});
+test('existing presenter slot is kept and full set refuses silent drop',()=>{
+ const plan={slots:[{role:'presenter-product',action:'keep',sourceIds:[1],checks,brief:'presenter'}]};
+ ensurePresenterReferenceSlot(plan,1);
+ assert.equal(plan.slots.length,1);
+ const full={slots:Array.from({length:9},(_,i)=>({role:'product-detail',action:'keep',sourceIds:[i+2],checks,brief:'p'}))};
+ assert.throws(()=>ensurePresenterReferenceSlot(full,1),/参考集已满9张/);
 });
