@@ -220,3 +220,10 @@ test('replicate submit honors the panel video resolution',async()=>{
  await engine.submit(c,job);
  assert.equal(captured.parameters.resolution,'1080P');
 });
+
+test('reference refinement defaults off when no profile switch is saved',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'refine-default-'));const path=join(dir,'env');
+ await writeFile(path,['XCODER_BASE_URL=https://api.example/v1','XCODER_MODEL=m','XCODER_API_KEY=k','CLIPFORGE_VIDEO_BASE_URL=https://video.example/v1','CLIPFORGE_VIDEO_MODEL=wan3.0-video-prime','CLIPFORGE_VIDEO_API_KEY=v'].join('\n'));
+ const c=await resolveConfig({}, {CLIPFORGE_ENV_FILE:path});
+ assert.equal(c.referenceSetMode,'off');assert.equal(c.imageRefinement.enabled,false);
+});
