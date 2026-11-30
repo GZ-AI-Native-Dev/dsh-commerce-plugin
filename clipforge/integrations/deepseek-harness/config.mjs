@@ -79,7 +79,7 @@ export async function resolveConfig(input, env = process.env) {
   if(!Number.isInteger(reviewRetries)||reviewRetries<0)throw new Error('Reference review retries must be a nonnegative integer');
   const minSide = Number(c.referenceMinSide ?? env.CLIPFORGE_REFERENCE_MIN_SIDE ?? settings.CLIPFORGE_REFERENCE_MIN_SIDE ?? 1024);
   if (!Number.isInteger(minSide) || minSide < 512 || minSide > 4096) throw new Error('Reference min side must be 512–4096');
-  const requestedReferenceMode=pick(settings,'referenceSetMode','CLIPFORGE_REFERENCE_SET_MODE','on');
+  const requestedReferenceMode=pick(settings,'referenceSetMode','CLIPFORGE_REFERENCE_SET_MODE','off');
   const referenceSetMode=requestedReferenceMode==='auto'?'on':requestedReferenceMode;
   const referenceFailurePolicy=pick(settings,'referenceFailurePolicy','CLIPFORGE_REFERENCE_FAILURE_POLICY','fallback');
   if(!['on','off'].includes(referenceSetMode)||!['fallback','strict'].includes(referenceFailurePolicy))throw new Error('Invalid reference policy');
