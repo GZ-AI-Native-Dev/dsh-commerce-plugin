@@ -200,3 +200,13 @@ test('replicate mode disables controls that do not participate in the flow',asyn
  assert.notEqual(nodes(render(),'textarea').find(n=>n.props.id==='cf-requirements').props.disabled,true);
  assert.match(JSON.stringify(render()),/复刻模式：时长跟随参考片/);
 });
+
+test('panel save always persists the current refinement switch (default off)',async()=>{
+ const {render,nodes,control,state}=await panel();
+ control(render(),'select','广告语言').props.onChange({target:{value:'en-US'}});
+ await nodes(render(),'form')[0].props.onSubmit({preventDefault(){}});
+ assert.equal(state.value.referenceSetMode,'off');
+ control(render(),'button','参考图精修').props.onClick();
+ await nodes(render(),'form')[0].props.onSubmit({preventDefault(){}});
+ assert.equal(state.value.referenceSetMode,'on');
+});
