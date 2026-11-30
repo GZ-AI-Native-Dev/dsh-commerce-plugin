@@ -54,19 +54,19 @@ describe('native UGC plan',()=>{
     p.scenes.forEach(scene => { scene.framing = 'Medium close-up selfie'; });
     expect(validateUgcPlan(p, images, 30, 'th-TH')).toBe(p);
     p.scenes[1].end = 11;
-    expect(() => validateUgcPlan(p, images, 30, 'th-TH')).toThrow(/2–5 seconds/);
+    expect(() => validateUgcPlan(p, images, 30, 'th-TH')).toThrow(/2–5 秒/);
     p.scenes[1].end = 4;
-    expect(() => validateUgcPlan(p, images, 30, 'th-TH')).toThrow(/2–5 seconds/);
+    expect(() => validateUgcPlan(p, images, 30, 'th-TH')).toThrow(/2–5 秒/);
   });
   it('rejects silent showcases, broken timeline and rewritten supplied speech',()=>{const p=structuredClone(plan);p.scenes[0].mouthVisible=false;expect(()=>validateUgcPlan(p,images,30,'th-TH')).toThrow();p.scenes[0].mouthVisible=true;p.scenes[1].start=4;expect(()=>validateUgcPlan(p,images,30,'th-TH')).toThrow();expect(()=>validateUgcPlan(plan,images,30,'th-TH',['changed'])).toThrow();});
-   it('enforces a face close-up framing, rejects body/medium reframes, accepts negation framings',()=>{const body=structuredClone(plan);body.scenes[3].framing='中景身体镜头演示刮胸';expect(()=>validateUgcPlan(body,images,30,'th-TH')).toThrow(/not a face close-up/);const box=structuredClone(plan);box.scenes[4].framing='整盒包装特写';expect(()=>validateUgcPlan(box,images,30,'th-TH')).toThrow(/not a face close-up/);const neg=structuredClone(plan);neg.scenes[2].framing='近景，只拍脸和手持商品，不切身体/包装特写，不拉远到全身';expect(validateUgcPlan(neg,images,30,'th-TH')).toBe(neg);expect(validateUgcPlan(plan,images,30,'th-TH')).toBe(plan);});
-  it('rejects empty official-section values instead of emitting blank sections',()=>{const emptyOverview={...plan,overview:'  '};expect(()=>validateUgcPlan(emptyOverview,images,30,'th-TH')).toThrow(/Invalid overview/);const emptySounds={...plan,sounds:''};expect(()=>validateUgcPlan(emptySounds,images,30,'th-TH')).toThrow(/Invalid sounds/);const emptyNeg={...plan,negatives:['']};expect(()=>validateUgcPlan(emptyNeg,images,30,'th-TH')).toThrow(/Invalid negatives/);const emptyAesthetic=structuredClone(plan);emptyAesthetic.scenes[0].aesthetic='';expect(()=>validateUgcPlan(emptyAesthetic,images,30,'th-TH')).toThrow(/Invalid scene aesthetic/);});
+   it('enforces a face close-up framing, rejects body/medium reframes, accepts negation framings',()=>{const body=structuredClone(plan);body.scenes[3].framing='中景身体镜头演示刮胸';expect(()=>validateUgcPlan(body,images,30,'th-TH')).toThrow(/不是面部近景/);const box=structuredClone(plan);box.scenes[4].framing='整盒包装特写';expect(()=>validateUgcPlan(box,images,30,'th-TH')).toThrow(/不是面部近景/);const neg=structuredClone(plan);neg.scenes[2].framing='近景，只拍脸和手持商品，不切身体/包装特写，不拉远到全身';expect(validateUgcPlan(neg,images,30,'th-TH')).toBe(neg);expect(validateUgcPlan(plan,images,30,'th-TH')).toBe(plan);});
+  it('rejects empty official-section values instead of emitting blank sections',()=>{const emptyOverview={...plan,overview:'  '};expect(()=>validateUgcPlan(emptyOverview,images,30,'th-TH')).toThrow(/Invalid overview/);const emptySounds={...plan,sounds:''};expect(()=>validateUgcPlan(emptySounds,images,30,'th-TH')).toThrow(/Invalid sounds/);const emptyNeg={...plan,negatives:['']};expect(()=>validateUgcPlan(emptyNeg,images,30,'th-TH')).toThrow(/Invalid negatives/);const emptyAesthetic=structuredClone(plan);emptyAesthetic.scenes[0].aesthetic='';expect(()=>validateUgcPlan(emptyAesthetic,images,30,'th-TH')).toThrow(/aesthetic 无效/);});
 });
 
 describe('adjacent shot transitions',()=>{
   const connected=()=>{const p=structuredClone(plan);p.scenes.forEach((s,i)=>{if(i)s.transition={type:'action',outgoing:'Right hand lifts the bag toward chest level',incoming:'Same right hand continues lifting from chest level'};});return p;};
   it('requires every boundary for new plugin plans while accepting legacy plans',()=>{
-    expect(()=>validateUgcPlan(plan,images,30,'th-TH',[],'commerce',true)).toThrow(/Missing transition/);
+    expect(()=>validateUgcPlan(plan,images,30,'th-TH',[],'commerce',true)).toThrow(/缺少转场/);
     const p=connected();expect(validateUgcPlan(p,images,30,'th-TH',[],'commerce',true)).toBe(p);
     expect(validateUgcPlan(plan,images,30,'th-TH')).toBe(plan);
   });

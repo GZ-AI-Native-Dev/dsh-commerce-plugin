@@ -227,3 +227,63 @@ test('reference refinement defaults off when no profile switch is saved',async()
  const c=await resolveConfig({}, {CLIPFORGE_ENV_FILE:path});
  assert.equal(c.referenceSetMode,'off');assert.equal(c.imageRefinement.enabled,false);
 });
+
+test('paid video submission pauses for explicit approval and resumes with the matching id',async()=>{
+ const {jobs,c,engine,calls}=await fixture();
+ const native=new NativeEngine();let submitted=0;
+ engine.submit=async(cc,job)=>{submitted++;await native.approvePaidCall(cc,{key:'video:approval-test',kind:'video',model:cc.video.model,purpose:'fixture video',requests:1,billedSeconds:15});return 'wan-task-approved';};
+ await jobs.start(args);await wait(jobs);
+ let status=await jobs.status({jobId:args.requestId});
+ assert.equal(status.status,'awaiting_approval');assert.equal(status.pendingApproval.kind,'video');assert.equal(status.pendingApproval.requests,1);assert.ok(status.pendingApproval.id);
+ assert.equal(submitted,1);
+ await assert.rejects(jobs.resume({jobId:args.requestId}),/approvalId/);
+ await jobs.resume({jobId:args.requestId,approvalId:status.pendingApproval.id});await wait(jobs);
+ status=await jobs.status({jobId:args.requestId});
+ assert.equal(status.status,'done');assert.equal(status.videoTaskId,'wan-task-approved');assert.equal(status.pendingApproval,undefined);
+});
+
+test('cancelling an active job aborts the running stage and releases the lock',async()=>{
+ const {jobs,c,engine}=await fixture();
+ const seen={poll:false};
+ engine.poll=async(_c,_id,signal)=>new Promise((_resolve,reject)=>{seen.poll=true;signal.addEventListener('abort',()=>{const error=new Error('aborted');error.name='AbortError';reject(error);},{once:true});});
+ await jobs.start(args);
+ for(let i=0;i<100&&!seen.poll;i++)await new Promise(r=>setTimeout(r,10));
+ assert.equal(seen.poll,true);
+ const cancelled=await jobs.cancel({jobId:args.requestId});
+ assert.equal(cancelled.status,'cancelled');
+ await wait(jobs);
+ const status=await jobs.status({jobId:args.requestId});
+ assert.equal(status.status,'cancelled');
+ await assert.rejects(readFile(join(c.jobsDir,args.requestId+'.run.lock')),/ENOENT/);
+});
+
+test('content check failure still delivers but marks finished_with_issues',async()=>{
+ const {jobs,engine}=await fixture();
+ engine.inspectContent=async()=>({status:'issues',checks:{onePerson:true,presenterIdentityMatches:false,productMatches:true},required:['onePerson','presenterIdentityMatches','productMatches'],issues:['成片内容检查未通过：presenterIdentityMatches'],description:'different person'});
+ await jobs.start(args);await wait(jobs);
+ const status=await jobs.status({jobId:args.requestId});
+ assert.equal(status.status,'done');assert.equal(status.stage,'finished_with_issues');assert.ok(status.artifact);
+ assert.equal(status.contentCheck.status,'issues');assert.match(status.qualityReport.issues.join(';'),/presenterIdentityMatches/);
+});
+
+test('doctor exposes plugin version and host restart guidance',async()=>{
+ const {jobs}=await fixture();
+ const status=await jobs.doctor();
+ assert.equal(typeof status.pluginVersion,'string');assert.ok(status.pluginVersion.length);
+ assert.equal(typeof status.hostRestartRequired,'boolean');assert.equal(typeof status.hostRestartNote,'string');
+});
+
+test('reference image refinement pauses for approval and resumes without a false duplicate-charge block',async()=>{
+ const {jobs,c,engine,calls}=await fixture();
+ const native=new NativeEngine();
+ c.referenceSetMode='off';c.referenceFailurePolicy='fallback';c.imageRefinement={enabled:true,model:'editor',baseUrl:'https://edit.example',endpoint:'/edit',apiKey:'fixture'};
+ engine.approvePaidCall=NativeEngine.prototype.approvePaidCall.bind(native);
+ engine.refine=async(_c,_j,image)=>{calls.push({name:'refine',args:[_c,_j,image]});return {...image,path:'/refined.png',qualityVerified:true};};
+ await jobs.start(args);await wait(jobs);
+ let status=await jobs.status({jobId:args.requestId});
+ assert.equal(status.status,'awaiting_approval');assert.equal(status.pendingApproval.kind,'image_edit');assert.equal(status.pendingApproval.requests,1);
+ await assert.rejects(jobs.resume({jobId:args.requestId}),/approvalId/);
+ await jobs.resume({jobId:args.requestId,approvalId:status.pendingApproval.id});await wait(jobs);
+ status=await jobs.status({jobId:args.requestId});
+ assert.equal(status.status,'done');assert.equal(calls.filter(x=>x.name==='refine').length,1);
+});

@@ -28,7 +28,7 @@ describe('fashion advertising', () => {
     const invalid = structuredClone(plan); invalid.scenes[0].referenceIds = [9];
     expect(() => validateUgcPlan(invalid, images, 8, 'th-TH', [], 'fashion')).toThrow(/reference/);
     invalid.scenes[0].referenceIds = [1]; invalid.scenes[1].start = 4;
-    expect(() => validateUgcPlan(invalid, images, 8, 'th-TH', [], 'fashion')).toThrow(/contiguous/);
+    expect(() => validateUgcPlan(invalid, images, 8, 'th-TH', [], 'fashion')).toThrow(/时间轴不连续/);
 
   });
   it('preserves requested dialogue and voice without forcing silence', () => {
