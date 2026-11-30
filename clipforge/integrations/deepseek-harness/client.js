@@ -254,9 +254,14 @@ window.__ModuleLoader__.load({
       async function save(event) {
         event.preventDefault(); setSaving(true); setMessage(''); setFailed(false);
         try {
-          const accepted = await scope.mutate(Object.entries(draft).map(([key, next]) => ({ op: 'set', path: [key], value: next })), revision);
+          const ops = Object.entries(draft).map(([key, next]) => ({ op: 'set', path: [key], value: next }));
+          // 参考图精修只由面板开关决定：每次保存都显式写入当前开关状态，避免 profile 缺省/旧值绕过面板。
+          const refine = value.referenceSetMode === 'auto' ? 'on' : (value.referenceSetMode ?? 'off');
+          if (!ops.some(op => op.path[0] === 'referenceSetMode')) ops.push({ op: 'set', path: ['referenceSetMode'], value: refine });
+          const expected = Object.fromEntries(ops.map(op => [op.path[0], op.value]));
+          const accepted = await scope.mutate(ops, revision);
           const current = scope.getSnapshot();
-          if (accepted === false || !Object.entries(draft).every(([key, next]) => current.value?.[key] === next)) {
+          if (accepted === false || !Object.entries(expected).every(([key, next]) => current.value?.[key] === next)) {
             setMessage('保存未成功或设置已在其他窗口更新。请重新载入设置后再保存。'); setFailed(true);
           } else {
             setDraft({}); setRevision(undefined); setMessage('已保存。接下来在对话中发送商品链接或上传商品图，即可按这些设置生成。');
