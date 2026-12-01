@@ -14,6 +14,8 @@
 - 0.8.40：参考集规划遗漏目标人物槽位时，自动在保留全部商品槽位的前提下补入 presenter-product；9 张满且缺人物时停报；提交前校验人物绑定，防止商品/用法图替换人物参考。Wan3 仍接收最多 9 张参考图，不缩减商品参考数量。
 - 0.8.41：所有计费模型调用（生图/精修/图像翻译/生视频）在提交前统一暂停到 `awaiting_approval`，逐次展示模型、用途、次数与费用；脚本/审核/分析 LLM 不需要审批。新增 `clipforge_commerce_cancel` 取消任务并按任务 AbortController 中止当前阶段；图像精修/翻译/视频默认有限超时；`doctor` 返回 `pluginVersion`/`hostRestartRequired`；校验错误指明镜头号、字段与值；成片增加人物/服装/商品/单人内容质检，失败标记 `finished_with_issues` 但仍交付。
 - 0.8.43：看板改为读取真实任务回执。Host 在 Harness 共享 `/api` 通道上注册只读精确路由 `POST /api/clipforge-commerce/jobs`（仅已认证的 owner Peer 可达；不用 `rpc.handle` 独立通道，实测该接口对插件调用方不可用），面板展示成片产出、生成用量、质检表现、近 14 天任务趋势与最近任务列表；进行中的任务自动刷新。需重新安装安装包并重启 Harness。
+- 0.8.44：复刻默认把参考片 ffmpeg 场景帧作为「仅环境」参考图（`[Image 末]`，`SCENE_IMAGE_BINDING` ≤2 句绑定，`replicateSceneFrame` 可选时间点/关闭），根管线 `--scene-image/--scene-at/--no-scene-image` 同款；开场约束改为「不新增原片没有的走位/建置/推拉」（`NO_ADDED_OPENING`，不再写首帧即终帧）；脚本/规划/提示词优化/转场/质检模型改为纯配置（面板 `llm*` > `CLIPFORGE_LLM_*` > 旧 `XCODER_*`），不绑定任何厂商。
+- 0.8.44：只给商品链接（未上传人物/商品参考图）的口播与时尚任务始终先做参考集评估，与精修开关无关：白底或浅色纯背景、主体完整、细节丰富的商品图评估通过后**原图直接送入 wan3**（不再强制轻度精修）；背景杂乱/拼版/带广告文字/细节不清的商品图才精修成干净参考；来源中有多位模特时只选一位最符合商品风格与后台性别设定、脸部最清晰、穿搭最完整的成年模特（`castingSourceId`），以该模特身份编辑成「脸部特写 + 正/侧/背全身」白底三视图设定图后再送入 wan3，其他模特图不入参考集；没有任何合适人物时才按配置生成新成年模特。评估/精修失败一律停报，不回退原图直出。精修开关只控制用户上传参考图时的行为。
 - 0.8.42：修正复刻模式提交意图标记写入持久任务（此前写在临时副本上），提交失败后仍会阻止自动重提，保留付费结果不确定时的保护。
 
 插件提供三种广告模式：**电商口播（commerce）、时尚广告（fashion）、复刻爆款视频（replicate）**。配置和创建接口均只接受这三种模式。
@@ -66,7 +68,7 @@
 
 图片、脚本、审核、翻译和视频请求不再固定5分钟，模型请求与下载的默认截止时间为0（无限等待，仍可取消）。Node HTTP客户端的隐含响应头/响应体超时也已移除，统一由配置控制。轮询总时限、单次查询时限、查询间隔、媒体处理、浏览器安装/导航/请求/等待时间均可调整。未更改模型名称、文件安全检查或付费重试策略。
 
-面板“通用运行参数 JSON（毫秒）”或 `.env` 的 `CLIPFORGE_RUNTIME_OPTIONS` 设置通用值；各阶段“运行参数 JSON（毫秒）”或 `XCODER_RUNTIME`、`CLIPFORGE_IMAGE_RUNTIME`、`CLIPFORGE_REVIEW_RUNTIME`、`CLIPFORGE_TRANSLATION_RUNTIME`、`CLIPFORGE_VIDEO_RUNTIME` 覆盖相应字段。面板非空值优先于环境变量和配置文件；审核复用脚本连接时继承脚本运行参数，可单独覆盖。运行参数独立于供应商请求参数，不发给模型。
+面板“通用运行参数 JSON（毫秒）”或 `.env` 的 `CLIPFORGE_RUNTIME_OPTIONS` 设置通用值；各阶段“运行参数 JSON（毫秒）”或 `CLIPFORGE_LLM_RUNTIME`、`CLIPFORGE_IMAGE_RUNTIME`、`CLIPFORGE_REVIEW_RUNTIME`、`CLIPFORGE_TRANSLATION_RUNTIME`、`CLIPFORGE_VIDEO_RUNTIME` 覆盖相应字段。面板非空值优先于环境变量和配置文件；审核复用脚本连接时继承脚本运行参数，可单独覆盖。运行参数独立于供应商请求参数，不发给模型。
 
 例如图像编辑等待上限30分钟：`CLIPFORGE_IMAGE_RUNTIME={"requestTimeoutMs":1800000,"downloadTimeoutMs":300000}`；不限生成时间用 `{"requestTimeoutMs":0}`。视频轮询可用 `{"pollTimeoutMs":0,"pollRequestTimeoutMs":60000,"pollIntervalMs":10000}`。所有时限字段0表示不设截止时间，轮询间隔必须大于0。可用字段及默认值集中在 `runtime-options.mjs`。取消、网络异常或供应商自身截止时间仍可能终止请求；不自动重提已开始的付费任务。
 
@@ -98,7 +100,7 @@
 
 安装 universal.tgz 后，在侧栏「电商广告」选择广告模式、语言、主播性别、时长、音色及字幕，再在对话提供商品链接或商品图。56 个语言选项共用同一目标语言映射；配置图片翻译后，先翻译商品图，再精修并审核参考图、规划脚本、生成视频。电商模式支持15–30秒，时尚模式支持6–30秒。所有模型连接从面板或 .env 读取。
 
-模型连接配置及密钥保存在用户指定的本机 .env 文件，密钥不随插件分发。脚本模型使用 XCODER_MODEL、XCODER_BASE_URL、XCODER_API_KEY（兼容 XMODELS_API_KEY）。模型 ID 原样发送至所配置 OpenAI-compatible /chat/completions 接口，模型必须支持图片输入及 JSON 内容输出；不强制特定模型名称。视频使用配置的阿里云 Wan 3.0 / Prime 原生接口。
+模型连接配置及密钥保存在用户指定的本机 .env 文件，密钥不随插件分发。脚本/规划/提示词优化/转场/质检模型由配置决定，不绑定任何厂商：面板 `llmModel/llmBaseUrl/…` > `CLIPFORGE_LLM_MODEL`、`CLIPFORGE_LLM_BASE_URL`、`CLIPFORGE_LLM_API_KEY`（OpenAI 兼容）> 旧 `XCODER_*`/`XMODELS_API_KEY` 命名。模型 ID 原样发送至所配置 OpenAI-compatible /chat/completions 接口，模型必须支持图片输入及 JSON 内容输出；不强制特定模型名称。视频使用配置的阿里云 Wan 3.0 / Prime 原生接口。
 
 配置已填写不代表凭据有效。doctor 只检查本机工具与配置完整性，明确返回 credentialsVerified:false。只有实际生成接口成功才能证明对应调用权限；/models 成功不能证明生成权限。401 不自动重试，需要在对应服务商修正密钥、地域或工作空间。任务错误保留具体阶段及 HTTP 状态，隐藏密钥。
 
@@ -130,7 +132,7 @@
 
 | 用途 | 环境变量前缀 | 协议 |
 | --- | --- | --- |
-| 脚本/图片分析 | XCODER_MODEL / XCODER_BASE_URL / XCODER_API_KEY / XCODER_ENDPOINT / XCODER_OPTIONS | OpenAI chat |
+| 脚本/规划/提示词优化/转场/质检 | CLIPFORGE_LLM_MODEL / CLIPFORGE_LLM_BASE_URL / CLIPFORGE_LLM_API_KEY / CLIPFORGE_LLM_ENDPOINT / CLIPFORGE_LLM_OPTIONS | OpenAI chat |
 | 独立审核（全部留空复用脚本连接） | CLIPFORGE_REVIEW_* | openai-chat |
 | 图片翻译 | CLIPFORGE_TRANSLATION_* | dashscope-image-translation 或下面两种编辑协议 |
 | 参考图精修 | CLIPFORGE_IMAGE_* | dashscope-multimodal / openai-images-edit |
@@ -140,7 +142,7 @@
 
 旧版本只配置 DASHSCOPE_API_KEY 的翻译方式需要补齐翻译 MODEL 与 BASE_URL，或在面板明确关闭翻译。本版不会悄悄沿用固定翻译模型。不同协议的字段并不通用，模型名可配置不等于任意 API 都兼容；新增协议须实现对应适配器。已有 .env 中 CLIPFORGE_IMAGE_* 配置可直接读取，无需修改模型名。
 
-脚本与审核请求不内置输出 token 上限，使用 XCODER_OPTIONS / CLIPFORGE_REVIEW_OPTIONS 中的配置；例如 {"max_tokens":8192}。返回 finish_reason=length 时明确报告截断，不把残缺 JSON 当成有效脚本，不自动重试。
+脚本与审核请求不内置输出 token 上限，使用 CLIPFORGE_LLM_OPTIONS / CLIPFORGE_REVIEW_OPTIONS 中的配置；例如 {"max_tokens":8192}。返回 finish_reason=length 时明确报告截断，不把残缺 JSON 当成有效脚本，不自动重试。
 
 独立脚本必须使用 `resolveStandaloneConfig({profileFile})`（从 `config.mjs` 导入），读取面板所在的 `cordis.patch.yml`；CLI 支持 `--profile-file PATH`，也支持 `CLIPFORGE_PROFILE_FILE` 或 `DSH_HOME` + `CLIPFORGE_PROFILE`（默认 web）。配置缺失或未保存性别、语言、生成模式时直接报错，不会静默回退 female/prepare。每个新任务重新读取文件；Host 插件工具则每次读取当前 volatile 配置。CLI create 遵循保存的生成模式，prepare 才明确覆盖为仅准备。doctor 返回有效创作设置与配置来源，不返回密钥。底层 `resolveConfig(input)` 仅解析显式配置，独立脚本不得用它推断面板设置。
 
@@ -152,7 +154,7 @@
 
 ### 参考图精修：开启 / 关闭
 
-后台只有开启（referenceSetMode=on）与关闭（off）两项。旧 auto 设置兼容迁移为开启。开启后，所有选入视频的参考图必须经当前配置的图像模型精修并审核通过；已合格图做忠实轻度精修，保留原有构图与商品事实。精修模型名称、端点和密钥仍从面板或 .env 读取，当前项目配置为 qwen-image-3.0-pro。缺少图片配置或结果不确定的请求失败会停止；质量不合格自动定向返修，达到配置的返修次数仍不合格才停止，不允许回退原图或复用另一模型的输出绕过。关闭时跳过参考集规划、精修和精修审核，直接使用现有图片。
+后台只有开启（referenceSetMode=on）与关闭（off）两项。旧 auto 设置兼容迁移为开启。开启后，选入视频的参考图先经模型评估：白底/浅色纯背景、主体完整、细节丰富的合格图直接保留原图（不调用图像模型）；不合格的图必须经当前配置的图像模型精修并审核通过。**口播与时尚任务只给商品链接（未上传参考图）时，无论开关状态都强制走这一评估**；评估会把链接中多位模特收敛为一位最合适的模特，精修成三视图设定图。精修模型名称、端点和密钥仍从面板或 .env 读取，当前项目配置为 qwen-image-3.0-pro。缺少图片配置或结果不确定的请求失败会停止；质量不合格自动定向返修，达到配置的返修次数仍不合格才停止，不允许回退原图或复用另一模型的输出绕过。关闭时（且用户上传了参考图）跳过参考集规划、精修和精修审核，直接使用现有图片。
 
 翻译独立受 imageTranslationMode 控制；需要原图直出时可同时关闭翻译。原 referenceFailurePolicy 不再控制开启精修时的行为，仍用于翻译和脚本服务的容错。分镜时长限制与运行超时仍可配置。warnings 和 usageReport 保留调用及降级记录，未知费用不标为零。已有计费提交不自动重复。
 
