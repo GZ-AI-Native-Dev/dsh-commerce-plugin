@@ -192,6 +192,9 @@ openmotion/.git.moved/
 openmotion/.hyperframes/
 /.hyperframes/
 
+# good cases 本地 OSS 镜像目录（大媒体，索引见 good-cases.md，仅本地保留）
+/good cases/
+
 # ===== 复刻任务归档产物（质检/复现留痕/分析抽帧，仅本地保留，不入库）=====
 # 视频任务复现留痕目录（帧图、measure json、对话报告、提示词指纹等）
 *.reproduction/
