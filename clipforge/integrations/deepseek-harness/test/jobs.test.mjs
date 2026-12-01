@@ -18,8 +18,8 @@ test('invalid input makes no remote calls; missing link accepts images',async()=
 test('file artifacts use the Harness file output contract',async()=>{const {jobs}=await fixture();const tool=toolDefinitions(jobs).find(x=>x.name==='clipforge_commerce_status');const artifact={attachmentId:'sha256:'+'b'.repeat(64),name:'ad.mp4',bytes:99};assert.deepEqual(tool.output.render({}, {artifact})[1],{type:'file',attachment:artifact});});
 
 test('fashion panel is propagated and remains pinned on resume',async()=>{
- const {jobs,c,calls}=await fixture();c.preferences.adMode='fashion';c.preferences.durationSec=8;c.videoGenerationEnabled=false;
- await jobs.start(args);await wait(jobs);let result=await jobs.status({jobId:args.requestId});
+ const {jobs,c,calls}=await fixture();c.preferences.adMode='fashion';c.preferences.durationSec=8;c.videoGenerationEnabled=false;const uploaded={...args,url:undefined,images:['/readonly/product.png']};
+ await jobs.start(uploaded);await wait(jobs);let result=await jobs.status({jobId:args.requestId});
  assert.equal(result.input.adMode,'fashion');assert.equal(result.input.subtitles,false);assert.equal(result.input.durationSec,8);
  c.preferences.adMode='commerce';c.preferences.durationSec=30;c.videoGenerationEnabled=true;
  await jobs.resume({jobId:args.requestId});await wait(jobs);result=await jobs.status({jobId:args.requestId});assert.equal(result.status,'done');
@@ -30,7 +30,7 @@ test('translation → verified refinement → plan → video uses selected setti
  const {jobs,c,calls,engine}=await fixture({translate:true});c.preferences={adMode:'fashion',language:'ko-KR',presenterGender:'male',durationSec:8,voice:'低沉男声',requirements:'街头石墙',subtitles:false,generationMode:'generate'};
  c.imageRefinement={enabled:true,model:'any-editor',baseUrl:'https://edit.example',apiKey:'fixture'};
  engine.refine=async(...args)=>{calls.push({name:'refine',args});return {...args[2],path:'/verified-reference.png',qualityVerified:true};};
- await jobs.start(args);await wait(jobs);const result=await jobs.status({jobId:args.requestId});assert.equal(result.status,'done');
+ await jobs.start({...args,url:undefined,images:['/readonly/product.png']});await wait(jobs);const result=await jobs.status({jobId:args.requestId});assert.equal(result.status,'done');
  const names=calls.map(x=>x.name);assert.ok(names.indexOf('translate')<names.indexOf('refine'));assert.ok(names.indexOf('refine')<names.indexOf('plan'));assert.ok(names.indexOf('plan')<names.indexOf('submit'));
  assert.equal(calls.find(x=>x.name==='translate').args[2],'ko-KR');
  for(const name of ['refine','plan','submit']){const job=calls.find(x=>x.name===name).args[1];assert.equal(job.input.presenterGender,'male');assert.equal(job.input.language,'ko-KR');assert.equal(job.input.voice,'低沉男声');assert.equal(job.input.durationSec,8);}
@@ -126,10 +126,17 @@ test('auto translation failure falls back but required translation remains block
  for(const mode of ['auto','required']){const {jobs,c,engine}=await fixture({translate:true});c.referenceFailurePolicy='fallback';c.preferences.imageTranslationMode=mode;engine.translate=async()=>{throw new Error('translation unavailable');};
  await jobs.start(args);await wait(jobs);const job=await jobs.status({jobId:args.requestId});assert.equal(job.status,mode==='auto'?'done':'failed');if(mode==='auto')assert.equal(job.images[0].path,'/product.png');}
 });
-test('on never falls back after editor failure or accepts untouched approved originals',async()=>{
+test('on never falls back after editor failure but accepts assessed originals without editing',async()=>{
  for(const failure of [true,false]){const {jobs,c,engine,calls}=await fixture();c.referenceSetMode='on';c.referenceFailurePolicy='fallback';c.imageRefinement={enabled:true,model:'configured-editor',baseUrl:'https://edit.example',apiKey:'fixture'};
  engine.prepareReferences=async()=>{if(failure)throw new Error('editor unavailable');return [{id:1,path:'/original.png',referenceRole:'product-detail',referenceAction:'kept',qualityVerified:true}];};
- await jobs.start(args);await wait(jobs);const job=await jobs.status({jobId:args.requestId});assert.equal(job.status,'failed');assert.ok(!calls.some(x=>['plan','submit'].includes(x.name)));}
+ await jobs.start(args);await wait(jobs);const job=await jobs.status({jobId:args.requestId});assert.equal(job.status,failure?'failed':'done');assert.equal(calls.some(x=>x.name==='submit'),!failure);if(!failure)assert.equal(calls.find(x=>x.name==='submit').args[1].images[0].path,'/original.png');}
+});
+test('link-only commerce and fashion always assess scraped references; uploaded images keep the configured mode',async()=>{
+ const variants=[{mode:'commerce',ref:'off',images:false,expect:true,prepared:true},{mode:'fashion',ref:'on',images:false,expect:true,prepared:true},{mode:'commerce',ref:'off',images:true,expect:false,prepared:false},{mode:'commerce',ref:'on',images:true,expect:false,prepared:true}];
+ for(const v of variants){const {jobs,c,engine,calls}=await fixture();c.referenceSetMode=v.ref;c.imageRefinement={enabled:v.ref==='on',model:'editor',baseUrl:'https://edit.example',apiKey:'fixture'};engine.ingest=async()=>({product:{title:'商品'},images:[{id:1,path:'/product.png'}]});
+  let prepared=0;engine.prepareReferences=async(cfg,job)=>{prepared++;assert.equal(cfg.referenceSetMode,'on');if(v.expect)assert.equal(cfg.referenceFailurePolicy,'strict');assert.equal(cfg.imageRefinement.enabled,true);if(v.expect)assert.equal(job.referenceMode,'link_auto_assess');assert.equal(cfg.imageRefinement.model,'editor');return [{id:1,referenceRole:'presenter-product',path:'/reference.png',qualityVerified:true,referenceAction:'edit',refinementModel:'editor'}];};
+  const request={...args,adMode:v.mode,...(v.images?{url:undefined,images:['/product.png']}:{})};
+  await jobs.start(request);await wait(jobs);const job=await jobs.status({jobId:args.requestId});assert.equal(Boolean(job.referenceAutoAssess),v.expect);assert.equal(prepared,v.prepared?1:0);assert.equal(job.status,'done',JSON.stringify({v,error:job.error}));}
 });
 
 test('replicate pipeline builds and delivers without any video model call',async()=>{
@@ -291,7 +298,7 @@ test('reference image refinement pauses for approval and resumes without a false
 test('jobs.list projects receipts newest-first, skips unrelated or corrupt files and reports interrupted runs',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'commerce-list-'));
  const stamp=age=>new Date(Date.now()-age).toISOString();const receipt=(id,job,age)=>writeFile(join(dir,id+'.json'),JSON.stringify({jobId:id,createdAt:stamp(age+60000),updatedAt:stamp(age),...job}),{mode:0o600});
- await receipt('job-done-0001',{status:'done',stage:'finished_with_issues',input:{adMode:'replicate',language:'en-US',durationSec:47,productName:'Fable'},modelCalls:[{},{}],nativeVideoPath:'/x/y.mp4',qualityReport:{issues:[{severity:'low'}]}},5000);
+ await receipt('job-done-0001',{status:'done',stage:'finished_with_issues',input:{adMode:'replicate',language:'en-US',durationSec:47,productName:'Fable'},modelCalls:[{},{}],nativeVideoPath:'/x/y.mp4',videoModel:'wan3.0-video-prime',qualityReport:{issues:[{severity:'low'}]}},5000);
  await receipt('job-failed-002',{status:'failed',stage:'replicate_video',input:{adMode:'replicate',url:'https://shop.example/other'},error:'replicate_video: upstream HTTP 502'},1000);
  await receipt('job-running-03',{status:'running',stage:'plan',input:{url:'https://shop.example/p',adMode:'commerce'}},2000);
  await writeFile(join(dir,'notes.txt'),'{}');await writeFile(join(dir,'short.json'),JSON.stringify({jobId:'short',status:'done'}));
@@ -302,8 +309,8 @@ test('jobs.list projects receipts newest-first, skips unrelated or corrupt files
  assert.deepEqual(seen.jobs.map(job=>job.status),['failed','interrupted','done']);
  const done=seen.jobs[2];
  assert.equal(done.delivered,true);assert.equal(done.qualityStage,'finished_with_issues');assert.equal(done.qualityIssues,1);
- assert.equal(done.title,'Fable');assert.equal(done.usage.modelCalls,2);assert.equal(done.usage.videoSubmissions,1);
- const failed=seen.jobs[0];assert.equal(failed.delivered,false);assert.equal(failed.qualityStage,'');assert.equal(failed.qualityIssues,0);assert.equal(failed.title,'shop.example');
+ assert.equal(done.title,'Fable');assert.equal(done.usage.modelCalls,2);assert.equal(done.usage.videoSubmissions,1);assert.equal(done.videoModel,'wan3.0-video-prime');
+ const failed=seen.jobs[0];assert.equal(failed.delivered,false);assert.equal(failed.qualityStage,'');assert.equal(failed.qualityIssues,0);assert.equal(failed.title,'shop.example');assert.equal(failed.videoModel,'');
  assert.equal(seen.total,3);assert.equal(seen.truncated,false);
  for(const forbidden of ['nativeVideoPath','"input"','"modelCalls":[','/x/y.mp4','shop.example/other'])assert.ok(!JSON.stringify(seen).includes(forbidden),forbidden);
  const capped=await jobs.list({limit:2});assert.equal(capped.jobs.length,2);assert.equal(capped.truncated,true);assert.equal(capped.total,3);

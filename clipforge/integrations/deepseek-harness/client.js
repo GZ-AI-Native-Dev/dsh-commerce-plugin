@@ -418,7 +418,7 @@ window.__ModuleLoader__.load({
                   text('audio', 'voice', '音色与语速', replicate ? '复刻模式由逐镜台词原生驱动' : '自定义声音风格与节奏', '例如：温柔自然、语速适中', 100, false, replicate),
                   text('scene', 'presenter', '主播与场景', replicate ? '复刻模式由人物参考图与手写场景决定' : '人物外观、穿搭与环境', '例如：年轻女性，在明亮的客厅中展示商品', 8000, true, replicate),
                   group('制作偏好', [
-                    toggle('wand', 'referenceSetMode', '参考图精修', replicate ? '复刻模式固定使用用户原图' : '生成前精修人物与商品参考图', value.referenceSetMode === 'on', replicate),
+                    toggle('wand', 'referenceSetMode', '参考图精修', replicate ? '复刻模式固定使用用户原图' : '控制上传的参考图：开=先评估再精修，关=原图直用。只给商品链接时始终先评估抓到的图：清晰白底商品图直接用，其余精修，并从多个模特中选最合适一位精修成设定图', value.referenceSetMode === 'on', replicate),
                     picker('layers', 'generationMode', '生成模式', value.generationMode === 'generate' ? '确认后直接生成广告片' : '先准备参考图与分镜', choices.generationMode, value.generationMode),
                     toggle('video', 'videoGenerationEnabled', '视频模型调用', '开启后按模型计费', value.videoGenerationEnabled),
                     picker('resolution', 'videoResolution', '视频分辨率', '成片输出清晰度', choices.videoResolution, value.videoResolution),
