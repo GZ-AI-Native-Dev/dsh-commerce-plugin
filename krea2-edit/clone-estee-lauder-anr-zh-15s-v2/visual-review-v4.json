@@ -1,0 +1,39 @@
+{
+  "status": "delivered",
+  "reviewedVideo": "clone-estee-lauder-anr-zh-15s-v4.mp4",
+  "sha256": "09f5c16b2eae97768ea20f2d0ce39075fdd910c76579bf1b6a7dc69281bc2114",
+  "probe": { "width": 832, "height": 1108, "ratio": "3:4", "fps": 30, "videoDurationSec": 15.0, "containerDurationSec": 15.023, "audio": true },
+  "look": {
+    "luma": 126.7, "contrast": 49.5, "saturation": 0.204, "warmth": 15.7,
+    "referenceLook": { "luma": 116.8, "contrast": 55.2, "saturation": 0.287, "warmth": 26.6 },
+    "note": "Wan3 native tone, no grading or re-encode; delivered file and raw are byte-identical. Luma +8.5% vs reference (inside ±15%)."
+  },
+  "opening": {
+    "rule": "first frame is the final framing; no walk-in, no establishing wide shot",
+    "result": "Pass: frames 0.0 / 0.4 / 1.0 / 2.0 / 3.1 are all chest-up with the bottle already in her left hand and her fingertips already on the closed collar; no approach, no wide establishing shot, no push-in."
+  },
+  "scene": {
+    "plate": "inputs/scene-9.4s.jpg (raw ffmpeg frame, unmodified)",
+    "result": "Pass: white walls and ceiling, three round downlights, small white-framed window with pale beige tiled wall on the left, the white bathtub rim and chrome faucet at the left edge (present in the reference itself), flat white door with black hinges/handle on the right, white counter.",
+    "note": "The bathtub rim + chrome faucet are in the reference at 0.4s, so they are faithful, not added."
+  },
+  "capState": {
+    "openingFrame": "Pass: both bottles closed with the gold collar and white dropper bulb.",
+    "secondBottle": "Pass in all sampled frames: stays closed, untouched, in place.",
+    "usedBottleChain": "Pass: closed -> unscrewed (4.5s) -> open with loose dropper in hand (6.0-9.6s) -> dropper reinserted and collar closed (9.6-10.5s) -> capped to the end.",
+    "noLooseDropperWithCappedBottle": "Pass in sampled frames."
+  },
+  "cuts": { "planned": [3.2, 6.2, 9.4, 12.4], "detected": [3.2, 6.167, 9.367, 12.367], "review": "Four boundary pairs inspected; bottle position, cap state and palm drops match across each boundary." },
+  "dialogue": {
+    "fullFilm": "1.00 recall / 1.00 precision PASS",
+    "perShot": { "S1": 1.0, "S2": 1.0, "S3": 1.0, "S4": 0.91, "S5": 1.0 },
+    "note": "S4 0.91 is the 旋/选 homophone only; no ad-lib filler; audio length matches the 15s window."
+  },
+  "residual": [
+    "The capped second bottle sits very close to the lens in the opening and reads oversized compared with the held bottle.",
+    "The model renders a stronger rosy blush/freckles than the character sheet.",
+    "Shot 5 is a noticeably tighter close-up than shot 4 (planned as close medium), and the face is a little glossier there.",
+    "Fine print on the bottle label is model-generated gibberish below the main brand line."
+  ],
+  "caveat": "Frame-strip inspection and ASR are screening evidence, not proof of every intermediate frame."
+}

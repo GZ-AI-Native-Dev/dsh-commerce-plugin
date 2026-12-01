@@ -1,0 +1,31 @@
+{
+  "status": "delivered_with_issues",
+  "reviewedVideo": "clone-white-tshirt-v2.mp4",
+  "sha256": "7da6fbf093343f6e53c29e911318405af67cf4c103cc85a89b006f3ae3b52474",
+  "probe": { "width": 720, "height": 1280, "ratio": "9:16", "fps": 30, "videoDurationSec": 13.0, "containerDurationSec": 13.026, "audio": true },
+  "look": {
+    "luma": 138.0, "contrast": 51.3, "saturation": 0.146, "warmth": 9.1,
+    "referenceLook": { "luma": 122.8, "contrast": 51.7, "saturation": 0.21, "warmth": 16.8 },
+    "note": "Wan3 native tone, no grading or re-encode. Luma +12.4% vs reference (inside ±15%) but the room reads brighter, cooler and less saturated than the reference bedroom."
+  },
+  "scene": "Pass: bedroom with the low platform bed, white duvet, grey headboard, mirrored sliding closet doors, tall floor mirror on the left, black chair with clothes, white door, picture rail, oak floor, sheer curtain on the right and round downlights all match the reference set.",
+  "product": {
+    "result": "Pass: plain white oversized tee, wide short sleeves, soft crew neck, loose cropped hem, no print, no stars, no logo; the reference star-print tee never appears.",
+    "note": "The product photo's model, jeans, handbag and door background are not copied."
+  },
+  "character": "Pass: same face and low bun from [Image 1]; the outfit uses the sheet's cream wide-leg trousers and black strappy heels. Reference red hair, grey top, camo trousers and red boots are not copied.",
+  "wardrobeChange": {
+    "planned": "Shot 1 ends with the tee covering the lens completely (full occlusion) and Shot 2 opens with the fabric pulling away as she already wears it.",
+    "actual": "Shot 1 ends with the tee in front of her chest but her head still visible (no full occlusion). The cut at 3.70s lands on a nearly identical pose, and the tee goes from held to worn between about 4.6s and 4.8s with no visible pull-over-head — it reads as a fast pop rather than a garment change."
+  },
+  "scriptConsistency": {
+    "issue": "Line 3 says 配牛仔裤就能出门 but the outfit is cream wide-leg trousers, not jeans."
+  },
+  "cuts": { "planned": [3.7, 8.3], "detected": [3.7, 8.3], "review": "Cut 1 falls on an almost identical held-tee pose, so it reads as a soft jump rather than the intended occlusion transition; cut 2 is a clean action match at the hands-on-hips beat." },
+  "dialogue": {
+    "fullFilm": "0.97 recall / 0.97 precision PASS",
+    "perShot": { "S1": 0.89, "S2": 1.0, "S3": 0.91 },
+    "note": "S1 0.89 is ASR reading 白T as 白梯; S3 0.91 is 闭眼入 read as 必引入; no ad-lib filler; audio length matches the 13s window."
+  },
+  "caveat": "Frame-strip inspection and ASR are screening evidence, not proof of every frame. The wardrobe pop and the jeans/trousers mismatch are real issues that need a regeneration or a script change."
+}

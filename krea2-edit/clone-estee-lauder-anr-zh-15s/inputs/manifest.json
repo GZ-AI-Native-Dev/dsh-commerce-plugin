@@ -1,0 +1,29 @@
+{
+  "task": "Estée Lauder Advanced Night Repair — 15s Chinese UGC replication (plugin 0.8.43, replicate / motion)",
+  "images": [
+    {
+      "id": 1,
+      "file": "character-turnaround.png",
+      "role": "Target character only: face, identity, hairstyle and complete outfit; all views depict the same one woman.",
+      "sha256": "2e704ca07388a479036de9583439eb0e61c39f1046305c9bb65a79d6fdbf668b"
+    },
+    {
+      "id": 2,
+      "file": "product-duo.webp",
+      "role": "Target product only: bottle geometry, amber glass, gold collar, dropper, label and two-bottle presentation.",
+      "sha256": "273e910318f6c7da7ca9e9118c961fcd849b2776b518d6de5e49c6eb8dea5086"
+    }
+  ],
+  "referenceVideo": {
+    "file": "reference-14.9s.mp4",
+    "source": "/root/video-make/krea2-edit/3aa69d22-768c-4949-b96c-998d97265f4d-0612a64a1c32c71f.mp4",
+    "trim": "0-14.9s, stream copy, for a 15s target duration",
+    "role": "Local visual inspection only: bathroom set, furnishings, warm exposure and camera language. Not uploaded to the video model in motion mode. Action chain, contents, mouth rhythm, dialogue and BGM are not inherited (rule 24)."
+  },
+  "measured": {
+    "referenceDurationSec": 15.069,
+    "referenceSize": "676x900 (3:4)",
+    "referenceFps": 24,
+    "referenceLook": { "luma": 116.8, "contrast": 55.2, "saturation": 0.287, "warmth": 26.6 }
+  }
+}

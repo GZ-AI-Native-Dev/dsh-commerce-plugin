@@ -1,0 +1,70 @@
+{
+  "status": "delivered_with_issues",
+  "videoPath": "/root/video-make/clipforge/data/harness-jobs/estee-anr-zh-15s-motion-20261130d/replicate.mp4",
+  "issues": [
+    {
+      "check": "dialogue",
+      "details": [
+        "Media operation failed (1)"
+      ]
+    }
+  ],
+  "dialogue": null,
+  "transitionReview": {
+    "expectedCuts": [
+      3,
+      6,
+      9,
+      12.1
+    ],
+    "detectedCuts": [
+      3,
+      5.967,
+      8.967,
+      12.067
+    ],
+    "boundaryFrames": [
+      {
+        "t": 2.933,
+        "frame": 88,
+        "path": "/root/video-make/clipforge/data/harness-jobs/estee-anr-zh-15s-motion-20261130d/transition-review/at-00.png"
+      },
+      {
+        "t": 3.033,
+        "frame": 91,
+        "path": "/root/video-make/clipforge/data/harness-jobs/estee-anr-zh-15s-motion-20261130d/transition-review/at-01.png"
+      },
+      {
+        "t": 5.933,
+        "frame": 178,
+        "path": "/root/video-make/clipforge/data/harness-jobs/estee-anr-zh-15s-motion-20261130d/transition-review/at-02.png"
+      },
+      {
+        "t": 6.033,
+        "frame": 181,
+        "path": "/root/video-make/clipforge/data/harness-jobs/estee-anr-zh-15s-motion-20261130d/transition-review/at-03.png"
+      },
+      {
+        "t": 8.933,
+        "frame": 268,
+        "path": "/root/video-make/clipforge/data/harness-jobs/estee-anr-zh-15s-motion-20261130d/transition-review/at-04.png"
+      },
+      {
+        "t": 9.033,
+        "frame": 271,
+        "path": "/root/video-make/clipforge/data/harness-jobs/estee-anr-zh-15s-motion-20261130d/transition-review/at-05.png"
+      },
+      {
+        "t": 12.033,
+        "frame": 361,
+        "path": "/root/video-make/clipforge/data/harness-jobs/estee-anr-zh-15s-motion-20261130d/transition-review/at-06.png"
+      },
+      {
+        "t": 12.133,
+        "frame": 364,
+        "path": "/root/video-make/clipforge/data/harness-jobs/estee-anr-zh-15s-motion-20261130d/transition-review/at-07.png"
+      }
+    ],
+    "instruction": "逐对检查上一镜尾帧与下一镜首帧：使用手、道具、视线、身体朝向、商品状态、构图与光线是否连续；机器切点检测不能替代动态目检"
+  }
+}

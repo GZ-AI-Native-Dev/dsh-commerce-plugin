@@ -1,0 +1,48 @@
+{
+  "environment": "a luxury walk-in closet: light oak built-in shelving around the presenter with open cubbies holding handbags, heels and folded clothes, a rail of hanging white and black garments on the right, a tall window at the back left with a red-and-white striped awning shade and green plants outside; warm soft daylight from the window mixing with warm indoor light, measured warmth about 20 (warm), medium-low exposure with a mean luma of about 112, soft shadows kept on the wood, not overlit; the warm window light, its direction and intensity, the white balance and the exposure stay EXACTLY the same in every shot, so the presenter's skin tone and face brightness never shift; her face is always front-lit with no new shadow across the cheeks",
+  "camera": "eye-level front-facing selfie-style camera at arm's length, slightly above eye line; ONE fixed medium waist-up framing for the whole film — identical camera distance, height and zoom in all four shots; the presenter and the bag stay exactly the same size in frame across every cut; the camera never pulls back, never moves farther away, never lowers and never cuts to a close-up; no feet, no floor and no full-body shot at any time; her face stays lifted toward the lens at the same head angle in every shot; gentle handheld micro-motion only",
+  "outfit": "pale peach-apricot cotton-linen midi dress with a V neckline, cream eyelet-lace trim bands running from the shoulders into a V on the chest, fine vertical pleats on the front, small round pearl-like buttons down the front placket, loose three-quarter sleeves and a matching midi skirt; cream flat shoes; a thin gold chain necklace with a small blue teardrop pendant; no other accessories",
+  "identityAnchors": "dark brown hair parted at the centre and swept back into a low loose bun with a few loose strands at the temples and cheeks; thick straight dark eyebrows; grey-green eyes; oval face with fair skin and natural rosy blush; full rose-pink lips; slender neck",
+  "physics": "All object motion obeys physics. The tote is a soft structured canvas bag: it hangs under gravity from whichever hand or arm holds it, its body sways a little after any movement and then settles. THE TWO ROLLED LEATHER HANDLES ALWAYS STAND UPRIGHT under the bag's weight: the handle she grips stays upright in her fist, and the second handle stays standing upright on the same bag and is never released, folded down, dropped or allowed to fall forward or sideways at any time. She never lets go of the handle and the bag never hangs from a dropped or flopping handle. The bag is empty and stays empty in every shot, nothing is put in or taken out. The bag has NO lock, NO padlock, NO clasp, NO turn-lock and NO metal hardware on its top opening: the top is a plain open canvas mouth with only the two leather handle mounts and the small corner rivets shown in the product image. Fingers wrap around the handle with continuous contact and never pass through it; grip and contact points stay continuous; eased start and stop with natural motion blur; one main action per shot; OBJECT PERMANENCE: the tote, necklace and dress stay identical in every frame and never vanish or duplicate.",
+  "actions": [
+    "stands facing the lens in the closet and holds the tote by one top handle in her right hand at chest height so the full monogram front faces the camera, gives it one small lift and lets it hang still while smiling and talking to camera; both handles stand upright",
+    "keeps the tote upright at chest height, still gripping only the front top handle with her right hand; both rolled leather handles remain standing upright and neither handle is released, dropped or allowed to fall forward; she slowly turns the upright bag about twenty-five degrees to her left and then slowly back to face the lens to show its full size and roomy silhouette; her face stays lifted toward the lens at the exact same head angle as Shot 1 and she keeps her eyes on the lens, never looking down at the bag; her left hand stays relaxed and gestures lightly",
+    "keeps the tote upright at chest height in her right hand, lifts it a little and gives one gentle side-to-side sway to show the two upright handles, then settles it; her face stays lifted toward the lens with the exact same head angle and lighting as the previous shots, she never looks down, never lowers the bag and never slips her forearm through the handles; her left hand gestures lightly",
+    "raises the tote slightly toward the lens at chest height by extending her right arm so the monogram front comes a little closer to the camera, keeps both handles upright, lets it settle and smiles at the camera; the camera itself does not move and her face stays toward the lens with the same head angle"
+  ],
+  "framings": [
+    "eye-level selfie-style medium waist-up shot from a front camera at arm's length, presenter centred, the tote hanging upright at chest height in the lower centre of the frame and fully visible from handles to base, gentle handheld micro-motion",
+    "identical selfie-style medium waist-up framing as Shot 1, unchanged camera distance, height and zoom; the upright tote with both handles standing up in the lower centre of the frame at exactly the same size as Shot 1, her face fully in frame above it at the same head angle",
+    "identical selfie-style medium waist-up framing as the previous shots, unchanged camera distance, height and zoom; the upright tote and both handles at the same size in frame, her face fully in frame at the same head angle; no pull-back and no close-up",
+    "identical selfie-style medium waist-up framing, unchanged camera distance, height and zoom; the bag comes a little closer to the lens only because her arm extends, her face stays in frame at the same size and head angle"
+  ],
+  "transitions": [
+    {
+      "at": 4.0,
+      "type": "action match clean hard cut",
+      "outgoing": "her right hand closes on the front top handle and gives the upright tote a small lift",
+      "incoming": "the same right hand keeps the same upright grip and begins to turn the upright tote slowly to her left",
+      "continuity": "same right hand gripping the same upright handle, the second handle still standing upright, tote empty and at chest height, same necklace and dress, same closet shelves, window and warm light, IDENTICAL camera distance and head angle so the face and bag are the same size in frame",
+      "condition": "the bag is fully upright with both handles standing and the turn has just begun, with the same medium waist-up framing on both sides",
+      "dialogue": "first sentence has fully ended with a full stop before the cut; second sentence starts after the cut; no syllable is split and lips rest closed at the cut"
+    },
+    {
+      "at": 7.5,
+      "type": "clean hard cut",
+      "outgoing": "the tote stands upright in her right hand with both handles upright and her face lifted to the lens",
+      "incoming": "the same upright tote in the same hand begins one gentle side-to-side sway to show the handles",
+      "continuity": "tote upright and empty at chest height, both handles standing upright, her face at the exact same head angle, same necklace and dress, same closet and warm light, IDENTICAL camera distance and framing so face and bag do not change size",
+      "condition": "the tote has settled upright with both handles standing and her face is fully to the lens at the same head angle",
+      "dialogue": "second sentence has finished before the cut; third sentence starts after it; no syllable is cut and speech does not restart"
+    },
+    {
+      "at": 11.0,
+      "type": "action match clean hard cut",
+      "outgoing": "the upright tote begins to move slightly toward the lens as her right arm extends at chest height",
+      "incoming": "the same right arm keeps extending so the same upright tote comes a little closer to the lens",
+      "continuity": "same hand and same upright tote with both handles standing, empty, her face and head angle unchanged, same necklace and dress, same closet and warm light, camera distance and framing identical on both sides",
+      "condition": "the tote is mid-move toward the lens at chest height and both handles are still upright, with the same medium waist-up framing on both sides",
+      "dialogue": "third sentence has ended before the cut; final sentence starts after the cut and is spoken completely"
+    }
+  ]
+}
