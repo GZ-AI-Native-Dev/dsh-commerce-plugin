@@ -1,0 +1,716 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2546" viewBox="0 0 1600 2546" role="img" aria-labelledby="t d">
+<title id="t">dsh-clipforge-commerce 架构图</title>
+<desc id="d">DeepSeek Harness 原生电商视频广告插件的分层架构：宿主接入、工具 API、任务编排、执行引擎、生成前闸门、原生运行时、外部服务与构建分发。</desc>
+<style>
+.s{font-family:Inter,-apple-system,"Segoe UI","Noto Sans","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+.m{font-family:"JetBrains Mono","SFMono-Regular",Menlo,Consolas,"DejaVu Sans Mono",monospace}
+</style>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#111c30"/><stop offset="1" stop-color="#0a0e16"/></linearGradient>
+<linearGradient id="band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#131c2c"/><stop offset="1" stop-color="#0f1622"/></linearGradient>
+<radialGradient id="glowA" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#58a6ff" stop-opacity="0.26"/><stop offset="1" stop-color="#58a6ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="glowB" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#bc8cff" stop-opacity="0.22"/><stop offset="1" stop-color="#bc8cff" stop-opacity="0"/></radialGradient>
+<marker id="ah-74869e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#74869e"/></marker>
+<marker id="ah-39c5cf" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#39c5cf"/></marker>
+<marker id="ah-58a6ff" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#58a6ff"/></marker>
+<marker id="ah-bc8cff" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#bc8cff"/></marker>
+</defs>
+<rect width="1600" height="2546" fill="url(#bg)"/>
+<ellipse cx="1180" cy="40" rx="560" ry="230" fill="url(#glowA)"/>
+<ellipse cx="260" cy="-10" rx="460" ry="220" fill="url(#glowB)"/>
+<text x="60" y="52" class="s" font-size="11.5" font-weight="600" fill="#58a6ff" text-anchor="start" letter-spacing="2.4">ARCHITECTURE · 架构总览</text>
+<text x="60" y="91" class="s" font-size="33" font-weight="700" fill="#e6edf3" text-anchor="start">dsh-clipforge-commerce</text>
+<text x="60" y="119" class="s" font-size="14" font-weight="400" fill="#a9b7c9" text-anchor="start">DeepSeek Harness 原生电商视频广告插件 —— 商品链接 / 图片 → 电商口播 · 时尚广告 · 复刻爆款</text>
+<rect x="1404.29" y="50" width="135.71" height="26" rx="13" fill="rgba(88,166,255,0.08)" stroke="rgba(88,166,255,0.35)" stroke-width="1"/>
+<text x="1472.15" y="67.5" class="s" font-size="11.5" font-weight="500" fill="#9ccaff" text-anchor="middle">5 平台 universal 包</text>
+<rect x="1299.75" y="50" width="94.54" height="26" rx="13" fill="rgba(88,166,255,0.08)" stroke="rgba(88,166,255,0.35)" stroke-width="1"/>
+<text x="1347.02" y="67.5" class="m" font-size="11.5" font-weight="500" fill="#9ccaff" text-anchor="middle">dsh ≥ 0.2.2</text>
+<rect x="1188.31" y="50" width="101.44" height="26" rx="13" fill="rgba(88,166,255,0.08)" stroke="rgba(88,166,255,0.35)" stroke-width="1"/>
+<text x="1239.03" y="67.5" class="m" font-size="11.5" font-weight="500" fill="#9ccaff" text-anchor="middle">Node ≥ 22.19</text>
+<rect x="1097.11" y="50" width="81.2" height="26" rx="13" fill="rgba(88,166,255,0.08)" stroke="rgba(88,166,255,0.35)" stroke-width="1"/>
+<text x="1137.71" y="67.5" class="m" font-size="11.5" font-weight="500" fill="#9ccaff" text-anchor="middle">AGPL-3.0</text>
+<rect x="1012.81" y="50" width="74.3" height="26" rx="13" fill="rgba(88,166,255,0.08)" stroke="rgba(88,166,255,0.35)" stroke-width="1"/>
+<text x="1049.96" y="67.5" class="m" font-size="11.5" font-weight="500" fill="#9ccaff" text-anchor="middle">v0.8.39</text>
+<rect x="60" y="136" width="46.8" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="83.4" y="153.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">step</text>
+<text x="83.4" y="167.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">步骤</text>
+<text x="126" y="150" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">执行步骤</text>
+<rect x="200" y="136" width="75.6" height="40" rx="9" fill="#111a29" stroke="#3a4b66" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="237.8" y="153.5" class="m" font-size="12" font-weight="500" fill="#a9b7c9" text-anchor="middle">optional</text>
+<text x="237.8" y="167.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">可选</text>
+<text x="292" y="150" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">可选步骤</text>
+<rect x="366" y="136" width="60" height="40" rx="9" fill="rgba(139,157,255,0.10)" stroke="#8b9dff" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="396" y="153.5" class="m" font-size="12" font-weight="500" fill="#c3ccff" text-anchor="middle">input</text>
+<text x="396" y="167.5" class="s" font-size="10.5" font-weight="400" fill="#8f9ac0" text-anchor="middle">外部输入</text>
+<text x="462" y="150" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">调用方手写输入</text>
+<rect x="562" y="136" width="46.8" height="40" rx="9" fill="rgba(240,136,62,0.13)" stroke="#f0883e" stroke-width="1"/>
+<text x="585.4" y="153.5" class="m" font-size="12" font-weight="500" fill="#ffd0ad" text-anchor="middle">gate</text>
+<text x="585.4" y="167.5" class="s" font-size="10.5" font-weight="400" fill="#c5946f" text-anchor="middle">审批</text>
+<text x="630" y="150" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">审批闸门</text>
+<path d="M702 141l5 5-5 5-5-5z" fill="#e3b341"/>
+<text x="714" y="150" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">计费 API（逐次确认）</text>
+<path d="M872 146H898" stroke="#74869e" stroke-width="1.5" marker-end="url(#ah-74869e)"/>
+<text x="908" y="150" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">调用 / 数据流</text>
+<path d="M1022 146H1048" stroke="#39c5cf" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah-39c5cf)"/>
+<text x="1058" y="150" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">运行时支撑</text>
+<rect x="56" y="160" width="1488" height="264" rx="16" fill="url(#band)" stroke="#243349" stroke-width="1"/>
+<rect x="57" y="184" width="3" height="216" rx="1.5" fill="#58a6ff"/>
+<rect x="74" y="173" width="26" height="26" rx="7" fill="#58a6ff" fill-opacity="0.16"/>
+<g transform="translate(79 178)" fill="none" stroke="#58a6ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M2 6.2h12M6.2 6.2v7.3"/></g>
+<text x="110" y="188" class="s" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="start">Harness 宿主接入层</text>
+<text x="110" y="208" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">插件以 Cordis 服务形式运行在 Harness 进程内：面板写偏好，入口注册工具，配置每次任务重新解析</text>
+<text x="1522" y="188" class="m" font-size="11" font-weight="400" fill="#58a6ff" text-anchor="end" letter-spacing="1.2" opacity="0.85">L1 · HOST INTEGRATION</text>
+<rect x="80" y="228" width="196" height="174" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="94" y="241" width="26" height="26" rx="7" fill="#58a6ff" fill-opacity="0.16"/>
+<g transform="translate(99 246)" fill="none" stroke="#58a6ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5.2" r="2.7"/><path d="M2.8 13.8c.7-3.1 2.7-4.6 5.2-4.6s4.5 1.5 5.2 4.6"/></g>
+<text x="132" y="259" class="s" font-size="13.5" font-weight="600" fill="#e6edf3" text-anchor="start">用户 / Agent</text>
+<text x="132" y="281" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">对话指令</text>
+<text x="132" y="299" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">商品链接 / 图片</text>
+<text x="132" y="317" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">参考视频（复刻）</text>
+<text x="132" y="335" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">面板偏好</text>
+<text x="132" y="353" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">逐次确认计费</text>
+<path d="M278 320H306" stroke="#74869e" stroke-width="1.5" marker-end="url(#ah-74869e)"/>
+<rect x="308" y="228" width="812" height="174" rx="12" fill="rgba(88,166,255,0.05)" stroke="rgba(88,166,255,0.55)" stroke-width="1" stroke-dasharray="7 5"/>
+<text x="324" y="250" class="s" font-size="12" font-weight="600" fill="#58a6ff" text-anchor="start">DeepSeek Harness · Cordis 容器</text>
+<text x="1112" y="250" class="m" font-size="11" font-weight="400" fill="#74869e" text-anchor="end">dsh ≥ 0.2.2 · manifest v0.15 · facet host</text>
+<rect x="324" y="264" width="384" height="124" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="338" y="277" width="26" height="26" rx="7" fill="#58a6ff" fill-opacity="0.16"/>
+<g transform="translate(343 282)" fill="none" stroke="#58a6ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M2 6.2h12M6.2 6.2v7.3"/></g>
+<text x="376" y="295" class="m" font-size="13.5" font-weight="600" fill="#cddcf2" text-anchor="start">client.js</text>
+<text x="376" y="317" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">侧栏「电商广告」→ 主区创作工作台</text>
+<text x="376" y="335" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11.5" fill="#cddcf2">slots.register</tspan>
+<tspan> main / sidebar.panellist</tspan>
+</text>
+<text x="376" y="353" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11.5" fill="#cddcf2">configForms('clipforge-commerce')</tspan>
+<tspan> 读写偏好</tspan>
+</text>
+<text x="376" y="371" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">广告模式 · 语言 · 时长 · 音色 · 字幕 · 分辨率</text>
+<rect x="724" y="264" width="396" height="124" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="738" y="277" width="26" height="26" rx="7" fill="#58a6ff" fill-opacity="0.16"/>
+<g transform="translate(743 282)" fill="none" stroke="#58a6ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.8 1.8L3.6 9.2h3.6l-.8 5 5.2-7.4H8z"/></g>
+<text x="776" y="295" class="m" font-size="13.5" font-weight="600" fill="#cddcf2" text-anchor="start">index.mjs</text>
+<text x="776" y="317" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11.5" fill="#cddcf2">apply(ctx, config)</tspan>
+<tspan> · Schemastery </tspan>
+<tspan class="m" font-size="11.5" fill="#cddcf2">Config</tspan>
+</text>
+<text x="776" y="335" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11.5" fill="#cddcf2">ctx.inject(['tools'])</tspan>
+<tspan> → 注册 5 个工具</tspan>
+</text>
+<text x="776" y="353" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">volatile 引用：面板改动不打断运行中任务</text>
+<text x="776" y="371" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11.5" fill="#cddcf2">dsh-plugin.json</tspan>
+<tspan> v0.15 · </tspan>
+<tspan class="m" font-size="11.5" fill="#cddcf2">cordis.patch.yml</tspan>
+</text>
+<path d="M1128 315H1166" stroke="#58a6ff" stroke-width="1.5" marker-start="url(#ah-58a6ff)" marker-end="url(#ah-58a6ff)"/>
+<text x="1147" y="303" class="s" font-size="10.5" font-weight="400" fill="#58a6ff" text-anchor="middle">读写</text>
+<rect x="1176" y="228" width="344" height="174" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="1190" y="241" width="26" height="26" rx="7" fill="#58a6ff" fill-opacity="0.16"/>
+<g transform="translate(1195 246)" fill="none" stroke="#58a6ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5h5.5M13.5 5h-1.5M2.5 11h.5M9.5 11h4"/><circle cx="11" cy="5" r="1.9"/><circle cx="5" cy="11" r="1.9"/></g>
+<text x="1228" y="259" class="s" font-size="13.5" font-weight="600" fill="#e6edf3" text-anchor="start">配置 · 偏好 · 运行参数</text>
+<text x="1228" y="281" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11.5" fill="#cddcf2">config.mjs</tspan>
+<tspan> resolveConfig() 解析模型连接</tspan>
+</text>
+<text x="1228" y="299" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">优先级：面板 &gt; 进程环境 &gt; dotenv 文件</text>
+<text x="1228" y="317" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11.5" fill="#cddcf2">CLIPFORGE_ENV_FILE</tspan>
+<tspan> 指定密钥文件</tspan>
+</text>
+<text x="1228" y="335" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11.5" fill="#cddcf2">preferences.mjs</tspan>
+<tspan> 创作偏好 Schema</tspan>
+</text>
+<text x="1228" y="353" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11.5" fill="#cddcf2">host-config.mjs</tspan>
+<tspan> 读取 cordis.patch.yml</tspan>
+</text>
+<text x="1228" y="371" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11.5" fill="#cddcf2">runtime-options.mjs</tspan>
+<tspan> undici Agent · 超时</tspan>
+</text>
+<text x="1228" y="389" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11.5" fill="#cddcf2">cli.mjs</tspan>
+<tspan> 独立运行入口（doctor / create）</tspan>
+</text>
+<path d="M380 424V451" stroke="#74869e" stroke-width="1.5" marker-end="url(#ah-74869e)"/>
+<text x="392" y="443" class="s" font-size="11" font-weight="400" fill="#74869e" text-anchor="start">`ctx.inject(['tools'])` 注册工具</text>
+<rect x="56" y="454" width="1488" height="142" rx="16" fill="url(#band)" stroke="#243349" stroke-width="1"/>
+<rect x="57" y="478" width="3" height="94" rx="1.5" fill="#bc8cff"/>
+<rect x="74" y="467" width="26" height="26" rx="7" fill="#bc8cff" fill-opacity="0.16"/>
+<g transform="translate(79 472)" fill="none" stroke="#bc8cff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="4.4" height="4.4" rx="1"/><rect x="9.1" y="2.5" width="4.4" height="4.4" rx="1"/><rect x="2.5" y="9.1" width="4.4" height="4.4" rx="1"/><rect x="9.1" y="9.1" width="4.4" height="4.4" rx="1"/></g>
+<text x="110" y="482" class="s" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="start">工具 API · jobs.mjs toolDefinitions</text>
+<text x="110" y="502" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">Agent 通过 Harness tools 调用；参数未指定时自动读取面板偏好，不自行填默认值</text>
+<text x="1522" y="482" class="m" font-size="11" font-weight="400" fill="#bc8cff" text-anchor="end" letter-spacing="1.2" opacity="0.85">L2 · TOOL API</text>
+<rect x="80" y="522" width="275" height="52" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="94" y="536" width="3" height="24" rx="1.5" fill="#bc8cff"/>
+<text x="107" y="544" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="start">clipforge_commerce_create</text>
+<text x="107" y="562" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">创建任务 · requestId 幂等 · 三种广告模式</text>
+<rect x="371" y="522" width="275" height="52" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="385" y="536" width="3" height="24" rx="1.5" fill="#bc8cff"/>
+<text x="398" y="544" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="start">clipforge_commerce_status</text>
+<text x="398" y="562" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">查询进度 / 回执 / 质检报告</text>
+<rect x="662" y="522" width="275" height="52" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="676" y="536" width="3" height="24" rx="1.5" fill="#bc8cff"/>
+<text x="689" y="544" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="start">clipforge_commerce_resume</text>
+<text x="689" y="562" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">计费确认后继续 · approvalId</text>
+<rect x="953" y="522" width="275" height="52" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="967" y="536" width="3" height="24" rx="1.5" fill="#bc8cff"/>
+<text x="980" y="544" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="start">clipforge_commerce_postprocess</text>
+<text x="980" y="562" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">可选字幕 / BGM 后处理 · 不调模型</text>
+<rect x="1244" y="522" width="275" height="52" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="1258" y="536" width="3" height="24" rx="1.5" fill="#bc8cff"/>
+<text x="1271" y="544" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="start">clipforge_commerce_doctor</text>
+<text x="1271" y="562" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">环境与配置自检 · 不调模型</text>
+<path d="M380 596V623" stroke="#74869e" stroke-width="1.5" marker-end="url(#ah-74869e)"/>
+<text x="392" y="615" class="s" font-size="11" font-weight="400" fill="#74869e" text-anchor="start">execute → jobs.start / status / resume</text>
+<rect x="56" y="626" width="1488" height="296" rx="16" fill="url(#band)" stroke="#243349" stroke-width="1"/>
+<rect x="57" y="650" width="3" height="248" rx="1.5" fill="#bc8cff"/>
+<rect x="74" y="639" width="26" height="26" rx="7" fill="#bc8cff" fill-opacity="0.16"/>
+<g transform="translate(79 644)" fill="none" stroke="#bc8cff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="3.6" cy="3.6" r="1.7"/><circle cx="12.4" cy="8" r="1.7"/><circle cx="3.6" cy="12.4" r="1.7"/><path d="M5.2 4.3l5.5 3M11 9.2l-5.6 2.6"/></g>
+<text x="110" y="654" class="s" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="start">任务编排 · CommerceJobs（jobs.mjs）</text>
+<text x="110" y="674" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">串行锁 · .run.lock PID 租约 · 每阶段 operations[] 留痕 · 终态先交付后报告</text>
+<text x="1522" y="654" class="m" font-size="11" font-weight="400" fill="#bc8cff" text-anchor="end" letter-spacing="1.2" opacity="0.85">L3 · ORCHESTRATION</text>
+<path d="M195 714V702H875V711" stroke="#74869e" stroke-width="1.5" fill="none" marker-end="url(#ah-74869e)"/>
+<rect x="452" y="695" width="166" height="14" rx="4" fill="#131c2c" stroke="#273851" stroke-width="1"/>
+<text x="535" y="706" class="s" font-size="11" font-weight="400" fill="#74869e" text-anchor="middle">生成 / 下载完成，或出错 / 中断</text>
+<path d="M310 784H357" stroke="#74869e" stroke-width="1.5" marker-end="url(#ah-74869e)"/>
+<text x="335" y="776" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">暂停</text>
+<path d="M380 854V872H190V857" stroke="#bc8cff" stroke-width="1.5" fill="none" stroke-dasharray="5 4" marker-end="url(#ah-bc8cff)"/>
+<text x="285" y="892" class="s" font-size="11" font-weight="400" fill="#bc8cff" text-anchor="middle">resume(approvalId) · 手写场景后重新提交</text>
+<rect x="80" y="714" width="230" height="140" rx="12" fill="#0b111c" stroke="#273851" stroke-width="1"/>
+<text x="94" y="735" class="s" font-size="12" font-weight="600" fill="#a9b7c9" text-anchor="start">运行中</text>
+<rect x="94" y="747" width="62.64" height="26" rx="13" fill="#131d2d" stroke="#273851" stroke-width="1"/>
+<text x="125.32" y="764.14" class="s" font-size="11.5" font-weight="500" fill="#cddcf2" text-anchor="middle">queued</text>
+<path d="M159.64 760H175.64" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="180.64" y="747" width="69.08" height="26" rx="13" fill="rgba(188,140,255,0.14)" stroke="#bc8cff" stroke-width="1"/>
+<text x="215.18" y="764.14" class="s" font-size="11.5" font-weight="500" fill="#e2d0ff" text-anchor="middle">running</text>
+<text x="94" y="798" class="s" font-size="11" font-weight="400" fill="#74869e" text-anchor="start">stage 逐级推进，每阶段落盘</text>
+<text x="94" y="816" class="s" font-size="11" font-weight="400" fill="#74869e" text-anchor="start">
+<tspan class="m" font-size="10.5" fill="#a9b7c9">.run.lock</tspan>
+<tspan> PID 租约 · 单实例执行</tspan>
+</text>
+<text x="94" y="834" class="s" font-size="11" font-weight="400" fill="#74869e" text-anchor="start">
+<tspan>取消 / 中断 → </tspan>
+<tspan class="m" font-size="10.5" fill="#a9b7c9">interrupted</tspan>
+</text>
+<rect x="360" y="714" width="330" height="140" rx="12" fill="#0b111c" stroke="#273851" stroke-width="1"/>
+<text x="374" y="735" class="s" font-size="12" font-weight="600" fill="#a9b7c9" text-anchor="start">暂停 · 等待外部输入</text>
+<rect x="374" y="747" width="75.52" height="26" rx="13" fill="rgba(88,166,255,0.12)" stroke="#58a6ff" stroke-width="1"/>
+<text x="411.76" y="764.14" class="s" font-size="11.5" font-weight="500" fill="#bfe0ff" text-anchor="middle">prepared</text>
+<text x="461.52" y="764" class="s" font-size="11" font-weight="400" fill="#74869e" text-anchor="start">脚本就绪 → resume</text>
+<rect x="374" y="779" width="133.94" height="26" rx="13" fill="rgba(240,136,62,0.14)" stroke="#f0883e" stroke-width="1"/>
+<text x="440.97" y="796.14" class="s" font-size="11.5" font-weight="500" fill="#ffd0ad" text-anchor="middle">awaiting_approval</text>
+<text x="519.94" y="796" class="s" font-size="11" font-weight="400" fill="#74869e" text-anchor="start">等 approvalId</text>
+<rect x="374" y="811" width="75.52" height="26" rx="13" fill="rgba(88,166,255,0.12)" stroke="#58a6ff" stroke-width="1"/>
+<text x="411.76" y="828.14" class="s" font-size="11.5" font-weight="500" fill="#bfe0ff" text-anchor="middle">prepared</text>
+<text x="461.52" y="828" class="s" font-size="11" font-weight="400" fill="#74869e" text-anchor="start">ready_for_scene · 等手写场景</text>
+<rect x="740" y="714" width="270" height="140" rx="12" fill="#0b111c" stroke="#273851" stroke-width="1"/>
+<text x="754" y="735" class="s" font-size="12" font-weight="600" fill="#a9b7c9" text-anchor="start">终态</text>
+<rect x="754" y="747" width="49.76" height="26" rx="13" fill="rgba(63,185,80,0.16)" stroke="#3fb950" stroke-width="1"/>
+<text x="778.88" y="764.14" class="s" font-size="11.5" font-weight="500" fill="#bdf0c7" text-anchor="middle">done</text>
+<rect x="814" y="747" width="153.72" height="26" rx="13" fill="rgba(63,185,80,0.10)" stroke="rgba(63,185,80,0.6)" stroke-width="1"/>
+<text x="890.86" y="764.14" class="s" font-size="11.5" font-weight="500" fill="#bdf0c7" text-anchor="middle">finished_with_issues</text>
+<rect x="754" y="781" width="62.64" height="26" rx="13" fill="rgba(248,81,73,0.14)" stroke="#f85149" stroke-width="1"/>
+<text x="785.32" y="798.14" class="s" font-size="11.5" font-weight="500" fill="#ffc2be" text-anchor="middle">failed</text>
+<rect x="821" y="781" width="94.84" height="26" rx="13" fill="rgba(248,81,73,0.10)" stroke="rgba(248,81,73,0.6)" stroke-width="1"/>
+<text x="868.42" y="798.14" class="s" font-size="11.5" font-weight="500" fill="#ffc2be" text-anchor="middle">interrupted</text>
+<text x="754" y="826" class="s" font-size="11" font-weight="400" fill="#74869e" text-anchor="start">
+<tspan>成片先交付，质检问题写入 </tspan>
+<tspan class="m" font-size="10.5" fill="#a9b7c9">qualityReport</tspan>
+</text>
+<rect x="1040" y="714" width="480" height="180" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="1054" y="727" width="26" height="26" rx="7" fill="#bc8cff" fill-opacity="0.16"/>
+<g transform="translate(1059 732)" fill="none" stroke="#bc8cff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8l5 2v4.3c0 3.1-2.2 5.1-5 6.1-2.8-1-5-3-5-6.1V3.8z"/><path d="M5.6 8l1.7 1.7 3.1-3.4"/></g>
+<text x="1092" y="745" class="s" font-size="13.5" font-weight="600" fill="#e6edf3" text-anchor="start">可靠性与计费安全</text>
+<text x="1092" y="767" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan>requestId 幂等：回执以 </tspan>
+<tspan class="m" font-size="11.5" fill="#cddcf2">wx</tspan>
+<tspan> 独占创建，输入不一致即拒绝</tspan>
+</text>
+<text x="1092" y="785" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan>提交意图先落盘：</tspan>
+<tspan dx="3" class="m" font-size="11.5" fill="#cddcf2">submissionStarted</tspan>
+<tspan> 后结果不确定不自动重提</tspan>
+</text>
+<text x="1092" y="803" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan>错误信息密钥脱敏；</tspan>
+<tspan dx="3" class="m" font-size="11.5" fill="#cddcf2">usageReport</tspan>
+<tspan> 未知费用不报零</tspan>
+</text>
+<text x="1092" y="821" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11.5" fill="#cddcf2">warnings</tspan>
+<tspan> 记录降级；回执 </tspan>
+<tspan class="m" font-size="11.5" fill="#cddcf2">&lt;jobsDir&gt;/&lt;jobId&gt;.json</tspan>
+<tspan dx="3">（0600）</tspan>
+</text>
+<text x="1092" y="839" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11.5" fill="#cddcf2">videoGenerationEnabled</tspan>
+<tspan> 关闭时绝不请求视频模型</tspan>
+</text>
+<text x="1092" y="857" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">已有云任务回执可恢复查询，旧版后端任务不自动迁移</text>
+<path d="M380 922V949" stroke="#74869e" stroke-width="1.5" marker-end="url(#ah-74869e)"/>
+<text x="392" y="941" class="s" font-size="11" font-weight="400" fill="#74869e" text-anchor="start">step(stage, op) → NativeEngine 方法</text>
+<rect x="56" y="952" width="1488" height="498" rx="16" fill="url(#band)" stroke="#243349" stroke-width="1"/>
+<rect x="57" y="976" width="3" height="450" rx="1.5" fill="#3fb950"/>
+<rect x="74" y="965" width="26" height="26" rx="7" fill="#3fb950" fill-opacity="0.16"/>
+<g transform="translate(79 970)" fill="none" stroke="#3fb950" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="9" height="9" rx="1.6"/><rect x="6.6" y="6.6" width="2.8" height="2.8"/><path d="M6 1v2.5M10 1v2.5M6 12.5V15M10 12.5V15M1 6h2.5M1 10h2.5M12.5 6H15M12.5 10H15"/></g>
+<text x="110" y="980" class="s" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="start">执行引擎 · NativeEngine（engine.mjs）</text>
+<text x="110" y="1000" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">源码 native-engine.mjs → esbuild bundle → engine.mjs（jobs 实际加载）；运行于插件进程，无 HTTP 监听 / Next.js / 数据库</text>
+<text x="1522" y="980" class="m" font-size="11" font-weight="400" fill="#3fb950" text-anchor="end" letter-spacing="1.2" opacity="0.85">L4 · NATIVE ENGINE</text>
+<rect x="80" y="1020" width="1440" height="86" rx="12" fill="#0b111c" stroke="#273851" stroke-width="1"/>
+<rect x="81" y="1040" width="3" height="46" rx="1.5" fill="#3fb950"/>
+<text x="96" y="1038" class="s" font-size="13.5" font-weight="600" fill="#cfe9d3" text-anchor="start">commerce / fashion</text>
+<text x="96" y="1055" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">电商口播 15–30s · 时尚广告 6–30s</text>
+<text x="96" y="1071" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">9:16 · 虚线 = 可选步骤</text>
+<text x="96" y="1087" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">prepare 模式停在 prepared，resume 后提交</text>
+<rect x="332" y="1043" width="72.18" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="368.09" y="1060.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">ingest</text>
+<text x="368.09" y="1074.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">抓图 / 读图</text>
+<path d="M406.18 1063H420.18" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="422.18" y="1043" width="82.8" height="40" rx="9" fill="#111a29" stroke="#3a4b66" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="463.58" y="1060.5" class="m" font-size="12" font-weight="500" fill="#a9b7c9" text-anchor="middle">translate</text>
+<text x="463.58" y="1074.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">翻译商品图</text>
+<path d="M506.98 1063H520.98" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="522.98" y="1043" width="111.6" height="40" rx="9" fill="#111a29" stroke="#3a4b66" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="578.78" y="1060.5" class="m" font-size="12" font-weight="500" fill="#a9b7c9" text-anchor="middle">reference_set</text>
+<text x="578.78" y="1074.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">评估 + 精修</text>
+<path d="M636.58 1063H650.58" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="652.58" y="1043" width="75.6" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="690.38" y="1060.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">ugc_plan</text>
+<text x="690.38" y="1074.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">分镜 + 审核</text>
+<path d="M730.18 1063H744.18" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="746.18" y="1043" width="70.5" height="40" rx="9" fill="#111a29" stroke="#3a4b66" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="781.43" y="1060.5" class="m" font-size="12" font-weight="500" fill="#a9b7c9" text-anchor="middle">wan3_pe</text>
+<text x="781.43" y="1074.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">提示词优化</text>
+<path d="M818.68 1063H832.68" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="834.68" y="1043" width="61.2" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="865.28" y="1060.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">submit</text>
+<text x="865.28" y="1074.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">视频生成</text>
+<path d="M894.88 1036l6 6-6 6-6-6z" fill="#e3b341" stroke="#0f1622" stroke-width="1.5"/>
+<path d="M897.88 1063H911.88" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="913.88" y="1043" width="60" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="943.88" y="1060.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">poll</text>
+<text x="943.88" y="1074.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">轮询回执</text>
+<path d="M975.88 1063H989.88" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="991.88" y="1043" width="90" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="1036.88" y="1060.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">save_video</text>
+<text x="1036.88" y="1074.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">下载原片</text>
+<path d="M1083.88 1063H1097.88" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="1099.88" y="1043" width="68.4" height="40" rx="9" fill="#111a29" stroke="#3a4b66" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="1134.08" y="1060.5" class="m" font-size="12" font-weight="500" fill="#a9b7c9" text-anchor="middle">compose</text>
+<text x="1134.08" y="1074.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">烧录字幕</text>
+<path d="M1170.28 1063H1184.28" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="1186.28" y="1043" width="68.4" height="40" rx="9" fill="rgba(63,185,80,0.14)" stroke="#3fb950" stroke-width="1"/>
+<text x="1220.48" y="1060.5" class="m" font-size="12" font-weight="500" fill="#bdf0c7" text-anchor="middle">deliver</text>
+<text x="1220.48" y="1074.5" class="s" font-size="10.5" font-weight="400" fill="#7fb98a" text-anchor="middle">附件交付</text>
+<rect x="80" y="1116" width="1440" height="86" rx="12" fill="#0b111c" stroke="#273851" stroke-width="1"/>
+<rect x="81" y="1136" width="3" height="46" rx="1.5" fill="#3fb950"/>
+<text x="96" y="1134" class="s" font-size="13.5" font-weight="600" fill="#cfe9d3" text-anchor="start">replicate · motion</text>
+<text x="96" y="1151" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">默认 · 参考图 + 文字 · ≤30s 一次生成</text>
+<text x="96" y="1167" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">画幅跟随原片 · 演示流程手写</text>
+<text x="96" y="1183" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">不继承原片动作链 / 嘴形 / 切点</text>
+<rect x="332" y="1139" width="61.2" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="362.6" y="1156.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">ingest</text>
+<text x="362.6" y="1170.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">原图直用</text>
+<path d="M395.2 1159H409.2" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="411.2" y="1139" width="90" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="456.2" y="1156.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">ref_frames</text>
+<text x="456.2" y="1170.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">抽帧目检</text>
+<path d="M503.2 1159H517.2" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="519.2" y="1139" width="90" height="40" rx="9" fill="rgba(88,166,255,0.12)" stroke="#58a6ff" stroke-width="1"/>
+<text x="564.2" y="1156.5" class="m" font-size="12" font-weight="500" fill="#bfe0ff" text-anchor="middle">needsScene</text>
+<text x="564.2" y="1170.5" class="s" font-size="10.5" font-weight="400" fill="#7fa6cf" text-anchor="middle">等待手写</text>
+<path d="M611.2 1159H625.2" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="627.2" y="1139" width="154.8" height="40" rx="9" fill="rgba(139,157,255,0.10)" stroke="#8b9dff" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="704.6" y="1156.5" class="m" font-size="12" font-weight="500" fill="#c3ccff" text-anchor="middle">scene·bounds·script</text>
+<text x="704.6" y="1170.5" class="s" font-size="10.5" font-weight="400" fill="#8f9ac0" text-anchor="middle">调用方手写</text>
+<path d="M784 1159H798" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="800" y="1139" width="90" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="845" y="1156.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">build+lint</text>
+<text x="845" y="1170.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">提示词 + 闸门</text>
+<path d="M892 1159H906" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="908" y="1139" width="75.6" height="40" rx="9" fill="rgba(240,136,62,0.13)" stroke="#f0883e" stroke-width="1"/>
+<text x="945.8" y="1156.5" class="m" font-size="12" font-weight="500" fill="#ffd0ad" text-anchor="middle">approval</text>
+<text x="945.8" y="1170.5" class="s" font-size="10.5" font-weight="400" fill="#c5946f" text-anchor="middle">计费确认</text>
+<path d="M985.6 1159H999.6" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="1001.6" y="1139" width="61.2" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="1032.2" y="1156.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">submit</text>
+<text x="1032.2" y="1170.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">视频生成</text>
+<path d="M1061.8 1132l6 6-6 6-6-6z" fill="#e3b341" stroke="#0f1622" stroke-width="1.5"/>
+<path d="M1064.8 1159H1078.8" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="1080.8" y="1139" width="60" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="1110.8" y="1156.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">poll</text>
+<text x="1110.8" y="1170.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">轮询回执</text>
+<path d="M1142.8 1159H1156.8" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="1158.8" y="1139" width="90" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="1203.8" y="1156.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">save_video</text>
+<text x="1203.8" y="1170.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">下载原片</text>
+<path d="M1250.8 1159H1264.8" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="1266.8" y="1139" width="60" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="1296.8" y="1156.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">qc</text>
+<text x="1296.8" y="1170.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">本地质检</text>
+<path d="M1328.8 1159H1342.8" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="1344.8" y="1139" width="68.4" height="40" rx="9" fill="rgba(63,185,80,0.14)" stroke="#3fb950" stroke-width="1"/>
+<text x="1379" y="1156.5" class="m" font-size="12" font-weight="500" fill="#bdf0c7" text-anchor="middle">deliver</text>
+<text x="1379" y="1170.5" class="s" font-size="10.5" font-weight="400" fill="#7fb98a" text-anchor="middle">附件交付</text>
+<rect x="80" y="1212" width="1440" height="86" rx="12" fill="#0b111c" stroke="#273851" stroke-width="1"/>
+<rect x="81" y="1232" width="3" height="46" rx="1.5" fill="#3fb950"/>
+<text x="96" y="1230" class="s" font-size="13.5" font-weight="600" fill="#cfe9d3" text-anchor="start">replicate · reference_video</text>
+<text x="96" y="1247" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">可选 · 原片直接作运动参考</text>
+<text x="96" y="1263" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">720P adaptive · audio:true</text>
+<text x="96" y="1279" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">原片 1–15s · 原片 + 输出 ≤30s</text>
+<rect x="332" y="1235" width="70.5" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="367.25" y="1252.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">measure</text>
+<text x="367.25" y="1266.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">参考片分析</text>
+<path d="M404.5 1255H418.5" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="420.5" y="1235" width="97.2" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="469.1" y="1252.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">strip_audio</text>
+<text x="469.1" y="1266.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">剥离原声</text>
+<path d="M519.7 1255H533.7" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="535.7" y="1235" width="90" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="580.7" y="1252.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">oss_upload</text>
+<text x="580.7" y="1266.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">临时上传</text>
+<path d="M627.7 1255H641.7" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="643.7" y="1235" width="90" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="688.7" y="1252.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">build+lint</text>
+<text x="688.7" y="1266.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">提示词 + 闸门</text>
+<path d="M735.7 1255H749.7" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="751.7" y="1235" width="75.6" height="40" rx="9" fill="rgba(240,136,62,0.13)" stroke="#f0883e" stroke-width="1"/>
+<text x="789.5" y="1252.5" class="m" font-size="12" font-weight="500" fill="#ffd0ad" text-anchor="middle">approval</text>
+<text x="789.5" y="1266.5" class="s" font-size="10.5" font-weight="400" fill="#c5946f" text-anchor="middle">计费确认</text>
+<path d="M829.3 1255H843.3" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="845.3" y="1235" width="61.2" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="875.9" y="1252.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">submit</text>
+<text x="875.9" y="1266.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">视频生成</text>
+<path d="M905.5 1228l6 6-6 6-6-6z" fill="#e3b341" stroke="#0f1622" stroke-width="1.5"/>
+<path d="M908.5 1255H922.5" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="924.5" y="1235" width="60" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="954.5" y="1252.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">poll</text>
+<text x="954.5" y="1266.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">轮询回执</text>
+<path d="M986.5 1255H1000.5" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="1002.5" y="1235" width="90" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="1047.5" y="1252.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">save_video</text>
+<text x="1047.5" y="1266.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">下载原片</text>
+<path d="M1094.5 1255H1108.5" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="1110.5" y="1235" width="75.6" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="1148.3" y="1252.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">fidelity</text>
+<text x="1148.3" y="1266.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">保真验收</text>
+<path d="M1188.1 1255H1202.1" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="1204.1" y="1235" width="68.4" height="40" rx="9" fill="rgba(63,185,80,0.14)" stroke="#3fb950" stroke-width="1"/>
+<text x="1238.3" y="1252.5" class="m" font-size="12" font-weight="500" fill="#bdf0c7" text-anchor="middle">deliver</text>
+<text x="1238.3" y="1266.5" class="s" font-size="10.5" font-weight="400" fill="#7fb98a" text-anchor="middle">附件交付</text>
+<text x="80" y="1320" class="s" font-size="11.5" font-weight="600" fill="#74869e" text-anchor="start" letter-spacing="0.6">引擎支撑模块</text>
+<rect x="80" y="1336" width="216.42" height="92" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="96" y="1367" class="m" font-size="12.5" font-weight="600" fill="#cddcf2" text-anchor="start">product-images.mjs</text>
+<text x="96" y="1387" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">图片来源校验 · Harness 只读路径</text>
+<text x="96" y="1403" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">≤9 张 · 文件头 + Sharp 解码</text>
+<rect x="310.42" y="1336" width="224.91" height="92" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="326.42" y="1367" class="m" font-size="12.5" font-weight="600" fill="#cddcf2" text-anchor="start">agent-browser.mjs</text>
+<text x="326.42" y="1387" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">隔离 Chromium 抓商品图</text>
+<text x="326.42" y="1403" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">JSON-LD · OpenGraph · 商品 DOM</text>
+<rect x="549.34" y="1336" width="234.83" height="92" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="565.34" y="1367" class="m" font-size="12.5" font-weight="600" fill="#cddcf2" text-anchor="start">reference-set.mjs</text>
+<text x="565.34" y="1387" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11" fill="#cddcf2">reference-images.mjs</tspan>
+<tspan> 参考集规划</tspan>
+</text>
+<text x="565.34" y="1403" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">精修 · 审核 · 定向返修</text>
+<rect x="798.17" y="1336" width="206.24" height="92" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="814.17" y="1367" class="m" font-size="12.5" font-weight="600" fill="#cddcf2" text-anchor="start">replicate-live.mjs</text>
+<text x="814.17" y="1387" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">提示词构建器 + lint（纯函数）</text>
+<text x="814.17" y="1403" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">哈苏写实 · 物理条款 · 音频隔离</text>
+<rect x="1018.41" y="1336" width="316.58" height="92" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="1034.41" y="1367" class="m" font-size="12.5" font-weight="600" fill="#cddcf2" text-anchor="start">backend/src/lib/*.ts</text>
+<text x="1034.41" y="1387" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">ugc-plan · image-translation</text>
+<text x="1034.41" y="1403" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">dashscope-upload · ssrf-guard</text>
+<text x="1034.41" y="1419" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">agent-browser-scrape · tiktok-agent-browser</text>
+<rect x="1348.99" y="1336" width="166.95" height="92" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="1364.99" y="1367" class="m" font-size="12.5" font-weight="600" fill="#cddcf2" text-anchor="start">openmotion.mjs</text>
+<text x="1364.99" y="1387" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">OpenMotionClient</text>
+<text x="1364.99" y="1403" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">模板库 / 旧工程源码兼容</text>
+<path d="M380 1450V1477" stroke="#74869e" stroke-width="1.5" marker-end="url(#ah-74869e)"/>
+<text x="392" y="1469" class="s" font-size="11" font-weight="400" fill="#74869e" text-anchor="start">提交前逐项校验，FAIL 禁止提交</text>
+<rect x="56" y="1480" width="1488" height="282" rx="16" fill="url(#band)" stroke="#243349" stroke-width="1"/>
+<rect x="57" y="1504" width="3" height="234" rx="1.5" fill="#f0883e"/>
+<rect x="74" y="1493" width="26" height="26" rx="7" fill="#f0883e" fill-opacity="0.16"/>
+<g transform="translate(79 1498)" fill="none" stroke="#f0883e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="9" height="7" rx="1.6"/><path d="M5.5 7V5.2a2.5 2.5 0 015 0V7"/></g>
+<text x="110" y="1508" class="s" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="start">生成前硬闸门 · Gates</text>
+<text x="110" y="1528" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">FAIL = 禁止提交；唯一修复方式是重写提示词 / 规划文本，不得删断言或绕过</text>
+<text x="1522" y="1508" class="m" font-size="11" font-weight="400" fill="#f0883e" text-anchor="end" letter-spacing="1.2" opacity="0.85">GATES · PRE-SUBMIT</text>
+<rect x="80" y="1548" width="228" height="124" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="94" y="1561" width="24" height="18" rx="5" fill="rgba(240,136,62,0.16)"/>
+<text x="106" y="1574" class="m" font-size="10.5" font-weight="600" fill="#f0883e" text-anchor="middle">01</text>
+<text x="126" y="1574" class="s" font-size="13" font-weight="600" fill="#e6edf3" text-anchor="start">提示词闸门</text>
+<text x="94" y="1595" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11" fill="#cddcf2">--wan3pe</tspan>
+<tspan> · </tspan>
+<tspan class="m" font-size="11" fill="#cddcf2">--lipsync</tspan>
+<tspan> · </tspan>
+<tspan class="m" font-size="11" fill="#cddcf2">--strict</tspan>
+</text>
+<text x="94" y="1610" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11" fill="#cddcf2">--single-person</tspan>
+<tspan> 单人整幅</tspan>
+</text>
+<text x="94" y="1625" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11" fill="#cddcf2">--reference-video</tspan>
+<tspan> 拓扑 / 音频隔离</tspan>
+</text>
+<text x="94" y="1646" class="m" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="start">runtime/gate-video-prompt.mjs</text>
+<rect x="322" y="1548" width="228" height="124" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="336" y="1561" width="24" height="18" rx="5" fill="rgba(240,136,62,0.16)"/>
+<text x="348" y="1574" class="m" font-size="10.5" font-weight="600" fill="#f0883e" text-anchor="middle">02</text>
+<text x="368" y="1574" class="s" font-size="13" font-weight="600" fill="#e6edf3" text-anchor="start">提示词 lint</text>
+<text x="336" y="1595" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">素材采用范围 · 单人整幅</text>
+<text x="336" y="1610" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">穿搭锁目标角色 · 切点状态锁</text>
+<text x="336" y="1625" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">禁原片动作复述（motion 路径）</text>
+<text x="336" y="1646" class="m" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="start">lintSingleGenPrompt()</text>
+<text x="336" y="1661" class="m" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="start">lintReferenceVideoPrompt()</text>
+<rect x="564" y="1548" width="228" height="124" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="578" y="1561" width="24" height="18" rx="5" fill="rgba(240,136,62,0.16)"/>
+<text x="590" y="1574" class="m" font-size="10.5" font-weight="600" fill="#f0883e" text-anchor="middle">03</text>
+<text x="610" y="1574" class="s" font-size="13" font-weight="600" fill="#e6edf3" text-anchor="start">音频隔离</text>
+<text x="578" y="1595" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">台词逐字写入提示词并绑定说话人</text>
+<text x="578" y="1610" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">音频段声明 + 负面词约束</text>
+<text x="578" y="1625" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">参考视频已剥音轨 · 无音频参考</text>
+<text x="578" y="1646" class="m" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="start">lintReplicateAudioIsolation()</text>
+<text x="578" y="1661" class="m" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="start">replicate-live.mjs</text>
+<rect x="806" y="1548" width="228" height="124" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="820" y="1561" width="24" height="18" rx="5" fill="rgba(240,136,62,0.16)"/>
+<text x="832" y="1574" class="m" font-size="10.5" font-weight="600" fill="#f0883e" text-anchor="middle">04</text>
+<text x="852" y="1574" class="s" font-size="13" font-weight="600" fill="#e6edf3" text-anchor="start">台词预算</text>
+<text x="820" y="1595" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">中文 ≤5 字/s · 英文 ≤2.8 词/s</text>
+<text x="820" y="1610" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">禁填充音 · 不为卡切点赶词</text>
+<text x="820" y="1625" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">跨切点连读，不得截断半句</text>
+<text x="820" y="1646" class="m" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="start">speechBudgetCheck()</text>
+<text x="820" y="1661" class="m" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="start">densityCheck()</text>
+<rect x="1048" y="1548" width="228" height="124" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="1062" y="1561" width="24" height="18" rx="5" fill="rgba(240,136,62,0.16)"/>
+<text x="1074" y="1574" class="m" font-size="10.5" font-weight="600" fill="#f0883e" text-anchor="middle">05</text>
+<text x="1094" y="1574" class="s" font-size="13" font-weight="600" fill="#e6edf3" text-anchor="start">逐次计费审批</text>
+<text x="1062" y="1595" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">模型 · 用途 · 次数 · 计费秒数</text>
+<text x="1062" y="1610" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan>提示词哈希 → </tspan>
+<tspan class="m" font-size="11" fill="#cddcf2">pendingApproval</tspan>
+</text>
+<text x="1062" y="1625" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan>用户同意后 </tspan>
+<tspan class="m" font-size="11" fill="#cddcf2">resume(approvalId)</tspan>
+</text>
+<text x="1062" y="1646" class="m" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="start">approveReplicateCall()</text>
+<text x="1062" y="1661" class="m" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="start">→ awaiting_approval</text>
+<rect x="1290" y="1548" width="228" height="124" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="1304" y="1561" width="24" height="18" rx="5" fill="rgba(240,136,62,0.16)"/>
+<text x="1316" y="1574" class="m" font-size="10.5" font-weight="600" fill="#f0883e" text-anchor="middle">06</text>
+<text x="1336" y="1574" class="s" font-size="13" font-weight="600" fill="#e6edf3" text-anchor="start">素材就绪</text>
+<text x="1304" y="1595" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">未精修 / 未审核图片不进入视频</text>
+<text x="1304" y="1610" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">参考图编号与角色显式绑定</text>
+<text x="1304" y="1625" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">提交意图先落盘，不确定不重提</text>
+<text x="1304" y="1646" class="m" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="start">assertReferenceSetReady()</text>
+<text x="1304" y="1661" class="m" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="start">reference-set.mjs</text>
+<rect x="80" y="1688" width="1440" height="52" rx="10" fill="rgba(240,136,62,0.05)" stroke="rgba(240,136,62,0.4)" stroke-width="1" stroke-dasharray="6 5"/>
+<text x="96" y="1719" class="s" font-size="12.5" font-weight="600" fill="#f0883e" text-anchor="start">交付后质检</text>
+<text x="170" y="1719" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">
+<tspan>不阻断交付 · 结果写入 </tspan>
+<tspan class="m" font-size="11" fill="#a9b7c9">qualityReport</tspan>
+</text>
+<rect x="401.33" y="1701" width="273.09" height="26" rx="13" fill="rgba(240,136,62,0.08)" stroke="rgba(240,136,62,0.45)" stroke-width="1"/>
+<text x="537.88" y="1718.14" class="s" font-size="11.5" font-weight="400" fill="#f3c8a8" text-anchor="middle">gate-dialogue.mjs · pinyin-pro 音节级 ≥0.9</text>
+<rect x="684.42" y="1701" width="128.65" height="26" rx="13" fill="rgba(240,136,62,0.08)" stroke="rgba(240,136,62,0.45)" stroke-width="1"/>
+<text x="748.75" y="1718.14" class="s" font-size="11.5" font-weight="400" fill="#f3c8a8" text-anchor="middle">exposureGate 曝光</text>
+<rect x="823.07" y="1701" width="132.33" height="26" rx="13" fill="rgba(240,136,62,0.08)" stroke="rgba(240,136,62,0.45)" stroke-width="1"/>
+<text x="889.24" y="1718.14" class="s" font-size="11.5" font-weight="400" fill="#f3c8a8" text-anchor="middle">toneDrift 色调漂移</text>
+<rect x="965.4" y="1701" width="162.46" height="26" rx="13" fill="rgba(240,136,62,0.08)" stroke="rgba(240,136,62,0.45)" stroke-width="1"/>
+<text x="1046.63" y="1718.14" class="s" font-size="11.5" font-weight="400" fill="#f3c8a8" text-anchor="middle">gate() 画幅 / 时长 / 音轨</text>
+<rect x="1137.86" y="1701" width="183.85" height="26" rx="13" fill="rgba(240,136,62,0.08)" stroke="rgba(240,136,62,0.45)" stroke-width="1"/>
+<text x="1229.79" y="1718.14" class="s" font-size="11.5" font-weight="400" fill="#f3c8a8" text-anchor="middle">replicateFidelity 保真验收</text>
+<path d="M380 1762V1789" stroke="#74869e" stroke-width="1.5" marker-end="url(#ah-74869e)"/>
+<text x="392" y="1781" class="s" font-size="11" font-weight="400" fill="#74869e" text-anchor="start">审批通过后发起请求</text>
+<rect x="56" y="1792" width="1488" height="264" rx="16" fill="url(#band)" stroke="#243349" stroke-width="1"/>
+<rect x="57" y="1816" width="3" height="216" rx="1.5" fill="#39c5cf"/>
+<rect x="74" y="1805" width="26" height="26" rx="7" fill="#39c5cf" fill-opacity="0.16"/>
+<g transform="translate(79 1810)" fill="none" stroke="#39c5cf" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8l5.5 3v6.4L8 14.2l-5.5-3V4.8z"/><path d="M2.5 4.8L8 7.8l5.5-3M8 7.8v6.4"/></g>
+<text x="110" y="1820" class="s" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="start">原生运行时 · 内容寻址缓存</text>
+<text x="110" y="1840" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">ffmpeg / ffprobe / sharp 按平台打包为 sha256 压缩包，首次运行校验后解压到用户目录</text>
+<text x="1522" y="1820" class="m" font-size="11" font-weight="400" fill="#39c5cf" text-anchor="end" letter-spacing="1.2" opacity="0.85">RUNTIME · NATIVE ASSETS</text>
+<rect x="80" y="1860" width="400" height="134" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="94" y="1873" width="26" height="26" rx="7" fill="#39c5cf" fill-opacity="0.16"/>
+<g transform="translate(99 1878)" fill="none" stroke="#39c5cf" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8l5.5 3v6.4L8 14.2l-5.5-3V4.8z"/><path d="M2.5 4.8L8 7.8l5.5-3M8 7.8v6.4"/></g>
+<text x="132" y="1891" class="m" font-size="13.5" font-weight="600" fill="#cddcf2" text-anchor="start">native-runtime.mjs</text>
+<text x="132" y="1913" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11.5" fill="#cddcf2">prepareNativeRuntime()</tspan>
+<tspan> 按 manifest 选平台</tspan>
+</text>
+<text x="132" y="1931" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11.5" fill="#cddcf2">native-assets/&lt;sha256&gt;.gz</tspan>
+<tspan> 内容寻址压缩包</tspan>
+</text>
+<text x="132" y="1949" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan>首次运行解压到 </tspan>
+<tspan class="m" font-size="11.5" fill="#cddcf2">~/.dsh/clipforge-native/</tspan>
+</text>
+<text x="132" y="1967" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">校验 SHA-256 摘要 + PE / Mach-O / ELF 头</text>
+<text x="132" y="1985" class="s" font-size="12" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan>输出 </tspan>
+<tspan class="m" font-size="11.5" fill="#cddcf2">{ sharp, ffmpeg, ffprobe, directory }</tspan>
+</text>
+<rect x="500" y="1860" width="330" height="62" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="516" y="1891" class="s" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="start">FFmpeg / FFprobe</text>
+<text x="516" y="1913" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">抽帧 · copy 封装 · silencedetect · 音频探测</text>
+<rect x="845" y="1860" width="330" height="62" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="861" y="1891" class="s" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="start">Sharp + libvips</text>
+<text x="861" y="1913" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">解码校验 · 缩略图 · 尺寸检查</text>
+<rect x="1190" y="1860" width="330" height="62" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="1206" y="1891" class="s" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="start">Hyperframes 0.9.7</text>
+<text x="1206" y="1913" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">measure: probe/cuts/look/events/frames</text>
+<rect x="500" y="1932" width="330" height="62" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="516" y="1963" class="s" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="start">本地 Whisper ASR</text>
+<text x="516" y="1985" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">whisper 子进程 · 台词时间戳 / 语检</text>
+<rect x="845" y="1932" width="330" height="62" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="861" y="1963" class="s" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="start">Playwright 1.58.2</text>
+<text x="861" y="1985" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">隔离 Chromium · 首次运行联网下载</text>
+<rect x="1190" y="1932" width="330" height="62" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="1206" y="1963" class="s" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="start">随包依赖</text>
+<text x="1206" y="1985" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">pinyin-pro · undici · yaml · schemastery</text>
+<rect x="80" y="2006" width="86.1" height="28" rx="14" fill="rgba(57,197,207,0.08)" stroke="rgba(57,197,207,0.45)" stroke-width="1"/>
+<text x="123.05" y="2024.14" class="m" font-size="11.5" font-weight="500" fill="#a9e9ee" text-anchor="middle">win32-x64</text>
+<rect x="176.1" y="2006" width="93" height="28" rx="14" fill="rgba(57,197,207,0.08)" stroke="rgba(57,197,207,0.45)" stroke-width="1"/>
+<text x="222.6" y="2024.14" class="m" font-size="11.5" font-weight="500" fill="#a9e9ee" text-anchor="middle">darwin-x64</text>
+<rect x="279.1" y="2006" width="106.8" height="28" rx="14" fill="rgba(57,197,207,0.08)" stroke="rgba(57,197,207,0.45)" stroke-width="1"/>
+<text x="332.5" y="2024.14" class="m" font-size="11.5" font-weight="500" fill="#a9e9ee" text-anchor="middle">darwin-arm64</text>
+<rect x="395.9" y="2006" width="86.1" height="28" rx="14" fill="rgba(57,197,207,0.08)" stroke="rgba(57,197,207,0.45)" stroke-width="1"/>
+<text x="438.95" y="2024.14" class="m" font-size="11.5" font-weight="500" fill="#a9e9ee" text-anchor="middle">linux-x64</text>
+<rect x="492" y="2006" width="99.9" height="28" rx="14" fill="rgba(57,197,207,0.08)" stroke="rgba(57,197,207,0.45)" stroke-width="1"/>
+<text x="541.95" y="2024.14" class="m" font-size="11.5" font-weight="500" fill="#a9e9ee" text-anchor="middle">linux-arm64</text>
+<text x="609.9" y="2025" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">glibc ≥ 2.26 · Node ≥ 22.19 · 不支持 Alpine musl / Windows ARM64</text>
+<path d="M56 1960H30V1410H53" stroke="#39c5cf" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#ah-39c5cf)"/>
+<rect x="9" y="1631" width="18" height="108" rx="6" fill="#0a0e16"/>
+<text x="30" y="1685" class="s" font-size="11" font-weight="400" fill="#39c5cf" text-anchor="middle" transform="rotate(-90 30 1685)">原生运行时支撑</text>
+<rect x="56" y="2086" width="1488" height="234" rx="16" fill="url(#band)" stroke="#243349" stroke-width="1"/>
+<rect x="57" y="2110" width="3" height="186" rx="1.5" fill="#f778ba"/>
+<rect x="74" y="2099" width="26" height="26" rx="7" fill="#f778ba" fill-opacity="0.16"/>
+<g transform="translate(79 2104)" fill="none" stroke="#f778ba" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><ellipse cx="8" cy="8" rx="2.7" ry="6"/><path d="M2 8h12"/></g>
+<text x="110" y="2114" class="s" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="start">外部服务 · 模型连接</text>
+<text x="110" y="2134" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">连接全部来自面板 / 进程环境 / dotenv（XCODER_*、CLIPFORGE_*），协议：openai-chat · dashscope-multimodal · dashscope-video</text>
+<text x="1522" y="2114" class="m" font-size="11" font-weight="400" fill="#f778ba" text-anchor="end" letter-spacing="1.2" opacity="0.85">EXTERNAL · MODEL APIs</text>
+<rect x="80" y="2154" width="348" height="66" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="94" y="2167" width="26" height="26" rx="7" fill="#f778ba" fill-opacity="0.16"/>
+<g transform="translate(99 2172)" fill="none" stroke="#f778ba" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.8 1.8L3.6 9.2h3.6l-.8 5 5.2-7.4H8z"/></g>
+<text x="132" y="2185" class="s" font-size="13.5" font-weight="600" fill="#e6edf3" text-anchor="start">xcoder · 脚本 / 视觉模型</text>
+<text x="132" y="2207" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11" fill="#cddcf2">XCODER_*</tspan>
+<tspan> OpenAI-compatible chat</tspan>
+</text>
+<text x="132" y="2225" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">非计费 · 分析结果持久化缓存</text>
+<rect x="444" y="2154" width="348" height="66" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="458" y="2167" width="26" height="26" rx="7" fill="#f778ba" fill-opacity="0.16"/>
+<g transform="translate(463 2172)" fill="none" stroke="#f778ba" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M5.2 8.2l2 2 3.6-4.2"/></g>
+<text x="496" y="2185" class="s" font-size="13.5" font-weight="600" fill="#e6edf3" text-anchor="start">审核模型</text>
+<text x="496" y="2207" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11" fill="#cddcf2">CLIPFORGE_REVIEW_*</tspan>
+<tspan> 独立配置</tspan>
+</text>
+<text x="496" y="2225" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">缺省复用脚本连接</text>
+<rect x="808" y="2154" width="348" height="66" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="822" y="2167" width="26" height="26" rx="7" fill="#e3b341" fill-opacity="0.16"/>
+<g transform="translate(827 2172)" fill="none" stroke="#e3b341" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10" rx="1.6"/><path d="M5 3v10M11 3v10M2 6.5h3M2 9.5h3M11 6.5h3M11 9.5h3"/></g>
+<text x="860" y="2185" class="s" font-size="13.5" font-weight="600" fill="#e6edf3" text-anchor="start">图片翻译</text>
+<text x="860" y="2207" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">`CLIPFORGE_TRANSLATION_*`</text>
+<text x="860" y="2225" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">dashscope-image-translation</text>
+<path d="M1142 2158l6 6-6 6-6-6z" fill="#e3b341" stroke="#0f1622" stroke-width="1.5"/>
+<rect x="1172" y="2154" width="348" height="66" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="1186" y="2167" width="26" height="26" rx="7" fill="#e3b341" fill-opacity="0.16"/>
+<g transform="translate(1191 2172)" fill="none" stroke="#e3b341" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10" rx="1.6"/><path d="M5 3v10M11 3v10M2 6.5h3M2 9.5h3M11 6.5h3M11 9.5h3"/></g>
+<text x="1224" y="2185" class="s" font-size="13.5" font-weight="600" fill="#e6edf3" text-anchor="start">图片精修</text>
+<text x="1224" y="2207" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11" fill="#cddcf2">CLIPFORGE_IMAGE_*</tspan>
+<tspan> 逐次确认</tspan>
+</text>
+<text x="1224" y="2225" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">dashscope-multimodal / openai-images-edit</text>
+<path d="M1506 2158l6 6-6 6-6-6z" fill="#e3b341" stroke="#0f1622" stroke-width="1.5"/>
+<rect x="80" y="2232" width="348" height="66" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="94" y="2245" width="26" height="26" rx="7" fill="#e3b341" fill-opacity="0.16"/>
+<g transform="translate(99 2250)" fill="none" stroke="#e3b341" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10" rx="1.6"/><path d="M5 3v10M11 3v10M2 6.5h3M2 9.5h3M11 6.5h3M11 9.5h3"/></g>
+<text x="132" y="2263" class="s" font-size="13.5" font-weight="600" fill="#e6edf3" text-anchor="start">Wan 3.0 视频</text>
+<text x="132" y="2285" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan class="m" font-size="11" fill="#cddcf2">CLIPFORGE_VIDEO_*</tspan>
+<tspan> · dashscope-video</tspan>
+</text>
+<text x="132" y="2303" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan>720P · </tspan>
+<tspan class="m" font-size="11" fill="#cddcf2">audio:true</tspan>
+<tspan> · OSS 临时上传 </tspan>
+<tspan class="m" font-size="11" fill="#cddcf2">oss://</tspan>
+</text>
+<path d="M414 2236l6 6-6 6-6-6z" fill="#e3b341" stroke="#0f1622" stroke-width="1.5"/>
+<rect x="444" y="2232" width="348" height="66" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="458" y="2245" width="26" height="26" rx="7" fill="#f778ba" fill-opacity="0.16"/>
+<g transform="translate(463 2250)" fill="none" stroke="#f778ba" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><ellipse cx="8" cy="8" rx="2.7" ry="6"/><path d="M2 8h12"/></g>
+<text x="496" y="2263" class="s" font-size="13.5" font-weight="600" fill="#e6edf3" text-anchor="start">商品页面</text>
+<text x="496" y="2285" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">公网 HTTP(S) 商品页 · 隔离浏览器抓取</text>
+<text x="496" y="2303" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">
+<tspan>SSRF 防护 </tspan>
+<tspan class="m" font-size="11" fill="#cddcf2">ssrf-guard.ts</tspan>
+</text>
+<rect x="808" y="2232" width="348" height="66" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="822" y="2245" width="26" height="26" rx="7" fill="#f778ba" fill-opacity="0.16"/>
+<g transform="translate(827 2250)" fill="none" stroke="#f778ba" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l6 3-6 3-6-3z"/><path d="M2.5 8.4L8 11.2l5.5-2.8M2.5 11.2L8 14l5.5-2.8"/></g>
+<text x="860" y="2263" class="s" font-size="13.5" font-weight="600" fill="#e6edf3" text-anchor="start">OpenMotion</text>
+<text x="860" y="2285" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">模板库 · 旧工程源码兼容</text>
+<text x="860" y="2303" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">不参与默认复刻流程</text>
+<rect x="1172" y="2232" width="348" height="66" rx="10" fill="#162234" stroke="#273851" stroke-width="1"/>
+<rect x="1186" y="2245" width="26" height="26" rx="7" fill="#f778ba" fill-opacity="0.16"/>
+<g transform="translate(1191 2250)" fill="none" stroke="#f778ba" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.6" cy="10.4" r="2.8"/><path d="M7.6 8.4L13.2 2.8M11 5l1.9 1.9M9.2 6.8l1.6 1.6"/></g>
+<text x="1224" y="2263" class="s" font-size="13.5" font-weight="600" fill="#e6edf3" text-anchor="start">配置约定</text>
+<text x="1224" y="2285" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">密钥只来自本机 .env / 进程环境</text>
+<text x="1224" y="2303" class="s" font-size="11.5" font-weight="400" fill="#a9b7c9" text-anchor="start">不随包分发 · doctor 不验证凭据</text>
+<rect x="56" y="2350" width="1488" height="148" rx="16" fill="url(#band)" stroke="#243349" stroke-width="1"/>
+<rect x="57" y="2374" width="3" height="100" rx="1.5" fill="#8b9dff"/>
+<rect x="74" y="2363" width="26" height="26" rx="7" fill="#8b9dff" fill-opacity="0.16"/>
+<g transform="translate(79 2368)" fill="none" stroke="#8b9dff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8l5.5 3v6.4L8 14.2l-5.5-3V4.8z"/><path d="M2.5 4.8L8 7.8l5.5-3M8 7.8v6.4M5.2 3.4l5.6 3"/></g>
+<text x="110" y="2378" class="s" font-size="15" font-weight="600" fill="#e6edf3" text-anchor="start">构建 · 测试 · 分发</text>
+<text x="110" y="2398" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">源码 → bundle → universal 安装包；安装包不含 .env 或 API Key</text>
+<text x="1522" y="2378" class="m" font-size="11" font-weight="400" fill="#8b9dff" text-anchor="end" letter-spacing="1.2" opacity="0.85">BUILD · TEST · SHIP</text>
+<rect x="80" y="2418" width="143.79" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="151.9" y="2435.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">native-engine.mjs</text>
+<text x="151.9" y="2449.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">+ backend/src/lib/*.ts</text>
+<path d="M225.79 2438H247.79" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="249.79" y="2418" width="201.96" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="350.77" y="2435.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">esbuild</text>
+<text x="350.77" y="2449.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">--platform=node --target=node22</text>
+<path d="M453.75 2438H475.75" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="477.75" y="2418" width="134.55" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="545.03" y="2435.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">engine.mjs</text>
+<text x="545.03" y="2449.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">随包 bundle · jobs 加载</text>
+<path d="M614.3 2438H636.3" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="638.3" y="2418" width="259.5" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="768.05" y="2435.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">pack.mjs</text>
+<text x="768.05" y="2449.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">依赖 + runtime/ 闸门 + skills/ + build-native</text>
+<path d="M899.8 2438H921.8" stroke="#74869e" stroke-width="1.4" marker-end="url(#ah-74869e)"/>
+<rect x="923.8" y="2418" width="184.74" height="40" rx="9" fill="#162234" stroke="#273851" stroke-width="1"/>
+<text x="1016.17" y="2435.5" class="m" font-size="12" font-weight="500" fill="#cddcf2" text-anchor="middle">universal.tgz</text>
+<text x="1016.17" y="2449.5" class="s" font-size="10.5" font-weight="400" fill="#74869e" text-anchor="middle">dsh-clipforge-commerce-&lt;ver&gt;</text>
+<text x="1148.54" y="2443" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">
+<tspan class="m" font-size="11" fill="#a9b7c9">pack.mjs --ui-base</tspan>
+<tspan> 仅面板增量包</tspan>
+</text>
+<circle cx="84" cy="2478" r="2.5" fill="#8b9dff"/>
+<text x="94" y="2482" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">随包 Skills：wan3-pe · ai-transition-prompts · clipforge-fashion-direction</text>
+<circle cx="588.78" cy="2478" r="2.5" fill="#8b9dff"/>
+<text x="598.78" y="2482" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">
+<tspan>验证：</tspan>
+<tspan dx="3" class="m" font-size="11" fill="#a9b7c9">npm test</tspan>
+<tspan> · node --test 单测 + 安装态 smoke</tspan>
+</text>
+<circle cx="912.39" cy="2478" r="2.5" fill="#8b9dff"/>
+<text x="922.39" y="2482" class="s" font-size="11.5" font-weight="400" fill="#74869e" text-anchor="start">
+<tspan>legacy：</tspan>
+<tspan dx="3" class="m" font-size="11" fill="#a9b7c9">backend.mjs</tspan>
+<tspan> / Next.js 捆绑后端（0.6.x）不再随包</tspan>
+</text>
+</svg>
