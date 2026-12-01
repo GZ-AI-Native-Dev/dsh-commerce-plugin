@@ -1,0 +1,22 @@
+{
+  "lines": [
+    {
+      "shot": 1,
+      "text": "这个黄鱼酥，开袋就能直接吃。",
+      "spanEndShot": 1,
+      "source": "written"
+    },
+    {
+      "shot": 2,
+      "text": "整条小黄鱼炸得酥透，咬一口咔嚓脆。",
+      "spanEndShot": 2,
+      "source": "written"
+    },
+    {
+      "shot": 3,
+      "text": "鲜香不腥，越嚼越香，追剧根本停不下来。",
+      "spanEndShot": 3,
+      "source": "written"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "environment": "A real home bathroom seen in a chest-up front-facing phone selfie framing: a walk-in shower on the left with a chrome round rain shower head on a wall arm, the edge of a glass panel and a small chrome shelf holding two or three pump bottles; large-format greige-beige wall tiles with visible grout lines; a recessed doorway directly behind her; a cream off-white paneled door on the right with vertical grooved panels and three black hinges; a round recessed ceiling downlight top-centre; the edge of a white vanity counter at bottom-left. Warm indoor downlight from above and slightly in front, no window light on the face, medium-low exposure with shadows kept on the walls, natural skin texture, nothing else added.",
+  "camera": "Chest-up front-facing phone selfie, eye level slightly above, fixed distance within each shot, gentle handheld breathing only; the framing never widens to the waist or legs",
+  "identityAnchors": "long black hair with a centre part gathered in one thick braid over the left shoulder, loose strands at the cheeks; straight dark eyebrows; large dark-brown almond eyes; a soft round-oval face with fair skin and natural rosy blush; full soft rose-pink lips",
+  "outfit": "exactly the outfit worn by the presenter in [Image 1]: a sheer pale mint-grey fitted long-sleeve layer under a white floral-lace sleeveless vest with a V neckline and a peplum lace hem, a mint-green crinkled chiffon tiered maxi skirt with two white lace bands printed with small blue flowers, a long mint chiffon scarf wrapped once around the neck with the ends hanging down the front, cream round-toe flat shoes; her long black hair is centre-parted and gathered in one thick braid lying over her left shoulder with a few loose strands at the cheeks; no other accessories",
+  "physics": "The blue screw cap rotates continuously on the bottle threads while being twisted and is never detached or floating; once open it stays held in her left hand for the rest of the film; the gummies are small soft matte fruit shapes that fall under gravity from the bottle mouth into the upturned cap, exactly two, none float, duplicate or vanish; fingers never pass through the bottle or the cap; the bottle label stays flat and undistorted with no invented text; the bottle never changes hands",
+  "actions": [
+    "She already stands at the bathroom doorway with the closed One A Day bottle, blue cap on, held up in her right hand beside her cheek at shoulder height with the label facing the lens; she looks into the lens talking, then glances down at the bottle; no walk-in, no establishing shot, camera does not move",
+    "Tighter chest-up close-up from a slightly higher selfie angle: she twists the blue cap off the bottle with her left hand in one continuous rotation, holds the upturned cap in her left hand at chest height and tilts the bottle mouth over it; exactly two gummies drop into the cap under gravity and nothing spills; she keeps looking down at the cap",
+    "Chest-up selfie framing as Shot 1: she lifts the cap in her left hand to her lips and tips the two gummies into her mouth, chews slowly with a pleased smile while looking into the lens; the open bottle stays in her right hand at shoulder height and the cap stays in her left hand"
+  ],
+  "framings": [
+    "chest-up front-facing selfie, eye level slightly above, bottle large beside her cheek, fixed distance",
+    "tighter chest-up close-up from a slightly higher selfie angle, bottle and cap large in the lower centre of frame, fixed",
+    "chest-up front-facing selfie exactly as Shot 1, fixed distance"
+  ],
+  "transitions": [
+    {
+      "at": 5,
+      "type": "action match cut",
+      "outgoing": "her eyes drop to the bottle in her right hand and her left hand starts to rise toward the cap",
+      "incoming": "her left fingers grip the cap, same bottle position and same light",
+      "continuity": "same hands, bottle still closed at the cut; the cap is opened only inside Shot 2",
+      "condition": "cut on the frame where her left hand reaches the cap",
+      "dialogue": "the sentence of the outgoing shot is finished before the cut; the next sentence starts after the cut",
+      "audio": "warm bathroom room tone continues across the cut, no music"
+    },
+    {
+      "at": 10,
+      "type": "clean hard cut",
+      "outgoing": "two gummies settle in the upturned cap and she looks at them",
+      "incoming": "the cap rises toward her lips, same cap and bottle states",
+      "continuity": "cap in her left hand holding two gummies, open bottle in her right hand, same light and framing height",
+      "condition": "gummies clearly visible in the cap before the cut",
+      "dialogue": "the sentence of the outgoing shot is finished before the cut; the next sentence starts after the cut",
+      "audio": "warm bathroom room tone continues across the cut, no music"
+    }
+  ]
+}

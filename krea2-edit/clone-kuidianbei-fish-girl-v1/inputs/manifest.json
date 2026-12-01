@@ -1,0 +1,19 @@
+{
+  "reference": "VID_20261201_112512-ref-standard-nobars.mp4 (source VID_20261201_112512.mp4, 31.5s, letterboxed 9:16, audio present) -> window 0-15.000s, letterbox cropped to 448x580, audio stripped, single precise encode crf16, luma delta <0.1%",
+  "refCheck": {
+    "frames": [1.5, 3.0, 4.5, 6.0, 7.5, 9.0, 10.5, 12.0, 13.5],
+    "cuts": [{"t": 0.883, "strength": "hard (scene 0.30)"}, {"t": 3.783, "strength": "weak (scene 0.12)"}],
+    "composition": "seated medium close-up at a table, single person full-frame, product brought toward the lens",
+    "scene": "cream-and-gold classic home living room: mirrored cream cabinet wall with gold trim (left/behind), lit wall lamp reflected at left, white-framed window with cool daylight and a chandelier reflection at centre-right, tiered ceiling with warm-lit cove, black office chair back far left, light grey tabletop in the foreground, side shelf with bottles/boxes at rear right",
+    "light": "warm ceiling cove light from above-front mixed with cool window light from behind; medium-high exposure, face bright not blown",
+    "camera": "eye-level slightly above, fixed distance, gentle handheld breathing, no push/pull",
+    "transitions": "one hard cut at 0.88s (insert close-up -> medium), otherwise continuous take",
+    "refProduct": "spiced duck-neck style snack in clear vacuum bags (NOT the target product); original speech/actions/subtitles not reused",
+    "singlePerson": true,
+    "burnedInSubtitles": true (not to be reproduced)"
+  },
+  "look": {"luma": 132.2, "contrast": 60.4, "saturation": 0.304, "warmth": 37.8, "note": "warm (>15)"},
+  "sceneFrameAt": 3.0,
+  "mediaMap": {"[Image 1]": "character-turnaround.png (identity/hair/outfit)", "[Image 2]": "product-kuidianbei-fish.webp (product only)", "[Image 3]": "scene-frame-t3.0.png (environment only)"},
+  "measuredAt": "2026-12-01T03:40:00Z"
+}

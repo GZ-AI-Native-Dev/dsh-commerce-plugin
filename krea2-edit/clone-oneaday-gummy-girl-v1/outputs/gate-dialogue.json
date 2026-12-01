@@ -1,0 +1,68 @@
+{
+  "video": "outputs/final.mp4",
+  "scriptFile": "scene-and-script/script.json",
+  "bounds": [
+    0,
+    5,
+    10,
+    14.07
+  ],
+  "language": "zh",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 5,
+      "line": "别再逼他吞药片了，换成这个软糖。",
+      "heard": 14,
+      "matched": 14,
+      "expected": 14,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 2,
+      "t0": 5,
+      "t1": 10,
+      "line": "每天两粒，倒在瓶盖里就行，不用水。",
+      "heard": 14,
+      "matched": 14,
+      "expected": 14,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 3,
+      "t0": 10,
+      "t1": 14.07,
+      "line": "水果味嚼着吃，他每天都主动记得吃。",
+      "heard": 14,
+      "matched": 12,
+      "expected": 15,
+      "recall": 0.8,
+      "precision": 0.8571428571428571,
+      "pass": false
+    }
+  ],
+  "fullFilm": {
+    "heard": 43,
+    "matched": 43,
+    "expected": 43,
+    "recall": 1,
+    "precision": 1,
+    "pass": true,
+    "pronunciationRisk": false
+  },
+  "windowAttributionIssues": [
+    "S3 完整率0.80 纯净率0.86"
+  ],
+  "errors": [
+    "视频流15s与窗口和14.07s不一致",
+    "音轨15.022993s与窗口和14.07s不一致"
+  ],
+  "pass": false
+}

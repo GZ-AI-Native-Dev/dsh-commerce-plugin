@@ -1,0 +1,18 @@
+{
+  "dir": "krea2-edit/clone-lv-onthego-girl-v1",
+  "job": "lv-onthego-girl-v1-motion-20261201",
+  "productImage": "product-lv-onthego.webp",
+  "productName": "LV OnTheGo Giant Monogram 托特包",
+  "productDescription": "Louis Vuitton OnTheGo tote in brown Giant Monogram coated canvas with oversized LV monogram and flower motifs, dark brown leather trim, two rolled leather top handles on oval leather mounts, small gold rivets at the corners, plain open canvas top with no lock, padlock or clasp.",
+  "extra": "The tote keeps its flat structured shape; both rolled handles stay attached and upright or hanging naturally; plain open top with no lock, padlock or hardware; canvas pattern never morphs or gains invented text.",
+  "bounds": [
+    0,
+    5,
+    10,
+    14.07
+  ],
+  "sceneFrame": 0.15,
+  "presenter": "a young East Asian woman in her early twenties with long black hair centre-parted and gathered in one thick braid over her left shoulder, loose strands at the cheeks, straight dark eyebrows, large dark-brown almond eyes, a soft round-oval face with fair skin and natural rosy blush, full soft rose-pink lips",
+  "outfit": "exactly the outfit worn by the presenter in [Image 1]: a sheer pale mint-grey fitted long-sleeve layer under a white floral-lace sleeveless vest with a V neckline and a peplum lace hem, a mint-green crinkled chiffon tiered maxi skirt with two white lace bands printed with small blue flowers, a long mint chiffon scarf wrapped once around the neck with the ends hanging down the front, cream round-toe flat shoes; no other accessories",
+  "requirements": "Exactly one target woman on screen, single full-frame composition, no split-screen, no diptych, no panels; no subtitles, no captions, no BGM and no added text; she looks into the lens while talking in Chinese. [Image 1] defines only the target woman identity, hairstyle and complete outfit; [Image 2] defines only the target product; [Image 3] is the room set of the reference film, copied only for the environment (walls, shower, tiles, door, downlight), ignoring the person, clothing and objects visible in it. Never copy clothing, hair, styling, product or speech from the reference film. Preserve the reference film bathroom scene, its warm downlight exposure level and its chest-up selfie camera language; the demo flow is designed for the target product only and does not copy the reference film action chain, contents, mouth rhythm or cut times. CAMERA LOCK: chest-up framing for the whole film; never pull back, never widen to the waist or legs, never show feet or floor; the camera does not move within a shot. SKIN TONE AND EXPOSURE LOCK: the same fair skin, rosy blush and brightness in every shot; no white-balance shift, no exposure flicker, no beauty filter, visible pores and micro-texture, no over-bright face. The tote keeps its flat structured shape; both rolled handles stay attached and upright or hanging naturally; plain open top with no lock, padlock or hardware; canvas pattern never morphs or gains invented text. Natural unbroken hand and object motion with continuous contact points, no teleporting, one main action per beat with a settle beat."
+}

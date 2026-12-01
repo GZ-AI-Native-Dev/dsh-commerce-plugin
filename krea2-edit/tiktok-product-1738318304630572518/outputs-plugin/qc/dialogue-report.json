@@ -1,0 +1,97 @@
+{
+  "video": "krea2-edit/tiktok-product-1738318304630572518/outputs-plugin/raw-plugin.mp4",
+  "scriptFile": "krea2-edit/tiktok-product-1738318304630572518/outputs-plugin/qc/script.json",
+  "bounds": [
+    0,
+    3,
+    6,
+    9,
+    12,
+    15
+  ],
+  "language": "th",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 3,
+      "line": "ถุงหูหิบใส ฟิล์มหนา ทนทาน",
+      "heard": 6,
+      "matched": 2,
+      "expected": 7,
+      "recall": 0.2857142857142857,
+      "precision": 0.3333333333333333,
+      "pass": false
+    },
+    {
+      "shot": 2,
+      "t0": 3,
+      "t1": 6,
+      "line": "ดึงยืดได้ ไม่ขาด ไม่ฉีก หูหิบแข็ง",
+      "heard": 9,
+      "matched": 7,
+      "expected": 10,
+      "recall": 0.7,
+      "precision": 0.7777777777777778,
+      "pass": false
+    },
+    {
+      "shot": 3,
+      "t0": 6,
+      "t1": 9,
+      "line": "รับน้ำหนักได้ ถนัดมือ",
+      "heard": 10,
+      "matched": 3,
+      "expected": 6,
+      "recall": 0.5,
+      "precision": 0.3,
+      "pass": false
+    },
+    {
+      "shot": 4,
+      "t0": 9,
+      "t1": 12,
+      "line": "ก้นแบน ตั้งได้ น้ำไม่หก",
+      "heard": 7,
+      "matched": 5,
+      "expected": 7,
+      "recall": 0.7142857142857143,
+      "precision": 0.7142857142857143,
+      "pass": false
+    },
+    {
+      "shot": 5,
+      "t0": 12,
+      "t1": 15,
+      "line": "ฟิล์มขุ่นใส ริบบิ้นสวย ต้องมีติดร้าน",
+      "heard": 9,
+      "matched": 5,
+      "expected": 9,
+      "recall": 0.5555555555555556,
+      "precision": 0.5555555555555556,
+      "pass": false
+    }
+  ],
+  "fullFilm": {
+    "heard": 40,
+    "matched": 25,
+    "expected": 39,
+    "recall": 0.6410256410256411,
+    "precision": 0.625,
+    "pass": false,
+    "pronunciationRisk": true
+  },
+  "windowAttributionIssues": [
+    "S1 完整率0.29 纯净率0.33",
+    "S2 完整率0.70 纯净率0.78",
+    "S3 完整率0.50 纯净率0.30",
+    "S4 完整率0.71 纯净率0.71",
+    "S5 完整率0.56 纯净率0.56"
+  ],
+  "errors": [
+    "全片台词不完整或有额外填词：完整率0.64，纯净率0.63，均须≥0.9"
+  ],
+  "pass": false
+}

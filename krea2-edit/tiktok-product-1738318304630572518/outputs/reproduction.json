@@ -1,0 +1,95 @@
+{
+ "product": "frosted plastic cup-carrier bag with die-cut handle (TikTok Shop 1738318304630572518)",
+ "model": "wan3.0-video-prime",
+ "mode": "direct wan3, Thai 口播 + burned Thai subtitles",
+ "task_id": "c3d15cf4-9e89-44e8-9e20-b47c51dfd0b3",
+ "parameters": {
+  "resolution": "720P",
+  "duration": 15,
+  "ratio": "9:16",
+  "audio": true,
+  "prompt_extend": false
+ },
+ "assets": [
+  {
+   "path": "/root/video-make/krea2-edit/tiktok-product-1738318304630572518/inputs/presenter-turnaround.png",
+   "role": "Image 1 presenter",
+   "sha256": "cb4e1f7c32ca977af120357b35a90b20475d158247d7d7abe98ab5128dfc1d83"
+  },
+  {
+   "path": "/root/video-make/krea2-edit/tiktok-product-1738318304630572518/inputs/product-a.png",
+   "role": "Image 2 product",
+   "sha256": "6e6816e498afcdda224017f43868b6a71e5727fb703278f287be480852d443ca"
+  },
+  {
+   "path": "/root/video-make/krea2-edit/tiktok-product-1738318304630572518/inputs/product-b.png",
+   "role": "Image 3 product",
+   "sha256": "c5acc0dadae78faf3f6b118a82ac4c943211535eb4103ee06abd6788162f025d"
+  }
+ ],
+ "mapping": {
+  "[Image 1]": "presenter-turnaround.png (cream lace girl, user Image 8)",
+  "[Image 2]": "product-a.png (listing 4931668937474575401)",
+  "[Image 3]": "product-b.png (listing 4931668937474575402)"
+ },
+ "prompt_file": "../prompt-th.txt",
+ "prompt_sha256": "72d0b1f35a16ff90e3c6cf1ad352079a087a03054de5ca24fb8c5d937a677c20",
+ "seed": null,
+ "reproducible": false,
+ "script": [
+  {
+   "start": 0.3,
+   "end": 2.95,
+   "text": "ถุงหูหิบใส พกเครื่องดื่มได้ในมือเดียว"
+  },
+  {
+   "start": 3.05,
+   "end": 6.1,
+   "text": "หูหิบแข็ง รับน้ำหนักได้ ไม่ขาดง่าย"
+  },
+  {
+   "start": 6.2,
+   "end": 8.95,
+   "text": "ก้นแบน ตั้งได้ น้ำไม่หก"
+  },
+  {
+   "start": 9.0,
+   "end": 11.95,
+   "text": "ฟิล์มขุ่นใส มีริบบิ้นสีสวย ดูแพงขึ้นทันที"
+  },
+  {
+   "start": 12.0,
+   "end": 14.9,
+   "text": "ถุงหูหิบใส ต้องมีติดร้านไว้เลย"
+  }
+ ],
+ "cuts": [
+  0,
+  3,
+  6,
+  9,
+  12,
+  15
+ ],
+ "output": {
+  "raw": "raw.mp4",
+  "raw_sha256": "bcc20b2a355bf25f384538c4944d724864f2a51cdde6bd80e7aacf5cd1ec2e53",
+  "final": "final-th-subs.mp4",
+  "final_sha256": "8d7b9c56a53ab757e1f96504a2fce52b56e9235a06863ce57fcc1709cdb81d62",
+  "bytes": 7235282,
+  "width": 720,
+  "height": 1280,
+  "fps": 30,
+  "duration": 15.02
+ },
+ "subtitles": {
+  "style": "libass Noto Sans Thai 11 white/black outline bottom-center",
+  "timing": "whisper-th chunk boundaries (0/2.96/6.16/8.96/…), L4/L5 split at 12.0"
+ },
+ "qc": {
+  "asr_th": "5 segments in order; Thai ASR is approximate (ถูงหูหิบใส≈ถุงหูหิบใส, ไม่ค่ะนาย≈ไม่ขาดง่าย) - screening only, needs Thai listener",
+  "visual": "single person, identity consistent (shot 3 wide angle face softer), bag/cup consistent, 5 shots as written",
+  "bgm": false
+ },
+ "note": "无 seed；重建=同素材同提示词重提"
+}
