@@ -4,9 +4,9 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { preferenceDefaults } from '../preferences.mjs';
 
-async function panel({ reject = false, writable = true } = {}) {
+async function panel({ reject = false, writable = true, feed, feedError } = {}) {
   let plugin, component, cursor = 0;
-  const registeredSlots=[];
+  const registeredSlots=[], rpcCalls=[];
   const hooks = [], calls = [];
   const state = { status: 'ready', value: { ...preferenceDefaults }, writable, revision: 'rev-1' };
   const scope = {
@@ -28,7 +28,8 @@ async function panel({ reject = false, writable = true } = {}) {
     fetch: async () => ({ ok: true, json: async () => ({ templates: [{ id: 't1', title: '项链开箱' }] }) }),
   });
   const ctx = { configForms: { get(id) { assert.equal(id, 'clipforge-commerce'); return scope; } },
-    inject(_services, callback) { return callback(ctx); }, layout: { selectPanel() {} }, slots: {
+    inject(_services, callback) { return callback(ctx); }, layout: { selectPanel() {} },
+    ...(feed === undefined && !feedError ? {} : { connection: { rpc: { async call(channel, endpoint, payload) { rpcCalls.push({ channel, endpoint, payload }); if (feedError) throw new Error(feedError); return { ok: true, value: feed }; } } } }), slots: {
       inject(_name, callback) { return callback(); },
       register(options, render) { registeredSlots.push(options.name); if (options.name === 'main') component = render; return () => {}; },
     } };
@@ -40,7 +41,7 @@ async function panel({ reject = false, writable = true } = {}) {
     assert.ok(node, name);
     return node;
   };
-  return { render, nodes, control, calls, state, registeredSlots };
+  return { render, nodes, control, calls, state, registeredSlots, rpcCalls };
 }
 test('plugin manager remains a single native row with only its enable switch',async()=>{
  const {registeredSlots}=await panel();
@@ -209,4 +210,65 @@ test('panel save always persists the current refinement switch (default off)',as
  control(render(),'button','参考图精修').props.onClick();
  await nodes(render(),'form')[0].props.onSubmit({preventDefault(){}});
  assert.equal(state.value.referenceSetMode,'on');
+});
+
+const settled = () => new Promise(resolve => setTimeout(resolve, 20));
+const text = node => JSON.stringify(node);
+function stat(tree, label) {
+  const find = node => node.tag === 'section' && node.props['aria-label'] === label ? node : (node.children || []).filter(child => child && typeof child === 'object').map(find).find(Boolean);
+  return find(tree);
+}
+const DAY = 86400000;
+function feedFixture(now) {
+  const job = (jobId, extra) => ({ status: 'done', stage: 'finished', adMode: 'commerce', language: 'zh-CN', durationSec: 15, title: jobId, createdAt: now, updatedAt: now, elapsedSec: 60, delivered: true, qualityStage: 'finished', qualityIssues: 0, error: '', videoModel: '', usage: { modelCalls: 0, imageSubmissions: 0, videoSubmissions: 0 }, ...extra });
+  return { total: 4, truncated: false, jobs: [
+    job('running-job-1', { status: 'running', stage: 'ugc_plan', adMode: 'replicate', durationSec: 6, delivered: false, qualityStage: '', updatedAt: now - 1000 }),
+    job('done-clean-2', { adMode: 'replicate', durationSec: 6, createdAt: now - DAY, usage: { modelCalls: 2, imageSubmissions: 0, videoSubmissions: 1 } }),
+    job('failed-job-3', { status: 'failed', stage: 'replicate_video', delivered: false, qualityStage: '', createdAt: now - 2000, error: 'replicate_video: upstream HTTP 502', usage: { modelCalls: 1, imageSubmissions: 2, videoSubmissions: 0 } }),
+    job('done-issues-4', { stage: 'finished_with_issues', adMode: 'fashion', qualityStage: 'finished_with_issues', qualityIssues: 2, createdAt: now - 40 * DAY, updatedAt: now - 40 * DAY }),
+  ] };
+}
+
+test('dashboard renders real job records from the Harness connection instead of placeholders', async () => {
+  const feed = feedFixture(Date.now());
+  const { render, nodes, rpcCalls } = await panel({ feed });
+  let tree = render();
+  assert.match(text(tree), /正在读取任务记录/);
+  await settled(); tree = render();
+  assert.deepEqual(rpcCalls, [{ channel: '/api', endpoint: 'clipforge-commerce/jobs', payload: null }]);
+  const value = label => nodes(stat(tree, label), 'div').find(node => node.props.className === 'cf-stat-value').children[0];
+  const note = label => nodes(stat(tree, label), 'div').find(node => node.props.className === 'cf-stat-note').children[0];
+  assert.equal(value('成片产出'), '2'); assert.equal(note('成片产出'), '4 个任务 · 成片率 50%');
+  assert.equal(value('生成用量'), '6'); assert.equal(note('生成用量'), '视频 1 · 图片 2 · 脚本审核 3 次');
+  assert.equal(value('质检表现'), '1/2'); assert.equal(note('质检表现'), '1 个成片带有质检问题');
+  const columns = nodes(tree, 'div').filter(node => node.props.className === 'cf-col');
+  assert.equal(columns.length, 14);
+  assert.equal(columns[13].children[0].children.length, 2);
+  assert.equal(columns[12].children[0].children.length, 1);
+  assert.equal(columns[0].children[0].children.length, 1, 'a task older than the window is not charted');
+  assert.ok(columns.slice(0, 12).every(column => column.children[0].children.length === 1), 'days without tasks draw a baseline only');
+  const jobs = nodes(tree, 'ul').find(node => node.props.className === 'cf-jobs').children;
+  assert.deepEqual(jobs.map(job => job.children[1].children[0].children[0]), ['running-job-1', 'done-clean-2', 'failed-job-3', 'done-issues-4']);
+  assert.deepEqual(jobs.map(job => job.children[2].children[0]), ['进行中', '已完成', '失败', '已完成']);
+  assert.equal(jobs[2].children[1].children[2].children[0], 'replicate_video: upstream HTTP 502');
+  assert.match(jobs[0].children[1].children[1].children[0], /^复刻爆款 · 6 秒 · \d\d-\d\d \d\d:\d\d$/);
+  assert.ok(nodes(tree, 'span').some(node => node.props.className === 'cf-feed-state' && /4 个任务 · 更新于 \d\d:\d\d:\d\d/.test(node.children[0])));
+  assert.equal(rpcCalls.length, 1, 'a running job keeps the feed polling');
+});
+
+test('dashboard explains an unreadable or empty task feed instead of inventing numbers', async () => {
+  for (const options of [{ feedError: '当前 Harness 连接不支持读取任务记录' }, {}]) {
+    const { render, nodes } = await panel(options);
+    render(); await settled();
+    const tree = render();
+    assert.match(text(tree), /无法读取任务记录/);
+    assert.equal(nodes(tree, 'div').filter(node => node.props.className === 'cf-chart').length, 0);
+    assert.ok(nodes(tree, 'span').some(node => node.props.className === 'cf-feed-state' && node.children[0] === '读取失败'));
+    assert.ok(nodes(tree, 'div').filter(node => node.props.className === 'cf-stat-value').every(node => node.children[0] === '—'));
+  }
+  const { render, nodes } = await panel({ feed: { jobs: [], total: 0, truncated: false } });
+  render(); await settled();
+  const tree = render();
+  assert.match(text(tree), /暂无任务数据/); assert.match(text(tree), /暂无任务记录/);
+  assert.equal(nodes(tree, 'div').filter(node => node.props.className === 'cf-chart').length, 0);
 });

@@ -143,6 +143,30 @@ window.__ModuleLoader__.load({
 .cf-monitor-bottom{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
 .cf-recent{padding:18px 20px 20px}
 .cf-recent .cf-empty{padding:18px 8px 4px}
+.cf-card-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:10px}
+.cf-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-left:auto;font-size:11px;color:var(--muted)}
+.cf-legend span{display:flex;align-items:center;gap:6px}
+.cf-legend i{width:8px;height:8px;border-radius:3px;background:var(--c)}
+.cf-chart{flex:1;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:8px;align-items:stretch;min-height:190px;padding-top:6px}
+.cf-col{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.cf-bars{flex:1;width:100%;max-width:34px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+.cf-bar{display:block;width:100%;border-radius:5px;background:var(--c);min-height:3px}
+.cf-col-label{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cf-feed-state{margin-left:auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cf-refresh{display:inline-grid;place-items:center;width:30px;height:30px;padding:0!important;color:var(--muted)}
+.cf-jobs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.cf-job{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.cf-job:first-child{border-top:0;padding-top:4px}
+.cf-dot{width:8px;height:8px;border-radius:50%;background:#3fb27f}
+.cf-dot[data-state=active]{background:#e8a354}
+.cf-dot[data-state=broken]{background:#d95c5c}
+.cf-dot[data-state=idle]{background:#a9b6d6}
+.cf-job-main{min-width:0}
+.cf-job-title{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf-job-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.cf-job-error{font-size:11px;color:#c2410c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.cf-job-status{font-size:11px;color:var(--muted);white-space:nowrap}
+.cf-job-status[data-state=done]{color:#2f9e74}
 .cf-preset{display:flex;flex-direction:column;padding:18px 20px 20px;background:linear-gradient(125deg,#f8d8bb,#e6dfe4 58%,#b5c9ef);color:#3f4560}
 .cf-preset-label{font-size:10px;letter-spacing:.14em;font-weight:600;color:#6b6a80}
 .cf-preset-title{margin-top:6px;font-size:26px;line-height:1.2;letter-spacing:-.02em;font-weight:500}
@@ -182,6 +206,28 @@ window.__ModuleLoader__.load({
 `;
     function Icon({ name, size = 16, className }) {
       return h('svg', { className, width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('use', { href: '#cf-icon-' + name }));
+    }
+    const JOB_STATUS = { running: '进行中', awaiting_approval: '待确认', prepared: '待继续', awaiting_video_config: '待配置', done: '已完成', failed: '失败', cancelled: '已取消', interrupted: '已中断', needs_review: '待查看', blocked: '受阻', finished: '已完成', finished_with_issues: '已完成' };
+    const ACTIVE_JOBS = new Set(['running', 'awaiting_approval', 'prepared', 'awaiting_video_config', 'needs_review']);
+    const BROKEN_JOBS = new Set(['failed', 'cancelled', 'interrupted', 'blocked']);
+    const jobTone = job => job.delivered ? 'done' : ACTIVE_JOBS.has(job.status) ? 'active' : BROKEN_JOBS.has(job.status) ? 'broken' : 'idle';
+    const pad = n => String(n).padStart(2, '0');
+    const clock = ts => { const d = new Date(ts); return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+    const TREND_DAYS = 14;
+    function jobStats(jobs, now) {
+      const out = { total: jobs.length, delivered: 0, clean: 0, issues: 0, active: 0, modelCalls: 0, imageSubmissions: 0, videoSubmissions: 0 };
+      const first = new Date(now); first.setHours(0, 0, 0, 0); first.setDate(first.getDate() - (TREND_DAYS - 1));
+      out.days = Array.from({ length: TREND_DAYS }, (_, i) => { const day = new Date(first); day.setDate(day.getDate() + i); return { key: day.getTime(), done: 0, active: 0, broken: 0, idle: 0 }; });
+      for (const job of jobs) {
+        if (job.delivered) { out.delivered++; if (job.qualityStage === 'finished_with_issues') out.issues++; else out.clean++; }
+        else if (ACTIVE_JOBS.has(job.status)) out.active++;
+        out.modelCalls += job.usage?.modelCalls || 0; out.imageSubmissions += job.usage?.imageSubmissions || 0; out.videoSubmissions += job.usage?.videoSubmissions || 0;
+        if (!job.createdAt) continue;
+        const index = Math.round((new Date(job.createdAt).setHours(0, 0, 0, 0) - first.getTime()) / 86400000);
+        if (index >= 0 && index < TREND_DAYS) out.days[index][jobTone(job)]++;
+      }
+      out.recent = out.days.reduce((sum, day) => sum + day.done + day.active + day.broken + day.idle, 0);
+      return out;
     }
     function Sprite() {
       return h('svg', { 'aria-hidden': true, style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' } },
@@ -233,7 +279,7 @@ window.__ModuleLoader__.load({
               h('span', { className: 'cf-tpl-meta' }, Math.round(t.duration || 0) + ' 秒 · ' + (t.category || '爆款效果'))))),
           h('div', { className: 'cf-modal-foot' }, templates ? '共 ' + templates.length + ' 个爆款模板（来自 OpenMotion 模板库）' : '')));
     }
-    function Panel({ scope }) {
+    function Panel({ scope, listJobs }) {
       const state = React.useSyncExternalStore(callback => scope.subscribe(callback), () => scope.getSnapshot());
       const [draft, setDraft] = React.useState({});
       const [revision, setRevision] = React.useState();
@@ -241,6 +287,24 @@ window.__ModuleLoader__.load({
       const [message, setMessage] = React.useState('');
       const [failed, setFailed] = React.useState(false);
       const [templateModal, setTemplateModal] = React.useState(false);
+      const [feed, setFeed] = React.useState({ status: 'loading', jobs: [], total: 0, updatedAt: 0 });
+      const [reloadTick, setReloadTick] = React.useState(0);
+      React.useEffect(() => {
+        let alive = true, timer;
+        const controller = typeof AbortController === 'function' ? new AbortController() : undefined;
+        const load = async () => {
+          try {
+            const value = await listJobs(controller?.signal);
+            if (!alive) return;
+            setFeed({ status: 'ready', jobs: value?.jobs || [], total: value?.total || 0, truncated: !!value?.truncated, updatedAt: Date.now() });
+            if (typeof setTimeout === 'function' && (value?.jobs || []).some(job => ACTIVE_JOBS.has(job.status))) timer = setTimeout(load, 8000);
+          } catch (error) {
+            if (alive) setFeed(previous => ({ ...previous, status: 'error', message: String(error?.message || error) }));
+          }
+        };
+        load();
+        return () => { alive = false; if (timer !== undefined) clearTimeout(timer); controller?.abort(); };
+      }, [listJobs, reloadTick]);
       const ready = state.status === 'ready';
       const value = { ...state.value, ...draft };
       if(value.referenceSetMode==='auto')value.referenceSetMode='on';
@@ -298,6 +362,22 @@ window.__ModuleLoader__.load({
       const durationOptions = Array.from({ length: 115 }, (_, i) => [i + 6, `${i + 6} 秒`]).filter(([v]) => v >= (value.adMode === 'commerce' ? 15 : 6) && v <= (replicate ? 120 : 30));
       const retries = [...new Set([0, 1, 2, 3, 4, 5, value.referenceReviewRetries ?? 2])].map(n => [n, `${n} 次`]);
       const imageText = value.imageTranslationMode === 'off' ? '保留原图' : '按配置翻译';
+      const stats = feed.status === 'ready' || feed.jobs.length ? jobStats(feed.jobs, feed.updatedAt || Date.now()) : null;
+      const hasJobs = !!stats?.total;
+      const pendingNote = feed.status === 'error' ? '无法读取任务记录' : feed.status === 'loading' ? '正在读取任务记录…' : '暂无任务数据';
+      const pendingValue = feed.status === 'loading' ? '…' : '—';
+      const statCards = [
+        ['film', '成片产出', hasJobs ? String(stats.delivered) : pendingValue, hasJobs ? `${stats.total} 个任务 · 成片率 ${Math.round(stats.delivered / stats.total * 100)}%` : pendingNote],
+        ['clock', '生成用量', hasJobs ? String(stats.modelCalls + stats.imageSubmissions + stats.videoSubmissions) : pendingValue, hasJobs ? `视频 ${stats.videoSubmissions} · 图片 ${stats.imageSubmissions} · 脚本审核 ${stats.modelCalls} 次` : pendingNote],
+        ['shield', '质检表现', stats?.delivered ? `${stats.clean}/${stats.delivered}` : pendingValue, stats?.delivered ? (stats.issues ? `${stats.issues} 个成片带有质检问题` : '已完成成片质检全部通过') : hasJobs ? '尚无已完成成片' : pendingNote],
+      ];
+      const feedEmpty = (content, emptyNode) => feed.status === 'loading' && !feed.jobs.length
+        ? h('div', { className: 'cf-empty' }, h('strong', null, '正在读取任务记录…'))
+        : feed.status === 'error' && !feed.jobs.length
+          ? h('div', { className: 'cf-empty', role: 'status' }, h('span', { className: 'cf-empty-icon' }, h(Icon, { name: 'inbox', size: 24 })), h('strong', null, '无法读取任务记录'), h('p', null, '面板通过 Harness 连接读取本机任务目录。', feed.message ? ` ${feed.message}` : '', ' 在对话中发送商品链接或上传商品图创建任务，再在对话中查询进度与成片。'))
+          : content || emptyNode;
+      const feedState = feed.status === 'error' ? '读取失败' : feed.status === 'loading' && !feed.jobs.length ? '读取中…' : `${feed.total} 个任务${feed.truncated ? `（显示最近 ${feed.jobs.length} 个）` : ''} · 更新于 ${pad(new Date(feed.updatedAt).getHours())}:${pad(new Date(feed.updatedAt).getMinutes())}:${pad(new Date(feed.updatedAt).getSeconds())}`;
+      const trendMax = stats ? Math.max(1, ...stats.days.map(day => day.done + day.active + day.broken + day.idle)) : 1;
       return h('form', { onSubmit: save, className: 'cf' },
         h('style', null, styles), h(Sprite, null),
         templateModal && h(TemplateModal, { openmotionUrl: value.openmotionUrl || 'http://localhost:4173', onClose: () => setTemplateModal(false), onSelect: t => { change('replicateTemplateId', t.id); setTemplateModal(false); } }),
@@ -307,10 +387,10 @@ window.__ModuleLoader__.load({
         ready && !state.writable && h('p', { role: 'status', className: 'cf-banner' }, '当前连接仅可查看设置，请在本机 Harness 中修改。'),
         h('fieldset', { disabled: !ready || !state.writable || saving },
           h('div', { className: 'cf-layout' },
-            h('div', { className: 'cf-stats' }, [['film', '成片产出'], ['clock', '生成用量'], ['shield', '质检表现']].map(([icon, label]) =>
+            h('div', { className: 'cf-stats' }, statCards.map(([icon, label, number, note]) =>
               h('section', { key: label, className: 'cf-card cf-stat', 'aria-label': label },
                 h('div', { className: 'cf-stat-label' }, h(Icon, { name: icon }), label),
-                h('div', { className: 'cf-stat-value' }, '—'), h('div', { className: 'cf-stat-note' }, '暂无任务数据')))),
+                h('div', { className: 'cf-stat-value' }, number), h('div', { className: 'cf-stat-note' }, note)))),
             h('div', { className: 'cf-body' },
               h('section', { className: 'cf-card cf-config', 'aria-label': 'Config' },
                 h('div', { className: 'cf-config-head' },
@@ -356,12 +436,32 @@ window.__ModuleLoader__.load({
                   h('b', null, '当前预设 · ', language, ' · ', value.durationSec || '—', ' 秒 · ', value.videoResolution || '720P'),
                   h('div', { title: '模型、接口、密钥与运行参数由 Harness 进程环境变量统一注入，不在创作面板中保存。' }, h('span', null, '目标语言：', language, ' · ', value.imageTranslationMode === 'off' ? '保留原图' : '按配置翻译')), h('div', null, '配置栏可滚动 · 所有选项均保留'))),
               h('div', { className: 'cf-monitor' },
-                h('section', { className: 'cf-card cf-trend' }, h('h3', null, '任务趋势'),
-                  h('div', { className: 'cf-empty' }, h('span', { className: 'cf-empty-icon' }, h(Icon, { name: 'inbox', size: 24 })), h('strong', null, '暂无任务数据'),
-                    h('p', null, '面板还没有接入任务记录。在对话中发送商品链接或上传商品图创建任务，再在对话中查询进度与成片。'))),
+                h('section', { className: 'cf-card cf-trend' }, h('div', { className: 'cf-card-head' }, h('h3', null, '任务趋势'),
+                  h('div', { className: 'cf-legend', 'aria-hidden': true }, [['var(--accent)', '已完成'], ['#e8a354', '进行中'], ['#d95c5c', '未成功']].map(([color, label]) =>
+                    h('span', { key: label }, h('i', { style: { '--c': color } }), label)))),
+                feedEmpty(hasJobs && h('div', { className: 'cf-chart', role: 'img', 'aria-label': `近 ${TREND_DAYS} 天共 ${stats.recent} 个任务` },
+                  stats.days.map(day => {
+                    const count = day.done + day.active + day.broken + day.idle;
+                    const segments = count ? [['done', 'var(--accent)'], ['active', '#e8a354'], ['broken', '#d95c5c'], ['idle', '#a9b6d6']].filter(([kind]) => day[kind])
+                      .map(([kind, color]) => h('span', { key: kind, className: 'cf-bar', style: { '--c': color, height: `${Math.max(6, day[kind] / trendMax * 100)}%` } }))
+                      : [h('span', { key: 'none', className: 'cf-bar', style: { '--c': 'var(--line)', height: '3px' } })];
+                    return h('div', { key: day.key, className: 'cf-col', title: `${clock(day.key)}：${count} 个任务` },
+                      h('div', { className: 'cf-bars' }, segments), h('span', { className: 'cf-col-label' }, clock(day.key).slice(0, 5)));
+                  })), hasJobs ? null : h('div', { className: 'cf-empty' }, h('span', { className: 'cf-empty-icon' }, h(Icon, { name: 'inbox', size: 24 })), h('strong', null, '暂无任务数据'),
+                    h('p', null, '在对话中发送商品链接或上传商品图创建任务，任务进度与用量会显示在这里。')))),
                 h('div', { className: 'cf-monitor-bottom' },
-                  h('section', { className: 'cf-card cf-recent' }, h('h3', null, '最近任务'),
-                    h('div', { className: 'cf-empty' }, h('strong', null, '暂无任务记录'), h('p', null, '创建任务后，进度与成片在对话中查看。'))),
+                  h('section', { className: 'cf-card cf-recent' }, h('div', { className: 'cf-card-head' }, h('h3', null, '最近任务'),
+                    h('span', { className: 'cf-feed-state', role: 'status' }, feedState),
+                    h('button', { type: 'button', className: 'cf-refresh', 'aria-label': '刷新任务记录', title: '刷新任务记录', onClick: () => { setFeed(previous => ({ ...previous, status: 'loading' })); setReloadTick(tick => tick + 1); } }, h(Icon, { name: 'retry', size: 14 }))),
+                  feedEmpty(feed.jobs.length
+                    ? h('ul', { className: 'cf-jobs' }, feed.jobs.slice(0, 8).map(job => h('li', { key: job.jobId, className: 'cf-job' },
+                        h('span', { className: 'cf-dot', 'data-state': jobTone(job), 'aria-hidden': true }),
+                        h('div', { className: 'cf-job-main' },
+                          h('div', { className: 'cf-job-title', title: job.title }, job.title),
+                          h('div', { className: 'cf-job-meta' }, [modes.find(([id]) => id === job.adMode)?.[1], job.durationSec ? `${job.durationSec} 秒` : '', clock(job.createdAt)].filter(Boolean).join(' · ')),
+                          job.error && h('div', { className: 'cf-job-error', title: job.error }, job.error)),
+                        h('span', { className: 'cf-job-status', 'data-state': jobTone(job) }, JOB_STATUS[job.status] || job.status))))
+                    : h('div', { className: 'cf-empty' }, h('strong', null, '暂无任务记录'), h('p', null, '创建任务后，进度与成片在对话中查看。')))),
                   h('section', { className: 'cf-card cf-preset', 'aria-label': '当前成片预设' },
                     h('div', { className: 'cf-preset-label' }, '成片预设'),
                     h('div', { className: 'cf-preset-title' }, language, ' · ', value.durationSec || '—', ' 秒'),
@@ -374,7 +474,16 @@ window.__ModuleLoader__.load({
       inject: ['slots', 'configForms'],
       apply(ctx) {
         const scope = ctx.configForms.get('clipforge-commerce');
-        const content = () => h('div', { style: { height: '100%', overflow: 'auto' } }, h(Panel, { scope }));
+        // The Host halves of the panel speak over the Harness connection RPC, never a second HTTP server.
+        const connection = () => (typeof ctx.get === 'function' ? ctx.get('connection') : undefined) || ctx.connection;
+        const listJobs = async signal => {
+          const handle = connection();
+          if (typeof handle?.rpc?.call !== 'function') throw new Error('当前 Harness 连接不支持读取任务记录');
+          const result = await handle.rpc.call('/api', 'clipforge-commerce/jobs', null, signal);
+          if (!result?.ok) throw new Error(result?.error?.message || '读取任务记录失败');
+          return result.value;
+        };
+        const content = () => h('div', { style: { height: '100%', overflow: 'auto' } }, h(Panel, { scope, listJobs }));
         ctx.inject(['layout'], pageCtx => pageCtx.slots.inject('main', () => {
           const stopPage = pageCtx.slots.register({ name: 'main', key: 'clipforge-commerce' }, content);
           const stopSidebar = pageCtx.slots.inject('sidebar.panellist', () => pageCtx.slots.register({
