@@ -53,14 +53,17 @@ export async function resolveConfig(input, env = process.env) {
     return result;
   }
   const llmFile = await readSettings(c.envFile || env.CLIPFORGE_ENV_FILE || settingsFile);
-  const llmKeyEnv = c.apiKeyEnv || 'XMODELS_API_KEY';
+  // 脚本/规划/提示词优化模型完全由配置决定：面板 llm* 字段 > CLIPFORGE_LLM_* 环境变量/密钥文件 > 旧 xcoder*/XCODER_* 命名。
+  // 显式配置了 CLIPFORGE_LLM_* 即视为切换模型，旧 xcoder 面板字段不得再压过它。
+  const llmKeyEnv = c.apiKeyEnv || 'CLIPFORGE_LLM_API_KEY';
+  const llmPick = (suffix, envKey, legacyEnvKey, def = '') => c['llm' + suffix] || envPick(llmFile, envKey, '') || c['xcoder' + suffix] || envPick(llmFile, legacyEnvKey, def);
   const llm = {
-    runtime: resolveRuntimeOptions(runtime, c.xcoderRuntimeJson || envPick(llmFile, 'XCODER_RUNTIME', '{}')),
-    baseUrl: (c.xcoderBaseUrl || envPick(llmFile, 'XCODER_BASE_URL')).replace(/\/+$/, ''),
-    model: c.xcoderModel || envPick(llmFile, 'XCODER_MODEL'),
-    options: json(c.xcoderOptionsJson || envPick(llmFile, 'XCODER_OPTIONS', '{}'), 'script'),
-    endpoint: c.xcoderEndpoint || envPick(llmFile, 'XCODER_ENDPOINT', '/chat/completions'),
-    apiKey: env[llmKeyEnv] || llmFile[llmKeyEnv] || env.XCODER_API_KEY || llmFile.XCODER_API_KEY || '',
+    runtime: resolveRuntimeOptions(runtime, llmPick('RuntimeJson', 'CLIPFORGE_LLM_RUNTIME', 'XCODER_RUNTIME', '{}')),
+    baseUrl: llmPick('BaseUrl', 'CLIPFORGE_LLM_BASE_URL', 'XCODER_BASE_URL').replace(/\/+$/, ''),
+    model: llmPick('Model', 'CLIPFORGE_LLM_MODEL', 'XCODER_MODEL'),
+    options: json(llmPick('OptionsJson', 'CLIPFORGE_LLM_OPTIONS', 'XCODER_OPTIONS', '{}'), 'script'),
+    endpoint: llmPick('Endpoint', 'CLIPFORGE_LLM_ENDPOINT', 'XCODER_ENDPOINT', '/chat/completions'),
+    apiKey: env.CLIPFORGE_LLM_API_KEY || llmFile.CLIPFORGE_LLM_API_KEY || env[llmKeyEnv] || llmFile[llmKeyEnv] || env.XCODER_API_KEY || llmFile.XCODER_API_KEY || env.XMODELS_API_KEY || llmFile.XMODELS_API_KEY || '',
   };
   validateUrl(llm.baseUrl);
   if (!llm.endpoint.startsWith('/') || llm.endpoint.startsWith('//') || /[?#]|\.\./.test(llm.endpoint)) throw new Error('Invalid script endpoint path');
