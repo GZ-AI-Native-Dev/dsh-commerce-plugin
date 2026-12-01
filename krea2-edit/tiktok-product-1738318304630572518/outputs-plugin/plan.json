@@ -1,0 +1,150 @@
+{
+ "presenter": "One East Asian early-twenties woman only, black low bun, silver studs, sheer white long-sleeve floral-lace mock-neck top, natural makeup.",
+ "voice": "Adult Thai female, warm friendly shop-owner tone, lively natural pace.",
+ "environment": "Bright cafe counter, soft window daylight, wood surface, coffee-machine background.",
+ "overview": "Clear frosted drink tote in a real-cafe selfie demo. Friendly Thai on-camera beats show film stretch, rigid handle, flat base and ribbon.",
+ "referenceBindings": [
+  "Image 1 locks the one presenter's face, black low bun, silver studs, and white lace outfit; ignore its turnaround layout.",
+  "Image 2 locks clear frosted bag, rigid handle, ribbon, flat base, and cup-inside use; ignore collage and cup graphics.",
+  "Image 3 locks same bag's handle shape and ribbon strip during hand contact; ignore background and layout."
+ ],
+ "sounds": "Native Thai speech, soft cafe room tone, film rustle, cup-on-counter tap; no music.",
+ "style": "Hasselblad-like real-photo UGC, warm cafe daylight, friendly lively mood.",
+ "negatives": [
+  "printed text or stickers on bag",
+  "handle bending out of shape",
+  "film tearing after stretch"
+ ],
+ "productLocks": [
+  "Clear frosted plastic tote with integrated rigid die-cut handle",
+  "Flat stand-up bottom with satin ribbon strip",
+  "Same sealed amber drink cup inside bag throughout"
+ ],
+ "scenes": [
+  {
+   "start": 0,
+   "end": 3,
+   "framing": "Close-up selfie, face and bag beside cheek",
+   "action": "She holds the bag beside her face and tilts it so the rigid handle and frosted side seam face camera while she speaks.",
+   "anchors": [
+    "White lace mock-neck top",
+    "Clear frosted tote with rigid handle"
+   ],
+   "sounds": "Thai speech, soft cafe room tone, faint film rustle.",
+   "delivery": "on_camera",
+   "aesthetic": "50mm close-up, soft window daylight, fixed camera, shallow depth.",
+   "dialogue": "ถุงหูหิบใส ฟิล์มหนา ทนทาน",
+   "referenceIds": [
+    1,
+    2,
+    3
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  },
+  {
+   "start": 3,
+   "end": 6,
+   "framing": "Close-up hands over counter, face at frame top",
+   "action": "She pinches the frosted side film with both hands and pulls outward slowly; it stretches and springs back intact.",
+   "transition": {
+    "type": "motivated_cut",
+    "outgoing": "Bag beside cheek, rigid handle and frosted side seam visible.",
+    "incoming": "Same bag lowered to counter, frosted side seam between thumbs."
+   },
+   "anchors": [
+    "Frosted side film",
+    "Same sealed cup inside"
+   ],
+   "sounds": "Thai speech, slow film stretch creak, soft cafe room tone.",
+   "delivery": "on_camera",
+   "aesthetic": "50mm close-up, soft window daylight, fixed camera, shallow depth.",
+   "dialogue": "ดึงยืดได้ ไม่ขาด ไม่ฉีก หูหิบแข็ง",
+   "referenceIds": [
+    1,
+    2,
+    3
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  },
+  {
+   "start": 6,
+   "end": 9,
+   "framing": "Close-up chest height, face and bag visible",
+   "action": "She hooks one finger under the rigid handle and lifts the bag with cup to chest height; handle keeps shape.",
+   "transition": {
+    "type": "action",
+    "outgoing": "Frosted film springs back intact, bag resting on counter.",
+    "incoming": "Same right hand grips rigid handle to start lift."
+   },
+   "anchors": [
+    "Rigid die-cut handle",
+    "Cup inside bag"
+   ],
+   "sounds": "Thai speech, faint handle creak, soft cafe ambience.",
+   "delivery": "on_camera",
+   "aesthetic": "50mm close-up, soft window daylight, fixed camera, shallow depth.",
+   "dialogue": "รับน้ำหนักได้ ถนัดมือ",
+   "referenceIds": [
+    1,
+    2,
+    3
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  },
+  {
+   "start": 9,
+   "end": 12,
+   "framing": "Close-up bag on counter, face above",
+   "action": "She lowers the bag onto the counter and releases it; the flat bottom keeps it upright and cup steady.",
+   "transition": {
+    "type": "action",
+    "outgoing": "Bag held at chest height, cup settled, handle intact.",
+    "incoming": "Same grip lowers bag toward counter."
+   },
+   "anchors": [
+    "Flat stand-up bottom",
+    "Satin ribbon strip"
+   ],
+   "sounds": "Thai speech, cup-on-counter tap, soft cafe room tone.",
+   "delivery": "on_camera",
+   "aesthetic": "50mm close-up, soft window daylight, fixed camera, shallow depth.",
+   "dialogue": "ก้นแบน ตั้งได้ น้ำไม่หก",
+   "referenceIds": [
+    1,
+    2,
+    3
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  },
+  {
+   "start": 12,
+   "end": 15,
+   "framing": "Close-up selfie, face and bag beside cheek",
+   "action": "She lifts the bag by the handle beside her face; frosted film and satin ribbon catch window light as she smiles.",
+   "transition": {
+    "type": "motivated_cut",
+    "outgoing": "Bag stands upright on counter, hand released, cup steady.",
+    "incoming": "Same hand regrips handle, lifts bag beside face."
+   },
+   "anchors": [
+    "Frosted clear film",
+    "Satin ribbon strip"
+   ],
+   "sounds": "Thai speech, ribbon rustle, soft cafe ambience.",
+   "delivery": "on_camera",
+   "aesthetic": "50mm close-up, soft window daylight, fixed camera, shallow depth.",
+   "dialogue": "ฟิล์มขุ่นใส ริบบิ้นสวย ต้องมีติดร้าน",
+   "referenceIds": [
+    1,
+    2,
+    3
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  }
+ ]
+}

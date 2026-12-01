@@ -1,0 +1,103 @@
+{
+ "deliverable": "krea2-edit/tiktok-product-1738318304630572518/outputs-plugin/final-plugin-th-subs.mp4",
+ "deliverable_sha256": "76720b24d5e6d893e176209ff457b80e5aee6a3721c42ed1f558ef37041025e3",
+ "raw": "krea2-edit/tiktok-product-1738318304630572518/outputs-plugin/raw-plugin.mp4",
+ "raw_sha256": "1ecb6a3689a6bec086d0ff7be1747bf7b1008445cf97d32d54f9f97c4ee6cc63",
+ "pipeline": "dsh-clipforge-commerce 0.8.43 插件 commerce（口播）标准流程：ingest → ugc_plan(deepseek-v4.1-flash 草稿+审核) → wan3_pe_optimize → 原生提交 → 内容质检(跳过：未启用参考集) → 烧字幕 → 交付",
+ "job": {
+  "jobId": "bag-th-plugin-commerce-15s-v2",
+  "videoTaskId": "a5a6b701-1a3e-4383-a037-6c8196dc13fb",
+  "status": "done",
+  "stage": "finished",
+  "pluginQuality": {
+   "status": "pass",
+   "duration": 15.022993,
+   "width": 720,
+   "height": 1280,
+   "nativeAudio": true
+  },
+  "contentCheck": {
+   "status": "skipped",
+   "checks": {},
+   "issues": [],
+   "reason": "没有人物或商品参考图，跳过成片内容一致性核对"
+  },
+  "warnings": null
+ },
+ "params": {
+  "model": "wan3.0-video-prime",
+  "duration": 15,
+  "ratio": "9:16",
+  "resolution": "720P",
+  "audio": true,
+  "prompt_extend": false,
+  "seed": null,
+  "reproducible": false
+ },
+ "assets": {
+  "presenter-turnaround.png": "cb4e1f7c32ca977af120357b35a90b20475d158247d7d7abe98ab5128dfc1d83",
+  "product-a.png": "6e6816e498afcdda224017f43868b6a71e5727fb703278f287be480852d443ca",
+  "product-b.png": "c5acc0dadae78faf3f6b118a82ac4c943211535eb4103ee06abd6788162f025d"
+ },
+ "prompt_sha256": "1c8960463c2652a5704092e504c756aecf105f0006c522cfc778500b9e02bf30",
+ "scenes": [
+  {
+   "shot": 1,
+   "start": 0,
+   "end": 3,
+   "framing": "Close-up selfie, face and bag beside cheek",
+   "action": "She holds the bag beside her face and tilts it so the rigid handle and frosted side seam face camera while she speaks.",
+   "dialogue": "ถุงหูหิบใส ฟิล์มหนา ทนทาน"
+  },
+  {
+   "shot": 2,
+   "start": 3,
+   "end": 6,
+   "framing": "Close-up hands over counter, face at frame top",
+   "action": "She pinches the frosted side film with both hands and pulls outward slowly; it stretches and springs back intact.",
+   "dialogue": "ดึงยืดได้ ไม่ขาด ไม่ฉีก หูหิบแข็ง"
+  },
+  {
+   "shot": 3,
+   "start": 6,
+   "end": 9,
+   "framing": "Close-up chest height, face and bag visible",
+   "action": "She hooks one finger under the rigid handle and lifts the bag with cup to chest height; handle keeps shape.",
+   "dialogue": "รับน้ำหนักได้ ถนัดมือ"
+  },
+  {
+   "shot": 4,
+   "start": 9,
+   "end": 12,
+   "framing": "Close-up bag on counter, face above",
+   "action": "She lowers the bag onto the counter and releases it; the flat bottom keeps it upright and cup steady.",
+   "dialogue": "ก้นแบน ตั้งได้ น้ำไม่หก"
+  },
+  {
+   "shot": 5,
+   "start": 12,
+   "end": 15,
+   "framing": "Close-up selfie, face and bag beside cheek",
+   "action": "She lifts the bag by the handle beside her face; frosted film and satin ribbon catch window light as she smiles.",
+   "dialogue": "ฟิล์มขุ่นใส ริบบิ้นสวย ต้องมีติดร้าน"
+  }
+ ],
+ "qc": {
+  "prompt_gate": "PASS (strict/wan3pe/single-person/lipsync)",
+  "dialogue_gate": {
+   "status": "FAIL",
+   "recall": 0.64,
+   "precision": 0.63,
+   "note": "泰语 whisper 筛查，逐窗 0.29–0.71；第 2 句尾部疑似跨 6s 切点"
+  },
+  "visual": [
+   "泰文字幕渲染正常（插件 libass，Noto Sans CJK SC 回退）",
+   "单人、人物与服装一致",
+   "第 2 镜袋子变成尖顶封口袋、无模切提手，与第 1/3/4/5 镜的袋子外观不一致；拉伸动作只是双手握侧面向外拉，薄膜无明显拉伸",
+   "第 3 镜提手提起、第 4 镜平底站立、第 5 镜脸侧展示缎带均成立"
+  ]
+ },
+ "status": "delivered_with_issues",
+ "billing": "wan3.0-video-prime ×1 次 15s；脚本模型调用若干；无图片计费",
+ "notes": "首次任务 bag-th-plugin-commerce-15s-v1 在 ugc_plan 阶段失败（模型未逐字保留泰语台词），仅产生脚本模型调用，未提交视频。"
+}

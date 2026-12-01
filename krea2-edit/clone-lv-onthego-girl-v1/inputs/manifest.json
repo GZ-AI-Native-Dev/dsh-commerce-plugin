@@ -1,0 +1,25 @@
+{
+  "refCheck": {
+    "frames": [
+      0.15,
+      3.75,
+      7.5,
+      11.25,
+      13.9
+    ],
+    "singleShot": true,
+    "composition": "chest-up selfie, single person full-frame",
+    "scene": "home bathroom: shower left, paneled door right",
+    "refProduct": "pink microcurrent facial device (NOT the target product) — original speech/actions not reused",
+    "audioLanguage": "unknown (not reused)"
+  },
+  "look": {
+    "luma": 119.3,
+    "contrast": 48.9,
+    "saturation": 0.232,
+    "warmth": 28.8,
+    "note": "warm (>15)"
+  },
+  "sceneFrameAt": 0.15,
+  "measuredAt": "2026-12-01T01:20:51.944Z"
+}

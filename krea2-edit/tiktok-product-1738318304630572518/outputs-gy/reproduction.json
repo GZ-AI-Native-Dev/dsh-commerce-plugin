@@ -1,0 +1,20 @@
+{
+ "status": "superseded",
+ "reason": "用户反馈：第2镜撕开包装袋动作明显不自然（袋子变形、毛巾凭空出现）；v2 改为袋子顶部预先开口、抽毛巾，并加入擦拭前后对比",
+ "model": "wan3.0-video-prime",
+ "task_id": "a0691c96-463e-4e2b-a0b7-c47432613bb1",
+ "parameters": {
+  "resolution": "720P",
+  "duration": 15,
+  "ratio": "9:16",
+  "audio": true,
+  "prompt_extend": false
+ },
+ "prompt_file": "../prompt-th-gy.txt",
+ "prompt_sha256": "de106418ddd0e595cef9125183679959a7fa9a6cc4c277863557ddbdaa1b29d9",
+ "output": {
+  "file": "raw.mp4",
+  "sha256": "9beac474bc066c6d2fad7f9af4bc6577465a2ea0cdae70b60a6e7bc453c63cca"
+ },
+ "subtitles": "未烧录（已被 v2 取代）"
+}

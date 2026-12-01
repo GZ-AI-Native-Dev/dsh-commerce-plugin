@@ -1,0 +1,39 @@
+{
+  "environment": "A real home bathroom seen in a chest-up front-facing phone selfie framing: a walk-in shower on the left with a chrome round rain shower head on a wall arm, the edge of a glass panel and a small chrome shelf holding two or three pump bottles; large-format greige-beige wall tiles with visible grout lines; a recessed doorway directly behind her; a cream off-white paneled door on the right with vertical grooved panels and three black hinges; a round recessed ceiling downlight top-centre; the edge of a white vanity counter at bottom-left. Warm indoor downlight from above and slightly in front, no window light on the face, medium-low exposure with shadows kept on the walls, natural skin texture, nothing else added.",
+  "camera": "Chest-up front-facing phone selfie, eye level slightly above, fixed distance within each shot, gentle handheld breathing only; the framing never widens to the waist or legs",
+  "identityAnchors": "long black hair with a centre part gathered in one thick braid over the left shoulder, loose strands at the cheeks; straight dark eyebrows; large dark-brown almond eyes; a soft round-oval face with fair skin and natural rosy blush; full soft rose-pink lips",
+  "outfit": "exactly the outfit worn by the presenter in [Image 1]: a sheer pale mint-grey fitted long-sleeve layer under a white floral-lace sleeveless vest with a V neckline and a peplum lace hem, a mint-green crinkled chiffon tiered maxi skirt with two white lace bands printed with small blue flowers, a long mint chiffon scarf wrapped once around the neck with the ends hanging down the front, cream round-toe flat shoes; her long black hair is centre-parted and gathered in one thick braid lying over her left shoulder with a few loose strands at the cheeks; no other accessories",
+  "physics": "The tote keeps its flat rectangular structured shape; both rolled handles stay attached at their leather mounts and stand upright or hang naturally under gravity; the top is a plain open canvas edge with no lock, padlock, clasp or hardware; the Giant Monogram canvas pattern does not morph and gains no invented text; the bag never passes through her hand, arm or body; fingers stay outside the canvas when gripping",
+  "actions": [
+    "She already stands at the bathroom doorway with the LV tote held up in her right hand by one rolled handle beside her shoulder, the Giant Monogram front panel facing the lens and both handles upright; she looks into the lens talking, then glances at the bag; no walk-in, no establishing shot, camera does not move",
+    "Tighter chest-up close-up from a slightly higher selfie angle: she brings her left hand to the bag and turns it slowly with both hands to show the side panel and the wide flat base with a gentle tilt, then tilts the open top toward the lens so the plain open canvas edge is visible; no lock, no padlock, no clasp",
+    "Chest-up selfie framing as Shot 1: she hooks both rolled handles over her right forearm at the crook so the bag hangs upright beside her hip with its top edge in frame, rests her left hand on the top edge and smiles into the lens"
+  ],
+  "framings": [
+    "chest-up front-facing selfie, eye level slightly above, bag large beside her shoulder, fixed distance",
+    "tighter chest-up close-up from a slightly higher selfie angle, bag filling the lower two thirds of frame, fixed",
+    "chest-up front-facing selfie exactly as Shot 1, fixed distance"
+  ],
+  "transitions": [
+    {
+      "at": 5,
+      "type": "action match cut",
+      "outgoing": "she tilts the bag forward and her left hand reaches its side panel",
+      "incoming": "both hands on the bag turning it, same bag position and light",
+      "continuity": "same hands, same bag, handles upright at the cut",
+      "condition": "cut on the frame where her left hand touches the side panel",
+      "dialogue": "the sentence of the outgoing shot is finished before the cut; the next sentence starts after the cut",
+      "audio": "warm bathroom room tone continues across the cut, no music"
+    },
+    {
+      "at": 10,
+      "type": "clean hard cut",
+      "outgoing": "the bag is turned back front-facing and both handles are lifted as she raises it toward her right arm",
+      "incoming": "both handles sliding onto her right forearm, same bag and light",
+      "continuity": "bag front-facing, handles in her right hand, same framing height",
+      "condition": "handles clearly lifted and separated before the cut",
+      "dialogue": "the sentence of the outgoing shot is finished before the cut; the next sentence starts after the cut",
+      "audio": "warm bathroom room tone continues across the cut, no music"
+    }
+  ]
+}
