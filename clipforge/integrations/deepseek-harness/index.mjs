@@ -27,15 +27,43 @@ export function apply(ctx, config = {}) {
     return Object.fromEntries(Object.entries(raw).map(([key, value]) => [key,
       typeof value?.get === 'function' ? value.get() : value]));
   };
+  let jobs, publishFile;
   ctx.inject(['settings'], child => {
     if (typeof child.settings.configure === 'function') {
       child.effect(() => child.settings.configure({ auto: false }, ctx.fiber));
     }
   });
   ctx.inject(['tools'], toolContext => {
-    const jobs = new CommerceJobs(async () => ({...await resolveConfig(currentConfig()),configurationSource:{kind:'host-live',entryId:'clipforge-commerce'}}), { publishFile: async (path, name, signal) => { const attachments = toolContext.get('attachments'); if (!attachments?.saveFileStream) return undefined; return attachments.saveFileStream({ data: createReadStream(path), name, signal }); } });
+    publishFile = async (path, name, signal) => { const attachments = toolContext.get('attachments'); if (!attachments?.saveFileStream) return undefined; return attachments.saveFileStream({ data: createReadStream(path), name, signal }); };
+    jobs = new CommerceJobs(async () => ({...await resolveConfig(currentConfig()),configurationSource:{kind:'host-live',entryId:'clipforge-commerce'}}), { publishFile: (...args) => publishFile(...args) });
     const registry = toolContext.get('tools');
     for (const definition of toolDefinitions(jobs, exec => harnessImageReader(toolContext, exec))) toolContext.effect(() => registry.register(definition));
     toolContext.effect(() => () => jobs.close());
   });
+  // Read-only task feed for the browser panel, as an exact route on the shared /api channel.
+  // Connection only routes exact routes to the owner Peer; no other principal reaches it.
+  ctx.inject(['connection'], connectionContext => {
+    const register = connectionContext.connection?.fetch?.register;
+    if (typeof register !== 'function') return;
+    connectionContext.effect(() => register({ ...JOBS_ROUTE, fetch: async request => jobsFeedResponse(request, () => jobs ? jobs.list() : { jobs: [], total: 0, truncated: false }) }));
+  });
+}
+
+const JOBS_FEED_ENDPOINT = 'clipforge-commerce/jobs';
+export const JOBS_ROUTE = {
+  path: `/api/${JOBS_FEED_ENDPOINT}`,
+  methods: ['POST'],
+  requestBody: 'buffered',
+};
+
+// Same server-response envelope the Connection client validates for its `rpc.call`.
+export async function jobsFeedResponse(request, listJobs) {
+  let rpcId = 'invalid-request', endpoint;
+  try { const body = await request.json(); if (typeof body?.rpcId === 'string') rpcId = body.rpcId; endpoint = body?.method; } catch {}
+  const reply = result => Response.json({ type: 'server-response', rpcId, result });
+  if (endpoint !== JOBS_FEED_ENDPOINT) {
+    return reply({ ok: false, error: { code: 'gateway/bad-request', message: `method ${JSON.stringify(endpoint)} does not match endpoint ${JSON.stringify(JOBS_FEED_ENDPOINT)}`, details: { issues: [] } } });
+  }
+  try { return reply({ ok: true, value: await listJobs() }); }
+  catch (error) { return reply({ ok: false, error: { code: 'internal', message: String(error?.message || error), details: {} } }); }
 }

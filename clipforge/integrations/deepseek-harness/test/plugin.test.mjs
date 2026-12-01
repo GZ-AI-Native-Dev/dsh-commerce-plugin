@@ -1,5 +1,4 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import {test} from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,writeFile} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';
 import { Context } from '@deepseek-ai/cordis';
 import * as plugin from '../index.mjs';
 
@@ -26,4 +25,43 @@ test('registered Host tool reads updated volatile preferences without re-registe
   const after=await registered.get('clipforge_commerce_doctor').execute();
   assert.equal(after.preferences.presenterGender,'male');assert.equal(after.preferences.language,'ja-JP');assert.equal(after.preferences.generationMode,'generate');assert.equal(after.preferences.presenter,'Adult man in black coat');assert.equal(after.videoGenerationEnabled,true);assert.equal(after.model,'selected-script');assert.equal(after.imageRefinementModel,'selected-image');assert.equal(after.configurationSource.kind,'host-live');assert.equal(after.runtimeOptions.image.requestTimeoutMs,1800000);assert.equal(after.runtimeOptions.script.requestTimeoutMs,0);
  }finally{await fiber.dispose();for(const [key,value]of Object.entries(prior))value===undefined?delete process.env[key]:process.env[key]=value;}
+});
+
+const JOBS_ENVELOPE = { type: 'client-request', rpcId: 'rpc-1', method: 'clipforge-commerce/jobs', payload: null };
+const jobsRequest = (body = JOBS_ENVELOPE, method = 'POST') => new Request('https://harness.local/api/clipforge-commerce/jobs', method === 'GET' ? { method } : { method, headers: { 'content-type': 'application/json' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+async function connectionHarness(connection) {
+ const ctx=new Context(),registered=new Map(),routes=new Map();ctx.provide('tools',{register(tool){registered.set(tool.name,tool);return()=>registered.delete(tool.name);}});
+ if(connection)ctx.provide('connection',{fetch:{register(route){routes.set(route.path,route);return()=>routes.delete(route.path);}}});
+ const fiber=ctx.plugin(plugin,connection?{jobsDir:await mkdtemp(join(tmpdir(),'commerce-route-'))}:{});await new Promise(resolve=>setTimeout(resolve,30));
+ return {ctx,fiber,registered,routes};
+}
+
+test('host serves the task feed as one owner-only exact route on the shared /api channel',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'commerce-rpc-')),prior=process.env.CLIPFORGE_JOBS_DIR;process.env.CLIPFORGE_JOBS_DIR=dir;
+ await writeFile(join(dir,'rpc-job-0001.json'),JSON.stringify({jobId:'rpc-job-0001',status:'done',stage:'finished',createdAt:'2026-11-20T00:00:00.000Z',updatedAt:'2026-11-20T00:00:05.000Z',input:{adMode:'commerce',language:'zh-CN'},product:{title:'项链'},prompt:'never leave the host'}));
+ const {fiber,registered,routes}=await connectionHarness(true);
+ try{
+  assert.deepEqual([...routes.keys()],['/api/clipforge-commerce/jobs']);
+  const route=routes.get('/api/clipforge-commerce/jobs');
+  assert.deepEqual([...route.methods],['POST']);assert.equal(route.requestBody,'buffered');
+  const response=await route.fetch(jobsRequest());
+  assert.equal(response.status,200);
+  const envelope=await response.json();
+  assert.deepEqual(Object.keys(envelope).sort(),['result','rpcId','type']);assert.equal(envelope.type,'server-response');assert.equal(envelope.rpcId,'rpc-1');
+  assert.equal(envelope.result.ok,true);assert.equal(envelope.result.value.total,1);
+  assert.equal(envelope.result.value.jobs[0].title,'项链');assert.equal(envelope.result.value.jobs[0].elapsedSec,5);
+  assert.deepEqual(Object.keys(envelope.result.value.jobs[0]).sort(),['adMode','createdAt','delivered','durationSec','elapsedSec','error','jobId','language','qualityIssues','qualityStage','stage','status','title','updatedAt','usage','videoModel'].sort());
+  assert.ok(!JSON.stringify(envelope).includes('never leave the host'));
+  for(const [label,request]of [['another method name',jobsRequest({...JOBS_ENVELOPE,method:'jobs.start'})],['not JSON',jobsRequest('{not json')]]){
+   const other=await route.fetch(request);
+   const body=await other.json();assert.equal(body.result.ok,false,label);assert.equal(body.result.error.code,'gateway/bad-request',label);
+  }
+ }finally{await fiber.dispose();prior===undefined?delete process.env.CLIPFORGE_JOBS_DIR:process.env.CLIPFORGE_JOBS_DIR=prior;}
+ assert.equal(routes.size,0);assert.equal(registered.size,0);
+});
+
+test('plugin still loads without a Harness connection service',async()=>{
+ const {fiber,registered}=await connectionHarness(false);
+ try{assert.equal(registered.size,6);}finally{await fiber.dispose();}
+ assert.equal(registered.size,0);
 });

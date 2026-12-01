@@ -8,7 +8,7 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
-// openmotion.mjs
+// clipforge/integrations/deepseek-harness/openmotion.mjs
 var openmotion_exports = {};
 __export(openmotion_exports, {
   OpenMotionClient: () => OpenMotionClient
@@ -18,7 +18,7 @@ import { existsSync as existsSync2 } from "node:fs";
 import { join as join4 } from "node:path";
 var sleep, OpenMotionClient;
 var init_openmotion = __esm({
-  "openmotion.mjs"() {
+  "clipforge/integrations/deepseek-harness/openmotion.mjs"() {
     "use strict";
     sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     OpenMotionClient = class {
@@ -162,24 +162,24 @@ var init_openmotion = __esm({
   }
 });
 
-// native-engine.mjs
+// clipforge/integrations/deepseek-harness/native-engine.mjs
 import { requestOptions as requestOptions2, resolveRuntimeOptions as resolveRuntimeOptions2, timedSignal as timedSignal2 } from "./runtime-options.mjs";
 
-// reference-set.mjs
+// clipforge/integrations/deepseek-harness/reference-set.mjs
 import { readFile as readFile2, writeFile as writeFile2 } from "node:fs/promises";
 import { join as join2 } from "node:path";
 
-// reference-images.mjs
+// clipforge/integrations/deepseek-harness/reference-images.mjs
 import { requestOptions } from "./runtime-options.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-// model-config-check.mjs
+// clipforge/integrations/deepseek-harness/model-config-check.mjs
 function requireConnection(c, label) {
   for (const key of ["model", "baseUrl", "apiKey"]) if (!c?.[key]) throw new Error(`${label}\u7F3A\u5C11\u914D\u7F6E\uFF1A${key}`);
 }
 
-// reference-images.mjs
+// clipforge/integrations/deepseek-harness/reference-images.mjs
 var MB = 1024 * 1024;
 async function editReference(engine, connection, sourcePath, prompt, signal) {
   requireConnection(connection, "\u56FE\u50CF\u7F16\u8F91\u6A21\u578B");
@@ -274,7 +274,7 @@ async function refineReference(engine, c, job, image, signal) {
   return { ...results[0], ...results.length > 1 ? { additionalReferences: results.slice(1) } : {} };
 }
 
-// reference-set.mjs
+// clipforge/integrations/deepseek-harness/reference-set.mjs
 var roles = ["product-views", "product-detail", "product-kit", "presenter-product", "usage-scene"];
 function recordDegradation(c, job, stage, error) {
   let reason = String(error?.message || error).slice(0, 600);
@@ -458,7 +458,7 @@ async function prepareReferenceSet(engine, c, job, signal, persist = async () =>
   return [...job.referenceOutputs].sort((a, b) => a.id - b.id);
 }
 
-// native-engine.mjs
+// clipforge/integrations/deepseek-harness/native-engine.mjs
 import { mkdir as mkdir2, readFile as readFile3, writeFile as writeFile4, rename, stat, rm as rm2, readdir, copyFile, chmod } from "node:fs/promises";
 import { createWriteStream, createReadStream, readFileSync, existsSync as existsSync3 } from "node:fs";
 import { Readable, Transform } from "node:stream";
@@ -470,7 +470,7 @@ import { spawn as spawn2 } from "node:child_process";
 import { setTimeout as delay2 } from "node:timers/promises";
 import { prepareNativeRuntime } from "./native-runtime.mjs";
 
-// agent-browser.mjs
+// clipforge/integrations/deepseek-harness/agent-browser.mjs
 import { resolveRuntimeOptions, timedSignal } from "./runtime-options.mjs";
 import { chromium } from "playwright";
 import { existsSync } from "node:fs";
@@ -481,7 +481,7 @@ import { createRequire } from "node:module";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
-// ../../src/lib/ssrf-guard.ts
+// clipforge/src/lib/ssrf-guard.ts
 import { lookup } from "dns/promises";
 import net from "net";
 function isBlockedIp(ip) {
@@ -546,7 +546,7 @@ async function safeFetch(url, init = {}, maxRedirects = 4) {
   throw new Error("\u91CD\u5B9A\u5411\u6B21\u6570\u8FC7\u591A");
 }
 
-// ../../src/lib/tiktok-agent-browser.ts
+// clipforge/src/lib/tiktok-agent-browser.ts
 var TIKTOK_EXTRACT_JS = `(() => {
   const out = { ok: false, challenged: false, productId: '', title: '', priceText: null, description: null, gallery: [], detail: [], sku: [] };
   out.productId = (location.pathname.match(/\\/(\\d+)\\/?$/) || [])[1] || '';
@@ -804,7 +804,7 @@ var ALI1688_EXTRACT_JS = `(() => {
 `;
 var scrapeQueue = Promise.resolve();
 
-// ../../src/lib/agent-browser-scrape.ts
+// clipforge/src/lib/agent-browser-scrape.ts
 var REAL_CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
 var MAX_BROWSER_IMAGES = 60;
 var KNOWN_CDN_SUFFIXES = [
@@ -963,7 +963,7 @@ var UNIVERSAL_EXTRACT_JS = `(() => {
   return JSON.stringify(out);
 })()`;
 
-// agent-browser.mjs
+// clipforge/integrations/deepseek-harness/agent-browser.mjs
 var run = promisify(execFile);
 var installation;
 async function launch(runtime = resolveRuntimeOptions()) {
@@ -1068,7 +1068,7 @@ async function scrapeProductViaAgentBrowser(url, { signal, timeoutMs, runtime, m
   }
 }
 
-// languages.json
+// clipforge/integrations/deepseek-harness/languages.json
 var languages_default = [
   {
     locale: "zh-CN",
@@ -1352,7 +1352,7 @@ var languages_default = [
   }
 ];
 
-// ../../src/lib/image-translation.ts
+// clipforge/src/lib/image-translation.ts
 import { createHash } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 var IMAGE_TRANSLATION_MAX_RPM = 60;
@@ -1380,7 +1380,7 @@ async function queuedTranslation(key, region, signal, operation) {
   return result;
 }
 
-// replicate-live.mjs
+// clipforge/integrations/deepseek-harness/replicate-live.mjs
 var HASSELBLAD_STYLE = "Hasselblad medium-format photographic realism: SKIN MUST NOT BE OVER-SMOOTH OR OVER-BRIGHT \u2014 visible pores and micro-texture at 100% view, natural subsurface scattering, subtle real-skin variation (faint redness/blemishes/uneven tone), matte-satin skin sheen with specular highlights only on naturally oily zones, natural face exposure matching scene light (never brightened/airbrushed/beauty-filtered); real 80mm f/2.8 lens character with organic depth-of-field falloff and slight vignette, fine film grain, Hasselblad natural color science with gentle highlight rolloff, physical light falloff, real fabric weave and wrinkles, subtle handheld micro-motion, natural motion blur on moving hands and objects; NOT plastic/waxy/porcelain skin, NOT CG-smooth surfaces, NOT over-sharpened, NOT render-like uniform lighting.";
 var LIGHT_REALISM = "ENVIRONMENT LIGHT MUST NOT BE OVER-BRIGHT: natural indoor exposure matching the reference film measured level (medium-low key), directional window light with physical falloff, retained shadow detail and texture in walls/bedding, gentle highlight rolloff, no flood-filled bright ambient, no HDR over-lit look, no blown highlights; exposure stays consistent across shots.";
 var ACTION_PHYSICS = "All object motion obeys physics: box lid rotates continuously on its visible hinge pivot (never detached or floating), tissue paper crumples and deforms continuously while held by the same hand (never teleports between hands), fingers never intersect solid edges, grip and contact points stay continuous, eased start/stop with natural motion blur; one main action per beat, no morphing or teleporting; OBJECT PERMANENCE: once the tissue paper is revealed it remains visible in every subsequent frame until explicitly placed down on the bed beside the box (tissue trajectory: inside box under lid -> lifted out by left hand -> held left of box -> placed on bed and stays); no object may vanish or appear between frames.";
@@ -1516,14 +1516,25 @@ function dialogueWindowCheck(windows) {
   }
   return errs;
 }
-function buildSingleGenPrompt({ shots, language, product, presenter, requirements, transitions, environment, outfit, physics, identityAnchors, map }) {
+var FIRST_FRAME_LOCK = "OPENING FRAME IS THE FINAL FRAMING: the presenter is already standing at the mark of Shot 1 in the final framing, holding or touching only what the shot plan says (no walk-in, no step-in, no establishing shot, no push-in or pull-back); within every shot the camera does not move (fixed distance, fixed height).";
+var SCENE_IMAGE_BINDING = (n) => `[Image ${n}] is the room set of the reference film, copied ONLY for the environment \u2014 walls, floor, furniture, fixtures, window, light direction and colour temperature; ignore the person, clothing, objects and products visible in [Image ${n}] and never render them.`;
+function sceneImageBindingErrors(prompt, n) {
+  if (!n) return [];
+  const body = String(prompt || "").split(/\[Negative Prompts\]|负面提示/i)[0], errs = [];
+  if (!body.includes(`[Image ${n}]`)) errs.push(`\u573A\u666F\u53C2\u8003\u56FE [Image ${n}] \u672A\u5728\u63D0\u793A\u8BCD\u6B63\u6587\u51FA\u73B0`);
+  if (!new RegExp(`\\[Image ${n}\\][^.\\n]{0,160}(set|scene|room|bathroom|environment|\u573A\u666F|\u623F\u95F4|\u73AF\u5883)`, "i").test(body)) errs.push(`\u573A\u666F\u53C2\u8003\u56FE\u987B\u663E\u5F0F\u7ED1\u5B9A\u4E3A\u73AF\u5883\uFF08[Image ${n}] \u662F\u573A\u666F/\u623F\u95F4/\u73AF\u5883\uFF0C\u53EA\u590D\u5236\u623F\u95F4\uFF09`);
+  if (!new RegExp(`(ignore|never copy|not (a )?(person|product)|\u5FFD\u7565|\u4E0D\u5F97\u590D\u5236)[^.\\n]{0,100}(person|people|model|object|product|\u4EBA\u7269|\u7269\u54C1)`, "i").test(body)) errs.push(`\u573A\u666F\u53C2\u8003\u56FE\u7ED1\u5B9A\u987B\u5199\u660E\u5FFD\u7565\u5176\u4E2D\u7684\u4EBA\u7269\u4E0E\u7269\u54C1\uFF08ignore the person and objects in [Image ${n}]\uFF09`);
+  return errs;
+}
+function buildSingleGenPrompt({ shots, language, product, presenter, requirements, transitions, environment, outfit, physics, identityAnchors, map, sceneImage }) {
   const langName = /^zh/i.test(language || "zh") ? "Chinese" : /^en/i.test(language || "en") ? "English" : language;
   const MM = map || {}, ID = `[Image ${MM.personFace || MM.person || 1}]`, PS = MM.personFace && MM.person ? `[Image ${MM.person}]` : "", PRD = MM.product ? `[Image ${MM.product}]` : "Image 2";
+  const SCN = sceneImage ? `[Image ${sceneImage}]` : "", bgClause = SCN ? `do not copy the background of the character and product images; the room comes ONLY from ${SCN} and the scene text below` : "do not copy the background of the images";
   const clothing = outfit || (PS ? `exactly the outfit worn by the presenter in ${PS} (multi-view sheet of the SAME ONE person, supplementary angles for body, hair structure and clothing only), every visible piece locked from that image` : "");
   const nodes = shots.map((s) => `${s.i}. Shot ${s.i} ${s.t0.toFixed(2)}-${s.t1.toFixed(2)} sec: ${s.action || "the presenter demonstrates the target product in its real use"}; FRAMING/CAMERA: ${s.framing || "match reference shot size"}; slow natural motion with settle beat, only one person on screen. ${s.line ? `The presenter (${ID} face/hair, target-character-image clothing, ${langName}) says at a natural pace: "${s.line}"` : `The presenter (${ID} face/hair) Continue the same utterance started in Shot ${s.continuationOf || s.i - 1} without pausing or restarting; lips keep articulating the ongoing sentence`}`).join("\n");
   const tr = (transitions || []).map((t, k) => `- Cut ${k + 1} at ${t.at.toFixed(2)}s (Shot ${k + 1}\u2192Shot ${k + 2}): ${t.type}; condition: ${t.condition}; no dissolve unless specified, no whip, no black frame.`).join("\n");
   return `[Core Task]
-Generate a real-photography UGC product-promotion film in ONE continuous generation, single person full-frame (NO split-screen, NO diptych), referencing ONLY the face/hair identity of the presenter in ${ID} (${presenter || "target presenter, the only person on screen"})${PS ? `; ${PS} is a multi-view sheet of the SAME ONE person (supplementary angles only); ${ID} is the primary identity anchor and wins on any conflict` : "; if ${ID} is a multi-view sheet, its panels are different angles of the SAME ONE person"}${identityAnchors ? `; HARD IDENTITY ANCHORS reproduced visibly and outranking any generic face prior: ${identityAnchors}` : ""}; generate exactly one instance of the presenter (no sheet layout, no panels) and do not copy the background of the images. CLOTHING FOLLOWS THE TARGET CHARACTER IMAGE, NOT the reference film: ${clothing} and the product in ${PRD} (${product?.title || JSON.stringify(product || {}).slice(0, 600)}; lock its structure, material, colour and label ONLY from ${PRD}, stable and undistorted; do not render the image's text or layout). Scene/lighting EXACTLY: ${environment || "warm real interior matching the reference film"} (the model cannot see the reference video; this text is the only environment source). The shot plan below is the demo flow of the TARGET PRODUCT, designed for its own real use; the source film's actions are NOT copied \u2014 keep only its overall rhythm, total duration and camera language. ${HASSELBLAD_STYLE} ${LIGHT_REALISM} ${physics || ACTION_PHYSICS}
+Generate a real-photography UGC product-promotion film in ONE continuous generation, single person full-frame (NO split-screen, NO diptych), referencing ONLY the face/hair identity of the presenter in ${ID} (${presenter || "target presenter, the only person on screen"})${PS ? `; ${PS} is a multi-view sheet of the SAME ONE person (supplementary angles only); ${ID} is the primary identity anchor and wins on any conflict` : `; if ${ID} is a multi-view sheet, its panels are different angles of the SAME ONE person`}${identityAnchors ? `; HARD IDENTITY ANCHORS reproduced visibly and outranking any generic face prior: ${identityAnchors}` : ""}; generate exactly one instance of the presenter (no sheet layout, no panels) and ${bgClause}. CLOTHING FOLLOWS THE TARGET CHARACTER IMAGE, NOT the reference film: ${clothing} and the product in ${PRD} (${product?.title || JSON.stringify(product || {}).slice(0, 600)}; lock its structure, material, colour and label ONLY from ${PRD}, stable and undistorted; do not render the image's text or layout). Scene/lighting EXACTLY: ${environment || "warm real interior matching the reference film"} ${SCN ? `${SCENE_IMAGE_BINDING(sceneImage)} The scene text and ${SCN} describe the same room; if they differ, follow ${SCN}` : "(the model cannot see the reference video; this text is the only environment source)"}. The shot plan below is the demo flow of the TARGET PRODUCT, designed for its own real use; the source film's actions are NOT copied \u2014 keep only its overall rhythm, total duration and camera language. ${HASSELBLAD_STYLE} ${LIGHT_REALISM} ${physics || ACTION_PHYSICS}
 
 [Plot Summary]
 ${nodes}
@@ -1532,7 +1543,7 @@ ${nodes}
 Native lip-synced ${langName} dialogue generated by the model (audio:true) across the whole film, continuous over cuts; natural room tone; no music in generation; voice and room tone only; never reuse the original soundtrack or the original speech of any reference film. Calm unhurried pace (~3 chars/s Chinese). ${ANTI_FILLER}
 
 [Camera & Core Constraints]
-Fixed camera per shot, framing follows each shot's FRAMING/CAMERA note; only one person on screen; product stable and undistorted; each shot ends settled for its cut; dialogue continuity outranks exact cut timing. ${CUT_STATE_LOCK} ${requirements || ""}
+Fixed camera per shot, framing follows each shot's FRAMING/CAMERA note; only one person on screen; product stable and undistorted; each shot ends settled for its cut; dialogue continuity outranks exact cut timing. ${FIRST_FRAME_LOCK} ${CUT_STATE_LOCK} ${requirements || ""}
 
 [Transitions & Cuts]
 ${tr}
@@ -1541,7 +1552,7 @@ ${tr}
 second person, split-screen, diptych, two panels, subtitles, captions, watermark, flicker, morphing transition, camera shake, fast motion, identity drift, plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, detached floating lid, teleporting objects, vanishing tissue, disappearing objects, finger clipping, extra fingers, missing fingers, reused original soundtrack, speech restart at cut, long static hold, re-graded color
 `;
 }
-function lintSingleGenPrompt(prompt, { shots, language, environment, outfit }) {
+function lintSingleGenPrompt(prompt, { shots, language, environment, outfit, sceneImage }) {
   const errs = [];
   if (!environment || environment.length < 10) errs.push("\u7F3A\u663E\u5F0F\u73AF\u5883\u63CF\u8FF0\uFF08\u6A21\u578B\u770B\u4E0D\u5230\u53C2\u8003\u89C6\u9891\uFF09");
   for (const s of shots) {
@@ -1575,6 +1586,7 @@ function lintSingleGenPrompt(prompt, { shots, language, environment, outfit }) {
   if (!/hinge pivot/.test(prompt)) errs.push("\u7F3A\u52A8\u4F5C\u7269\u7406\u81EA\u7136\u6027\u6761\u6B3E");
   if (!/remains visible in every/.test(prompt)) errs.push("\u7F3A\u7269\u4F53\u6052\u5B58\u6761\u6B3E\uFF08\u68C9\u7EB8\u4E0D\u5F97\u5F02\u5E38\u6D88\u5931\uFF09");
   if (!/OVER-BRIGHT/.test(prompt) || !/flood-filled/.test(prompt)) errs.push("\u7F3A\u73AF\u5883\u5149\u4E0D\u8FC7\u4EAE\u6761\u6B3E");
+  errs.push(...sceneImageBindingErrors(prompt, sceneImage));
   return errs;
 }
 function toneDrift(final, raw) {
@@ -1732,7 +1744,7 @@ ${nodes}
 Native lip-synced ${langName} dialogue generated by the model (audio:true) across the whole film, continuous over cuts; natural room tone matching ${V}; no music in generation (BGM mixed in post); never reuse the original soundtrack or original speech of ${V}. Calm unhurried pace (~3 chars/s Chinese). Use a few complete semantic utterances across multiple cuts; never restart speech merely because the picture cuts. ${ANTI_FILLER}
 
 [Camera & Core Constraints]
-VISUAL MOTION FLUENCY AND NATURAL CLEAR DIALOGUE ARE THE HIGHEST PRIORITIES. Overall replication of ${V} is required for scene, light, camera grammar, key narrative order, ordered action phases, body-motion energy and transition rhythm. The explicit shot plan must preserve that action topology; it may replace the product insert and neutral presentation fixture but must not invent a new use or wearing action. DO NOT COPY THE MOUTH OF THE REFERENCE FILM. Reference motion adoption EXCLUDES lips, tongue, jaw and all mouth articulation, and excludes the reference speech rhythm and syllable count: the mouth is driven ONLY by the written dialogue, with native synchronized phonemes generated for that dialogue. Never match, echo or lip-sync to the mouth movement or audio timing of the reference; only one person on screen; face, garment and target product stay identical in every frame; the corresponding source action phase begins immediately in each shot and continues after speech; final hero hold is no longer than 0.5 seconds; no frozen waiting; no added on-screen text, subtitle or watermark; preserve existing target-product labels from the product image. ${CUT_STATE_LOCK} ACTION COMPLETENESS AND DIALOGUE CONTINUITY OUTRANK EXACT CUT TIMING AND RAW SHOT COUNT: speak each complete utterance unhurried across its assigned shot span, never restart at a cut, and never rush, slur, truncate or drop words to land on a cut point. ${requirements || ""}
+VISUAL MOTION FLUENCY AND NATURAL CLEAR DIALOGUE ARE THE HIGHEST PRIORITIES. OPENING FRAME IS THE FINAL FRAMING: the presenter is already standing at the mark of Shot 1 exactly as ${V} opens (no walk-in, no step-in, no establishing shot); the camera never moves apart from the camera motion of ${V} itself. Overall replication of ${V} is required for scene, light, camera grammar, key narrative order, ordered action phases, body-motion energy and transition rhythm. The explicit shot plan must preserve that action topology; it may replace the product insert and neutral presentation fixture but must not invent a new use or wearing action. DO NOT COPY THE MOUTH OF THE REFERENCE FILM. Reference motion adoption EXCLUDES lips, tongue, jaw and all mouth articulation, and excludes the reference speech rhythm and syllable count: the mouth is driven ONLY by the written dialogue, with native synchronized phonemes generated for that dialogue. Never match, echo or lip-sync to the mouth movement or audio timing of the reference; only one person on screen; face, garment and target product stay identical in every frame; the corresponding source action phase begins immediately in each shot and continues after speech; final hero hold is no longer than 0.5 seconds; no frozen waiting; no added on-screen text, subtitle or watermark; preserve existing target-product labels from the product image. ${CUT_STATE_LOCK} ACTION COMPLETENESS AND DIALOGUE CONTINUITY OUTRANK EXACT CUT TIMING AND RAW SHOT COUNT: speak each complete utterance unhurried across its assigned shot span, never restart at a cut, and never rush, slur, truncate or drop words to land on a cut point. ${requirements || ""}
 
 [Transitions & Cuts]
 ${tr}
@@ -1879,7 +1891,7 @@ function speechBudgetCheck(windows, language) {
   return { errs, warns };
 }
 
-// ../../src/lib/dashscope-upload.ts
+// clipforge/src/lib/dashscope-upload.ts
 import { randomUUID } from "node:crypto";
 async function uploadTranslationImage(bytes, apiKey, region, model, signal, fetchImpl = fetch, baseUrl) {
   const host = region === "intl" ? "dashscope-intl" : "dashscope";
@@ -1904,7 +1916,7 @@ async function uploadTranslationImage(bytes, apiKey, region, model, signal, fetc
   return `oss://${key}`;
 }
 
-// ../../src/lib/ugc-plan.ts
+// clipforge/src/lib/ugc-plan.ts
 var WAN_OPTIMIZATION_RULES = `\u4E94\u6761\u4F18\u5316\u539F\u5219\uFF08\u751F\u6210\u4E0E\u5BA1\u6838\u90FD\u6267\u884C\uFF09\uFF1A
 1. \u6B63\u5411\u951A\u5B9A\u4F18\u5148\uFF1A\u5C06\u65E0BGM\u5B9A\u4E49\u4E3A\u7EAF\u7269\u7406\u73AF\u5883\u58F0\u7EAA\u5B9E\u97F3\u8F68\uFF0C\u53EA\u542B\u5177\u4F53\u73AF\u5883/\u52A8\u4F5C\u58F0\u4E0E\u4EBA\u58F0\uFF1B\u97F3\u8272\u5199\u660E\u786E\u97F3\u9AD8\u3001\u8D28\u611F\u3001\u8BED\u901F\u3002\u6C89\u9ED8\u6216\u5185\u5FC3OS\u7528\u773C\u795E\u3001\u547C\u5438\u3001\u4E0B\u988C\u5F20\u529B\u627F\u8F7D\u60C5\u7EEA\u3002
 2. \u6D88\u9664\u6B67\u4E49\uFF1A\u52A8\u4F5C\u3001\u97F3\u8F68\u3001\u4EBA\u7269\u8BBE\u5B9A\u4E0E\u53C2\u8003\u7ED1\u5B9A\u4E92\u76F8\u4E00\u81F4\uFF1Bdialogue\u4E3A\u5B9E\u9645\u53F0\u8BCD\uFF0Cdelivery\u533A\u5206on_camera / voiceover / inner_monologue\uFF0C\u540E\u4E24\u8005\u4E0D\u7528\u5F00\u53E3\u8BF4\u8BDD\u6216\u53E3\u578B\u540C\u6B65\u3002\u7528\u6237\u523B\u610F\u7684\u5916\u8C8C/\u97F3\u8272\u53CD\u5DEE\u5FC5\u987B\u4FDD\u7559\uFF0C\u4E0D\u64C5\u6539\u8EAB\u4EFD\u6216\u751F\u7406\u8BBE\u5B9A\uFF1B\u53EA\u4FEE\u590D\u975E\u523B\u610F\u51B2\u7A81\u3002
@@ -2058,7 +2070,7 @@ function compileUgcPrompt(plan, images, duration, language, packagingLock = "", 
   ].join("\n\n");
 }
 
-// product-images.mjs
+// clipforge/integrations/deepseek-harness/product-images.mjs
 import { open } from "node:fs/promises";
 import { isAbsolute } from "node:path";
 var MAX_IMAGE_BYTES = 20 * 1024 * 1024;
@@ -2119,7 +2131,7 @@ async function prepareImageInputs(images, readImage = readLocalImage, signal) {
   return result;
 }
 
-// native-engine.mjs
+// clipforge/integrations/deepseek-harness/native-engine.mjs
 var fashionSkill = readFileSync(new URL("./skills/clipforge-fashion-direction/SKILL.md", import.meta.url), "utf8").replace(/^---[\s\S]*?---\s*/, "");
 var wan3PeSkill = readFileSync(new URL("./skills/wan3-pe/SKILL.md", import.meta.url), "utf8").replace(/^---[\s\S]*?---\s*/, "");
 var MB2 = 1024 * 1024;
@@ -2605,7 +2617,7 @@ ${prompt}` }];
           const frames = await this.refCheckFrames(c, job, refPath, seconds, signal);
           job.replicateRefCheck = { frames, seconds, width: refW, height: refH, ratio, productFacts, usageNotes };
           job.openmotionPrepared = { revision: null, versionId: null };
-          return { videoPath: null, prepared: true, needsScene: true, refCheckFrames: frames, seconds, width: refW, height: refH, ratio, productFacts, usageNotes, next: "\u5DF2\u62BD\u51FA\u53C2\u8003\u7247\u76EE\u68C0\u5E27\uFF08refCheckFrames\uFF09\u3002\u8BF7\u9010\u5F20\u76EE\u68C0\u573A\u666F/\u9648\u8BBE/\u5149\u7EBF\u51B7\u6696\u4E0E\u66DD\u5149/\u666F\u522B\u673A\u4F4D\uFF08\u4E0D\u8981\u8BB0\u5F55\u539F\u7247\u52A8\u4F5C\u6B65\u9AA4\u4E0E\u53E3\u578B\uFF09\uFF0C\u518D\u6309\u76EE\u6807\u5546\u54C1\u7684\u771F\u5B9E\u7528\u6CD5\u624B\u5199\u6F14\u793A\u6D41\u7A0B\uFF0C\u7528 replicateScene\uFF08environment/actions/framings/physics/transitions \u7684 JSON \u6216\u6587\u4EF6\u8DEF\u5F84\uFF09+ replicateBounds\uFF08\u81EA\u5B9A\u5206\u955C\u8FB9\u754C\uFF0C\u672B\u503C\u2248\u53C2\u8003\u7247\u65F6\u957F\uFF09\u91CD\u65B0\u521B\u5EFA\u4EFB\u52A1\uFF1B\u9010\u955C\u53F0\u8BCD\u7528 replicateScript\u3002" };
+          return { videoPath: null, prepared: true, needsScene: true, refCheckFrames: frames, seconds, width: refW, height: refH, ratio, productFacts, usageNotes, next: "\u5DF2\u62BD\u51FA\u53C2\u8003\u7247\u76EE\u68C0\u5E27\uFF08refCheckFrames\uFF09\u3002\u8BF7\u9010\u5F20\u76EE\u68C0\u573A\u666F/\u9648\u8BBE/\u5149\u7EBF\u51B7\u6696\u4E0E\u66DD\u5149/\u666F\u522B\u673A\u4F4D\uFF08\u4E0D\u8981\u8BB0\u5F55\u539F\u7247\u52A8\u4F5C\u6B65\u9AA4\u4E0E\u53E3\u578B\uFF09\uFF0C\u518D\u6309\u76EE\u6807\u5546\u54C1\u7684\u771F\u5B9E\u7528\u6CD5\u624B\u5199\u6F14\u793A\u6D41\u7A0B\uFF0C\u7528 replicateScene\uFF08environment/actions/framings/physics/transitions \u7684 JSON \u6216\u6587\u4EF6\u8DEF\u5F84\uFF09+ replicateBounds\uFF08\u81EA\u5B9A\u5206\u955C\u8FB9\u754C\uFF0C\u672B\u503C\u2248\u53C2\u8003\u7247\u65F6\u957F\uFF09\u91CD\u65B0\u521B\u5EFA\u4EFB\u52A1\uFF1B\u9010\u955C\u53F0\u8BCD\u7528 replicateScript\uFF1B\u573A\u666F\u53C2\u8003\u5E27\u7F3A\u7701\u7531 ffmpeg \u62BD\u53C2\u8003\u7247 50% \u5904\u4F5C\u300C\u4EC5\u73AF\u5883\u300D\u53C2\u8003\u56FE\uFF0C\u53EF\u7528 replicateSceneFrame \u6307\u5B9A\uFF080\u20131 \u6BD4\u4F8B\u6216\u79D2\uFF0Cfalse \u5173\u95ED\uFF09\u3002" };
         }
         writtenScene = await this.readJsonArg(p.replicateScene);
         const serrs = this.writtenSceneErrors(writtenScene, asked, seconds);
@@ -2619,6 +2631,18 @@ ${prompt}` }];
         if (writtenTransitions) {
           const terrs = transitionPlanErrors(writtenTransitions, topology.bounds);
           if (terrs.length) throw new Error("\u624B\u5199\u8F6C\u573A\u65B9\u6848\u95F8\u95E8 FAIL\uFF1A" + terrs.join("; "));
+        }
+        if (p.replicateSceneFrame !== false) {
+          const a = p.replicateSceneFrame == null ? 0.5 : Number(p.replicateSceneFrame);
+          const at = a > 1 ? a : seconds * a;
+          if (!(Number.isFinite(at) && at > 0 && at < seconds)) throw new Error("replicateSceneFrame \u987B\u4E3A 0\u20131 \u6BD4\u4F8B\u6216\u53C2\u8003\u7247\u5185\u79D2\u6570");
+          if ((job.images || []).length >= 9) (job.warnings ||= []).push("\u53C2\u8003\u56FE\u5DF2\u6EE1 9 \u5F20\uFF0C\u8DF3\u8FC7\u573A\u666F\u53C2\u8003\u5E27\uFF08replicateSceneFrame\uFF09");
+          else {
+            const r2 = await this.runtime();
+            const scenePath = join5(dir, "scene-frame.png");
+            await runMedia(r2.ffmpeg, ["-v", "error", "-y", "-ss", at.toFixed(2), "-i", refPath, "-frames:v", "1", scenePath], { signal });
+            job.sceneFrame = { path: scenePath, at: Number(at.toFixed(2)), source: "ffmpeg", imageIndex: (job.images || []).length + 1 };
+          }
         }
       }
       job.replicateTopology = topology;
@@ -2764,12 +2788,22 @@ ${transitionSkill}` }];
           refMap = { person: p.presenterReferenceId || 1, product: p.productReferenceId || (p.outfitReferenceId ? 3 : 2), video: 1 };
           if (p.outfitReferenceId) refMap.outfit = p.outfitReferenceId;
           return buildReferenceVideoPrompt({ shots, language: p.language, product: job.product, presenter: p.presenter || job.presenter, outfit: p.outfitReferenceId ? p.outfitDescription || "" : "", outfitText: p.outfitReferenceId ? "" : p.outfitDescription || "", personOutfit, identityAnchors, keep, environment, camera, gestures, requirements: p.requirements, transitions, map: refMap, topology, actionTopology, interactionProps });
-        })() : buildSingleGenPrompt({ shots, language: p.language, product: job.product, presenter: p.presenter || job.presenter, requirements: p.requirements, transitions, environment, outfit, physics: (String(writtenScene?.physics || "").trim() + " " + GENERIC_PHYSICS).trim(), identityAnchors: writtenScene?.identityAnchors || identityAnchors, map: { person: p.presenterReferenceId || 1, product: p.productReferenceId || (p.outfitReferenceId ? 3 : 2) } });
+        })() : buildSingleGenPrompt({ shots, language: p.language, product: job.product, presenter: p.presenter || job.presenter, requirements: p.requirements, transitions, environment, outfit, physics: (String(writtenScene?.physics || "").trim() + " " + GENERIC_PHYSICS).trim(), identityAnchors: writtenScene?.identityAnchors || identityAnchors, map: { person: p.presenterReferenceId || 1, product: p.productReferenceId || (p.outfitReferenceId ? 3 : 2), ...job.sceneFrame ? { scene: job.sceneFrame.imageIndex } : {} }, sceneImage: job.sceneFrame?.imageIndex });
         prompt = normalizeTransitionPrompt(prompt);
         const lengthErrs = wan3PromptLengthErrors(prompt);
         if (lengthErrs.length) throw new Error("\u63D0\u793A\u8BCD\u957F\u5EA6\u95F8\u95E8 FAIL\uFF1A" + lengthErrs.join("; "));
         const promptOrig = prompt;
         prompt = await this.optimizeWan3Prompt(c, { ...job, nativePrompt: prompt }, signal);
+        {
+          const negAt = prompt.indexOf("[Negative Prompts]"), trAt = prompt.indexOf("[Transitions & Cuts]");
+          if (negAt >= 0 && trAt > negAt) {
+            const head = "[Transitions & Cuts]", rest = prompt.slice(trAt + head.length), nextHeading = rest.search(/\n\[[^\]]+\]/), blockEnd = nextHeading < 0 ? prompt.length : trAt + head.length + nextHeading, block = prompt.slice(trAt, blockEnd).trim();
+            let remaining = (prompt.slice(0, trAt) + prompt.slice(blockEnd)).replace(/\n{3,}/g, "\n\n");
+            const at = remaining.indexOf("[Negative Prompts]");
+            remaining = remaining.slice(0, at) + block + "\n\n" + remaining.slice(at);
+            prompt = remaining;
+          }
+        }
         const miss = [];
         if (!/Hasselblad medium-format/.test(prompt)) miss.push(HASSELBLAD_STYLE);
         if (!/OVER-BRIGHT/.test(prompt)) miss.push(LIGHT_REALISM);
@@ -2782,15 +2816,21 @@ ${transitionSkill}` }];
         const plotOrig = (promptOrig.match(/\[Plot Summary\][\s\S]*?(?=\[Audio Style\])/) || [""])[0];
         const plotNew = (prompt.match(/\[Plot Summary\][\s\S]*?(?=\[Audio Style\])/) || [""])[0];
         if ((plotNew.match(/FRAMING\/CAMERA:/g) || []).length < shots.length) prompt = prompt.replace(plotNew, plotOrig);
-        const constraintsOrig = (promptOrig.match(/\[Camera & Core Constraints\][\s\S]*?(?=\[Transitions & Cuts\])/) || [""])[0];
-        const constraintsNew = (prompt.match(/\[Camera & Core Constraints\][\s\S]*?(?=\[Transitions & Cuts\])/) || [""])[0];
+        const constraintsOrig = (promptOrig.match(/\[Camera & Core Constraints\][\s\S]*?(?=\n\[[^\]]+\]|$)/) || [""])[0];
+        const constraintsNew = (prompt.match(/\[Camera & Core Constraints\][\s\S]*?(?=\n\[[^\]]+\]|$)/) || [""])[0];
         if (!/VISUAL MOTION FLUENCY AND NATURAL CLEAR DIALOGUE ARE THE HIGHEST PRIORITIES/.test(constraintsNew) || !/ACTION COMPLETENESS AND DIALOGUE CONTINUITY OUTRANK EXACT CUT TIMING AND RAW SHOT COUNT/.test(constraintsNew)) prompt = constraintsNew ? prompt.replace(constraintsNew, constraintsOrig) : prompt.replace("[Transitions & Cuts]", constraintsOrig + "\n[Transitions & Cuts]");
+        {
+          const physicsClause = (String(writtenScene?.physics || "").trim() + " " + GENERIC_PHYSICS).trim();
+          if (!/hinge pivot/.test(prompt) || !/remains visible in every/.test(prompt)) prompt = prompt.replace("[Plot Summary]", physicsClause + "\n\n[Plot Summary]");
+        }
+        if (job.sceneFrame && !prompt.includes(`[Image ${job.sceneFrame.imageIndex}] is the room set`)) prompt = prompt.replace("[Plot Summary]", SCENE_IMAGE_BINDING(job.sceneFrame.imageIndex) + "\n\n[Plot Summary]");
+        if (!prompt.includes("OPENING FRAME IS THE FINAL FRAMING")) prompt = prompt.replace("[Plot Summary]", FIRST_FRAME_LOCK + "\n\n[Plot Summary]");
         prompt = normalizeTransitionPrompt(prompt);
         const finalLengthErrs = wan3PromptLengthErrors(prompt);
         if (finalLengthErrs.length) throw new Error("\u4F18\u5316\u540E\u63D0\u793A\u8BCD\u957F\u5EA6\u95F8\u95E8 FAIL\uFF1A" + finalLengthErrs.join("; "));
-        const lint = refVideoMode ? lintReferenceVideoPrompt(prompt, { shots, language: p.language, environment, camera, map: refMap, outfit: p.outfitReferenceId ? p.outfitDescription || "" : "" }) : lintSingleGenPrompt(prompt, { shots, language: p.language, environment, outfit });
+        const lint = refVideoMode ? lintReferenceVideoPrompt(prompt, { shots, language: p.language, environment, camera, map: refMap, outfit: p.outfitReferenceId ? p.outfitDescription || "" : "" }) : lintSingleGenPrompt(prompt, { shots, language: p.language, environment, outfit, sceneImage: job.sceneFrame?.imageIndex });
         if (lint.length) throw new Error((refVideoMode ? "reference_video" : "\u6574\u7247") + "\u63D0\u793A\u8BCD\u95F8\u95E8 FAIL: " + lint.join("; "));
-        const isoMedia = [...job.images.map(() => ({ type: "reference_image" })), ...refVideoMode ? [{ type: "reference_video" }] : []];
+        const isoMedia = [...job.images.map(() => ({ type: "reference_image" })), ...job.sceneFrame ? [{ type: "reference_image" }] : [], ...refVideoMode ? [{ type: "reference_video" }] : []];
         const iso = lintReplicateAudioIsolation({ prompt, lines, media: isoMedia, refHasAudio: refVideoMode ? p.replicateRefKeepAudio ? true : false : false, bgmPath: p.bgmPath && existsSync3(p.bgmPath) ? p.bgmPath : "" });
         if (iso.errs.length) throw new Error("\u97F3\u9891\u9694\u79BB\u95F8\u95E8 FAIL\uFF08\u89C4\u521917\uFF09: " + iso.errs.join("; "));
         job.warnings = [.../* @__PURE__ */ new Set([...job.warnings || [], ...iso.warns])];
@@ -2801,12 +2841,12 @@ ${transitionSkill}` }];
         await writeFile4(join5(dir, "speech-budget.json"), JSON.stringify(speechBudget, null, 2));
         const promptGate = this.runtimeFile("gate-video-prompt.mjs"), dialogueGate = this.runtimeFile("gate-dialogue.mjs");
         if (!existsSync3(promptGate) || !existsSync3(dialogueGate)) throw new Error("\u63D2\u4EF6\u5185\u7F6E\u63D0\u793A\u8BCD/\u53F0\u8BCD\u95F8\u95E8\u4E0D\u5B8C\u6574\uFF0C\u8BF7\u91CD\u65B0\u5B89\u88C5 universal \u5305");
-        await runMedia(process.execPath, [promptGate, promptPath, "--strict", "--wan3pe", "--lipsync", "--single-person"], { signal });
+        await runMedia(process.execPath, [promptGate, promptPath, "--strict", "--wan3pe", "--lipsync", "--single-person", ...job.sceneFrame ? ["--scene-image", String(job.sceneFrame.imageIndex)] : []], { signal });
         if (refVideoMode) {
           job.referenceVideoMap = refMap;
           job.referenceVideoBudget = refBudget;
         }
-        const reproduction = { model: c.video.model, mode: p.replicateMode, parameters: { resolution: c.preferences?.videoResolution || "720P", ratio: refVideoMode ? "adaptive" : ratio, audio: true, prompt_extend: false, duration: refBudget?.duration ?? Math.ceil(seconds) }, reference: { sha256: createHash2("sha256").update(await readFile3(refPath)).digest("hex"), uploadedAsMotionReference: refVideoMode, audioStripped: refVideoMode ? !p.replicateRefKeepAudio : null }, images: await Promise.all(job.images.map(async (x) => ({ id: x.id, sha256: createHash2("sha256").update(await readFile3(x.path)).digest("hex") }))), map: refMap, bounds, topology, writtenScene: job.writtenScene || null, scriptSource: job.replicateScriptSource || "model", lines, utterances, scene: { environment, camera, gestures, keep, actions, framings, transitions }, speechBudget, promptSha256: createHash2("sha256").update(prompt).digest("hex"), visualPolicy: refVideoMode ? "motion fluency and natural dialogue first; preserve key narrative shots; merge weak micro-cuts; target character and clothing; reference scene/camera/body motion; mouth articulation follows complete cross-cut utterances" : "rule24: target-product demo flow (no reference action chain, mouth rhythm or cut times); reference scene/light/camera language only; target character and clothing; one person full frame", validation: "Not a guarantee of stochastic output; compare the candidate and run dialogue gates before delivery" };
+        const reproduction = { model: c.video.model, mode: p.replicateMode, parameters: { resolution: c.preferences?.videoResolution || "720P", ratio: refVideoMode ? "adaptive" : ratio, audio: true, prompt_extend: false, duration: refBudget?.duration ?? Math.ceil(seconds) }, reference: { sha256: createHash2("sha256").update(await readFile3(refPath)).digest("hex"), uploadedAsMotionReference: refVideoMode, audioStripped: refVideoMode ? !p.replicateRefKeepAudio : null }, images: await Promise.all(job.images.map(async (x) => ({ id: x.id, sha256: createHash2("sha256").update(await readFile3(x.path)).digest("hex") }))), map: refMap, sceneFrame: job.sceneFrame ? { image: job.sceneFrame.imageIndex, at: job.sceneFrame.at, source: job.sceneFrame.source, usage: "environment only", sha256: createHash2("sha256").update(await readFile3(job.sceneFrame.path)).digest("hex") } : null, bounds, topology, writtenScene: job.writtenScene || null, scriptSource: job.replicateScriptSource || "model", lines, utterances, scene: { environment, camera, gestures, keep, actions, framings, transitions }, speechBudget, promptSha256: createHash2("sha256").update(prompt).digest("hex"), visualPolicy: refVideoMode ? "motion fluency and natural dialogue first; preserve key narrative shots; merge weak micro-cuts; target character and clothing; reference scene/camera/body motion; mouth articulation follows complete cross-cut utterances" : "rule24: target-product demo flow (no reference action chain, mouth rhythm or cut times); reference scene/light/camera language only; target character and clothing; one person full frame", validation: "Not a guarantee of stochastic output; compare the candidate and run dialogue gates before delivery" };
         await writeFile4(join5(dir, "reproduction.json"), JSON.stringify(reproduction, null, 2));
         job.reproductionPath = join5(dir, "reproduction.json");
         if (p.dryRun) {
@@ -3618,6 +3658,10 @@ ${issues.join("\n")}` : "";
     const parameters = { ...options, ...audioEnabled !== void 0 && options.audio === void 0 ? { audio: audioEnabled } : {}, ...negativePrompt !== void 0 && options.negative_prompt === void 0 ? { negative_prompt: negativePrompt } : {}, duration: job.input.durationSec, ratio: job.input.aspectRatio || "9:16", prompt_extend: false };
     const media = [];
     for (const image of job.images) media.push({ type: "reference_image", url: await this.dataImage(image.path) });
+    if (job.sceneFrame) {
+      if (job.images.length + 1 !== job.sceneFrame.imageIndex || !existsSync3(job.sceneFrame.path)) throw new Error("\u573A\u666F\u53C2\u8003\u56FE\u7F16\u53F7\u4E0E\u53C2\u8003\u56FE\u6570\u91CF\u4E0D\u4E00\u81F4\u6216\u6587\u4EF6\u7F3A\u5931\uFF0C\u63D0\u793A\u8BCD [Image N] \u6620\u5C04\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u521B\u5EFA\u4EFB\u52A1");
+      media.push({ type: "reference_image", url: await this.dataImage(job.sceneFrame.path) });
+    }
     if (job.referenceVideoUrl) media.push({ type: "reference_video", url: job.referenceVideoUrl });
     const ossResolve = job.referenceVideoUrl && job.referenceVideoUrl.startsWith("oss://");
     const res = await this.fetch(c.video.baseUrl.replace(/\/$/, "") + (c.video.endpoint || "/services/aigc/video-generation/video-synthesis"), { method: "POST", headers: { Authorization: `Bearer ${c.video.apiKey}`, "Content-Type": "application/json", "X-DashScope-Async": "enable", ...ossResolve ? { "X-DashScope-OssResourceResolve": "enable" } : {} }, redirect: "error", ...requestOptions2(c.video, signal), body: JSON.stringify({ model: c.video.model, input: { prompt: job.wan3Prompt || job.nativePrompt, media }, parameters: { ...parameters, ...job.input.adMode === "replicate" ? { audio: true, resolution: c.preferences?.videoResolution || "720P", prompt_extend: false } : {}, ...job.videoRatio ? { ratio: job.videoRatio } : {} } }) });

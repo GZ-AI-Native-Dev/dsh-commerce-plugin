@@ -87,7 +87,7 @@ async function fixture(t) {
     const base = join(engine.directory(c, job), job.input.replicateMode === 'reference_video' ? 'replicate-reference-video.txt' : 'replicate-single.txt');
     return { job, result, prompt: result.needsScene ? '' : await readFile(base, 'utf8'), reproduction: result.needsScene ? null : JSON.parse(await readFile(join(engine.directory(c, job), 'reproduction.json'), 'utf8')) };
   };
-  return { state, run, submitted: () => submitted, images, scenePath, scriptPath };
+  return { state, run, submitted: () => submitted, images, scenePath, scriptPath, engine };
 }
 
 // 生成恰好 n 个汉字的口播句（桩模型按目标字数写）。
@@ -135,6 +135,15 @@ test('motion 第二步：目检后手写 scene.json/script.json + 自定边界�
   assert.doesNotMatch(prompt, /SOURCE ACTION TOPOLOGY LOCK|Explicit source action topology|\[Video \d+\]|keep everything from/);
   assert.match(prompt, /\[Image 1\]/);
   assert.match(prompt, /\[Image 2\][^\n]*stainless/i);
+  // 规则26：场景参考帧由 ffmpeg 抽出排在全部参考图之后，提示词一两句绑定「仅环境」并忽略人物物品
+  assert.deepEqual({ image: job.sceneFrame.imageIndex, at: job.sceneFrame.at, source: job.sceneFrame.source }, { image: 3, at: 6, source: 'ffmpeg' });
+  assert.ok((await stat(job.sceneFrame.path)).size > 0, '场景参考帧文件应真实存在');
+  assert.match(prompt, /\[Image 3\] is the room set of the reference film, copied ONLY for the environment/);
+  assert.match(prompt, /ignore the person, clothing, objects and products visible in \[Image 3\]/);
+  assert.match(prompt, /the room comes ONLY from \[Image 3\] and the scene text below/);
+  assert.doesNotMatch(prompt, /the model cannot see the reference video/);
+  assert.equal(reproduction.sceneFrame.image, 3);
+  assert.equal(job.warnings.some(w => /场景参考帧/.test(w)), false);
   assert.equal(prompt.includes('vision anchors'), false, '手写身份锚优先于视觉识别');
   assert.doesNotMatch(prompt, /grey heather cotton crew-neck tee/);
   assert.equal(job.warnings.some(w => /bgm|BGM/.test(w)), false);
@@ -157,6 +166,32 @@ test('motion：服装图作为图3时商品编号随素材顺序映射', async t
   const { prompt } = await f.run({ replicateScene: JSON.stringify(SCENE), replicateScript: JSON.stringify(SCRIPT), replicateBounds: BOUNDS, outfitReferenceId: 2, productReferenceId: 3 }, 3);
   assert.match(prompt, /\[Image 3\][^\n]*stainless/i);
   assert.doesNotMatch(prompt, /\[Image 2\][^\n]*stainless/i);
+  assert.match(prompt, /\[Image 4\] is the room set/, '服装图占图3时场景参考帧顺延为图4');
+});
+
+test('motion：replicateSceneFrame 指定抽帧时间点；非法值停报；false 关闭时回到纯文字场景', async t => {
+  const f = await fixture(t);
+  f.state.bounds = BOUNDS;
+  const custom = await f.run({ replicateScene: f.scenePath, replicateScript: f.scriptPath, replicateBounds: BOUNDS, replicateSceneFrame: 0.25 });
+  assert.equal(custom.job.sceneFrame.at, 3);
+  const secs = await f.run({ replicateScene: f.scenePath, replicateScript: f.scriptPath, replicateBounds: BOUNDS, replicateSceneFrame: 4.5 });
+  assert.equal(secs.job.sceneFrame.at, 4.5);
+  const off = await f.run({ replicateScene: f.scenePath, replicateScript: f.scriptPath, replicateBounds: BOUNDS, replicateSceneFrame: false });
+  assert.equal(off.job.sceneFrame, undefined);
+  assert.match(off.prompt, /the model cannot see the reference video; this text is the only environment source/);
+  assert.doesNotMatch(off.prompt, /is the room set/);
+  await assert.rejects(f.run({ replicateScene: f.scenePath, replicateBounds: BOUNDS, replicateSceneFrame: 20 }), /replicateSceneFrame 须为/);
+  assert.equal(f.submitted(), 0);
+});
+
+test('motion：优化器删掉场景图绑定句时代码级回灌，闸门按 --scene-image 3 通过', async t => {
+  const f = await fixture(t);
+  f.state.bounds = BOUNDS;
+  const engine = f.engine;
+  engine.optimizeWan3Prompt = async (c, job) => job.nativePrompt.replace(/ \[Image 3\] is the room set[^.]*\.[^.]*\./, '');
+  const { prompt } = await f.run({ replicateScene: f.scenePath, replicateScript: f.scriptPath, replicateBounds: BOUNDS });
+  assert.match(prompt, /\[Image 3\] is the room set of the reference film/);
+  assert.match(prompt, /ignore the person, clothing, objects and products visible in \[Image 3\]/);
 });
 
 test('motion：手写场景与分镜/动作数不符，或台词超密度时停报且不提交', async t => {

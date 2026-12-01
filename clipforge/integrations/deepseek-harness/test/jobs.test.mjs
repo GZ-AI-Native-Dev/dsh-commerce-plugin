@@ -287,3 +287,30 @@ test('reference image refinement pauses for approval and resumes without a false
  status=await jobs.status({jobId:args.requestId});
  assert.equal(status.status,'done');assert.equal(calls.filter(x=>x.name==='refine').length,1);
 });
+
+test('jobs.list projects receipts newest-first, skips unrelated or corrupt files and reports interrupted runs',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'commerce-list-'));
+ const stamp=age=>new Date(Date.now()-age).toISOString();const receipt=(id,job,age)=>writeFile(join(dir,id+'.json'),JSON.stringify({jobId:id,createdAt:stamp(age+60000),updatedAt:stamp(age),...job}),{mode:0o600});
+ await receipt('job-done-0001',{status:'done',stage:'finished_with_issues',input:{adMode:'replicate',language:'en-US',durationSec:47,productName:'Fable'},modelCalls:[{},{}],nativeVideoPath:'/x/y.mp4',qualityReport:{issues:[{severity:'low'}]}},5000);
+ await receipt('job-failed-002',{status:'failed',stage:'replicate_video',input:{adMode:'replicate',url:'https://shop.example/other'},error:'replicate_video: upstream HTTP 502'},1000);
+ await receipt('job-running-03',{status:'running',stage:'plan',input:{url:'https://shop.example/p',adMode:'commerce'}},2000);
+ await writeFile(join(dir,'notes.txt'),'{}');await writeFile(join(dir,'short.json'),JSON.stringify({jobId:'short',status:'done'}));
+ await writeFile(join(dir,'corrupt-file.json'),'{not json');await writeFile(join(dir,'no-id-file.json'),JSON.stringify({status:'done'}));
+ const jobs=new CommerceJobs(async()=>({jobsDir:dir}));
+ const seen=await jobs.list();
+ assert.deepEqual(seen.jobs.map(job=>job.jobId),['job-failed-002','job-running-03','job-done-0001']);
+ assert.deepEqual(seen.jobs.map(job=>job.status),['failed','interrupted','done']);
+ const done=seen.jobs[2];
+ assert.equal(done.delivered,true);assert.equal(done.qualityStage,'finished_with_issues');assert.equal(done.qualityIssues,1);
+ assert.equal(done.title,'Fable');assert.equal(done.usage.modelCalls,2);assert.equal(done.usage.videoSubmissions,1);
+ const failed=seen.jobs[0];assert.equal(failed.delivered,false);assert.equal(failed.qualityStage,'');assert.equal(failed.qualityIssues,0);assert.equal(failed.title,'shop.example');
+ assert.equal(seen.total,3);assert.equal(seen.truncated,false);
+ for(const forbidden of ['nativeVideoPath','"input"','"modelCalls":[','/x/y.mp4','shop.example/other'])assert.ok(!JSON.stringify(seen).includes(forbidden),forbidden);
+ const capped=await jobs.list({limit:2});assert.equal(capped.jobs.length,2);assert.equal(capped.truncated,true);assert.equal(capped.total,3);
+ jobs.active.set('job-running-03',Promise.resolve());
+ assert.equal((await jobs.list()).jobs.find(job=>job.jobId==='job-running-03').status,'running');
+ const empty=await new CommerceJobs(async()=>({jobsDir:join(dir,'missing')})).list();
+ assert.deepEqual(empty,{jobs:[],total:0,truncated:false});
+ const prior=process.env.CLIPFORGE_JOBS_DIR;process.env.CLIPFORGE_JOBS_DIR=dir;
+ try{assert.deepEqual(await new CommerceJobs(async()=>{throw new Error('config down');}).list(),seen);}finally{prior===undefined?delete process.env.CLIPFORGE_JOBS_DIR:process.env.CLIPFORGE_JOBS_DIR=prior;}
+});
