@@ -1,0 +1,17 @@
+STARTED {"jobId":"diapers-th-plugin-commerce-15s-v5","status":"running","stage":"queued","next":"使用 clipforge_commerce_status 查询进度"}
+[poll 2026-12-01T08:59:52.365Z] running / ingest
+[poll 2026-12-01T08:59:57.371Z] running / ugc_plan
+[poll 2026-12-01T09:02:22.562Z] running / wan3_pe_optimize
+[poll 2026-12-01T09:04:37.751Z] awaiting_approval / native_ugc_video_submit
+PENDING_APPROVAL {
+ "key": "video:975f76a673ea64d4aae29427a768f46528868cb8fb91d3b55f3f9d01b9859a2b",
+ "kind": "video",
+ "model": "wan3.0-video-prime",
+ "purpose": "生成视频（含原生口播与口型）；确认本次提交次数、时长与费用",
+ "requests": 1,
+ "billedSeconds": 15,
+ "promptHash": "01e2730af370f6f7ce2d0473331ba1d6c7eb29989791e5a38dd3f5dd8d76161e",
+ "id": "video:975f76a673ea64d4aae29427a768f46528868cb8fb91d3b55f3f9d01b9859a2b",
+ "estimatedCost": "当前未配置可核实单价，费用未知；须向用户明确说明后逐次确认"
+}
+EXIT=0

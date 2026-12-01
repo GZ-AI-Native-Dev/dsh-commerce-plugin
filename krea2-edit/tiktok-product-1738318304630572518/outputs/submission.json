@@ -1,0 +1,39 @@
+{
+  "mode": "th",
+  "model": "wan3.0-video-prime",
+  "submittedAt": "2026-12-01T05:50:14.106Z",
+  "status": "succeeded",
+  "requestId": "bag-th-15s-v1",
+  "parameters": {
+    "resolution": "720P",
+    "duration": 15,
+    "ratio": "9:16",
+    "audio": true,
+    "prompt_extend": false
+  },
+  "assets": [
+    {
+      "path": "/root/video-make/krea2-edit/tiktok-product-1738318304630572518/inputs/presenter-turnaround.png",
+      "role": "Image 1 presenter",
+      "sha256": "cb4e1f7c32ca977af120357b35a90b20475d158247d7d7abe98ab5128dfc1d83"
+    },
+    {
+      "path": "/root/video-make/krea2-edit/tiktok-product-1738318304630572518/inputs/product-a.png",
+      "role": "Image 2 product",
+      "sha256": "6e6816e498afcdda224017f43868b6a71e5727fb703278f287be480852d443ca"
+    },
+    {
+      "path": "/root/video-make/krea2-edit/tiktok-product-1738318304630572518/inputs/product-b.png",
+      "role": "Image 3 product",
+      "sha256": "c5acc0dadae78faf3f6b118a82ac4c943211535eb4103ee06abd6788162f025d"
+    }
+  ],
+  "promptSha256": "72d0b1f35a16ff90e3c6cf1ad352079a087a03054de5ca24fb8c5d937a677c20",
+  "taskId": "c3d15cf4-9e89-44e8-9e20-b47c51dfd0b3",
+  "finishedAt": "2026-12-01T05:52:03.874Z",
+  "videoUrl": "https://dashscope-463f.oss-accelerate.aliyuncs.com/1d/2e/20261201/086a3335/ce81ff5fb7554988aeb6e46b088bfcf9-metadata_srUavjMl_8146597f852b.mp4?Expires=1796190719&OSSAccessKeyId=LTAI5t7xkDxYoFdeAc4nqUeU&Signature=T8bYGCohwCe%2BXtva6sZGHeaxSeg%3D",
+  "file": "/root/video-make/krea2-edit/tiktok-product-1738318304630572518/outputs/raw.mp4",
+  "bytes": 16144316,
+  "sha256": "bcc20b2a355bf25f384538c4944d724864f2a51cdde6bd80e7aacf5cd1ec2e53",
+  "usage": null
+}

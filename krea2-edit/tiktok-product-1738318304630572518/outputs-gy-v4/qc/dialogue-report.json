@@ -1,0 +1,97 @@
+{
+  "video": "krea2-edit/tiktok-product-1738318304630572518/outputs-gy-v4/raw.mp4",
+  "scriptFile": "krea2-edit/tiktok-product-1738318304630572518/outputs-gy-v4/qc/script.json",
+  "bounds": [
+    0,
+    3,
+    6,
+    9,
+    13,
+    15
+  ],
+  "language": "th",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 3,
+      "line": "ผ้าเช็ดผมแห้ง ไม่ต้องล้างน้ำ หอมซ่าสดชื่น",
+      "heard": 11,
+      "matched": 3,
+      "expected": 11,
+      "recall": 0.2727272727272727,
+      "precision": 0.2727272727272727,
+      "pass": false
+    },
+    {
+      "shot": 2,
+      "t0": 3,
+      "t1": 6,
+      "line": "ผมมัน ชี้แบน ไม่มีเวลาสระ",
+      "heard": 8,
+      "matched": 3,
+      "expected": 7,
+      "recall": 0.42857142857142855,
+      "precision": 0.375,
+      "pass": false
+    },
+    {
+      "shot": 3,
+      "t0": 6,
+      "t1": 9,
+      "line": "คลี่ผ้าออกมา ใช้ได้ทันที",
+      "heard": 8,
+      "matched": 2,
+      "expected": 6,
+      "recall": 0.3333333333333333,
+      "precision": 0.25,
+      "pass": false
+    },
+    {
+      "shot": 4,
+      "t0": 9,
+      "t1": 13,
+      "line": "เช็ดโคนผม สิ่งสกปรกติดผ้า ผมสะอาดฟูขึ้น",
+      "heard": 10,
+      "matched": 3,
+      "expected": 11,
+      "recall": 0.2727272727272727,
+      "precision": 0.3,
+      "pass": false
+    },
+    {
+      "shot": 5,
+      "t0": 13,
+      "t1": 15,
+      "line": "พกได้ทุกที่ ต้องมีติดกระเป๋า",
+      "heard": 8,
+      "matched": 3,
+      "expected": 8,
+      "recall": 0.375,
+      "precision": 0.375,
+      "pass": false
+    }
+  ],
+  "fullFilm": {
+    "heard": 42,
+    "matched": 13,
+    "expected": 43,
+    "recall": 0.3023255813953488,
+    "precision": 0.30952380952380953,
+    "pass": false,
+    "pronunciationRisk": true
+  },
+  "windowAttributionIssues": [
+    "S1 完整率0.27 纯净率0.27",
+    "S2 完整率0.43 纯净率0.38",
+    "S3 完整率0.33 纯净率0.25",
+    "S4 完整率0.27 纯净率0.30",
+    "S5 完整率0.38 纯净率0.38"
+  ],
+  "errors": [
+    "全片台词不完整或有额外填词：完整率0.30，纯净率0.31，均须≥0.9"
+  ],
+  "pass": false
+}
