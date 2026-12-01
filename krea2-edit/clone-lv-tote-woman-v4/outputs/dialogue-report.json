@@ -1,0 +1,76 @@
+{
+  "video": "krea2-edit/clone-lv-tote-woman-v4/outputs/clone-lv-tote-woman-v4.mp4",
+  "scriptFile": "krea2-edit/clone-lv-tote-woman-v4/outputs/generated-script.json",
+  "bounds": [
+    0,
+    4,
+    7.5,
+    11,
+    16
+  ],
+  "language": "en",
+  "videoDuration": 16,
+  "audioDuration": 16.020998,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 4,
+      "line": "Okay, this is the bag everyone keeps asking me about.",
+      "heard": 10,
+      "matched": 10,
+      "expected": 10,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 2,
+      "t0": 4,
+      "t1": 7.5,
+      "line": "It is huge. It fits absolutely everything.",
+      "heard": 7,
+      "matched": 7,
+      "expected": 7,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 3,
+      "t0": 7.5,
+      "t1": 11,
+      "line": "And the handles are actually really comfy to carry.",
+      "heard": 9,
+      "matched": 9,
+      "expected": 9,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 4,
+      "t0": 11,
+      "t1": 16,
+      "line": "Honestly, it goes with every single thing I wear.",
+      "heard": 9,
+      "matched": 9,
+      "expected": 9,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    }
+  ],
+  "fullFilm": {
+    "heard": 35,
+    "matched": 35,
+    "expected": 35,
+    "recall": 1,
+    "precision": 1,
+    "pass": true,
+    "pronunciationRisk": false
+  },
+  "windowAttributionIssues": [],
+  "errors": [],
+  "pass": true
+}

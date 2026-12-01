@@ -1,0 +1,13 @@
+{
+ "ok": true,
+ "video": "/root/video-make/krea2-edit/clone-lv-tote-woman-v3/outputs/clone-lv-tote-woman-v3.mp4",
+ "start": 0,
+ "end": 16.020998,
+ "frames": 32,
+ "luma": 111.2,
+ "contrast": 51.4,
+ "saturation": 0.36,
+ "bw_share": 0,
+ "warmth": 41,
+ "_meta": { "version": "0.9.7", "latestVersion": "0.10.1", "updateAvailable": true }
+}

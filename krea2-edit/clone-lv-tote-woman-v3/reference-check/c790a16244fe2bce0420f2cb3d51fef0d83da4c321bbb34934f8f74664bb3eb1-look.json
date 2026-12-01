@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "video": "/root/video-make/a6573c52-5fd3-4428-aa1f-7443a56916a0-c790a16244fe2bce.mp4",
+  "start": 0,
+  "end": 15.069002,
+  "frames": 30,
+  "luma": 112.1,
+  "contrast": 66.8,
+  "saturation": 0.306,
+  "bw_share": 0,
+  "warmth": 20.1,
+  "_meta": {
+    "version": "0.9.7",
+    "latestVersion": "0.9.102",
+    "updateAvailable": true
+  }
+}

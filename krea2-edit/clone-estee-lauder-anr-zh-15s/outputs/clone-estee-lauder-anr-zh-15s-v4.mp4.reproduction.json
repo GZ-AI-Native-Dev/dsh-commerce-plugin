@@ -1,0 +1,255 @@
+{
+  "model": "wan3.0-video-prime",
+  "mode": "motion",
+  "parameters": {
+    "resolution": "720P",
+    "ratio": "3:4",
+    "audio": true,
+    "prompt_extend": false,
+    "duration": 15
+  },
+  "reference": {
+    "sha256": "337b559459981ebd5fc7765e4c655760729494030bc403ee4b2b49a6b3361072",
+    "uploadedAsMotionReference": false,
+    "audioStripped": null
+  },
+  "images": [
+    {
+      "id": 1,
+      "sha256": "0ea00464fca090ada389ba617e1cb8b11135ad1874eb74aac3ac1b584698a9ba"
+    },
+    {
+      "id": 2,
+      "sha256": "dee92d3168143bb34560cad0ea7dd50822c169e67ede40b4b321a1fb2bc4a950"
+    },
+    {
+      "id": 3,
+      "sha256": "4095f9d3dc23ada69e197611d7e9e4f63827daa4601d5cd942740c622b251bd8"
+    }
+  ],
+  "map": null,
+  "bounds": [
+    0,
+    3.2,
+    6.2,
+    9.4,
+    12.4,
+    15
+  ],
+  "topology": {
+    "bounds": [
+      0,
+      3.2,
+      6.2,
+      9.4,
+      12.4,
+      15
+    ],
+    "sourceBounds": [
+      0,
+      3.708,
+      6.917,
+      9.708,
+      15
+    ],
+    "keptCuts": [],
+    "mergedCuts": [],
+    "decisions": [
+      {
+        "at": 3.708,
+        "change": 59.3,
+        "before": 3.708,
+        "after": 3.209,
+        "decision": "keep",
+        "reason": "strong visual change 59.3"
+      },
+      {
+        "at": 6.917,
+        "change": 56.6,
+        "before": 3.209,
+        "after": 2.791,
+        "decision": "keep",
+        "reason": "strong visual change 56.6"
+      },
+      {
+        "at": 9.708,
+        "change": 33.6,
+        "before": 2.791,
+        "after": 5.292,
+        "decision": "keep",
+        "reason": "strong visual change 33.6"
+      }
+    ],
+    "errs": []
+  },
+  "writtenScene": {
+    "product": "Estée Lauder Advanced Night Repair serum from [Image 2]: rectangular amber glass bottle, ridged gold collar, off-white dropper bulb, transparent pipette and printed label. Two identical bottles.",
+    "character": "Exactly one adult East Asian woman from [Image 1] (a multi-view sheet of the same one person). Preserve her face, long black side braid, aqua scarf, pale aqua sheer long-sleeve top, white lace sleeveless vest, long aqua tiered skirt and cream flats.",
+    "environment": "[Image 3] is the bathroom set of this film, including the white bathtub edge and chrome faucet at the left edge, the pale beige tiled wall, the small white-framed window, the flat white door with a black handle on the right, the plain white counter and the three small round ceiling downlights. Copy that room; ignore the person and the products inside [Image 3]. Warm neutral daylight from the left window, medium brightness, soft shadows, no orange cast, no blown window.",
+    "camera": "The first frame is already the final framing: chest-up medium close-up, phone selfie at chest height, slightly below eye level, facing the mirror at the counter. The camera never moves: no push-in, no pull-back, no zoom, no establishing wide shot, no tilt. Never show thighs, legs or feet.",
+    "actions": [
+      "The film opens with her already standing at her mark in front of the mirror, chest-up and facing the lens; the used bottle is already in her left hand at shoulder height with its label toward the camera, her right fingertips already resting on the closed gold collar, and the capped second bottle already in its spot on the counter. She only breathes and turns her wrist slightly so the label stays readable. She does not walk, step in, approach, reach for the bottle or pick anything up.",
+      "Without changing her stance, her right hand closes on the ridged collar, twists it open in one continuous rotation and lifts the attached dropper with serum clear of the bottle mouth. The bottle stays in her left hand at the same height; the camera distance does not change and no macro insert occurs.",
+      "Her left hand lowers the open bottle onto the counter beside the sealed second bottle while her right hand keeps the filled dropper up; she turns her left palm upward under the dropper and her right hand squeezes the bulb once so two golden drops fall into the palm. She ends with the open bottle standing on the counter, the dropper still in her right hand and two drops in her left palm. No capping happens in this shot.",
+      "From that state her right hand lowers the dropper into the open bottle neck and turns the ridged gold collar closed in one continuous motion while her left hand steadies the bottle; she releases the bottle and lets both hands settle above the counter. She ends with the used bottle capped beside the untouched sealed second bottle and the two drops still in her left palm.",
+      "With both capped bottles on the counter she dips her right fingertips into the left palm and presses the serum onto her right cheek, then her forehead, in two slow gentle presses; she lowers her hands and looks into the lens with a small natural smile. She ends settled, both bottles still capped on the counter."
+    ],
+    "framings": [
+      "Chest-up medium close-up from the very first frame, no wider opening; she and the held bottle equally readable, the sealed second bottle in its spot.",
+      "Chest-up detail at the same camera distance, the bottle still in her left hand; both hands, the gold collar and the withdrawn dropper visible.",
+      "Chest-up medium close-up of her hands and the counter with her face above; both bottles, the upturned palm and the open neck visible.",
+      "Chest-up medium close-up of both hands at the open bottle on the counter with her face above; the collar closing fully visible.",
+      "Chest-up close medium shot of her face, right hand and right cheek, with the two capped bottles at the lower edge."
+    ],
+    "physics": "Both bottles are closed with the product's own gold collar and white dropper bulb in the first frame. The sealed second bottle is never opened, touched, lifted or moved and its cap never changes. She is already on her mark in the first frame and never walks, enters or changes position. The used bottle's collar rotates continuously around its neck, the pipette stays attached to the collar, the cap is never separated from the pipette and is never closed while a loose dropper is in a hand. Serum leaves the pipette as two discrete gravity-driven drops. Hands travel on continuous paths with stable grip and contact, eased start and stop, no teleporting and no duplicated or vanished caps; one main action per beat.",
+    "identityAnchors": "One young adult East Asian woman: oval face, dark almond eyes, straight softly arched dark brows, small natural soft-pink lips, fair warm-undertone skin with visible pores, long black side braid over one shoulder. Keep the aqua scarf, sheer aqua top, white lace vest, aqua skirt and cream flats from [Image 1]. No extra person, no identity drift."
+  },
+  "scriptSource": "written",
+  "lines": [
+    {
+      "shot": 1,
+      "text": "熬夜到凌晨，睡前就靠这瓶小棕瓶。",
+      "spanEndShot": 1,
+      "source": "written"
+    },
+    {
+      "shot": 2,
+      "text": "拧开滴管，两滴就够全脸。",
+      "spanEndShot": 2,
+      "source": "written"
+    },
+    {
+      "shot": 3,
+      "text": "两滴落进掌心，刚刚好。",
+      "spanEndShot": 3,
+      "source": "written"
+    },
+    {
+      "shot": 4,
+      "text": "旋紧放回原位，明晚接着用。",
+      "spanEndShot": 4,
+      "source": "written"
+    },
+    {
+      "shot": 5,
+      "text": "早上醒来脸透亮，细纹也淡了。",
+      "spanEndShot": 5,
+      "source": "written"
+    }
+  ],
+  "scene": {
+    "environment": "[Image 3] is the bathroom set of this film, including the white bathtub edge and chrome faucet at the left edge, the pale beige tiled wall, the small white-framed window, the flat white door with a black handle on the right, the plain white counter and the three small round ceiling downlights. Copy that room; ignore the person and the products inside [Image 3]. Warm neutral daylight from the left window, medium brightness, soft shadows, no orange cast, no blown window.",
+    "camera": "The first frame is already the final framing: chest-up medium close-up, phone selfie at chest height, slightly below eye level, facing the mirror at the counter. The camera never moves: no push-in, no pull-back, no zoom, no establishing wide shot, no tilt. Never show thighs, legs or feet.",
+    "gestures": "",
+    "keep": "",
+    "actions": [
+      "The film opens with her already standing at her mark in front of the mirror, chest-up and facing the lens; the used bottle is already in her left hand at shoulder height with its label toward the camera, her right fingertips already resting on the closed gold collar, and the capped second bottle already in its spot on the counter. She only breathes and turns her wrist slightly so the label stays readable. She does not walk, step in, approach, reach for the bottle or pick anything up.",
+      "Without changing her stance, her right hand closes on the ridged collar, twists it open in one continuous rotation and lifts the attached dropper with serum clear of the bottle mouth. The bottle stays in her left hand at the same height; the camera distance does not change and no macro insert occurs.",
+      "Her left hand lowers the open bottle onto the counter beside the sealed second bottle while her right hand keeps the filled dropper up; she turns her left palm upward under the dropper and her right hand squeezes the bulb once so two golden drops fall into the palm. She ends with the open bottle standing on the counter, the dropper still in her right hand and two drops in her left palm. No capping happens in this shot.",
+      "From that state her right hand lowers the dropper into the open bottle neck and turns the ridged gold collar closed in one continuous motion while her left hand steadies the bottle; she releases the bottle and lets both hands settle above the counter. She ends with the used bottle capped beside the untouched sealed second bottle and the two drops still in her left palm.",
+      "With both capped bottles on the counter she dips her right fingertips into the left palm and presses the serum onto her right cheek, then her forehead, in two slow gentle presses; she lowers her hands and looks into the lens with a small natural smile. She ends settled, both bottles still capped on the counter."
+    ],
+    "framings": [
+      "Chest-up medium close-up from the very first frame, no wider opening; she and the held bottle equally readable, the sealed second bottle in its spot.",
+      "Chest-up detail at the same camera distance, the bottle still in her left hand; both hands, the gold collar and the withdrawn dropper visible.",
+      "Chest-up medium close-up of her hands and the counter with her face above; both bottles, the upturned palm and the open neck visible.",
+      "Chest-up medium close-up of both hands at the open bottle on the counter with her face above; the collar closing fully visible.",
+      "Chest-up close medium shot of her face, right hand and right cheek, with the two capped bottles at the lower edge."
+    ],
+    "transitions": [
+      {
+        "at": 3.2,
+        "type": "action match",
+        "outgoing": "right fingertips rest on closed gold collar",
+        "incoming": "right hand closes on ridged collar and begins twist",
+        "continuity": "left bottle at shoulder, label toward lens, second capped",
+        "condition": "OUT right fingertips rest on closed gold collar; IN right hand closes on ridged collar and begins twist; LOCK left bottle at shoulder, label toward lens, second capped; CUT right fingertips already touch closed collar; SPEECH natural pause before the first twist",
+        "dialogue": "natural pause before the first twist",
+        "audio": ""
+      },
+      {
+        "at": 6.2,
+        "type": "action match",
+        "outgoing": "right hand holds filled dropper clear of bottle mouth",
+        "incoming": "left hand lowers open bottle; right hand keeps dropper up",
+        "continuity": "open bottle in left hand, full dropper in right, second capped",
+        "condition": "OUT right hand holds filled dropper clear of bottle mouth; IN left hand lowers open bottle; right hand keeps dropper up; LOCK open bottle in left hand, full dropper in right, second capped; CUT dropper lifted clear of open bottle mouth; SPEECH natural pause before lowering the bottle",
+        "dialogue": "natural pause before lowering the bottle",
+        "audio": ""
+      },
+      {
+        "at": 9.4,
+        "type": "action match",
+        "outgoing": "right hand holds dropper; left palm holds two drops",
+        "incoming": "right hand lowers dropper into open neck and closes collar",
+        "continuity": "open bottle upright on counter, dropper in right, drops in left",
+        "condition": "OUT right hand holds dropper; left palm holds two drops; IN right hand lowers dropper into open neck and closes collar; LOCK open bottle upright on counter, dropper in right, drops in left; CUT open bottle standing on counter, dropper ready; SPEECH natural pause before reinserting the dropper",
+        "dialogue": "natural pause before reinserting the dropper",
+        "audio": ""
+      },
+      {
+        "at": 12.4,
+        "type": "action match",
+        "outgoing": "both hands settle; left palm holds two drops",
+        "incoming": "right fingertips dip into left palm",
+        "continuity": "both bottles capped on counter, serum drops in left palm",
+        "condition": "OUT both hands settle; left palm holds two drops; IN right fingertips dip into left palm; LOCK both bottles capped on counter, serum drops in left palm; CUT left palm open with two drops, right hand beside; SPEECH natural pause before pressing the serum",
+        "dialogue": "natural pause before pressing the serum",
+        "audio": ""
+      }
+    ]
+  },
+  "speechBudget": [
+    {
+      "utterance": 1,
+      "shot": 1,
+      "startShot": 1,
+      "endShot": 2,
+      "t0": 0,
+      "t1": 6.2,
+      "window": 6.2,
+      "refSpeechSpan": 4.34,
+      "speechStart": 0.15,
+      "speechEnd": 4.49,
+      "targetChars": 13,
+      "ceilingChars": 31,
+      "timingSource": "natural_cross_cut_span",
+      "unit": "字"
+    },
+    {
+      "utterance": 2,
+      "shot": 3,
+      "startShot": 3,
+      "endShot": 3,
+      "t0": 6.2,
+      "t1": 9.4,
+      "window": 3.2,
+      "refSpeechSpan": 2.24,
+      "speechStart": 6.35,
+      "speechEnd": 8.59,
+      "targetChars": 7,
+      "ceilingChars": 16,
+      "timingSource": "natural_cross_cut_span",
+      "unit": "字"
+    },
+    {
+      "utterance": 3,
+      "shot": 4,
+      "startShot": 4,
+      "endShot": 5,
+      "t0": 9.4,
+      "t1": 15,
+      "window": 5.6,
+      "refSpeechSpan": 3.92,
+      "speechStart": 9.55,
+      "speechEnd": 13.47,
+      "targetChars": 12,
+      "ceilingChars": 28,
+      "timingSource": "natural_cross_cut_span",
+      "unit": "字"
+    }
+  ],
+  "promptSha256": "b8c3a2a0536fc15beecb7cd08a2b9718ce93ef2b208442b8372dbb74c9b19c40",
+  "visualPolicy": "rule24: target-product demo flow (no reference action chain, mouth rhythm or cut times); reference scene/light/camera language only; target character and clothing; one person full frame",
+  "validation": "Not a guarantee of stochastic output; compare the candidate and run dialogue gates before delivery"
+}

@@ -1,0 +1,46 @@
+{
+  "status": "delivered_with_issues",
+  "videoPath": "/root/video-make/clipforge/data/harness-jobs/white-tshirt-v2-motion-20261130a/replicate.mp4",
+  "issues": [
+    {
+      "check": "dialogue",
+      "details": [
+        "Media operation failed (1)"
+      ]
+    }
+  ],
+  "dialogue": null,
+  "transitionReview": {
+    "expectedCuts": [
+      3.7,
+      8.3
+    ],
+    "detectedCuts": [
+      3.7,
+      8.3
+    ],
+    "boundaryFrames": [
+      {
+        "t": 3.633,
+        "frame": 109,
+        "path": "/root/video-make/clipforge/data/harness-jobs/white-tshirt-v2-motion-20261130a/transition-review/at-00.png"
+      },
+      {
+        "t": 3.733,
+        "frame": 112,
+        "path": "/root/video-make/clipforge/data/harness-jobs/white-tshirt-v2-motion-20261130a/transition-review/at-01.png"
+      },
+      {
+        "t": 8.233,
+        "frame": 247,
+        "path": "/root/video-make/clipforge/data/harness-jobs/white-tshirt-v2-motion-20261130a/transition-review/at-02.png"
+      },
+      {
+        "t": 8.333,
+        "frame": 250,
+        "path": "/root/video-make/clipforge/data/harness-jobs/white-tshirt-v2-motion-20261130a/transition-review/at-03.png"
+      }
+    ],
+    "instruction": "逐对检查上一镜尾帧与下一镜首帧：使用手、道具、视线、身体朝向、商品状态、构图与光线是否连续；机器切点检测不能替代动态目检"
+  }
+}

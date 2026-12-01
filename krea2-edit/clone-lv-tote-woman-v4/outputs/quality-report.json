@@ -1,0 +1,58 @@
+{
+  "status": "delivered_with_issues",
+  "videoPath": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v4-motion-20261130/replicate.mp4",
+  "issues": [
+    {
+      "check": "dialogue",
+      "details": [
+        "Media operation failed (1)"
+      ]
+    }
+  ],
+  "dialogue": null,
+  "transitionReview": {
+    "expectedCuts": [
+      4,
+      7.5,
+      11
+    ],
+    "detectedCuts": [
+      3.967,
+      7.467,
+      10.967
+    ],
+    "boundaryFrames": [
+      {
+        "t": 3.933,
+        "frame": 118,
+        "path": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v4-motion-20261130/transition-review/at-00.png"
+      },
+      {
+        "t": 4.033,
+        "frame": 121,
+        "path": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v4-motion-20261130/transition-review/at-01.png"
+      },
+      {
+        "t": 7.433,
+        "frame": 223,
+        "path": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v4-motion-20261130/transition-review/at-02.png"
+      },
+      {
+        "t": 7.533,
+        "frame": 226,
+        "path": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v4-motion-20261130/transition-review/at-03.png"
+      },
+      {
+        "t": 10.933,
+        "frame": 328,
+        "path": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v4-motion-20261130/transition-review/at-04.png"
+      },
+      {
+        "t": 11.033,
+        "frame": 331,
+        "path": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v4-motion-20261130/transition-review/at-05.png"
+      }
+    ],
+    "instruction": "逐对检查上一镜尾帧与下一镜首帧：使用手、道具、视线、身体朝向、商品状态、构图与光线是否连续；机器切点检测不能替代动态目检"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "video": "clipforge/data/harness-jobs/estee-anr-zh-15s-motion-20261130e/replicate.mp4",
+  "scriptFile": "clipforge/data/harness-jobs/estee-anr-zh-15s-motion-20261130e/script.json",
+  "bounds": [
+    0,
+    3.2,
+    6.2,
+    9.4,
+    12.4,
+    15
+  ],
+  "language": "zh",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 3.2,
+      "line": "熬夜到凌晨，睡前就靠这瓶小棕瓶。",
+      "heard": 14,
+      "matched": 14,
+      "expected": 14,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 2,
+      "t0": 3.2,
+      "t1": 6.2,
+      "line": "拧开滴管，两滴就够全脸。",
+      "heard": 10,
+      "matched": 10,
+      "expected": 10,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 3,
+      "t0": 6.2,
+      "t1": 9.4,
+      "line": "两滴落进掌心，刚刚好。",
+      "heard": 9,
+      "matched": 8,
+      "expected": 9,
+      "recall": 0.8888888888888888,
+      "precision": 0.8888888888888888,
+      "pass": false
+    },
+    {
+      "shot": 4,
+      "t0": 9.4,
+      "t1": 12.4,
+      "line": "旋紧放回原位，明晚接着用。",
+      "heard": 11,
+      "matched": 10,
+      "expected": 11,
+      "recall": 0.9090909090909091,
+      "precision": 0.9090909090909091,
+      "pass": true
+    },
+    {
+      "shot": 5,
+      "t0": 12.4,
+      "t1": 15,
+      "line": "早上醒来脸透亮，细纹也淡了。",
+      "heard": 12,
+      "matched": 12,
+      "expected": 12,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    }
+  ],
+  "fullFilm": {
+    "heard": 56,
+    "matched": 56,
+    "expected": 56,
+    "recall": 1,
+    "precision": 1,
+    "pass": true,
+    "pronunciationRisk": false
+  },
+  "windowAttributionIssues": [
+    "S3 完整率0.89 纯净率0.89"
+  ],
+  "errors": [],
+  "pass": true
+}
