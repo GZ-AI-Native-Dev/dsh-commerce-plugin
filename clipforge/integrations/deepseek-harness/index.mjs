@@ -15,7 +15,7 @@ export const Config = s.object({
   runtimeOptionsJson:s.string().volatile(), xcoderRuntimeJson:s.string().volatile(),
   xcoderEndpoint: s.string().volatile(), xcoderOptionsJson: s.string().volatile(), videoPollEndpoint: s.string().volatile(),
   ...Object.fromEntries(Object.entries(Preferences.dict).map(([key, schema]) => [key, schema.volatile()])),
-  xcoderBaseUrl: s.string().volatile(), xcoderModel: s.string().volatile(),
+  xcoderBaseUrl: s.string().volatile(), xcoderModel: s.string().volatile(), llmBaseUrl: s.string().volatile(), llmModel: s.string().volatile(), llmEndpoint: s.string().volatile(), llmOptionsJson: s.string().volatile(), llmRuntimeJson: s.string().volatile(),
   videoEnvFile: s.string().volatile(), videoProvider: s.string().volatile(), videoModel: s.string().volatile(), videoBaseUrl: s.string().volatile(), videoApiKeyEnv: s.string().volatile(), videoOptionsJson: s.string().volatile(),
   apiKeyEnv: s.string().volatile(), envFile: s.string().volatile(), jobsDir: s.string().volatile(),
 });

@@ -17,7 +17,7 @@ test('native Cordis loads the plugin, registers six tools and disposes them', as
 test('registered Host tool reads updated volatile preferences without re-registering tools',async()=>{
  const ctx=new Context(),registered=new Map();ctx.provide('tools',{register(tool){registered.set(tool.name,tool);return()=>registered.delete(tool.name);}});
  const initial={presenterGender:'female',language:'en-US',generationMode:'prepare',imageTranslationMode:'off'};
- const injected={XCODER_MODEL:'selected-script',XCODER_BASE_URL:'https://script.example',XCODER_API_KEY:'fixture',CLIPFORGE_IMAGE_MODEL:'selected-image',CLIPFORGE_IMAGE_BASE_URL:'https://image.example',CLIPFORGE_IMAGE_API_KEY:'fixture',CLIPFORGE_RUNTIME_OPTIONS:'{"requestTimeoutMs":0}',CLIPFORGE_IMAGE_RUNTIME:'{"requestTimeoutMs":1800000}'};const prior=Object.fromEntries(Object.keys(injected).map(key=>[key,process.env[key]]));Object.assign(process.env,injected);
+ const injected={CLIPFORGE_ENV_FILE:'/tmp/absent-clipforge.env',XCODER_MODEL:'selected-script',XCODER_BASE_URL:'https://script.example',XCODER_API_KEY:'fixture',CLIPFORGE_IMAGE_MODEL:'selected-image',CLIPFORGE_IMAGE_BASE_URL:'https://image.example',CLIPFORGE_IMAGE_API_KEY:'fixture',CLIPFORGE_RUNTIME_OPTIONS:'{"requestTimeoutMs":0}',CLIPFORGE_IMAGE_RUNTIME:'{"requestTimeoutMs":1800000}'};const prior=Object.fromEntries(Object.keys(injected).map(key=>[key,process.env[key]]));Object.assign(process.env,injected);
  const fiber=ctx.plugin(plugin,initial);await new Promise(resolve=>setTimeout(resolve,30));
  try{
   const doctor=registered.get('clipforge_commerce_doctor');const before=await doctor.execute();assert.equal(before.preferences.presenterGender,'female');
