@@ -183,12 +183,12 @@ if (isReplicateFilm) {
     .filter((s) => !/\b(no|not|never|without|does not|do not|cannot|must not)\b|禁止|不得|不要/i.test(s))
     .join(' ');
   if (/(^|[^a-z])(walks? (in|into)|walked in|steps? (in|into)|stepped in|enters? the (frame|shot)|entered the frame|approaches? the (counter|mirror|vanity)|establishing (wide )?shot)([^a-z]|$)/i.test(positive)) {
-    errors.push('复刻整片禁止无中生有的开场：不得写走入/步入/入画/走向台面/建置广角，参考片没有的走位不得新增（首帧即终帧构图）');
+    errors.push('复刻整片禁止无中生有的开场：不得写走入/步入/入画/走向台面/建置广角，参考片没有的走位/建置不得强加');
   }
-  const anchor = /(film opens with|opening frame (is|shows|already)|first frame (is|already|shows)|already standing|already at (her|his) mark|already in place at the counter)/i.test(bodyOnly);
+  const anchor = /(film opens with|opens directly on|no added opening|already standing|already in frame|already at (her|his) mark|already in place at the counter)/i.test(bodyOnly);
   const noMove = /(no|never|without)[^.]{0,60}(walk|step|enter|approach|establishing|push[- ]?in|pull[- ]?back)/i.test(bodyOnly);
   const camFixed = /camera[^.]{0,80}(does not move|never moves|stays? fixed|is fixed|fixed distance)/i.test(bodyOnly);
-  if (!anchor) errors.push('复刻整片须写明首帧状态（first frame / opening frame / already at her mark），否则模型会自行加建置开场');
+  if (!anchor) errors.push('复刻整片须写明开场直接按镜头表/参考片开拍、无新增开场（no added opening / already in frame），否则模型会自行加建置开场');
   if (!noMove) errors.push('复刻整片须写明禁止走入/步入/建置/推拉（no walk-in, no establishing, no push-in/pull-back）');
   if (!camFixed) errors.push('复刻整片须写明机位固定（camera does not move / fixed distance）');
   // 场景参考图槽位：显式 --scene-image N，或正文中出现且未绑定人物/商品/服装的 [Image 3+]（规则26）
