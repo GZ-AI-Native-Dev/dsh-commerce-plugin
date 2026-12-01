@@ -20,13 +20,14 @@
 //   node scripts/clone-ugc-mode.mjs --ref <video> --character <img> --product <img> --script <script.json> [--out <mp4>] [--confirm]
 //     [--product-shots 1,3] [--keep-product-original] [--bgm <wav>]
 //     [--language zh|en|th|...] [--aspect auto|9:16|16:9|1:1]
+//     [--scene-image <img> | --scene-at <0-1 比例|秒>]  场景参考图：缺省 ffmpeg 从参考片 50% 处抽一帧作「仅环境」参考（规则26）；--no-scene-image 关闭
 //   口播与插件口播模式同款：模型判卖点→利益点台词（--script，零成本确认）→指定语言逐字入提示词→audio:true 原生对口型→无字幕。
 //   --subtitles/--tts 已废弃（复刻强制无字幕；TTS 后期配音必坏口型，规则10）。
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { join, resolve, basename } from 'node:path';
-import { fitShotWindow, speechSpanFromSilence, outputWindowSeconds, buildSingleGenPrompt, toneDrift, COLOR_TAGS, exposureGate, exposureGateBackground, EXPOSURE_BG_REGION, referenceTopologyBounds, transitionPlanErrors, transitionPromptPlan, normalizeTransitionPrompt, wan3PromptLengthErrors, referenceVideoBudget, referenceMediaPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt, lintReplicateAudioIsolation, speechBudgetPlan, silenceSpansFromDetect, speechBudgetCheck, speechChunksFromTranscript } from '../clipforge/integrations/deepseek-harness/replicate-live.mjs';
+import { fitShotWindow, speechSpanFromSilence, outputWindowSeconds, buildSingleGenPrompt, toneDrift, COLOR_TAGS, exposureGate, exposureGateBackground, EXPOSURE_BG_REGION, referenceTopologyBounds, transitionPlanErrors, transitionPromptPlan, normalizeTransitionPrompt, wan3PromptLengthErrors, GENERIC_PHYSICS, referenceVideoBudget, referenceMediaPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt, lintReplicateAudioIsolation, speechBudgetPlan, silenceSpansFromDetect, speechBudgetCheck, speechChunksFromTranscript } from '../clipforge/integrations/deepseek-harness/replicate-live.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 ? process.argv[i + 1] : d; };
 const REF = resolve(arg('ref') || ''), CHAR = resolve(arg('character') || ''), PROD = resolve(arg('product') || '');
@@ -362,21 +363,32 @@ if (dur <= 30 && !process.argv.includes('--multi') && !arg('prompts-dir', '')) {
   if (transitionErrs.length) { console.error('[clone] scene.transitions 未按 ai-transition-prompts 逐边界设计:', transitionErrs.join('; ')); process.exit(2); }
   const transitions = scene.transitions ? transitionPromptPlan(scene.transitions) : bounds.slice(1, -1).map(t => ({ at: t, type: 'clean hard cut', condition: 'previous shot action settled, product as visual subject, same light and product state' }));
   const promptFile = arg('prompt', '');
-  // 素材编号按 media 顺序：[Image 1]=人物正面特写(主身份锚，可选) [Image N]=人物三视图(体型/服装/发型补充) [Image 末]=商品
-  const map = { person: CHAR_FACE ? 2 : 1, product: CHAR_FACE ? 3 : 2, ...(CHAR_FACE ? { personFace: 1 } : {}) };
-  console.log('[clone] 素材映射（media 顺序即编号）:', CHAR_FACE ? `[Image 1]=人物正面特写(主身份锚) | [Image 2]=人物三视图(补充角度+服装) | [Image 3]=商品(结构/材质/颜色)` : `[Image 1]=人物 | [Image 2]=商品`);
-  let prompt = promptFile ? readFileSync(promptFile, 'utf8') : buildSingleGenPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter: arg('presenter', ''), requirements: arg('requirements', ''), transitions, environment: scene.environment, outfit: OUTFIT ? (scene.outfit || '') : (scene.outfit || arg('outfit-text', '')), physics: scene.physics || '', identityAnchors: ID_ANCHORS || scene.identityAnchors || '', map });
+  // 素材编号按 media 顺序：[Image 1]=人物正面特写(主身份锚，可选) [Image N]=人物三视图(体型/服装/发型补充) [Image 末-1]=商品 [Image 末]=场景(仅环境，可选)
+  // 规则26：场景参考图 = ffmpeg 直接抽参考帧（缺省 50% 处；--scene-at 为 0–1 比例或秒），或 --scene-image 指定；--no-scene-image 关闭
+  let SCENE_IMG = arg('scene-image', '') ? resolve(arg('scene-image')) : '';
+  let SCENE_AT = null;
+  if (!SCENE_IMG && !process.argv.includes('--no-scene-image')) {
+    const a = Number(arg('scene-at', '0.5')); const at = a > 1 ? a : dur * a;
+    if (!(at > 0 && at < dur)) { console.error('[clone] --scene-at 须为 0–1 比例或参考片内秒数'); process.exit(2); }
+    SCENE_AT = Number(at.toFixed(3)); SCENE_IMG = join(WORK, `scene-frame-${SCENE_AT.toFixed(2)}s.png`);
+    sh(`ffmpeg -v error -y -ss ${SCENE_AT.toFixed(3)} -i "${REF}" -frames:v 1 "${SCENE_IMG}"`);
+    console.log(`[clone] 场景参考图：ffmpeg 抽参考片 ${SCENE_AT.toFixed(2)}s 帧 → ${SCENE_IMG}`);
+  }
+  if (SCENE_IMG && !existsSync(SCENE_IMG)) { console.error('[clone] 场景参考图不存在:', SCENE_IMG); process.exit(2); }
+  const map = { person: CHAR_FACE ? 2 : 1, product: CHAR_FACE ? 3 : 2, ...(CHAR_FACE ? { personFace: 1 } : {}), ...(SCENE_IMG ? { scene: (CHAR_FACE ? 3 : 2) + 1 } : {}) };
+  console.log('[clone] 素材映射（media 顺序即编号）:', (CHAR_FACE ? `[Image 1]=人物正面特写(主身份锚) | [Image 2]=人物三视图(补充角度+服装) | [Image 3]=商品(结构/材质/颜色)` : `[Image 1]=人物 | [Image 2]=商品`) + (SCENE_IMG ? ` | [Image ${map.scene}]=场景参考帧(仅环境，忽略其中人物与物品)` : ''));
+  let prompt = promptFile ? readFileSync(promptFile, 'utf8') : buildSingleGenPrompt({ shots: shotsP, language: LANGUAGE, product: { title: arg('product-name', '商品') }, presenter: arg('presenter', ''), requirements: arg('requirements', ''), transitions, environment: scene.environment, outfit: OUTFIT ? (scene.outfit || '') : (scene.outfit || arg('outfit-text', '')), physics: [scene.physics, GENERIC_PHYSICS].filter(Boolean).join(' '), identityAnchors: ID_ANCHORS || scene.identityAnchors || '', map, sceneImage: map.scene });
   prompt = normalizeTransitionPrompt(prompt);
   if (PE) { console.log('[clone] --pe：Xcoder 按 wan3-pe skill 优化（计费已含本次同意）'); prompt = await peOptimize(prompt); }
   const pf = join(WORK, 'prompts-single.txt'); writeFileSync(pf, prompt);
-  try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict --single-person --lipsync --wan3pe`); } catch (e) { console.error('[gate] FAIL single-gen', String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
-  console.log('[clone] 整片一次生成路径：提示词过闸（wan3-pe 五段+ai-transition 转场段+逐字台词）');
+  try { sh(`cd /root/video-make && node scripts/gate-video-prompt.mjs "${pf}" --strict --single-person --lipsync --wan3pe${map.scene ? ` --scene-image ${map.scene}` : ''}`); } catch (e) { console.error('[gate] FAIL single-gen', String(e.stdout || e.message).slice(0, 300)); process.exit(1); }
+  console.log(`[clone] 整片一次生成路径：提示词过闸（wan3-pe 五段+ai-transition 转场段+逐字台词${map.scene ? '+场景参考图仅环境绑定' : ''}）`);
   // 复现留痕（规则：素材 SHA-256、参数、分镜、台词、预算、提示词指纹；无 seed，不保证随机结果一致）
   writeFileSync(join(REPRO_DIR, 'prompt.txt'), prompt); writeFileSync(join(REPRO_DIR, 'script.json'), JSON.stringify(SCRIPT, null, 2)); writeFileSync(join(REPRO_DIR, 'scene.json'), JSON.stringify(scene, null, 2));
-  writeFileSync(join(REPRO_DIR, 'reproduction.json'), JSON.stringify({ mode: MODE, model: MODEL, parameters: { resolution: '720P', duration: Math.ceil(dur), ratio: AR, audio: true, prompt_extend: false }, assets: [REF, CHAR, PROD, ...[CHAR_FACE, OUTFIT].filter(Boolean)].map(path => ({ path, sha256: createHash('sha256').update(readFileSync(path)).digest('hex') })), map, bounds, note: '原片仅用于场景/机位/光线转写，未提交给模型；无 seed，重建方案=同素材同提示词重提', promptSha256: createHash('sha256').update(prompt).digest('hex'), stateAtSnapshot: 'prepared' }, null, 2));
+  writeFileSync(join(REPRO_DIR, 'reproduction.json'), JSON.stringify({ mode: MODE, model: MODEL, parameters: { resolution: '720P', duration: Math.ceil(dur), ratio: AR, audio: true, prompt_extend: false }, assets: [REF, CHAR, PROD, ...[CHAR_FACE, OUTFIT, SCENE_IMG].filter(Boolean)].map(path => ({ path, sha256: createHash('sha256').update(readFileSync(path)).digest('hex') })), map, sceneFrame: SCENE_IMG ? { image: map.scene, at: SCENE_AT, source: SCENE_AT == null ? 'user' : 'ffmpeg', usage: 'environment only' } : null, bounds, note: '原片仅用于场景/机位/光线转写与场景参考帧，未作为视频提交给模型；无 seed，重建方案=同素材同提示词重提', promptSha256: createHash('sha256').update(prompt).digest('hex'), stateAtSnapshot: 'prepared' }, null, 2));
   if (!CONFIRM && !process.argv.includes('--assemble-only')) { console.log('[clone] DRY-RUN：未发起付费请求；--confirm 提交单段整片'); process.exit(0); }
   const OMs = join(WORK, 'om-single-' + basename(OUT).replace(/\.mp4$/, '')); mkdirSync(join(OMs, 'assets'), { recursive: true });
-  const body = { model: MODEL, input: { prompt, media: [...(CHAR_FACE ? [{ type: 'reference_image', url: b64(CHAR_FACE) }] : []), { type: 'reference_image', url: b64(CHAR) }, { type: 'reference_image', url: b64(PROD) }] }, parameters: { resolution: '720P', duration: Math.ceil(dur), ratio: AR, audio: true, prompt_extend: false } };
+  const body = { model: MODEL, input: { prompt, media: [...(CHAR_FACE ? [{ type: 'reference_image', url: b64(CHAR_FACE) }] : []), { type: 'reference_image', url: b64(CHAR) }, { type: 'reference_image', url: b64(PROD) }, ...(SCENE_IMG ? [{ type: 'reference_image', url: b64(SCENE_IMG) }] : [])] }, parameters: { resolution: '720P', duration: Math.ceil(dur), ratio: AR, audio: true, prompt_extend: false } };
   const rawS = join(OMs, 'assets', 'single-raw.mp4');
   if (process.argv.includes('--assemble-only')) { if (!existsSync(rawS)) { console.error('[clone] 单片路径 --assemble-only 需已有 raw:', rawS); process.exit(2); } console.log('[clone] assemble-only：复用已有 raw，零付费请求', rawS); }
   else {

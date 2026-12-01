@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 视频提示词闸门：提交任何视频生成任务前必须通过本脚本校验，纯本地文本检查，不发起任何 API 请求。
-// 用法: node scripts/gate-video-prompt.mjs <prompt文件> [--strict] [--reference-images] [--confirm-file <path>] [--reference-video]
+// 用法: node scripts/gate-video-prompt.mjs <prompt文件> [--strict] [--reference-images] [--confirm-file <path>] [--reference-video] [--scene-image <N>]
 //
 // 模型感知设计（保证任何模型都能稳定运行）：
 //   模型无关（任何视频模型都生效，来自 ai-transition-prompts skill 与业务规则）：
@@ -33,7 +33,9 @@ let confirmFile = null;
   const i = args.indexOf('--confirm-file');
   if (i >= 0 && args[i + 1]) confirmFile = args[i + 1];
 }
-const file = args.find(a => !a.startsWith('--') && a !== confirmFile) || 'test6/prompt.txt';
+// --scene-image <N>：显式声明第 N 张参考图是 ffmpeg 抽出的场景帧（规则26），该槽位必须有「仅环境」绑定与忽略人物物品句
+const sceneImageArg = Number(args[args.indexOf('--scene-image') + 1]) || null;
+const file = args.find((a, i) => !a.startsWith('--') && a !== confirmFile && a !== String(sceneImageArg) && args[i - 1] !== '--scene-image') || 'test6/prompt.txt';
 
 let text;
 try { text = await readFile(file, 'utf8'); } catch { console.error(`[gate] 提示词文件不存在: ${file}`); process.exit(2); }
@@ -167,6 +169,37 @@ if (refVideo || /\[Video \d+\]/.test(text)) {
     errors.push(...lintSourceActionTopology(text));
   } catch (e) {
     errors.push(`动作拓扑闸无法加载（replicate-live.mjs）：${e.message}；加载失败视同 FAIL，不得提交`);
+  }
+}
+// ============ 复刻/口播整片：禁止无中生有的开场走位与场景陈设（2026-11-30 教训）============
+// 参考片首帧就是终帧构图；模型却自行加了「走入/建置广角再推近」，与参考片不符。
+// 判定只针对 replicate/motion 整片提示词（UGC product-promotion + Shot 1 + [Image N]）。
+const isReplicateFilm = /UGC product-promotion/i.test(text) && /\[Image \d+\]/.test(text) && /Shot\s*1\s+\d/.test(text);
+if (isReplicateFilm) {
+  const bodyOnly = text.split(/\[Negative Prompts\]|负面提示/i)[0];
+  // 只检查肯定性描述：含否定词的句子先剔除，避免把「no walk-in」误判成走位
+  const positive = bodyOnly
+    .split(/(?<=[.。;；])\s+|\n+/)
+    .filter((s) => !/\b(no|not|never|without|does not|do not|cannot|must not)\b|禁止|不得|不要/i.test(s))
+    .join(' ');
+  if (/(^|[^a-z])(walks? (in|into)|walked in|steps? (in|into)|stepped in|enters? the (frame|shot)|entered the frame|approaches? the (counter|mirror|vanity)|establishing (wide )?shot)([^a-z]|$)/i.test(positive)) {
+    errors.push('复刻整片禁止无中生有的开场：不得写走入/步入/入画/走向台面/建置广角，参考片没有的走位不得新增（首帧即终帧构图）');
+  }
+  const anchor = /(film opens with|opening frame (is|shows|already)|first frame (is|already|shows)|already standing|already at (her|his) mark|already in place at the counter)/i.test(bodyOnly);
+  const noMove = /(no|never|without)[^.]{0,60}(walk|step|enter|approach|establishing|push[- ]?in|pull[- ]?back)/i.test(bodyOnly);
+  const camFixed = /camera[^.]{0,80}(does not move|never moves|stays? fixed|is fixed|fixed distance)/i.test(bodyOnly);
+  if (!anchor) errors.push('复刻整片须写明首帧状态（first frame / opening frame / already at her mark），否则模型会自行加建置开场');
+  if (!noMove) errors.push('复刻整片须写明禁止走入/步入/建置/推拉（no walk-in, no establishing, no push-in/pull-back）');
+  if (!camFixed) errors.push('复刻整片须写明机位固定（camera does not move / fixed distance）');
+  // 场景参考图槽位：显式 --scene-image N，或正文中出现且未绑定人物/商品/服装的 [Image 3+]（规则26）
+  const mentions = [...new Set([...bodyOnly.matchAll(/\[Image ([2-9])\]/g)].map((m) => Number(m[1])))];
+  const roleBound = (n) => new RegExp(`\\[Image ${n}\\][^.\\n]{0,120}(product|presenter|outfit|tote|bag|worn by|multi-view sheet)`, 'i').test(bodyOnly) || new RegExp(`(product|outfit|presenter|character)[^.\\n]{0,80}\\[Image ${n}\\]`, 'i').test(bodyOnly);
+  const sceneSlots = mentions.filter((n) => n === sceneImageArg || (n >= 3 && !roleBound(n)));
+  for (const n of sceneSlots) {
+    const bound = new RegExp(`\\[Image ${n}\\][^.\\n]{0,160}(set|scene|room|bathroom|environment|场景|房间|环境)`, 'i').test(bodyOnly);
+    const ignore = new RegExp(`(ignore|never copy|not (a )?(person|product)|忽略|不得复制)[^.\\n]{0,100}(person|people|model|object|product|人物|物品)`, 'i').test(bodyOnly);
+    if (!bound) errors.push(`场景参考图须显式绑定为环境（[Image ${n}] 是场景/房间/环境，只复制房间）`);
+    if (!ignore) errors.push(`场景参考图绑定须写明忽略其中的人物与物品（ignore the person and objects in [Image ${n}]）`);
   }
 }
 // 口型硬断言（2026-11-24 教训：静音生成+后期混 TTS 口播，口型必然对不上）
