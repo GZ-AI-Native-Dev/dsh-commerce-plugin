@@ -1,0 +1,15 @@
+{
+  "jobId": "diapers-th-plugin-commerce-15s-v5",
+  "status": "awaiting_approval",
+  "pendingApproval": {
+    "key": "video:975f76a673ea64d4aae29427a768f46528868cb8fb91d3b55f3f9d01b9859a2b",
+    "kind": "video",
+    "model": "wan3.0-video-prime",
+    "purpose": "生成视频（含原生口播与口型）；确认本次提交次数、时长与费用",
+    "requests": 1,
+    "billedSeconds": 15,
+    "promptHash": "01e2730af370f6f7ce2d0473331ba1d6c7eb29989791e5a38dd3f5dd8d76161e",
+    "id": "video:975f76a673ea64d4aae29427a768f46528868cb8fb91d3b55f3f9d01b9859a2b",
+    "estimatedCost": "当前未配置可核实单价，费用未知；须向用户明确说明后逐次确认"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "jobId": "diapers-th-plugin-commerce-15s-v3",
+  "status": "awaiting_approval",
+  "pendingApproval": {
+    "key": "image-generate:qwen-image-3.0-pro",
+    "kind": "image_generate",
+    "model": "qwen-image-3.0-pro",
+    "purpose": "生成/返修参考图槽位 presenter-product（第 1 次，本槽最多 3 次）",
+    "requests": 6,
+    "id": "image-generate:qwen-image-3.0-pro",
+    "estimatedCost": "当前未配置可核实单价，费用未知；须向用户明确说明后逐次确认"
+  }
+}

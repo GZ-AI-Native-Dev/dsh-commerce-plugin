@@ -66,6 +66,7 @@ Situations where this Skill should not be enabled:
 9. **Deliver only the request body**: The entire response is the request body itself; opening confirmations, closing summaries, analysis processes, organizing notes, and change rationales all stay in the internal organizing stage and are not exposed.
 10. **Single best version**: By default, deliver only one organized request; output multiple versions only when the user explicitly asks to compare.
 11. **Minimal clarification**: Anything that can be reasonably inferred from text, materials, and context is done directly; only when a question would change the core result and there are multiple equivalent interpretations, merge the doubts into a single question.
+12. **Product text transcribed verbatim**: In commerce/product ads, every string printed on the product or its packaging in the reference materials (brand, product name, slogan, spec lines such as "速干清爽去油") is copied character-for-character into the request as part of the product's appearance, never paraphrased or described as "text similar to". Attach a short print lock: the printed face stays flat and square to camera, gripped only by its edges, no character re-lettered, warped, blurred or covered. Unreadable text is declared unreadable, not invented.
 
 ## Material Input Situations
 
@@ -283,6 +284,7 @@ Before delivering the finished product, check item by item:
 - A single-person setting image corresponds to only one character; when multiple materials jointly define the same subject, this is explicitly declared.
 - Material references in the user's original request are preserved verbatim; when materials are unreadable, no false claim of having viewed them was made, and no unconfirmable details were written.
 - Dialogue, voiceover, lyrics, and language content specified by the user are preserved verbatim; speaker and language attribution are correct.
+- In commerce/product ads, every visible product or packaging text is transcribed verbatim into the request together with the print lock.
 - Aspect ratio and total duration exist as planning parameters; no API parameters appear in the body.
 - Plot-remodeling and direct-editing requests have been identified as out of scope, and the corresponding handling has been stated.
 - The finished product starts with the [Core Task] section; [Core Task] and [Plot Summary] are complete; [Audio Style] and [Camera & Core Constraints] are selected based on the user's input detail.

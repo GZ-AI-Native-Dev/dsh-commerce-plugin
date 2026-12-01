@@ -1,0 +1,98 @@
+{
+ "task": "lululemonster 干发洗发巾 15s 泰语口播广告 v4（重跑：包装文字锁定 + 新增脏纸巾特写）",
+ "status": "delivered_with_issues",
+ "reason": "台词闸门为 whisper-tiny 泰语近似识别（需人工听）",
+ "model": "wan3.0-video-prime",
+ "parameters": {
+  "resolution": "720P",
+  "duration": 15,
+  "ratio": "9:16",
+  "audio": true,
+  "prompt_extend": false
+ },
+ "taskId": "4833ae90-8da1-4703-824b-d22c7847104d",
+ "assets": [
+  {
+   "path": "/root/video-make/krea2-edit/tiktok-product-1738318304630572518/inputs/presenter-turnaround.png",
+   "role": "Image 1 presenter",
+   "sha256": "cb4e1f7c32ca977af120357b35a90b20475d158247d7d7abe98ab5128dfc1d83"
+  },
+  {
+   "path": "/root/video-make/krea2-edit/tiktok-product-1738318304630572518/inputs/product-gy.png",
+   "role": "Image 2 product",
+   "sha256": "12289495301592dbee589f6e20bcdc79f12f56131e48f8f5ae39329302311f50"
+  }
+ ],
+ "promptFile": "prompt-th-gy-v4.txt",
+ "promptSha256": "ef3254125c55237f929084b9fb3dba9519fcdab3ac56dfe028fd65f2b3b6a3f5",
+ "outputs": {
+  "raw": {
+   "path": "outputs-gy-v4/raw.mp4",
+   "sha256": "30f273f9744938e8eabfec6da314416a3c769fc371634c2c1b7c529648fbc61a"
+  },
+  "final": {
+   "path": "outputs-gy-v4/final-th-subs.mp4",
+   "sha256": "6d24f1710546217d49fbb304a86204128176fb0e0f479509f38d09d48b1e977f"
+  }
+ },
+ "shots": [
+  [
+   0,
+   3
+  ],
+  [
+   3,
+   6
+  ],
+  [
+   6,
+   9
+  ],
+  [
+   9,
+   11
+  ],
+  [
+   11,
+   13
+  ],
+  [
+   13,
+   15
+  ]
+ ],
+ "cuts": [
+  0,
+  3,
+  6,
+  9,
+  11,
+  13,
+  15
+ ],
+ "script": [
+  {
+   "shot": 1,
+   "text": "ผ้าเช็ดผมแห้ง ไม่ต้องล้างน้ำ หอมซ่าสดชื่น"
+  },
+  {
+   "shot": 2,
+   "text": "ผมมัน ชี้แบน ไม่มีเวลาสระ"
+  },
+  {
+   "shot": 3,
+   "text": "คลี่ผ้าออกมา ใช้ได้ทันที"
+  },
+  {
+   "shot": 4,
+   "text": "เช็ดโคนผม สิ่งสกปรกติดผ้า ผมสะอาดฟูขึ้น"
+  },
+  {
+   "shot": 5,
+   "text": "พกได้ทุกที่ ต้องมีติดกระเป๋า"
+  }
+ ],
+ "textCheck": "包装文字逐字写入提示词并附印刷锁定；脏纸巾特写 11-13s 灰褐油渍可见",
+ "seed": null,
+ "reproducible": false
+}

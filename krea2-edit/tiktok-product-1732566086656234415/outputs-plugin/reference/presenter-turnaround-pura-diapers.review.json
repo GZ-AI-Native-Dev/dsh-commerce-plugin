@@ -1,0 +1,23 @@
+{
+  "path": "/root/video-make/clipforge/data/harness-jobs/diapers-th-plugin-commerce-15s-v2/reference-3.png",
+  "sourceIds": [
+    3,
+    1
+  ],
+  "requestId": "c4be3b88-11a6-9639-b8b9-a0db4539dabd",
+  "review": {
+    "checks": {
+      "fitsRole": true,
+      "sameProduct": true,
+      "clearDetails": true,
+      "accurateStructure": true,
+      "textPreserved": true,
+      "samePersonAcrossViews": true,
+      "appropriateProductInteractionEveryView": true,
+      "naturalHands": true,
+      "presenterMatchesSettings": true
+    },
+    "issues": [],
+    "description": "Clean white studio presenter-product turnaround sheet: one close-up and exactly three full-body views of the same adult woman in a white top and light trousers, holding the white/orange diaper pack with pura, size N, 84, and baby print preserved in every view."
+  }
+}

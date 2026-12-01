@@ -1,4 +1,0 @@
-SUBMITTED task=887df2e8-1117-4c13-8967-0da7d170115a model=wan3.0-video-prime duration=15s billed=15s
-[2026-12-01T05:20:40.201Z] RUNNING
-[2026-12-01T05:22:05.206Z] SUCCEEDED
-DONE /root/video-make/krea2-edit/rayban-meta-wayfarer-gen2/outputs-commerce/raw.mp4 sha256=af8fd9f832804e1b15681eee5cd70dd518a0eb0e4f99fad5d28bbbce3475691e

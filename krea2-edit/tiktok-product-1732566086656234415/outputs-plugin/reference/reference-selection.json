@@ -1,0 +1,48 @@
+{
+  "slots": [
+    {
+      "role": "product-views",
+      "action": "edit",
+      "sourceIds": [
+        1
+      ],
+      "checks": {
+        "fitsRole": false,
+        "sameProduct": true,
+        "clearDetails": true
+      },
+      "brief": "Keep the three white/orange diaper packs, printed baby image, 'Super soft & sensitive diapers', size N and 84 labels; remove basket, plant, frame and rug; replace with clean light seamless background; keep package shapes and colors unchanged.",
+      "reason": "Product packs are complete and clear, but the nursery background is cluttered; edit only the background."
+    },
+    {
+      "role": "product-detail",
+      "action": "keep",
+      "sourceIds": [
+        4
+      ],
+      "checks": {
+        "fitsRole": true,
+        "sameProduct": true,
+        "clearDetails": true
+      },
+      "brief": "No edit; keep the existing feature diagram showing umbilical cord cutout, blowout blocker, wetness indicator and cloud-soft cotton.",
+      "reason": "Clear detail diagram; decorative doodles do not obscure the product and are not grounds for redraw."
+    },
+    {
+      "role": "presenter-product",
+      "action": "edit",
+      "sourceIds": [
+        3,
+        1
+      ],
+      "checks": {
+        "fitsRole": false,
+        "sameProduct": true,
+        "clearDetails": false
+      },
+      "brief": "Use the adult mother from source 3 as identity: keep her face, hair and white top; remove baby, speech bubbles, award stickers and orange ad background; create one clean light-background three-view model sheet of the same adult holding the diaper pack from source 1; preserve pack white/orange design, pura, size N, 84 and baby print; no baby/child, no ad text.",
+      "reason": "Only suitable adult model source includes a baby and ad overlays; edit into a compliant presenter-product reference.",
+      "castingSourceId": 3
+    }
+  ]
+}
