@@ -3,10 +3,11 @@
 插件把客户反馈沉淀为提示词约束，避免同类问题在不同订单重复出现。代码在 `rsi/`：`lessons.mjs`（检索/记录/报告）、`seed.json`（随包发布的种子教训）、`cli.mjs`（命令）。
 
 - **三层**：L1 `<jobsDir>/lessons/ledger.jsonl` 逐条反馈日志，只追加不参与推理；L2 `<jobsDir>/lessons/lessons.json` 按「症状→修复」合并计数；L3 成熟条目经人工确认后写进 `runtime/gate-video-prompt.mjs` 断言或 `skills/wan3-pe` 规则随版本发布。
-- **注入**：口播/时尚写手在生成分镜前，按创意要求与商品信息匹配标签，取最相关 ≤6 条、≤6000 字符作为「已知失败模式」追加进写手 brief，同时写入任务记录 `lessonsApplied`。匹配只做标签词干与关键词打分，不引入向量库，延迟可忽略。
+- **注入**：口播/时尚写手在生成分镜前，按创意要求与商品信息匹配，取最相关 ≤6 条、≤6000 字符作为「同类产品历史失败模式」追加进写手 brief（脚本审核复用同一 brief），同时写入任务记录 `lessonsApplied`。匹配只做标签词干 + 关键词 + 品类词打分，不引入向量库，延迟可忽略。命中 0 条时不注入。
+- **通用**：教训不绑定模型系列，换模型照样生效。每条教训带 `categories`（品类词，如 洗发/shampoo）：动作/道具词命中的排前，其余同品类教训按品类词补入，所以**同类新商品即使简报用词不同，也能拿到该品类的全部历史教训**；其他品类（如口红、服装）命中 0 条不注入。
 - **隔离**：只存模式层（症状 + 修复片段 + 负面词），不含商品图、台词、客户信息；用户本地 L2 不自动上传。
-- **记录反馈**：`node cli.mjs rsi capture --job JOB_ID --symptom "客户反馈的问题" --fix "采用的修复写法" --tags action:wipe,hair`；同一症状再次出现用 `--lesson LESSON_ID --recurred` 标记复发。
-- **查看**：`node cli.mjs rsi report` 列出 `graduate`（≥2 个任务出现且未复发，可毕业为闸门规则）、`suspect`（复发 ≥2 次，应降权或删除）、`stale`（模型系列已更换）。
+- **记录反馈**：`node cli.mjs rsi capture --job JOB_ID --symptom "客户反馈的问题" --fix "采用的修复写法" --tags action:wipe,hair --category 洗发,shampoo`；同一症状再次出现用 `--lesson LESSON_ID --recurred` 标记复发。
+- **查看**：`node cli.mjs rsi report` 列出 `graduate`（≥2 个任务出现且未复发，可毕业为闸门规则）、`suspect`（复发 ≥2 次，应降权或删除）。
 
 ## 0.8.34–0.8.35 面板与字幕修复
 

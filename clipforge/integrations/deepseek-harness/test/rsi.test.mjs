@@ -27,7 +27,7 @@ test('渲染预算与格式', async () => {
   const picked = selectLessons([seed], 'crying tears, tear the sachet, wipe hair, bottle topples, stain, sniff, glow mist, joy', { k: 6 });
   const text = renderLessons(picked);
   assert.ok(text.length <= 6000 + 200);
-  assert.match(text, /已知失败模式/);
+  assert.match(text, /历史失败模式/);
   assert.match(text, /→ 要求：/);
   assert.equal(renderLessons([]), '');
 });
@@ -56,13 +56,30 @@ test('capture 写 L1 并合并到本地 L2，复发计数', async () => {
   assert.ok(!r.graduate.includes('cry-teardrops-fake'));
 });
 
-test('本地条目覆盖同键种子，模型系列不匹配的条目不选', async () => {
+test('本地条目覆盖同键种子', async () => {
   const seed = await readSeed();
-  const seedHit = selectLessons([seed], 'wipe the hair while crying', { model: 'wan3.0-video-prime' });
-  assert.ok(seedHit.length >= 2);
-  assert.deepEqual(selectLessons([seed], 'wipe the hair while crying', { model: 'wan4.0-video-prime' }), []);
   const local = seed.filter((l) => l.id === 'cry-teardrops-fake').map((l) => ({ ...l, fix: 'LOCAL FIX' }));
-  const picked = selectLessons([seed, local], 'crying', { model: 'wan3.0-video-prime' });
+  const picked = selectLessons([seed, local], 'crying tears');
   assert.equal(new Set(picked.map((x) => x.id)).size, picked.length);
   assert.equal(picked.find((x) => x.id === 'cry-teardrops-fake').fix, 'LOCAL FIX');
+});
+
+test('教训通用：不绑定模型系列，每条种子都带品类词', async () => {
+  const seed = await readSeed();
+  assert.ok(seed.every((l) => Array.isArray(l.categories) && l.categories.length));
+  assert.ok(seed.every((l) => !l.model));
+  const picked = selectLessons([seed], 'wipe the hair while crying');
+  assert.ok(picked.length >= 2);
+});
+
+test('同类新商品按品类命中历史教训，其他品类不注入', async () => {
+  const seed = await readSeed();
+  // 新的洗发产品，简报没有任何旧动作词，仍按品类拿到该品类教训（动作命中的排前）
+  const same = selectLessons([seed], '泰国女士在浴室里用新的干发洗发巾做无厘头喜剧，商品：XYZ 干发洗发巾');
+  assert.ok(same.length > 0 && same.length <= 6);
+  assert.ok(same.some((l) => ['tear-sachet-morphs', 'use-order-sniff-then-wipe', 'packaging-stays-spotless'].includes(l.id)));
+  assert.deepEqual(selectLessons([seed], '一支口红的纯口播产品介绍，没有任何动作'), []);
+  assert.deepEqual(selectLessons([seed], '模特穿着羽绒服在街头展示穿搭'), []);
+  const local = await capture(await mkdtemp(join(tmpdir(), 'lessons-')), { jobId: 'job-z', symptom: 's', fix: 'f', tags: ['prop:bottle'], keywords: ['瓶子'], categories: ['洗发'] });
+  assert.equal(local.created.split('-')[0], 'local');
 });

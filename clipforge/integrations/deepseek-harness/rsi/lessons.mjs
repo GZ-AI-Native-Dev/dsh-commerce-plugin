@@ -1,5 +1,5 @@
 // 经验池：L1 ledger.jsonl（追加，不参与推理）→ L2 lessons.json（按标签检索后注入写手）→ L3 闸门/skill 规则（人工审批后随版本发布）。
-// 种子集随包在 skills/lessons/seed.json；用户本地增长的部分在 <jobsDir>/lessons/。只存模式层，不含商品/台词/客户信息。
+// 种子集随包在 rsi/seed.json；用户本地增长的部分在 <jobsDir>/lessons/。只存模式层，不含商品/台词/客户信息。教训通用，不绑定模型系列。
 import { readFile, writeFile, appendFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -9,17 +9,15 @@ const MAX_CHARS = 6000;
 const norm = (x) => String(x ?? '').toLowerCase();
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const stamp = (file) => (file.lessons || []).map((l) => (l.model ? l : { ...l, model: file.model || 'wan3.0' }));
-
 export async function readSeed() {
-  try { return stamp(JSON.parse(await readFile(SEED_URL, 'utf8'))); } catch { return []; }
+  try { return JSON.parse(await readFile(SEED_URL, 'utf8')).lessons || []; } catch { return []; }
 }
 
 const localDir = (jobsDir) => join(jobsDir, 'lessons');
 
 export async function readLocal(jobsDir) {
   if (!jobsDir) return [];
-  try { return stamp(JSON.parse(await readFile(join(localDir(jobsDir), 'lessons.json'), 'utf8'))); } catch { return []; }
+  try { return JSON.parse(await readFile(join(localDir(jobsDir), 'lessons.json'), 'utf8')).lessons || []; } catch { return []; }
 }
 
 async function writeLocal(jobsDir, lessons) {
@@ -27,7 +25,8 @@ async function writeLocal(jobsDir, lessons) {
   await writeFile(join(localDir(jobsDir), 'lessons.json'), JSON.stringify({ version: 1, lessons }, null, 2));
 }
 
-// 标签取末段词干做前缀匹配（wipe→wip 匹配 wiping/wiped；prop:bottle→bott），关键词精确包含。
+// 标签取末段词干做前缀匹配（wipe→wip 匹配 wiping/wiped；prop:bottle→bott）；关键词与品类词精确包含。
+// 品类词让同类新商品即使简报用词不同也能拿到该品类的历史教训；动作/道具命中得分更高，排在前。
 function tagHit(tag, text) {
   const seg = norm(tag).split(':').pop();
   if (seg.length < 3) return false;
@@ -35,24 +34,21 @@ function tagHit(tag, text) {
 }
 
 export const lessonKey = (l) => [...(l.tags || [])].map(norm).sort().join('|') + '|' + norm(l.symptom);
-// 教训标注的系列（wan3.0）需与实际模型（wan3.0-video-prime）前缀匹配，系列升级后旧教训失效。
-export const modelMatches = (lessonModel, model) => String(lessonModel).split(',').some((m) => m === 'any' || model === m || model.startsWith(m));
-
 export function scoreLesson(l, text) {
   let score = 0;
   for (const t of l.tags) if (tagHit(t, text)) score += 2;
   for (const k of l.keywords || []) if (norm(k) && text.includes(norm(k))) score += 1;
+  for (const k of l.categories || []) if (norm(k) && text.includes(norm(k))) score += 1;
   if (!score) return 0;
   return score + Math.min(l.count || 1, 3) * 0.3;
 }
 
 // 从多个池子合并去重（本地同名条目覆盖种子），按与 brief 的相关度取 top-k，并限制总字符数。
-export function selectLessons(pools, context, { k = DEFAULT_K, maxChars = MAX_CHARS, model } = {}) {
+export function selectLessons(pools, context, { k = DEFAULT_K, maxChars = MAX_CHARS } = {}) {
   const text = norm(context);
   const byKey = new Map();
   for (const l of pools.flat()) {
     if (!l || l.status === 'retired') continue;
-    if (l.model && model && !modelMatches(l.model, model)) continue;
     const key = l.id || lessonKey(l);
     byKey.set(key, l);
   }
@@ -76,7 +72,7 @@ export function renderLesson(l, i) {
 
 export function renderLessons(list) {
   if (!list.length) return '';
-  return `\n\n【已知失败模式（来自历史客户反馈；只在与本单相关时落实为约束，不要为此新增原需求没有的动作或镜头）】\n${list.map((l, i) => renderLesson(l, i + 1)).join('\n')}`;
+  return `\n\n【同类产品历史失败模式（只在相关镜头落实为约束，不新增原需求没有的动作/镜头）】\n${list.map((l, i) => renderLesson(l, i + 1)).join('\n')}`;
 }
 
 // capture：记 L1，并合并到本地 L2（同键 count+1；recurred 标记该条已注入但仍复发）
@@ -105,14 +101,14 @@ export async function capture(jobsDir, entry) {
     await writeLocal(jobsDir, local);
     return { merged: l.id, count: l.count };
   }
-  const l = { id: entry.id || `local-${Date.now().toString(36)}`, tags: entry.tags || [], keywords: entry.keywords || [], symptom: entry.symptom, fix: entry.fix, negatives: entry.negatives || [], count: 1, jobs: [entry.jobId], hits: 0, recurred: 0, status: 'active', model: entry.model || 'wan3.0' };
+  const l = { id: entry.id || `local-${Date.now().toString(36)}`, tags: entry.tags || [], keywords: entry.keywords || [], symptom: entry.symptom, fix: entry.fix, negatives: entry.negatives || [], count: 1, jobs: [entry.jobId], hits: 0, recurred: 0, status: 'active', categories: entry.categories || [] };
   local.push(l);
   await writeLocal(jobsDir, local);
   return { created: l.id };
 }
 
 // report：hits 来自任务记录的 lessonsApplied；count>=2 且 >=2 任务 → 毕业候选；recurred>=2 → 疑似无效。
-export async function report(jobsDir, { appliedByLesson = {}, model } = {}) {
+export async function report(jobsDir, { appliedByLesson = {} } = {}) {
   const lessons = [...await readSeed(), ...await readLocal(jobsDir)];
   const byId = new Map(lessons.map((l) => [l.id, l]));
   for (const [id, jobs] of Object.entries(appliedByLesson)) if (byId.has(id)) byId.get(id).hits = jobs.length;
@@ -121,7 +117,6 @@ export async function report(jobsDir, { appliedByLesson = {}, model } = {}) {
     total: active.length,
     graduate: active.filter((l) => (l.count || 0) >= 2 && new Set(l.jobs || []).size >= 2 && (l.recurred || 0) === 0).map((l) => l.id),
     suspect: active.filter((l) => (l.recurred || 0) >= 2 || ((l.hits || 0) >= 3 && (l.recurred || 0) > 0)).map((l) => l.id),
-    stale: model ? active.filter((l) => !modelMatches(l.model, model)).map((l) => l.id) : [],
-    lessons: active.map((l) => ({ id: l.id, count: l.count, jobs: new Set(l.jobs || []).size, hits: l.hits || 0, recurred: l.recurred || 0, tags: l.tags })).sort((a, b) => b.count - a.count),
+    lessons: active.map((l) => ({ id: l.id, count: l.count, jobs: new Set(l.jobs || []).size, hits: l.hits || 0, recurred: l.recurred || 0, tags: l.tags, categories: l.categories || [] })).sort((a, b) => b.count - a.count),
   };
 }
