@@ -1,0 +1,65 @@
+{
+  "video": "final-22bd022b-3cca-444c-b714-0216745bc5da.mp4",
+  "scriptFile": "script.json",
+  "bounds": [
+    0,
+    5,
+    10,
+    15
+  ],
+  "language": "en",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 5,
+      "line": "Tired of cable clutter? Meet the wireless GameSir G7 Pro WUCHANG Edition.",
+      "heard": 12,
+      "matched": 11,
+      "expected": 12,
+      "recall": 0.9166666666666666,
+      "precision": 0.9166666666666666,
+      "pass": true
+    },
+    {
+      "shot": 2,
+      "t0": 5,
+      "t1": 10,
+      "line": "It has TMR sticks, Hall triggers, remappable buttons, and tri-mode connectivity.",
+      "heard": 12,
+      "matched": 12,
+      "expected": 12,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 3,
+      "t0": 10,
+      "t1": 15,
+      "line": "And here's the charging dock. Check out the G7 Pro WUCHANG Edition.",
+      "heard": 13,
+      "matched": 11,
+      "expected": 12,
+      "recall": 0.9166666666666666,
+      "precision": 0.8461538461538461,
+      "pass": false
+    }
+  ],
+  "fullFilm": {
+    "heard": 36,
+    "matched": 35,
+    "expected": 36,
+    "recall": 0.9722222222222222,
+    "precision": 0.9722222222222222,
+    "pass": true,
+    "pronunciationRisk": true
+  },
+  "windowAttributionIssues": [
+    "S3 完整率0.92 纯净率0.85"
+  ],
+  "errors": [],
+  "pass": true
+}
