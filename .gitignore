@@ -214,6 +214,10 @@ krea2-edit/gummy-repro-v3/
 # 本地诊断截屏（持续新增，统一忽略）
 /截屏*.png
 
+# ad-ideas 爬虫：Python 虚拟环境与平台登录 cookies 不入库
+ad-ideas/.venv/
+ad-ideas/cookies/
+
 # 任务生成媒体（视频/图片不入库；保留 JSON/MD 记录）
 /krea2-edit/**/*.mp4
 /krea2-edit/**/*.mov
