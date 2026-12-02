@@ -134,7 +134,7 @@ if (strict) {
     const inPlot = (plot.match(/旁白/g) || []).length + (plot.match(/voiceover|narration/gi) || []).length;
     const total = (text.match(/旁白/g) || []).length + (text.match(/voiceover|narration/gi) || []).length;
     if (inPlot < total) errors.push('口播/旁白未放入剧情段对应节点（须标注说话人与语言）');
-    if (!/中国(语|男|女)|英文|日|韩|中文|Mandarin|English|日本語|한국어/.test(plot)) errors.push('剧情段的口播未标注语言');
+    if (!/中国(语|男|女)|英文|日|韩|中文|泰语|泰文|越南语|印尼语|马来语|Mandarin|English|日本語|한국어|Thai|Vietnamese|Indonesian|Malay/.test(plot)) errors.push('剧情段的口播未标注语言');
   }
 
   // 分镜时间戳须统一「分镜N xx-xx秒」或「Shot N xx-xx sec/(00:00-00:04)」开头
