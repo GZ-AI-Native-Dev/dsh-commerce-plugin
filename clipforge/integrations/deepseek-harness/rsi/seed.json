@@ -1,163 +1,563 @@
 {
   "version": 1,
-  "model": "wan3.0",
-  "note": "L2 种子集：症状→修复来自真实客户反馈。只存模式层，不含商品/台词/客户信息。count>=2 且来自>=2 个任务可毕业为闸门断言或 wan3-pe 规则。",
+  "note": "L2 种子集：症状→修复来自真实客户反馈。只存模式层，不含商品/台词/客户信息。count>=2 且来自>=2 个任务可毕业为闸门断言或 wan3-pe 规则。 教训按品类（categories）与动作/道具标签检索，通用，不绑定模型系列。",
   "lessons": [
     {
       "id": "release-topple-floats",
-      "tags": ["action:release", "action:topple", "action:lay", "prop:bottle", "physics"],
-      "keywords": ["放倒", "倒下", "扔", "松手", "drop", "falls", "toss", "throw"],
+      "tags": [
+        "action:release",
+        "action:topple",
+        "action:lay",
+        "prop:bottle",
+        "physics"
+      ],
+      "keywords": [
+        "放倒",
+        "倒下",
+        "扔",
+        "松手",
+        "drop",
+        "falls",
+        "toss",
+        "throw"
+      ],
       "symptom": "松手让瓶子/物体自己倒下时，物体悬浮或慢动作漂浮，AI 感强",
       "fix": "hand stays wrapped around the object throughout; one continuous guided motion lowering it in contact with the surface, a short pat, and only then the fingers open; the object never leaves the hand, never falls, never flies",
-      "negatives": ["bottle floating in mid-air", "hand releasing the bottle", "object hovering"],
+      "negatives": [
+        "bottle floating in mid-air",
+        "hand releasing the bottle",
+        "object hovering"
+      ],
       "count": 1,
-      "jobs": ["dryshampoo-th-30s-disaster-v1"],
+      "jobs": [
+        "dryshampoo-th-30s-disaster-v1"
+      ],
       "recurred": 0,
-      "status": "active"
+      "status": "active",
+      "categories": [
+        "洗发",
+        "护发",
+        "头发",
+        "发丝",
+        "头皮",
+        "shampoo",
+        "haircare",
+        "hair oil",
+        "hair serum",
+        "hair mask",
+        "dry shampoo"
+      ]
     },
     {
       "id": "tear-sachet-morphs",
-      "tags": ["action:tear", "action:open", "prop:sachet", "prop:packaging"],
-      "keywords": ["撕开", "撕", "拆开", "tear", "rip", "open the sachet"],
+      "tags": [
+        "action:tear",
+        "action:open",
+        "prop:sachet",
+        "prop:packaging"
+      ],
+      "keywords": [
+        "撕开",
+        "撕",
+        "拆开",
+        "tear",
+        "rip",
+        "open the sachet"
+      ],
       "symptom": "镜头内撕开包装袋时袋体变形/融化，物体 morph",
       "fix": "the sachet arrives with its top already torn open; the towel slides out in one continuous pull; no tearing happens on camera",
-      "negatives": ["sachet tearing on camera", "sachet deforming", "objects morphing", "packaging melting"],
+      "negatives": [
+        "sachet tearing on camera",
+        "sachet deforming",
+        "objects morphing",
+        "packaging melting"
+      ],
       "count": 1,
-      "jobs": ["dryshampoo-th-30s-disaster-v1"],
+      "jobs": [
+        "dryshampoo-th-30s-disaster-v1"
+      ],
       "recurred": 0,
-      "status": "active"
+      "status": "active",
+      "categories": [
+        "洗发",
+        "护发",
+        "头发",
+        "发丝",
+        "头皮",
+        "shampoo",
+        "haircare",
+        "hair oil",
+        "hair serum",
+        "hair mask",
+        "dry shampoo"
+      ]
     },
     {
       "id": "wipe-hair-floats",
-      "tags": ["action:wipe", "hair", "physics"],
-      "keywords": ["擦", "擦拭", "头发飘", "wipe", "wiping", "rub"],
+      "tags": [
+        "action:wipe",
+        "hair",
+        "physics"
+      ],
+      "keywords": [
+        "擦",
+        "擦拭",
+        "头发飘",
+        "wipe",
+        "wiping",
+        "rub"
+      ],
       "symptom": "擦拭头发时发丝飘起/风吹效果，显得假",
       "fix": "plain brisk strokes at natural speed; the hair moves only from direct contact with the towel or hand and settles immediately; no wind, no slow motion, no fan",
-      "negatives": ["hair floating in the air", "wind in the hair", "slow-motion wipe"],
+      "negatives": [
+        "hair floating in the air",
+        "wind in the hair",
+        "slow-motion wipe"
+      ],
       "count": 1,
-      "jobs": ["dryshampoo-th-30s-disaster-v1"],
+      "jobs": [
+        "dryshampoo-th-30s-disaster-v1"
+      ],
       "recurred": 0,
-      "status": "active"
+      "status": "active",
+      "categories": [
+        "洗发",
+        "护发",
+        "头发",
+        "发丝",
+        "头皮",
+        "shampoo",
+        "haircare",
+        "hair oil",
+        "hair serum",
+        "hair mask",
+        "dry shampoo"
+      ]
     },
     {
       "id": "hair-staying-state-break",
-      "tags": ["hair", "identity", "continuity"],
-      "keywords": ["发型", "盘发", "扎发", "披发", "bun", "hair", "hairstyle"],
+      "tags": [
+        "hair",
+        "identity",
+        "continuity"
+      ],
+      "keywords": [
+        "发型",
+        "盘发",
+        "扎发",
+        "披发",
+        "bun",
+        "hair",
+        "hairstyle"
+      ],
       "symptom": "写 'hair staying in the same bun / staying down' 反而让模型在镜头间换发型（盘发变披发）",
       "fix": "describe the hairstyle as part of the identity line repeated in every shot: 'long straight black hair worn down past her shoulders with a centre parting, identical in every shot'; never phrase it as 'staying X'",
-      "negatives": ["hair tied up", "hair changing between shots", "hairstyle change"],
+      "negatives": [
+        "hair tied up",
+        "hair changing between shots",
+        "hairstyle change"
+      ],
       "count": 1,
-      "jobs": ["dryshampoo-th-30s-disaster-v2"],
+      "jobs": [
+        "dryshampoo-th-30s-disaster-v2"
+      ],
       "recurred": 0,
-      "status": "active"
+      "status": "active",
+      "categories": [
+        "洗发",
+        "护发",
+        "头发",
+        "发丝",
+        "头皮",
+        "shampoo",
+        "haircare",
+        "hair oil",
+        "hair serum",
+        "hair mask",
+        "dry shampoo"
+      ]
     },
     {
       "id": "cry-teardrops-fake",
-      "tags": ["emotion:cry", "face", "performance"],
-      "keywords": ["哭", "流泪", "眼泪", "cry", "crying", "tears", "sad"],
+      "tags": [
+        "emotion:cry",
+        "face",
+        "performance"
+      ],
+      "keywords": [
+        "哭",
+        "流泪",
+        "眼泪",
+        "cry",
+        "crying",
+        "tears",
+        "sad"
+      ],
       "symptom": "哭戏时泪滴流下显得假；或表情不够伤心",
       "fix": "eyes red-rimmed and glistening wet at the corners, welling but no tear drops, nothing runs down the cheeks; chin trembling, brow drawn, mouth corners pulled down; chin and shoulders shaking slightly",
-      "negatives": ["tear drops", "tears running down the cheeks", "single fake tear"],
+      "negatives": [
+        "tear drops",
+        "tears running down the cheeks",
+        "single fake tear"
+      ],
       "count": 2,
-      "jobs": ["dryshampoo-th-30s-disaster-v5", "dryshampoo-th-30s-disaster-v6"],
+      "jobs": [
+        "dryshampoo-th-30s-disaster-v5",
+        "dryshampoo-th-30s-disaster-v6"
+      ],
       "recurred": 0,
-      "status": "active"
+      "status": "active",
+      "categories": [
+        "洗发",
+        "护发",
+        "头发",
+        "发丝",
+        "头皮",
+        "shampoo",
+        "haircare",
+        "hair oil",
+        "hair serum",
+        "hair mask",
+        "dry shampoo"
+      ]
     },
     {
       "id": "volume-shown-by-vfx",
-      "tags": ["hair", "effect", "action:wipe", "prop:towel"],
-      "keywords": ["蓬松", "雾", "特效", "fluffy", "volume", "mist", "glow"],
+      "tags": [
+        "hair",
+        "effect",
+        "action:wipe",
+        "prop:towel"
+      ],
+      "keywords": [
+        "蓬松",
+        "雾",
+        "特效",
+        "fluffy",
+        "volume",
+        "mist",
+        "glow"
+      ],
       "symptom": "用雾气/光晕/粒子特效表现蓬松或效果，显得假",
       "fix": "show the result with a physical action: free fingers slide under the top layer of hair at the parting and lift it so the roots spring apart, visibly matte, dry and voluminous, then the hair settles; no mist, no haze, no vapour, no smoke, no glow, no sparkle, no light particles",
-      "negatives": ["mist", "haze", "vapour", "smoke around the hair", "glow around the hair", "sparkle", "light particles"],
+      "negatives": [
+        "mist",
+        "haze",
+        "vapour",
+        "smoke around the hair",
+        "glow around the hair",
+        "sparkle",
+        "light particles"
+      ],
       "count": 1,
-      "jobs": ["dryshampoo-th-30s-disaster-v5"],
+      "jobs": [
+        "dryshampoo-th-30s-disaster-v5"
+      ],
       "recurred": 0,
-      "status": "active"
+      "status": "active",
+      "categories": [
+        "洗发",
+        "护发",
+        "头发",
+        "发丝",
+        "头皮",
+        "shampoo",
+        "haircare",
+        "hair oil",
+        "hair serum",
+        "hair mask",
+        "dry shampoo"
+      ]
     },
     {
       "id": "prop-state-timing",
-      "tags": ["continuity", "prop:towel", "prop:any"],
-      "keywords": ["污渍", "状态", "脏", "stain", "dirty", "clean", "state"],
+      "tags": [
+        "continuity",
+        "prop:towel",
+        "prop:any"
+      ],
+      "keywords": [
+        "污渍",
+        "状态",
+        "脏",
+        "stain",
+        "dirty",
+        "clean",
+        "state"
+      ],
       "symptom": "道具状态出现在错误时间点（使用前就有污渍 / 使用后变干净）",
       "fix": "write a state chain for the prop: 'pure white until the wipe in Shot N; from then on the same single greyish-brown stain in every shot'; the change happens only inside one shot through the visible action",
-      "negatives": ["stain on the towel before the wipe", "clean towel after the wipe", "missing stain after the wipe", "stain changing shape"],
+      "negatives": [
+        "stain on the towel before the wipe",
+        "clean towel after the wipe",
+        "missing stain after the wipe",
+        "stain changing shape"
+      ],
       "count": 1,
-      "jobs": ["dryshampoo-th-30s-disaster-v3", "dryshampoo-th-30s-disaster-v4"],
+      "jobs": [
+        "dryshampoo-th-30s-disaster-v3",
+        "dryshampoo-th-30s-disaster-v4"
+      ],
       "recurred": 0,
-      "status": "active"
+      "status": "active",
+      "categories": [
+        "洗发",
+        "护发",
+        "头发",
+        "发丝",
+        "头皮",
+        "shampoo",
+        "haircare",
+        "hair oil",
+        "hair serum",
+        "hair mask",
+        "dry shampoo"
+      ]
     },
     {
       "id": "use-order-sniff-then-wipe",
-      "tags": ["action:sniff", "action:wipe", "prop:towel", "prop:shampoo"],
-      "keywords": ["闻", "香", "sniff", "smell", "scent"],
+      "tags": [
+        "action:sniff",
+        "action:wipe",
+        "prop:towel",
+        "prop:shampoo"
+      ],
+      "keywords": [
+        "闻",
+        "香",
+        "sniff",
+        "smell",
+        "scent"
+      ],
       "symptom": "使用顺序错：擦完再闻，或拿出时已脏",
       "fix": "fix the order per shot: pull the clean towel out → lift it to the nose, one slow sniff with eyes closed → wipe → never smells the towel or hair again afterwards",
-      "negatives": ["sniffing after the wipe", "smelling the used towel"],
+      "negatives": [
+        "sniffing after the wipe",
+        "smelling the used towel"
+      ],
       "count": 1,
-      "jobs": ["dryshampoo-th-30s-disaster-v4", "dryshampoo-th-30s-disaster-v5"],
+      "jobs": [
+        "dryshampoo-th-30s-disaster-v4",
+        "dryshampoo-th-30s-disaster-v5"
+      ],
       "recurred": 0,
-      "status": "active"
+      "status": "active",
+      "categories": [
+        "洗发",
+        "护发",
+        "头发",
+        "发丝",
+        "头皮",
+        "shampoo",
+        "haircare",
+        "hair oil",
+        "hair serum",
+        "hair mask",
+        "dry shampoo"
+      ]
     },
     {
       "id": "packaging-stays-spotless",
-      "tags": ["prop:packaging", "prop:sachet", "continuity"],
-      "keywords": ["包装", "袋子", "packaging", "sachet", "packet"],
+      "tags": [
+        "prop:packaging",
+        "prop:sachet",
+        "continuity"
+      ],
+      "keywords": [
+        "包装",
+        "袋子",
+        "packaging",
+        "sachet",
+        "packet"
+      ],
       "symptom": "外包装上出现污渍/指纹/变形",
       "fix": "the sachet stays spotless and crisp in every shot; printed face flat and square to camera, gripped only by its side edges, never covered by fingers, hair or towel",
-      "negatives": ["stain or smudge on the sachet", "wrinkled packaging", "fingers covering the printed face"],
+      "negatives": [
+        "stain or smudge on the sachet",
+        "wrinkled packaging",
+        "fingers covering the printed face"
+      ],
       "count": 2,
-      "jobs": ["dryshampoo-th-30s-disaster-v4", "dryshampoo-th-magic-v1"],
+      "jobs": [
+        "dryshampoo-th-30s-disaster-v4",
+        "dryshampoo-th-magic-v1"
+      ],
       "recurred": 0,
-      "status": "active"
+      "status": "active",
+      "categories": [
+        "洗发",
+        "护发",
+        "头发",
+        "发丝",
+        "头皮",
+        "shampoo",
+        "haircare",
+        "hair oil",
+        "hair serum",
+        "hair mask",
+        "dry shampoo"
+      ]
     },
     {
       "id": "emotion-contrast-after-use",
-      "tags": ["emotion", "performance", "action:use"],
-      "keywords": ["开心", "惊喜", "对比", "情绪", "joy", "surprised", "reaction"],
+      "tags": [
+        "emotion",
+        "performance",
+        "action:use"
+      ],
+      "keywords": [
+        "开心",
+        "惊喜",
+        "对比",
+        "情绪",
+        "joy",
+        "surprised",
+        "reaction"
+      ],
       "symptom": "用完产品后表情平淡，与前面情绪没有对比",
       "fix": "write the emotional arc per shot explicitly: the low point with the body collapsed, then after use a wide-eyed incredulous smile building into a half-laughing, shoulder-shaking delight; name the change in the shot where it happens",
-      "negatives": ["flat expression", "neutral face after the result"],
+      "negatives": [
+        "flat expression",
+        "neutral face after the result"
+      ],
       "count": 1,
-      "jobs": ["dryshampoo-th-30s-disaster-v5"],
+      "jobs": [
+        "dryshampoo-th-30s-disaster-v5"
+      ],
       "recurred": 0,
-      "status": "active"
+      "status": "active",
+      "categories": [
+        "洗发",
+        "护发",
+        "头发",
+        "发丝",
+        "头皮",
+        "shampoo",
+        "haircare",
+        "hair oil",
+        "hair serum",
+        "hair mask",
+        "dry shampoo"
+      ]
     },
     {
       "id": "mouth-hidden-during-action",
-      "tags": ["framing", "lipsync", "action:wipe"],
-      "keywords": ["嘴", "口型", "侧脸", "mouth", "profile", "lips"],
+      "tags": [
+        "framing",
+        "lipsync",
+        "action:wipe"
+      ],
+      "keywords": [
+        "嘴",
+        "口型",
+        "侧脸",
+        "mouth",
+        "profile",
+        "lips"
+      ],
       "symptom": "说话镜头里嘴被手臂/头发/道具遮住或侧脸导致口型不可见",
       "fix": "three-quarter angle with the face angled so the mouth stays visible at the frame edge; the acting hand works on the far side of the head; no full profile while speaking",
-      "negatives": ["mouth covered", "full profile while speaking"],
+      "negatives": [
+        "mouth covered",
+        "full profile while speaking"
+      ],
       "count": 1,
-      "jobs": ["dryshampoo-th-30s-disaster-v3"],
+      "jobs": [
+        "dryshampoo-th-30s-disaster-v3"
+      ],
       "recurred": 0,
-      "status": "active"
+      "status": "active",
+      "categories": [
+        "洗发",
+        "护发",
+        "头发",
+        "发丝",
+        "头皮",
+        "shampoo",
+        "haircare",
+        "hair oil",
+        "hair serum",
+        "hair mask",
+        "dry shampoo"
+      ]
     },
     {
       "id": "prop-vs-packaging-confusion",
-      "tags": ["prop:any", "prop:packaging"],
-      "keywords": ["道具", "卡片", "照片", "prop", "card", "photo"],
+      "tags": [
+        "prop:any",
+        "prop:packaging"
+      ],
+      "keywords": [
+        "道具",
+        "卡片",
+        "照片",
+        "prop",
+        "card",
+        "photo"
+      ],
       "symptom": "道具（卡片/照片）与商品包装混淆，模型把包装印到道具上",
       "fix": "state 'the card is a prop, never the packaging' and describe the prop's own face separately from the packaging print; keep the packaging in a fixed spot when the prop is in hand",
-      "negatives": ["packaging print on the prop", "prop turning into the product"],
+      "negatives": [
+        "packaging print on the prop",
+        "prop turning into the product"
+      ],
       "count": 1,
-      "jobs": ["dryshampoo-th-magic-v1"],
+      "jobs": [
+        "dryshampoo-th-magic-v1"
+      ],
       "recurred": 0,
-      "status": "active"
+      "status": "active",
+      "categories": [
+        "洗发",
+        "护发",
+        "头发",
+        "发丝",
+        "头皮",
+        "shampoo",
+        "haircare",
+        "hair oil",
+        "hair serum",
+        "hair mask",
+        "dry shampoo"
+      ]
     },
     {
       "id": "crying-tears-to-object",
-      "tags": ["emotion:cry", "effect"],
-      "keywords": ["泪", "tear", "morph", "变成"],
+      "tags": [
+        "emotion:cry",
+        "effect"
+      ],
+      "keywords": [
+        "泪",
+        "tear",
+        "morph",
+        "变成"
+      ],
       "symptom": "镜头内泪滴变成物体（泪滴变成洗发巾）的变形转场，AI 感强",
       "fix": "no on-camera morph: cut to the new object already present and lit; the transformation happens across a hard cut, not inside one shot",
-      "negatives": ["object morphing", "tear turning into an object"],
+      "negatives": [
+        "object morphing",
+        "tear turning into an object"
+      ],
       "count": 1,
-      "jobs": ["dryshampoo-th-30s-disaster-v1"],
+      "jobs": [
+        "dryshampoo-th-30s-disaster-v1"
+      ],
       "recurred": 0,
-      "status": "active"
+      "status": "active",
+      "categories": [
+        "洗发",
+        "护发",
+        "头发",
+        "发丝",
+        "头皮",
+        "shampoo",
+        "haircare",
+        "hair oil",
+        "hair serum",
+        "hair mask",
+        "dry shampoo"
+      ]
     }
   ]
 }
