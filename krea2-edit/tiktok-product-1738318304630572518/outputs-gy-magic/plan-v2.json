@@ -1,0 +1,98 @@
+[
+  {
+    "shot": 1,
+    "start": 0,
+    "end": 3,
+    "framing": "Medium shot, fixed camera at chest height on the vanity; she stands behind the white countertop facing the lens, the window light from the left, washbasin tap soft in the background.",
+    "action": "Her right hand holds a plain white-bordered printed photo card at chest height, print side to camera, showing a wet green lime, a white rose and white jasmine blossoms with water droplets. With her left index finger she taps the card face once; on the tap the ingredients pour out of the flat photo surface as a swirling, glowing stream of lime slices, white petals and jasmine blossoms with a spray of water droplets, flowing toward the lens and filling the lower frame. Hair stays in the low bun.",
+    "dialogue_th": "ดูสิ! สดๆ จากในรูปเลย",
+    "meaning_zh": "你看！新鲜直接从照片里流出来！",
+    "delivery": "on_camera",
+    "transition": {
+      "type": "none (opening shot)",
+      "outgoing": "no previous shot",
+      "incoming": "medium shot of her holding the white-bordered photo card at chest height, print facing camera, white countertop in the foreground",
+      "condition": "the film opens on this frame; nothing precedes it"
+    }
+  },
+  {
+    "shot": 2,
+    "start": 3,
+    "end": 5,
+    "framing": "Close-up from just above the countertop; her face leans in at the top of the frame with her mouth clearly visible, the white countertop fills the lower two thirds.",
+    "action": "Below her face, the torn-open white sachet lies flat on the white countertop with its folded white non-woven towel lying open beside it. The swirling stream of lime slices, white petals and jasmine blossoms spirals down and merges INTO the towel: the ingredients dissolve into the fabric like ink soaking into paper, with a soft green-white glow and fine light particles, a gentle shimmer. The towel stays white and clean, nothing is left lying on the counter surface.",
+    "dialogue_th": "มะนาว กุหลาบ มะลิ ซึมลงผ้า",
+    "meaning_zh": "青柠、白玫瑰、茉莉，全部渗进毛巾里。",
+    "delivery": "on_camera",
+    "transition": {
+      "type": "action match cut",
+      "outgoing": "the glowing stream of lime slices, white petals and jasmine blossoms rushes out of the card and fills the frame toward the lens",
+      "incoming": "the same stream, seen from above the counter, spiralling down toward the open white towel",
+      "condition": "the instant the stream crosses the lens plane"
+    }
+  },
+  {
+    "shot": 3,
+    "start": 5,
+    "end": 8,
+    "framing": "Medium close-up, camera fixed at face height across the countertop; her face and the towel both fully in frame.",
+    "action": "She lifts the white towel with both hands, brings it to her nose, closes her eyes and takes one slow, pleased sniff, then opens her eyes and smiles straight into the lens, the towel held loosely in both hands near her chin. The towel is clean and white, no stain yet.",
+    "dialogue_th": "อืม หอมเหมือนอยู่ในสวนเลย",
+    "meaning_zh": "嗯，香得像待在花园里一样。",
+    "delivery": "on_camera",
+    "transition": {
+      "type": "action match cut",
+      "outgoing": "the last light particles settle into the towel, the fabric clean and white, her hands entering frame from the bottom",
+      "incoming": "she lifts that same clean white towel with both hands toward her face",
+      "condition": "her fingers close on the towel's edges"
+    }
+  },
+  {
+    "shot": 4,
+    "start": 8,
+    "end": 11,
+    "framing": "Close-up on the side of her head at three-quarter, her face angled so her mouth stays visible at the frame edge, roots filling the frame.",
+    "action": "Her right fingertips part the hair and hold it open, showing greasy, shiny roots. Her left hand brings the white towel up and wipes the roots in one single stroke, top to side. The towel is clean until this stroke; at the end of the stroke one greyish-brown grease stain appears on it.",
+    "dialogue_th": "ผมมันเนี่ย? ไม่ต้องสระ แค่เช็ด",
+    "meaning_zh": "头发油？不用洗，擦一下就行。",
+    "delivery": "on_camera",
+    "transition": {
+      "type": "gaze match cut",
+      "outgoing": "she opens her eyes and her gaze drops from the lens down toward her own hairline",
+      "incoming": "close-up of her greasy shiny roots as her fingertips part the hair",
+      "condition": "her gaze lands on her roots and her fingertips touch the hair"
+    }
+  },
+  {
+    "shot": 5,
+    "start": 11,
+    "end": 12,
+    "framing": "Close-up reveal on the same side of her head, three-quarter, mouth visible; roots and the towel both in frame.",
+    "action": "The same lock is lifted: the roots are now clean, matte and fluffy. Her left hand holds the towel turned to camera carrying exactly one greyish-brown grease stain. She lifts the lock to her nose with a pleased smile.",
+    "dialogue_th": "ฟู แล้วก็หอม",
+    "meaning_zh": "蓬松，而且还留香。",
+    "delivery": "on_camera",
+    "transition": {
+      "type": "action match cut",
+      "outgoing": "the towel completes its single stroke across the roots and comes away with one greyish-brown stain",
+      "incoming": "the same lock lifted clean and matte, the same towel with the same single stain held up beside it",
+      "condition": "the end of the wipe stroke, the moment the towel leaves the hair"
+    }
+  },
+  {
+    "shot": 6,
+    "start": 12,
+    "end": 15,
+    "framing": "Medium close-up at face height, fixed camera; her face and the sachet side by side, the printed face square to camera.",
+    "action": "She raises the white pillow-shaped sachet beside her cheek with her right hand gripping only its side edge, printed face flat and square to the lens, left hand relaxed at her side. She smiles and speaks the product name. The towel with its single greyish-brown stain is visible in her left hand.",
+    "dialogue_th": "lululemonster Dry Shampoo Towel ฟูหอมพร้อมกัน",
+    "meaning_zh": "lululemonster 免洗洗发巾，蓬松和香同时发生。",
+    "delivery": "on_camera",
+    "transition": {
+      "type": "straight hard cut on a matching composition",
+      "outgoing": "close-up of her smiling face at three-quarter with the lifted lock near her nose, the stained towel in hand",
+      "incoming": "medium close-up of the same face in the same screen position, now with the sachet raised beside her cheek",
+      "condition": "her smile peaks and her right hand starts rising with the sachet"
+    }
+  }
+]

@@ -1,0 +1,111 @@
+{
+  "video": "krea2-edit/tiktok-product-1738318304630572518/outputs-gy-magic/raw-v2.mp4",
+  "scriptFile": "krea2-edit/tiktok-product-1738318304630572518/outputs-gy-magic/script.json",
+  "bounds": [
+    0,
+    3,
+    5,
+    8,
+    11,
+    12,
+    15
+  ],
+  "language": "th",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 3,
+      "line": "ดูสิ! สดๆ จากในรูปเลย",
+      "heard": 7,
+      "matched": 4,
+      "expected": 6,
+      "recall": 0.6666666666666666,
+      "precision": 0.5714285714285714,
+      "pass": false
+    },
+    {
+      "shot": 2,
+      "t0": 3,
+      "t1": 5,
+      "line": "มะนาว กุหลาบ มะลิ ซึมลงผ้า",
+      "heard": 7,
+      "matched": 2,
+      "expected": 6,
+      "recall": 0.3333333333333333,
+      "precision": 0.2857142857142857,
+      "pass": false
+    },
+    {
+      "shot": 3,
+      "t0": 5,
+      "t1": 8,
+      "line": "อืม หอมเหมือนอยู่ในสวนเลย",
+      "heard": 7,
+      "matched": 5,
+      "expected": 7,
+      "recall": 0.7142857142857143,
+      "precision": 0.7142857142857143,
+      "pass": false
+    },
+    {
+      "shot": 4,
+      "t0": 8,
+      "t1": 11,
+      "line": "ผมมันเนี่ย? ไม่ต้องสระ แค่เช็ด",
+      "heard": 8,
+      "matched": 4,
+      "expected": 8,
+      "recall": 0.5,
+      "precision": 0.5,
+      "pass": false
+    },
+    {
+      "shot": 5,
+      "t0": 11,
+      "t1": 12,
+      "line": "ฟู แล้วก็หอม",
+      "heard": 3,
+      "matched": 1,
+      "expected": 4,
+      "recall": 0.25,
+      "precision": 0.3333333333333333,
+      "pass": false
+    },
+    {
+      "shot": 6,
+      "t0": 12,
+      "t1": 15,
+      "line": "lululemonster Dry Shampoo Towel ฟูหอมพร้อมกัน",
+      "heard": 12,
+      "matched": 3,
+      "expected": 8,
+      "recall": 0.375,
+      "precision": 0.25,
+      "pass": false
+    }
+  ],
+  "fullFilm": {
+    "heard": 45,
+    "matched": 18,
+    "expected": 39,
+    "recall": 0.46153846153846156,
+    "precision": 0.4,
+    "pass": false,
+    "pronunciationRisk": true
+  },
+  "windowAttributionIssues": [
+    "S1 完整率0.67 纯净率0.57",
+    "S2 完整率0.33 纯净率0.29",
+    "S3 完整率0.71 纯净率0.71",
+    "S4 完整率0.50 纯净率0.50",
+    "S5 完整率0.25 纯净率0.33",
+    "S6 完整率0.38 纯净率0.25"
+  ],
+  "errors": [
+    "全片台词不完整或有额外填词：完整率0.46，纯净率0.40，均须≥0.9"
+  ],
+  "pass": false
+}

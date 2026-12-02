@@ -1,0 +1,17 @@
+CREATE {"jobId":"dryshampoo-th-plugin-commerce-30s-breakup-v2","status":"running","stage":"queued","next":"使用 clipforge_commerce_status 查询进度"}
+2026-12-02T01:13:10.246Z running / ingest
+2026-12-02T01:13:15.253Z running / ugc_plan
+2026-12-02T01:17:35.605Z failed / ugc_plan
+TERMINAL {
+ "status": "failed",
+ "stage": "ugc_plan",
+ "error": "ugc_plan: 镜头9缺少 dialogue（非时尚模式每镜必须有台词）",
+ "warnings": [
+  {
+   "stage": "reviewed_plan_validation",
+   "reason": "镜头10缺少 dialogue（非时尚模式每镜必须有台词）",
+   "at": "2026-12-02T01:17:31.576Z",
+   "action": "保留已完成成果，使用现有来源素材继续；未自动重试付费生成"
+  }
+ ]
+}

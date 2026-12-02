@@ -1,0 +1,111 @@
+{
+  "video": "krea2-edit/tiktok-product-1738318304630572518/outputs-plugin-gy/outputs-v4/final-th-subs.mp4",
+  "scriptFile": "krea2-edit/tiktok-product-1738318304630572518/outputs-plugin-gy/outputs-v4/qc/script.json",
+  "bounds": [
+    0,
+    2,
+    5,
+    8,
+    10,
+    12,
+    15
+  ],
+  "language": "th",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 2,
+      "line": "ผ้าเช็ดผมแห้งแบบไม่ต้องสระน้ำนะคะ",
+      "heard": 9,
+      "matched": 3,
+      "expected": 11,
+      "recall": 0.2727272727272727,
+      "precision": 0.3333333333333333,
+      "pass": false
+    },
+    {
+      "shot": 2,
+      "t0": 2,
+      "t1": 5,
+      "line": "รากผมมันแบบนี้ ใช้อันนี้เช็ดได้เลย",
+      "heard": 13,
+      "matched": 6,
+      "expected": 11,
+      "recall": 0.5454545454545454,
+      "precision": 0.46153846153846156,
+      "pass": false
+    },
+    {
+      "shot": 3,
+      "t0": 5,
+      "t1": 8,
+      "line": "เช็ดตรงแสกผม รากผมสะอาด ด้าน และฟูขึ้นค่ะ",
+      "heard": 10,
+      "matched": 6,
+      "expected": 12,
+      "recall": 0.5,
+      "precision": 0.6,
+      "pass": false
+    },
+    {
+      "shot": 4,
+      "t0": 8,
+      "t1": 10,
+      "line": "ดูสิ ผมฟูเบา ไม่มันแล้ว",
+      "heard": 8,
+      "matched": 4,
+      "expected": 7,
+      "recall": 0.5714285714285714,
+      "precision": 0.5,
+      "pass": false
+    },
+    {
+      "shot": 5,
+      "t0": 10,
+      "t1": 12,
+      "line": "ผ้าที่ใช้แล้วมีคราบมันติดอยู่ชัดเลย",
+      "heard": 11,
+      "matched": 5,
+      "expected": 11,
+      "recall": 0.45454545454545453,
+      "precision": 0.45454545454545453,
+      "pass": false
+    },
+    {
+      "shot": 6,
+      "t0": 12,
+      "t1": 15,
+      "line": "ซองเดียวใช้เช็ดได้เลย ไม่ต้องสระน้ำ ลองดูนะคะ",
+      "heard": 13,
+      "matched": 4,
+      "expected": 14,
+      "recall": 0.2857142857142857,
+      "precision": 0.3076923076923077,
+      "pass": false
+    }
+  ],
+  "fullFilm": {
+    "heard": 65,
+    "matched": 32,
+    "expected": 66,
+    "recall": 0.48484848484848486,
+    "precision": 0.49230769230769234,
+    "pass": false,
+    "pronunciationRisk": true
+  },
+  "windowAttributionIssues": [
+    "S1 完整率0.27 纯净率0.33",
+    "S2 完整率0.55 纯净率0.46",
+    "S3 完整率0.50 纯净率0.60",
+    "S4 完整率0.57 纯净率0.50",
+    "S5 完整率0.45 纯净率0.45",
+    "S6 完整率0.29 纯净率0.31"
+  ],
+  "errors": [
+    "全片台词不完整或有额外填词：完整率0.48，纯净率0.49，均须≥0.9"
+  ],
+  "pass": false
+}
