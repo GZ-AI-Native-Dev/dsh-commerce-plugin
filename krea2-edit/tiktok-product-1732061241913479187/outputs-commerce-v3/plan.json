@@ -1,0 +1,186 @@
+{
+  "plan": {
+    "presenter": "Adult woman matching Image 6: black tied-back hair, dark teal long-sleeve top, black trousers, natural makeup.",
+    "voice": "en-US; warm mid-pitched female, clear articulation, natural conversational pace, close-mic.",
+    "environment": "Indoor home desk by a window, neutral daylight, clean background, quiet room tone.",
+    "overview": "First-person UGC demo: presenter introduces the teal WUCHANG G7 Pro, demonstrates the left stick, then lowers it onto the dock; calm clear pacing.",
+    "referenceBindings": [
+      "Image 6 only binds presenter identity: black tied-back hair, dark teal long-sleeve top, natural makeup.",
+      "Image 1 only binds controller and dock appearance: teal shell, gold feather-scale grips, calligraphy dock face."
+    ],
+    "sounds": "Only close-mic presenter voice, soft thumb/stick click, controller set-down on dock, and quiet room tone.",
+    "style": "Hasselblad natural-color realism; soft daylight with teal-gold accents; calm, clear, direct-to-camera UGC mood.",
+    "negatives": [
+      "controller shell deforming",
+      "gold grip texture morphing",
+      "dock calligraphy text changing"
+    ],
+    "productLocks": [
+      "Teal GameSir G7 Pro WUCHANG controller, gold/mint feather-scale grips, circular face panel.",
+      "Black charging dock with white calligraphy and red seal, front face visible.",
+      "Dock lettering stays as printed; no extra advertising graphics added."
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 5,
+        "framing": "Close-up selfie; face and teal controller front in frame.",
+        "action": "She holds the teal controller in her left hand beside her face, front facing the phone.",
+        "anchors": [
+          "adult woman, black tied-back hair",
+          "teal controller, gold feather grips"
+        ],
+        "sounds": "Close-mic presenter voice; soft hand grip on controller; quiet room tone.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm look, soft window light, shallow depth, steady handheld.",
+        "dialogue": "Tired of cable clutter? Meet the wireless GameSir G7 Pro WUCHANG Edition.",
+        "referenceIds": [
+          6,
+          1
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 5,
+        "end": 10,
+        "framing": "Same close-up selfie; right thumb and left stick visible.",
+        "action": "She eases her right thumb forward on the left stick while the controller stays front-facing.",
+        "transition": {
+          "type": "continuous",
+          "outgoing": "Controller front-facing beside her face, left hand gripping the teal shell.",
+          "incoming": "Same left-hand grip; right thumb moves onto the left stick."
+        },
+        "anchors": [
+          "adult woman, black tied-back hair",
+          "teal controller, left TMR stick"
+        ],
+        "sounds": "Close-mic presenter voice; soft thumb-pad press and stick click; quiet room tone.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm look, soft window light, shallow depth, steady handheld.",
+        "dialogue": "It has TMR sticks, Hall triggers, remappable buttons, and tri-mode connectivity.",
+        "referenceIds": [
+          6,
+          1
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 10,
+        "end": 15,
+        "framing": "Close-up selfie over desk; face, controller, and dock visible.",
+        "action": "She lowers the controller with her left hand onto the charging dock.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Right thumb rests on left stick; controller remains front-facing.",
+          "incoming": "Same left-hand grip lowers controller toward the dock now visible on desk."
+        },
+        "anchors": [
+          "adult woman, dark teal top",
+          "teal controller, black dock"
+        ],
+        "sounds": "Close-mic presenter voice; soft plastic set-down click on dock; quiet room tone.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm look, soft daylight, shallow depth, slight handheld pause.",
+        "dialogue": "And here's the charging dock. Check out the G7 Pro WUCHANG Edition.",
+        "referenceIds": [
+          6,
+          1
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      }
+    ]
+  },
+  "images": [
+    {
+      "id": 1,
+      "description": "商品为深蓝/青绿色无线游戏手柄及配套充电底座，无人物。手柄正面有双摇杆、方向键、右侧四枚动作按键、中央圆形按键及金色/米色圆形面板；握把和底座带金绿羽毛/鳞片纹理。底座正面有白色书法字样与红色印章。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [
+        "机身正面：GAMESIR",
+        "底座书法字样：明末",
+        "底座旁侧小字不清晰，未识别"
+      ],
+      "referenceRole": "product-views",
+      "path": "/root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-4.png",
+      "url": "file:///root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-4.png"
+    },
+    {
+      "id": 2,
+      "description": "同一游戏手柄背面，无人物、无包装。可见握把防滑纹理、背部按键/拨片、顶部接口及中央产品铭牌标签。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [
+        "背面标签：GAMESIR",
+        "背面标签：Bluetooth",
+        "背面标签：CE",
+        "背面标签：RoHS",
+        "背面标签含条形码及细小说明文字，其余不可辨"
+      ],
+      "referenceRole": "product-views",
+      "path": "/root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-5.png",
+      "url": "file:///root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-5.png"
+    },
+    {
+      "id": 3,
+      "description": "同一游戏手柄的背侧视角，无人物、无包装。可见顶部肩键/扳机、背部拨片、中央USB-C接口及握把。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "referenceRole": "product-detail",
+      "path": "/root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-6.png",
+      "url": "file:///root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-6.png"
+    },
+    {
+      "id": 4,
+      "description": "蓝绿色无线手柄右侧握把与背部特写；握把表面有仿羽鳞状浮雕纹理，并点缀蓝色小菱形；顶部可见黑色扳机/背键与金属色结构件；白色背景，无人物，无可见文字。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "referenceRole": "product-detail",
+      "path": "/root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-7.png",
+      "url": "file:///root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-7.png"
+    },
+    {
+      "id": 5,
+      "description": "白底商品平铺图：左上方为联名零售包装盒，左下方为手柄正面及两个可更换金色十字方向键帽；右上方为充电底座和USB接收器；中部为说明书及品牌/游戏通行证卡片；下方为编织数据线并标有3M。手柄为蓝绿色，带金色摇杆环与羽鳞纹理。",
+      "packagingText": [
+        "GAMESIR",
+        "G7 PRO WIRELESS",
+        "WUCHANG: FALLEN FEATHERS",
+        "LEENZEE",
+        "XBOX GAME PASS",
+        "Wireless Controller for Xbox, PC & Mobile",
+        "DESIGNED FOR XBOX",
+        "G7 PRO TRI-MODE",
+        "PACKAGE CONTENTS",
+        "PRODUCT DIAGRAM",
+        "BUTTON LAYOUT",
+        "3M"
+      ],
+      "advertisingText": [],
+      "uncertainText": [
+        "包装/手柄上的中文书法字样（具体字形未能确认）"
+      ],
+      "referenceRole": "product-kit",
+      "path": "/root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-9.png",
+      "url": "file:///root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-9.png"
+    },
+    {
+      "id": 6,
+      "description": "同一名女性多角度展示：正面近景、正面全身、侧面全身、背面全身。她黑色头发向后扎起，穿深青色长袖上衣、黑色长裤、白色运动鞋；多张图中手持蓝绿色联名手柄。白色背景。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [
+        "GAMESIR（手柄本体上的品牌文字，非包装/广告文字）"
+      ],
+      "referenceRole": "presenter-product",
+      "path": "/root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/reference-6.png",
+      "url": "file:///root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/reference-6.png"
+    }
+  ],
+  "prompt": "First-person UGC demo: presenter introduces the teal WUCHANG G7 Pro, demonstrates the left stick, then lowers it onto the dock; calm clear pacing. 15 seconds, 9:16. One continuous selfie take with seamless timed beats. Presenter: Adult woman matching Image 6: black tied-back hair, dark teal long-sleeve top, black trousers, natural makeup.. Setting: Indoor home desk by a window, neutral daylight, clean background, quiet room tone. Presenter appearance references Image 6. Product appearance references Image 1. Product: Teal GameSir G7 Pro WUCHANG controller, gold/mint feather-scale grips, circular face panel.; Black charging dock with white calligraphy and red seal, front face visible.; Dock lettering stays as printed; no extra advertising graphics added. Dialogue language: en-US. Voice: en-US; warm mid-pitched female, clear articulation, natural conversational pace, close-mic.\n\nShot 1 (00:00-00:05): Close-up selfie; face and teal controller front in frame. She holds the teal controller in her left hand beside her face, front facing the phone. 80mm look, soft window light, shallow depth, steady handheld. adult woman, black tied-back hair. teal controller, gold feather grips. Voice: en-US; warm mid-pitched female, clear articulation, natural conversational pace, close-mic. Sound: Close-mic presenter voice; soft hand grip on controller; quiet room tone.; only these physical sounds and the specified voice. End cue: Controller front-facing beside her face, left hand gripping the teal shell. The presenter says: \"Tired of cable clutter? Meet the wireless GameSir G7 Pro WUCHANG Edition.\" (lip sync).\n\nShot 2 (00:05-00:10): Same close-up selfie; right thumb and left stick visible. Opening (continuous): Same left-hand grip; right thumb moves onto the left stick. She eases her right thumb forward on the left stick while the controller stays front-facing. 80mm look, soft window light, shallow depth, steady handheld. adult woman, black tied-back hair. teal controller, left TMR stick. Voice: en-US; warm mid-pitched female, clear articulation, natural conversational pace, close-mic. Sound: Close-mic presenter voice; soft thumb-pad press and stick click; quiet room tone.; only these physical sounds and the specified voice. End cue: Right thumb rests on left stick; controller remains front-facing. The presenter says: \"It has TMR sticks, Hall triggers, remappable buttons, and tri-mode connectivity.\" (lip sync).\n\nShot 3 (00:10-00:15): Close-up selfie over desk; face, controller, and dock visible. Opening (motivated_cut): Same left-hand grip lowers controller toward the dock now visible on desk. She lowers the controller with her left hand onto the charging dock. 80mm look, soft daylight, shallow depth, slight handheld pause. adult woman, dark teal top. teal controller, black dock. Voice: en-US; warm mid-pitched female, clear articulation, natural conversational pace, close-mic. Sound: Close-mic presenter voice; soft plastic set-down click on dock; quiet room tone.; only these physical sounds and the specified voice. The presenter says: \"And here's the charging dock. Check out the G7 Pro WUCHANG Edition.\" (lip sync).\n\nStyle and mood: Hasselblad natural-color realism; soft daylight with teal-gold accents; calm, clear, direct-to-camera UGC mood. Only close-mic presenter voice, soft thumb/stick click, controller set-down on dock, and quiet room tone.\n\nNegative prompt list: No subtitles or advertising overlays, no watermarks, controller shell deforming, gold grip texture morphing, dock calligraphy text changing."
+}

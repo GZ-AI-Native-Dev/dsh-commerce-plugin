@@ -1,0 +1,85 @@
+{
+  "deliverable": "controller-us-15s-en-subs-v1.mp4",
+  "sha256": "4ffd4af3ff20adc2b9f937616fa2521c92e03299a44dbe38866f915a8cf2ac76",
+  "nativeSha256": "bd2b168a35cde1903fc87284d7d085a8ff0c75681ce7f4e2d6f39a622dba0d21",
+  "pluginVersion": "0.8.45",
+  "jobId": "controller-us-15s-en-v3",
+  "createdAt": "2026-12-02T09:30:35.140Z",
+  "mode": {
+    "adMode": "commerce",
+    "language": "en-US",
+    "durationSec": 15,
+    "subtitles": true,
+    "presenterGender": "auto"
+  },
+  "product": {
+    "title": "GameSir G7 Pro WUCHANG: Fallen Feathers Edition | Wireless Controller for XBOX",
+    "priceText": "$129.99",
+    "sourceUrl": "https://shop.tiktok.com/us/pdp/wireless-gaming-controller-for-xbox-tri-mode-connectivity-magnetic-design/1732061241913479187"
+  },
+  "references": {
+    "presenterSheet": {
+      "file": "reference-6.png",
+      "model": "qwen-image-3.0-pro",
+      "requestId": "aa2f0c5d-e825-91b6-b2fe-68461d4d29c5",
+      "sha256": "ccf4ae8e09f0271ef6741e62ae6e2b1c9efc1f07e64f1c9d20f33af9919062e3",
+      "size": "2048x1152"
+    },
+    "kept": [
+      "product-4.png",
+      "product-5.png",
+      "product-6.png",
+      "product-7.png",
+      "product-9.png"
+    ]
+  },
+  "video": {
+    "model": "wan3.0-video-prime",
+    "resolution": "720P",
+    "audio": true,
+    "ratio": "adaptive",
+    "promptExtend": false,
+    "taskId": "0b9332cf-9c2b-4550-ad2e-cea213e7368f",
+    "submissions": 1,
+    "promptSha256": "cd58a0de5d3faca1798df648c318a8ee9bb0748818b402a0a346c31b9206cf81",
+    "promptChars": 3551
+  },
+  "scenes": [
+    {
+      "shot": 1,
+      "start": 0,
+      "end": 5,
+      "action": "She holds the teal controller in her left hand beside her face, front facing the phone.",
+      "dialogue": "Tired of cable clutter? Meet the wireless GameSir G7 Pro WUCHANG Edition."
+    },
+    {
+      "shot": 2,
+      "start": 5,
+      "end": 10,
+      "action": "She eases her right thumb forward on the left stick while the controller stays front-facing.",
+      "dialogue": "It has TMR sticks, Hall triggers, remappable buttons, and tri-mode connectivity."
+    },
+    {
+      "shot": 3,
+      "start": 10,
+      "end": 15,
+      "action": "She lowers the controller with her left hand onto the charging dock.",
+      "dialogue": "And here's the charging dock. Check out the G7 Pro WUCHANG Edition."
+    }
+  ],
+  "budget": {
+    "words": 35,
+    "maxWordsPerSec": 2.8
+  },
+  "lessonsApplied": [
+    "tear-sachet-morphs"
+  ],
+  "gate": {
+    "prompt": "PASS",
+    "dialogue": "PASS full-film recall/precision 0.97; S3 window 0.92/0.85 (diagnostic)",
+    "contentCheck": "pass",
+    "quality": "pass"
+  },
+  "reproducible": false,
+  "note": "wan3 无 seed；ASR 将 GameSir/WUCHANG 识别为 GameSERG/Wu Chang，品牌名发音须人工听检。"
+}
