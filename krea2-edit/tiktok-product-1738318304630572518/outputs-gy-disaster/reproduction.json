@@ -1,0 +1,145 @@
+{
+  "task": "最后一滴水 (Bollywood-style no-water disaster → divine miracle → deadpan joke), Thai UGC, 30s 9:16",
+  "status": "delivered_with_issues",
+  "seed": null,
+  "reproducible": false,
+  "model": "wan3.0-video-prime",
+  "parameters": {
+    "resolution": "720P",
+    "duration": 30,
+    "ratio": "9:16",
+    "audio": true,
+    "prompt_extend": false
+  },
+  "taskId": "ded14aa5-dd70-458f-b7ca-2ea473cffb99",
+  "requestId": "dryshampoo-th-30s-disaster-v1",
+  "assets": [
+    {
+      "path": "/root/video-make/krea2-edit/tiktok-product-1738318304630572518/inputs/presenter-turnaround.png",
+      "role": "Image 1 presenter",
+      "sha256": "cb4e1f7c32ca977af120357b35a90b20475d158247d7d7abe98ab5128dfc1d83"
+    },
+    {
+      "path": "/root/video-make/krea2-edit/tiktok-product-1738318304630572518/inputs/product-gy.png",
+      "role": "Image 2 product",
+      "sha256": "12289495301592dbee589f6e20bcdc79f12f56131e48f8f5ae39329302311f50"
+    }
+  ],
+  "promptFile": "prompt-th-disaster-v1.txt",
+  "promptSha256": "cb404cbae632bc446bc3f2822e7a0fbc90e30d3f6378dcfc7894d14ffa73b653",
+  "plan": [
+    {
+      "shot": 1,
+      "start": 0,
+      "end": 3,
+      "framing": "Extreme close-up: first the washbasin tap against the bright window light, then her eyes and mouth filling the frame; the camera pushes in three times in a row on the same shocked face.",
+      "dialogue_th": "น้ำไม่ไหลเลย!",
+      "meaning_zh": "没水了！",
+      "transition": "straight hard cut on a matching composition"
+    },
+    {
+      "shot": 2,
+      "start": 3,
+      "end": 6,
+      "framing": "Medium shot from a low angle, full frame of her alone, the tap and washbasin behind her, white vanity countertop at the edge of frame.",
+      "dialogue_th": "นัดอีกสิบนาทีแล้ว!",
+      "meaning_zh": "十分钟后就要约会了！",
+      "transition": "gaze match cut"
+    },
+    {
+      "shot": 3,
+      "start": 6,
+      "end": 9,
+      "framing": "Close-up pushed tight on the tall plain unbranded white shampoo bottle standing on the countertop, her eyes glaring over the rim of it, her mouth visible above the bottle.",
+      "dialogue_th": "แล้วแก...ต้องยี่สิบนาที",
+      "meaning_zh": "而你呢……要二十分钟。",
+      "transition": "motivated cut on a sound"
+    },
+    {
+      "shot": 4,
+      "start": 9,
+      "end": 11,
+      "framing": "Medium close-up of the countertop and her upper body, the plain white bottle centred, her face in profile at the edge of frame.",
+      "dialogue_th": "จบกันนะ",
+      "meaning_zh": "我们完了。",
+      "transition": "action match cut"
+    },
+    {
+      "shot": 5,
+      "start": 11,
+      "end": 15,
+      "framing": "Medium shot, slightly low, her kneeling body small in frame, window light from the left, the toppled plain white bottle lying on the countertop beside her.",
+      "dialogue_th": "นางฟ้าส่งมาเหรอ?",
+      "meaning_zh": "是天使送来的吗？",
+      "transition": "motivated cut on a sound"
+    },
+    {
+      "shot": 6,
+      "start": 15,
+      "end": 20,
+      "framing": "Close-up on her head and lifted arms, her hair parting in the centre of frame, the white vanity countertop below.",
+      "dialogue_th": "นุ่มฟูสุดๆ",
+      "meaning_zh": "蓬松到不行。",
+      "transition": "action match cut"
+    },
+    {
+      "shot": 7,
+      "start": 20,
+      "end": 24,
+      "framing": "Close-up of her face and hair, mouth clearly visible, the opened sachet and stained towel held low at the bottom edge of frame.",
+      "dialogue_th": "เดี๋ยวนะ... ฉันยังไม่ได้สระผมเลย",
+      "meaning_zh": "等等……我根本没洗头啊。",
+      "transition": "action match cut"
+    },
+    {
+      "shot": 8,
+      "start": 24,
+      "end": 30,
+      "framing": "Medium close-up, her head and shoulders filling the frame, the toppled plain white bottle visible lying on its side in the lower corner.",
+      "dialogue_th": "lululemonster Dry Shampoo Towel... หลับให้สบายนะ แชมพู",
+      "meaning_zh": "lululemonster Dry Shampoo Towel……安息吧，洗发水。",
+      "transition": "gaze match cut"
+    }
+  ],
+  "scriptFile": "script.json",
+  "cutsCsv": "cuts.csv",
+  "outputs": {
+    "raw": {
+      "file": "raw-v1.mp4",
+      "sha256": "11da0d5f5b2f25ae0d4ec6401e90e214b6c6976bc7ca413004bf0a782b3e7a8b"
+    },
+    "final": {
+      "file": "final-th-subs.mp4",
+      "sha256": "a1f2ebc2179f0bcba58d485581421b234f199a0ef91ece7b7e42eae5afd88ca2",
+      "subtitles": "subtitles-th.srt",
+      "burn": "libx264 crf16 slow, bt709, audio copy"
+    }
+  },
+  "qc": {
+    "promptGate": "PASS (strict/wan3pe/lipsync)",
+    "dialogueGate": {
+      "recall": 0.63,
+      "precision": 0.51,
+      "result": "FAIL",
+      "note": "whisper-tiny Thai ASR unreliable; per-window best S4=1.00; needs human listening"
+    },
+    "visual": {
+      "shotsPresent": [
+        "tap drop + triple push-in 0-3s",
+        "kneeling wail 3-6s",
+        "bottle stare 6-9s",
+        "bottle topples slow-mo, turns away 9-11s",
+        "heavenly light, sachet floats down 11-15s",
+        "tear sachet, wipe greasy roots 15-20s",
+        "smell hair, deadpan 20-24s",
+        "product next to face, print readable, bottle lying 24-30s"
+      ],
+      "issues": [
+        "hair after wipe still slightly sleek, not strongly fluffy",
+        "wink at end not confirmed in sampled frames",
+        "one extra soap dispenser prop on counter"
+      ]
+    }
+  },
+  "notes": "no color grading; no BGM; subtitles burned; no OSS upload"
+}

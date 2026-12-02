@@ -1,0 +1,130 @@
+[
+  {
+    "shot": 1,
+    "start": 0,
+    "end": 3,
+    "framing": "Extreme close-up: first the washbasin tap against the bright window light, then her eyes and mouth filling the frame; the camera pushes in three times in a row on the same shocked face.",
+    "action": "One last drop of water swells at the tap mouth and falls in slow motion. Then her face: eyebrows shoot up, jaw drops, eyes wide, lips parted. The triple push-in lands on the identical shocked expression three times, each push tighter, her mouth visible the whole time so she can speak.",
+    "dialogue_th": "น้ำไม่ไหลเลย!",
+    "meaning_zh": "没水了！",
+    "delivery": "on_camera",
+    "transition": {
+      "type": "straight hard cut on a matching composition",
+      "outgoing": "black frame, dead silence before the film starts.",
+      "incoming": "extreme close-up of the tap mouth with a single drop hanging.",
+      "condition": "the film opens on the drop at the tap mouth, the first visible object in frame."
+    }
+  },
+  {
+    "shot": 2,
+    "start": 3,
+    "end": 6,
+    "framing": "Medium shot from a low angle, full frame of her alone, the tap and washbasin behind her, white vanity countertop at the edge of frame.",
+    "action": "Kneeling; palm on floor, hand at chest; real grief: red-rimmed eyes, wet tear tracks, trembling chin, quiet sobs.",
+    "dialogue_th": "นัดอีกสิบนาทีแล้ว!",
+    "meaning_zh": "十分钟后就要约会了！",
+    "delivery": "on_camera",
+    "transition": {
+      "type": "gaze match cut",
+      "outgoing": "extreme close-up of her shocked eyes, her gaze flicking down toward the floor beside the counter.",
+      "incoming": "medium low-angle shot of her already kneeling in front of the tap, head thrown back, mouth open.",
+      "condition": "her eyes drop downward and the downward gaze lands on the same woman kneeling."
+    }
+  },
+  {
+    "shot": 3,
+    "start": 6,
+    "end": 9,
+    "framing": "Close-up pushed tight on the tall plain unbranded white shampoo bottle standing on the countertop, her eyes glaring over the rim of it, her mouth visible above the bottle.",
+    "action": "Her right hand clamps around the plain white bottle; the blank white label fills the frame with no lettering at all; she glares at it like a mortal enemy, nostrils flaring, jaw clenched, the bottle standing upright on the countertop.",
+    "dialogue_th": "แล้วแก...ต้องยี่สิบนาที",
+    "meaning_zh": "而你呢……要二十分钟。",
+    "delivery": "on_camera",
+    "transition": {
+      "type": "motivated cut on a sound",
+      "outgoing": "medium shot of her second floor slap landing, both palms flat on the floor, tears on her cheeks.",
+      "incoming": "close-up of her right hand already gripping the plain white shampoo bottle standing on the countertop.",
+      "condition": "the second floor slap lands with a sharp crack and that sound triggers the cut."
+    }
+  },
+  {
+    "shot": 4,
+    "start": 9,
+    "end": 11,
+    "framing": "Medium close-up of the countertop and her upper body, the plain white bottle centred, her face in profile at the edge of frame.",
+    "action": "Her hand stays on the bottle and lowers it in one guided motion until it lies on its side; she pats the cap twice, then lets go; she turns her head away with eyes shut.",
+    "dialogue_th": "จบกันนะ",
+    "meaning_zh": "我们完了。",
+    "delivery": "on_camera",
+    "transition": {
+      "type": "action match cut",
+      "outgoing": "fingers clamped around upright bottle",
+      "incoming": "same hand gripping the bottle as the guided lowering begins",
+      "condition": "first tilt of the bottle in her grip"
+    }
+  },
+  {
+    "shot": 5,
+    "start": 11,
+    "end": 15,
+    "framing": "Medium shot, slightly low, her kneeling body small in frame, window light from the left, the toppled plain white bottle lying on the countertop beside her.",
+    "action": "Heavenly light; the sachet with its top already torn open descends with light particles; she catches it in both palms, looking up in awe; hair still.",
+    "dialogue_th": "นางฟ้าส่งมาเหรอ?",
+    "meaning_zh": "是天使送来的吗？",
+    "delivery": "on_camera",
+    "transition": {
+      "type": "motivated cut on a sound",
+      "outgoing": "medium close-up of the plain white bottle lying flat on the countertop, her head turned away.",
+      "incoming": "medium shot of the shaft of window light striking her upturned face as the sachet floats down.",
+      "condition": "the dull thud of the bottle settling on the countertop triggers the cut into the heavenly light."
+    }
+  },
+  {
+    "shot": 6,
+    "start": 15,
+    "end": 20,
+    "framing": "Close-up on her head and lifted arms, her hair parting in the centre of frame, the white vanity countertop below.",
+    "action": "Pulls clean towel out; sniffs it; wipes roots with plain brisk strokes at natural speed, no effects; towel picks up grease only during the wipe. After the wipe she lights up with joy: wide eyes, big smile, happy laugh, touches roots in excited disbelief.",
+    "dialogue_th": "นุ่มฟูสุดๆ",
+    "meaning_zh": "蓬松到不行。",
+    "delivery": "on_camera",
+    "transition": {
+      "type": "action match cut",
+      "outgoing": "both hands cupped around the open sachet",
+      "incoming": "right fingers closing on the exposed top of the folded towel",
+      "condition": "her right fingers close on the towel edge"
+    }
+  },
+  {
+    "shot": 7,
+    "start": 20,
+    "end": 24,
+    "framing": "Close-up of her face and hair, mouth clearly visible, the opened sachet and stained towel held low at the bottom edge of frame.",
+    "action": "Close-up: holds used towel up, stain to lens; amused disbelief, wide-eyed delighted smile to camera; no sniff.",
+    "dialogue_th": "เดี๋ยวนะ... ฉันยังไม่ได้สระผมเลย",
+    "meaning_zh": "等等……我根本没洗头啊。",
+    "delivery": "on_camera",
+    "transition": {
+      "type": "action match cut",
+      "outgoing": "close-up of fluffy hair strands springing up as her wiping hand with the stained towel lowers away from her roots.",
+      "incoming": "close-up of her closed eyes and nose pressed into her own hair, the hand with the sachet lowering at the frame edge.",
+      "condition": "the wipe finishes and her hand drops out of her roots, and the drop becomes her burying her nose in the hair."
+    }
+  },
+  {
+    "shot": 8,
+    "start": 24,
+    "end": 30,
+    "framing": "Medium close-up, her head and shoulders filling the frame, the toppled plain white bottle visible lying on its side in the lower corner.",
+    "action": "She holds the opened sachet next to her face, printed face flat and square to camera, gripped only by its side edges, fingers off the print; she tilts her head with a smile and winks at the lens. The plain white shampoo bottle still lies on its side on the countertop in the same spot, in the lower corner of the frame.",
+    "dialogue_th": "lululemonster Dry Shampoo Towel... หลับให้สบายนะ แชมพู",
+    "meaning_zh": "lululemonster Dry Shampoo Towel……安息吧，洗发水。",
+    "delivery": "on_camera",
+    "transition": {
+      "type": "gaze match cut",
+      "outgoing": "close-up of her frozen deadpan stare straight into the lens.",
+      "incoming": "medium close-up in the same framing, the sachet now held next to her cheek, her eyes still on the lens.",
+      "condition": "the deadpan stare holds into the same framing and breaks into a head tilt, the gaze never leaves the lens."
+    }
+  }
+]

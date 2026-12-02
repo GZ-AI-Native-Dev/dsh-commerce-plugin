@@ -1,0 +1,138 @@
+{
+  "video": "krea2-edit/tiktok-product-1738318304630572518/outputs-gy-disaster/raw-v2.mp4",
+  "scriptFile": "krea2-edit/tiktok-product-1738318304630572518/outputs-gy-disaster/script.json",
+  "bounds": [
+    0,
+    3,
+    6,
+    9,
+    11,
+    15,
+    20,
+    24,
+    30
+  ],
+  "language": "th",
+  "videoDuration": 30,
+  "audioDuration": 30.022993,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 3,
+      "line": "น้ำไม่ไหลเลย!",
+      "heard": 5,
+      "matched": 3,
+      "expected": 4,
+      "recall": 0.75,
+      "precision": 0.6,
+      "pass": false
+    },
+    {
+      "shot": 2,
+      "t0": 3,
+      "t1": 6,
+      "line": "นัดอีกสิบนาทีแล้ว!",
+      "heard": 5,
+      "matched": 3,
+      "expected": 5,
+      "recall": 0.6,
+      "precision": 0.6,
+      "pass": false
+    },
+    {
+      "shot": 3,
+      "t0": 6,
+      "t1": 9,
+      "line": "แล้วแก...ต้องยี่สิบนาที",
+      "heard": 5,
+      "matched": 3,
+      "expected": 5,
+      "recall": 0.6,
+      "precision": 0.6,
+      "pass": false
+    },
+    {
+      "shot": 4,
+      "t0": 9,
+      "t1": 11,
+      "line": "จบกันนะ",
+      "heard": 3,
+      "matched": 3,
+      "expected": 3,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 5,
+      "t0": 11,
+      "t1": 15,
+      "line": "นางฟ้าส่งมาเหรอ?",
+      "heard": 4,
+      "matched": 1,
+      "expected": 5,
+      "recall": 0.2,
+      "precision": 0.25,
+      "pass": false
+    },
+    {
+      "shot": 6,
+      "t0": 15,
+      "t1": 20,
+      "line": "นุ่มฟูสุดๆ",
+      "heard": 4,
+      "matched": 2,
+      "expected": 3,
+      "recall": 0.6666666666666666,
+      "precision": 0.5,
+      "pass": false
+    },
+    {
+      "shot": 7,
+      "t0": 20,
+      "t1": 24,
+      "line": "เดี๋ยวนะ... ฉันยังไม่ได้สระผมเลย",
+      "heard": 9,
+      "matched": 6,
+      "expected": 9,
+      "recall": 0.6666666666666666,
+      "precision": 0.6666666666666666,
+      "pass": false
+    },
+    {
+      "shot": 8,
+      "t0": 24,
+      "t1": 30,
+      "line": "lululemonster Dry Shampoo Towel... หลับให้สบายนะ แชมพู",
+      "heard": 13,
+      "matched": 5,
+      "expected": 9,
+      "recall": 0.5555555555555556,
+      "precision": 0.38461538461538464,
+      "pass": false
+    }
+  ],
+  "fullFilm": {
+    "heard": 50,
+    "matched": 26,
+    "expected": 43,
+    "recall": 0.6046511627906976,
+    "precision": 0.52,
+    "pass": false,
+    "pronunciationRisk": true
+  },
+  "windowAttributionIssues": [
+    "S1 完整率0.75 纯净率0.60",
+    "S2 完整率0.60 纯净率0.60",
+    "S3 完整率0.60 纯净率0.60",
+    "S5 完整率0.20 纯净率0.25",
+    "S6 完整率0.67 纯净率0.50",
+    "S7 完整率0.67 纯净率0.67",
+    "S8 完整率0.56 纯净率0.38"
+  ],
+  "errors": [
+    "全片台词不完整或有额外填词：完整率0.60，纯净率0.52，均须≥0.9"
+  ],
+  "pass": false
+}
