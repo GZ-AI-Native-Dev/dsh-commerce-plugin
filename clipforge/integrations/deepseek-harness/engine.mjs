@@ -480,6 +480,7 @@ import { randomUUID as randomUUID2, createHash as createHash2 } from "node:crypt
 import { spawn as spawn2 } from "node:child_process";
 import { setTimeout as delay2 } from "node:timers/promises";
 import { prepareNativeRuntime } from "./native-runtime.mjs";
+import { readSeed, readLocal, selectLessons, renderLessons } from "./rsi/lessons.mjs";
 
 // agent-browser.mjs
 import { resolveRuntimeOptions, timedSignal } from "./runtime-options.mjs";
@@ -2442,6 +2443,11 @@ var NativeEngine = class {
       instruction = instruction.replace(/4–8段/g, "\u6309\u5185\u5BB9\u5B89\u6392\u5206\u6BB5").replace(/2–8段/g, "\u6309\u5185\u5BB9\u5B89\u6392\u5206\u6BB5").replace(/每段2–5秒/g, "\u6BCF\u6BB5\u6309\u52A8\u4F5C\u6240\u9700\u65F6\u95F4").replace(/每段 2–5秒/g, "\u6BCF\u6BB5\u6309\u52A8\u4F5C\u6240\u9700\u65F6\u95F4").replace(/首段不超过3秒/g, "\u9996\u6BB5\u81EA\u7136\u5F00\u573A").replace(/开头不超过3秒/g, "\u5F00\u5934\u81EA\u7136\u5F00\u573A").replace(/不超过8镜/g, "\u4E0D\u6309\u56FA\u5B9A\u955C\u6570\u51D1\u6BB5");
       instruction += `
 \u5206\u955C\u6570\u548C\u65F6\u95F4\u9650\u5236\u4EC5\u4EE5\u6B64\u914D\u7F6E\u4E3A\u51C6\uFF0C0\u8868\u793A\u4E0D\u9650\uFF1A${JSON.stringify(c.planning)}\u3002\u65F6\u95F4\u8986\u76D6\u603B\u65F6\u957F\uFF0C\u8F6C\u573A\u63CF\u8FF0\u662F\u8D28\u91CF\u5EFA\u8BAE\uFF1BrequireTransitions=false\u65F6\u7F3A\u5C11\u8F6C\u573A\u5B57\u6BB5\u4E0D\u963B\u65AD\u3002`;
+    }
+    const lessons = selectLessons([await readSeed(), await readLocal(c.jobsDir)], `${p.requirements} ${p.packagingLock} ${JSON.stringify(job.product || {})} ${p.adMode}`, { model: c.video?.model });
+    if (lessons.length) {
+      instruction += renderLessons(lessons);
+      job.lessonsApplied = lessons.map((x) => x.id);
     }
     const draft = await this.ask(c, [{ type: "text", text: instruction }], signal);
     let reviewed;

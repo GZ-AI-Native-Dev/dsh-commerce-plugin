@@ -1,0 +1,68 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { readSeed, selectLessons, renderLessons, capture, report, readLocal } from '../rsi/lessons.mjs';
+
+test('种子集可读且每条字段完整', async () => {
+  const seed = await readSeed();
+  assert.ok(seed.length >= 10);
+  for (const l of seed) for (const k of ['id', 'tags', 'symptom', 'fix', 'count', 'jobs']) assert.ok(l[k], `${l.id} 缺少 ${k}`);
+  assert.equal(new Set(seed.map((l) => l.id)).size, seed.length);
+});
+
+test('按 brief 相关度选条，无关条目不注入', async () => {
+  const seed = await readSeed();
+  const picked = selectLessons([seed], '她在浴室把洗发水瓶放倒，然后撕开洗发巾擦拭头发', { k: 3 });
+  assert.ok(picked.length > 0 && picked.length <= 3);
+  assert.ok(picked.some((l) => l.id === 'release-topple-floats'));
+  assert.ok(picked.some((l) => l.id === 'tear-sachet-morphs'));
+  assert.ok(!picked.some((l) => l.id === 'cry-teardrops-fake'));
+  assert.deepEqual(selectLessons([seed], '一段纯口播的产品介绍，没有任何动作', {}), []);
+});
+
+test('渲染预算与格式', async () => {
+  const seed = await readSeed();
+  const picked = selectLessons([seed], 'crying tears, tear the sachet, wipe hair, bottle topples, stain, sniff, glow mist, joy', { k: 6 });
+  const text = renderLessons(picked);
+  assert.ok(text.length <= 6000 + 200);
+  assert.match(text, /已知失败模式/);
+  assert.match(text, /→ 要求：/);
+  assert.equal(renderLessons([]), '');
+});
+
+test('capture 写 L1 并合并到本地 L2，复发计数', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'lessons-'));
+  const first = await capture(dir, { jobId: 'job-a', symptom: '瓶子倒下时漂浮', fix: 'hand stays on the bottle', tags: ['action:topple', 'prop:bottle'], keywords: ['倒下'] });
+  assert.equal(first.created.split('-')[0], 'local');
+  assert.equal((await readLocal(dir)).length, 1);
+  const ledger = (await readFile(join(dir, 'lessons', 'ledger.jsonl'), 'utf8')).trim().split('\n');
+  assert.equal(ledger.length, 1);
+  assert.match(ledger[0], /"jobId":"job-a"/);
+  await capture(dir, { jobId: 'job-b', symptom: '瓶子倒下时漂浮', fix: 'hand stays on the bottle', tags: ['prop:bottle', 'action:topple'] });
+  let local = await readLocal(dir);
+  assert.equal(local.length, 1);
+  assert.equal(local[0].count, 2);
+  assert.deepEqual(local[0].jobs, ['job-a', 'job-b']);
+  await capture(dir, { jobId: 'job-c', lessonId: 'cry-teardrops-fake', symptom: 'x', fix: 'x', recurred: true });
+  local = await readLocal(dir);
+  const cry = local.find((l) => l.id === 'cry-teardrops-fake');
+  assert.equal(cry.recurred, 1);
+  assert.equal(cry.count, 2, '复发不增加 count');
+  const r = await report(dir, { appliedByLesson: { 'cry-teardrops-fake': ['job-c'] } });
+  assert.ok(r.graduate.includes(local[0].id));
+  assert.equal(r.lessons.find((x) => x.id === 'cry-teardrops-fake').hits, 1);
+  assert.ok(!r.graduate.includes('cry-teardrops-fake'));
+});
+
+test('本地条目覆盖同键种子，模型系列不匹配的条目不选', async () => {
+  const seed = await readSeed();
+  const seedHit = selectLessons([seed], 'wipe the hair while crying', { model: 'wan3.0-video-prime' });
+  assert.ok(seedHit.length >= 2);
+  assert.deepEqual(selectLessons([seed], 'wipe the hair while crying', { model: 'wan4.0-video-prime' }), []);
+  const local = seed.filter((l) => l.id === 'cry-teardrops-fake').map((l) => ({ ...l, fix: 'LOCAL FIX' }));
+  const picked = selectLessons([seed, local], 'crying', { model: 'wan3.0-video-prime' });
+  assert.equal(new Set(picked.map((x) => x.id)).size, picked.length);
+  assert.equal(picked.find((x) => x.id === 'cry-teardrops-fake').fix, 'LOCAL FIX');
+});

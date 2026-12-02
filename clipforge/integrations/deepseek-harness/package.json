@@ -35,6 +35,7 @@
     "config.mjs",
     "preferences.mjs",
     "jobs.mjs",
+    "rsi",
     "engine.mjs",
     "native-runtime.mjs",
     "product-images.mjs",
