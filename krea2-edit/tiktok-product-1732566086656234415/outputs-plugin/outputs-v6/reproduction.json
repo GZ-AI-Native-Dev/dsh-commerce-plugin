@@ -1,0 +1,69 @@
+{
+ "jobId": "diapers-th-plugin-commerce-15s-v6",
+ "plugin": "dsh-clipforge-commerce 0.8.44 (source tree, uncommitted changes: supportingCast input, wan3-pe dialogue quote normalization, content-check bindings)",
+ "mode": "commerce / referenceSetMode=off / explicit references",
+ "references": {
+  "image1_presenter": "3afd246c751f9d86030114f755f51df1746e0ea9931dc39e19eefdfae1e51c56",
+  "image2_product_pack": "cf97860315b089b88a90c5f7130473090454ad19e79738a46151b72f7b5ad372",
+  "image3_diaper_worn": "18c6fdd20c9af76097120180e04190cb55f4cbbfc9254cd1107441ab30a875bb"
+ },
+ "model": {
+  "video": "wan3.0-video-prime",
+  "resolution": "720P",
+  "ratio": "9:16",
+  "audio": true,
+  "prompt_extend": false,
+  "duration": 15,
+  "seconds_billed": 15,
+  "requests": 1,
+  "seed": "none (not reproducible)",
+  "videoTaskId": "7592f2a5-ee7f-40d1-b8c6-4f51cf71db8b"
+ },
+ "prompt": {
+  "wan3": "6a4dabb9f1e957c8cb99320a91abc4a5c7331cc4b5d09970c8860b6c838a60f1",
+  "optimized_wan3pe_sha256": "2529838d7934ebc2735093fc10e928d108a5c1c9b5578e937c199281837eaa76",
+  "approval_hash": null
+ },
+ "scenes": [
+  {
+   "start": 0,
+   "end": 3,
+   "dialogue": "ผ้าอ้อมเด็กแรกเกิด นุ่ม ไม่ระคายเคือง",
+   "action": "She holds the open white diaper beside her face and strokes its inner surface with her fingertips, smiling at the camera."
+  },
+  {
+   "start": 3,
+   "end": 6,
+   "dialogue": "มีเส้นบอกเปียก เปลี่ยนผ้าได้ทันท่อง",
+   "action": "She lays the open white diaper flat and traces the outside wetness indicator line with one fingertip."
+  },
+  {
+   "start": 6,
+   "end": 9,
+   "dialogue": "เว้ากันสะดือ เพื่อสะดือลูกน้อย",
+   "action": "She lifts the baby's ankles, slides the open white diaper under, then pulls the front up below the navel and points to the cutout."
+  },
+  {
+   "start": 9,
+   "end": 12,
+   "dialogue": "เอวยืดหยุ่น กันล้น ทั้งวันทั้งคืน",
+   "action": "She pulls the stretchy side tabs outward and fastens them onto the front panel so the waistband sits snug."
+  },
+  {
+   "start": 12,
+   "end": 15,
+   "dialogue": "ผ้าปลอดภัย ไม่มีน้ำหอม ไม่ก่อภูมิแพ้",
+   "action": "The baby lies in the fastened white diaper; the mother smiles at the camera, rests one hand gently on the baby's tummy, and gives a small nod."
+  }
+ ],
+ "supportingCast": "a newborn baby (about one month old) lying on the nursery changing table wearing a plain white long-sleeve bodysuit; the baby never speaks, is never shown bare and only the mother talks",
+ "deliverables": {
+  "final_th_subs": "e174b9f381a21d1c87b9654cde4a65bb8c81460d2c2450804a41fbd1e9d29d22",
+  "raw": "a4b8e0f9dc807d18e7fa968965b297877a842603339dbd8d698dfdef8b030882"
+ },
+ "qc": {
+  "prompt_gate": "PASS (strict/wan3pe/lipsync)",
+  "dialogue_gate": "FAIL 0.45/0.37 — whisper-tiny Thai ASR unreliable (same as gy-v3/v4), needs human listening",
+  "plugin_content_check": "skipped by plugin (binding bug, fixed in source after delivery); manual frame review: mother identity consistent with Image 1, baby in white bodysuit throughout, diaper white with blue wetness line, pack shown ~7.5s partially occluded by hand"
+ }
+}
