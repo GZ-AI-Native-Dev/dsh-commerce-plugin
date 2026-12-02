@@ -9,6 +9,7 @@ export const preferenceDefaults = {
   presenter: '', voice: '', requirements: '',
   imageTranslationMode: 'auto', imageTranslationRegion: 'intl', imageTranslationEnvFile: '',
   wan3PromptEnhance: true,
+  presenterSheet: 'single',
   openmotionUrl: 'http://localhost:4173', openmotionDir: '', replicateTemplateId: '', replicateReferenceVideo: '',
   replicateMode: 'motion', videoResolution: '720P',
 };
@@ -16,6 +17,7 @@ const choice = values => s.union(values.map(value => s.const(value)));
 export const Preferences = s.object({
   adMode: choice(['commerce', 'fashion', 'replicate']).default('commerce').description('广告模式：电商口播、时尚广告、复刻爆款视频'),
   imageTranslationMode: choice(['auto', 'required', 'off']).default('auto').description('商品图片文字翻译'),
+  presenterSheet: choice(['single', 'turnaround']).default('single').description('主播参考图布局：single 单张白底高清（默认）；turnaround 脸部特写+正侧背三视图。创作要求明确写三视图/多视角/turnaround 时自动按三视图'),
   imageTranslationRegion: choice(['intl', 'cn']).default('intl').description('图片翻译服务地域'),
   imageTranslationEnvFile: s.string().default('').description('图片翻译密钥文件路径（本机）'),
   wan3PromptEnhance: s.boolean().default(true).description('Wan3 提示词优化（wan3-pe 五段式重排，仅组织结构、不改广告形式）'),
@@ -50,6 +52,7 @@ export function resolvePreferences(input = {}) {
   if (!['reference_video', 'motion'].includes(p.replicateMode)) throw new Error('Invalid replicateMode');
   if (!['720P', '1080P', '480P'].includes(p.videoResolution)) throw new Error('Invalid videoResolution');
   if (!['auto', 'required', 'off'].includes(p.imageTranslationMode)) throw new Error('Invalid imageTranslationMode');
+  if (!['single', 'turnaround'].includes(p.presenterSheet)) throw new Error('Invalid presenterSheet');
   if (!['intl', 'cn'].includes(p.imageTranslationRegion)) throw new Error('Invalid imageTranslationRegion');
   if (typeof p.imageTranslationEnvFile !== 'string' || p.imageTranslationEnvFile.length > 4096) throw new Error('Invalid imageTranslationEnvFile');
   return p;

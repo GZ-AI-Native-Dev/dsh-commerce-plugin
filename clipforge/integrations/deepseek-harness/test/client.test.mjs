@@ -52,7 +52,8 @@ test('plugin manager remains a single native row with only its enable switch',as
 test('Harness panel saves typed select values atomically with a revision fence', async () => {
  const { render, nodes, control, calls, state } = await panel();
  let tree = render();
- assert.equal(nodes(tree, 'select').length, 9);
+ assert.equal(nodes(tree, 'select').length, 10);
+ assert.equal(control(tree,'select','主播参考图').props.value,'single');
  control(tree, 'select', '广告语言').props.onChange({ target: { value: 'zh-CN' } });
  tree = render(); control(tree, 'select', '广告时长').props.onChange({ target: { value: '20' } });
  tree = render(); control(tree, 'button', '成片字幕').props.onClick();
@@ -96,12 +97,12 @@ test('fashion selection atomically saves mode, short runtime and clean-frame def
 
 test('replicate mode exposes its workflow rows and reference link', async () => {
  const {render,nodes,control,state}=await panel();
- assert.equal(nodes(render(),'select').length,9);
+ assert.equal(nodes(render(),'select').length,10);
  assert.ok(!nodes(render(),'select').some(node=>node.props['aria-label']==='复刻工作流'));
  assert.equal(control(render(),'button','成片字幕').props['aria-checked'],true);
  control(render(),'select','广告模式').props.onChange({target:{value:'replicate'}});
  let tree=render();
- assert.equal(nodes(tree,'select').length,10);
+ assert.equal(nodes(tree,'select').length,11);
  assert.equal(control(tree,'select','广告时长').props.value,'30');
  control(tree,'select','复刻工作流').props.onChange({target:{value:'reference_video'}});
  nodes(tree,'input').find(node=>node.props.id==='cf-replicateReferenceVideo').props.onChange({target:{value:'https://example.com/viral.mp4'}});
