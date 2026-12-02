@@ -25,20 +25,23 @@ async function writeLocal(jobsDir, lessons) {
   await writeFile(join(localDir(jobsDir), 'lessons.json'), JSON.stringify({ version: 1, lessons }, null, 2));
 }
 
-// 标签取末段词干做前缀匹配（wipe→wip 匹配 wiping/wiped；prop:bottle→bott）；关键词与品类词精确包含。
+// 标签取末段整词匹配并允许屈折（tear→tears/teared/tearing，wipe→wipes/wiped/wiping），不做词干前缀：
+// 前缀会让 tear 命中 teal/team。关键词与品类词：ASCII 词按整词匹配（rip 不得命中 grip），中文按包含。
 // 品类词让同类新商品即使简报用词不同也能拿到该品类的历史教训；动作/道具命中得分更高，排在前。
+const wordRe = (w) => new RegExp(`\\b(?:${escapeRe(w)}|${escapeRe(w.slice(0, -1))}(?:es|ed|ing))\\b`);
 function tagHit(tag, text) {
   const seg = norm(tag).split(':').pop();
   if (seg.length < 3) return false;
-  return new RegExp(`\\b${escapeRe(seg.slice(0, Math.max(3, seg.length - 1)))}`).test(text);
+  return wordRe(seg).test(text);
 }
+const termHit = (k, text) => /^[a-z0-9 -]+$/.test(k) ? wordRe(k.trim()).test(text) : text.includes(k);
 
 export const lessonKey = (l) => [...(l.tags || [])].map(norm).sort().join('|') + '|' + norm(l.symptom);
 export function scoreLesson(l, text) {
   let score = 0;
   for (const t of l.tags) if (tagHit(t, text)) score += 2;
-  for (const k of l.keywords || []) if (norm(k) && text.includes(norm(k))) score += 1;
-  for (const k of l.categories || []) if (norm(k) && text.includes(norm(k))) score += 1;
+  for (const k of l.keywords || []) if (norm(k) && termHit(norm(k), text)) score += 1;
+  for (const k of l.categories || []) if (norm(k) && termHit(norm(k), text)) score += 1;
   if (!score) return 0;
   return score + Math.min(l.count || 1, 3) * 0.3;
 }
