@@ -1,0 +1,34 @@
+{
+  "requestId": "dryshampoo-th-15s-magic-v2",
+  "model": "wan3.0-video-prime",
+  "submittedAt": "2026-12-02T02:34:41.286Z",
+  "status": "succeeded",
+  "parameters": {
+    "resolution": "720P",
+    "duration": 15,
+    "ratio": "9:16",
+    "audio": true,
+    "prompt_extend": false
+  },
+  "assets": [
+    {
+      "path": "/root/video-make/krea2-edit/tiktok-product-1738318304630572518/inputs/presenter-turnaround.png",
+      "role": "Image 1 presenter",
+      "sha256": "cb4e1f7c32ca977af120357b35a90b20475d158247d7d7abe98ab5128dfc1d83"
+    },
+    {
+      "path": "/root/video-make/krea2-edit/tiktok-product-1738318304630572518/inputs/product-gy.png",
+      "role": "Image 2 product",
+      "sha256": "12289495301592dbee589f6e20bcdc79f12f56131e48f8f5ae39329302311f50"
+    }
+  ],
+  "promptFile": "prompt-th-breakup-v2.txt",
+  "promptSha256": "7f4db7b752822753f94e6c72ab12b341c992d8036f8d20cd0956652e00b19d1e",
+  "taskId": "882ffcc8-76f5-4bd0-bad9-7ece776875fc",
+  "finishedAt": "2026-12-02T02:36:22.024Z",
+  "videoUrl": "https://dashscope-463f.oss-accelerate.aliyuncs.com/1d/e8/20261202/086a3335/d6973cc0b25440f399599d19da202a8d-metadata_I2SUXTXI_2c9422f6dca9.mp4?Expires=1796265376&OSSAccessKeyId=LTAI5t7xkDxYoFdeAc4nqUeU&Signature=eKILrEfPRACUXP%2B8ViRLobk25JU%3D",
+  "file": "/root/video-make/krea2-edit/tiktok-product-1738318304630572518/outputs-gy-magic/raw-v2.mp4",
+  "bytes": 17603377,
+  "sha256": "e59612a0b4733925a2b49c632696b43fda67add060bd587acd263698b5fc6b66",
+  "usage": null
+}

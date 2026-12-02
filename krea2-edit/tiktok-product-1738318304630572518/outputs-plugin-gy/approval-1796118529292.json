@@ -1,0 +1,15 @@
+{
+  "jobId": "dryshampoo-th-plugin-commerce-15s-v2",
+  "status": "awaiting_approval",
+  "pendingApproval": {
+    "key": "video:8f3b5bf3bd22b498c7610f5e0bc785e14bb3a92d606feb7710bdf3c470db0e08",
+    "kind": "video",
+    "model": "wan3.0-video-prime",
+    "purpose": "生成视频（含原生口播与口型）；确认本次提交次数、时长与费用",
+    "requests": 1,
+    "billedSeconds": 15,
+    "promptHash": "edf7609d854b75a15f7347c9f1c32fcf06287d242083aaaa72b424e38ebc1ec7",
+    "id": "video:8f3b5bf3bd22b498c7610f5e0bc785e14bb3a92d606feb7710bdf3c470db0e08",
+    "estimatedCost": "当前未配置可核实单价，费用未知；须向用户明确说明后逐次确认"
+  }
+}

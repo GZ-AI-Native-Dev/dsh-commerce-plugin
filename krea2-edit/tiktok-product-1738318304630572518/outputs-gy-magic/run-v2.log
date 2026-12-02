@@ -1,0 +1,4 @@
+SUBMITTED task=882ffcc8-76f5-4bd0-bad9-7ece776875fc model=wan3.0-video-prime duration=30s billed=15s
+[2026-12-02T02:34:54.442Z] RUNNING
+[2026-12-02T02:36:19.204Z] SUCCEEDED
+DONE /root/video-make/krea2-edit/tiktok-product-1738318304630572518/outputs-gy-magic/raw-v2.mp4 sha256=e59612a0b4733925a2b49c632696b43fda67add060bd587acd263698b5fc6b66

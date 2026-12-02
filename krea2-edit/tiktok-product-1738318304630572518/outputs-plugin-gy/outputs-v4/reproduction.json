@@ -1,0 +1,78 @@
+{
+ "jobId": "dryshampoo-th-plugin-commerce-15s-v4",
+ "plugin": "dsh-clipforge-commerce 0.8.44 source tree (uncommitted: supportingCast, integer-second plan, fill empty referenceIds, wan3-pe dialogue quotes/voiceover placement/packagingLock verbatim + post-check, content-check bindings fix, gate Thai recognition)",
+ "mode": "commerce / explicit references / planner-written Thai script & shots",
+ "references": {
+  "image1_presenter": "cb4e1f7c32ca977af120357b35a90b20475d158247d7d7abe98ab5128dfc1d83",
+  "image2_product": "12289495301592dbee589f6e20bcdc79f12f56131e48f8f5ae39329302311f50"
+ },
+ "model": {
+  "video": "wan3.0-video-prime",
+  "resolution": "720P",
+  "ratio": "9:16",
+  "audio": true,
+  "prompt_extend": false,
+  "duration": 15,
+  "requests": 1,
+  "seed": "none (not reproducible)",
+  "videoTaskId": "78dfa8a7-8b82-492f-b4b6-e916e17743be"
+ },
+ "prompt": {
+  "optimized_wan3pe_sha256": "24f1d9ec16d35e085210d26b4a214ca5366401634815d487447b5965e6fc779d",
+  "approval": null
+ },
+ "scenes": [
+  {
+   "start": 0,
+   "end": 2,
+   "delivery": "voiceover",
+   "dialogue": "ผ้าเช็ดผมแห้งแบบไม่ต้องสระน้ำนะคะ",
+   "action": "Her hand places the sachet flat by its side edges beside a folded white towel; the printed face stays fully readable."
+  },
+  {
+   "start": 2,
+   "end": 5,
+   "delivery": "on_camera",
+   "dialogue": "รากผมมันแบบนี้ ใช้อันนี้เช็ดได้เลย",
+   "action": "She points to greasy roots at her center parting with her right index finger; sachet and folded towel rest on the counter."
+  },
+  {
+   "start": 5,
+   "end": 8,
+   "delivery": "on_camera",
+   "dialogue": "เช็ดตรงแสกผม รากผมสะอาด ด้าน และฟูขึ้นค่ะ",
+   "action": "Her right hand lifts the folded white towel and wipes the greasy parting once; roots turn clean, matte, fluffy."
+  },
+  {
+   "start": 8,
+   "end": 10,
+   "delivery": "on_camera",
+   "dialogue": "ดูสิ ผมฟูเบา ไม่มันแล้ว",
+   "action": "Her left hand picks up the sachet by its side edges while her right hand keeps the used towel; clean hair visible."
+  },
+  {
+   "start": 10,
+   "end": 12,
+   "delivery": "voiceover",
+   "dialogue": "ผ้าที่ใช้แล้วมีคราบมันติดอยู่ชัดเลย",
+   "action": "Her right hand lays the used towel stain-up on the counter while her left hand holds the sachet flat by its side edges."
+  },
+  {
+   "start": 12,
+   "end": 15,
+   "delivery": "on_camera",
+   "dialogue": "ซองเดียวใช้เช็ดได้เลย ไม่ต้องสระน้ำ ลองดูนะคะ",
+   "action": "Her left hand raises the sachet by its side edges to chest height, printed face flat to camera; the same stained used towel stays on counter."
+  }
+ ],
+ "deliverables": {
+  "final_th_subs": "170bf7d517a3d12be0f34f0d97a04aa8d76590a44c0e994fa2c42d2651bc18af",
+  "raw": "ae95f641c7226244487b14ae8cbb39f6daae7848f878aed04a8048c25da01a9e"
+ },
+ "qc": {
+  "prompt_gate": "PASS",
+  "plugin_content_check": "pass after binding fix (identity/outfit/product); the vision review did not catch the wordmark error",
+  "manual_frame_review": "brand wordmark rendered as \"lulumonster\"/garbled at 0.8s (top-left) and vertical edge; other printed strings correct (柔·醒免洗洗发巾, 速干清爽去油, 无需水洗, 净含量:6g / 1 PCS); used-towel stain at 10.3s is faint, not clearly visible; one woman, identity consistent, stain appears only after the wipe",
+  "status": "delivered_with_issues"
+ }
+}

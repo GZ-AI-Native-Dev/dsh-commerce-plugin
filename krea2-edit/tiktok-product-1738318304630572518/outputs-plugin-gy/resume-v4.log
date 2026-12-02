@@ -1,0 +1,27 @@
+RESUMED {"status":"running"}
+[poll 2026-12-01T10:05:59.178Z] running / native_ugc_video_submit
+[poll 2026-12-01T10:06:04.182Z] running / native_ugc_video_poll
+[poll 2026-12-01T10:08:39.321Z] running / save_video
+[poll 2026-12-01T10:08:44.326Z] running / burn_subtitles
+[poll 2026-12-01T10:08:54.339Z] running / content_check
+[poll 2026-12-01T10:09:14.368Z] done / finished_with_issues
+TERMINAL {
+ "status": "done",
+ "stage": "finished_with_issues",
+ "next": "成片已交付；请查看 qualityReport.issues 中的内容/技术质检问题。",
+ "videoPath": "/root/video-make/clipforge/data/harness-jobs/dryshampoo-th-plugin-commerce-15s-v4/final-01fe2d2e-da91-4dda-9b66-f9ee470a792a.mp4",
+ "operations": [
+  "ingest:completed",
+  "ugc_plan:completed",
+  "wan3_pe_optimize:completed",
+  "native_ugc_video_submit:failed_or_unknown",
+  "native_ugc_video_submit:failed_or_unknown",
+  "native_ugc_video_submit:completed",
+  "native_ugc_video_poll:completed",
+  "save_video:completed",
+  "burn_subtitles:completed",
+  "content_check:completed",
+  "deliver_video:completed"
+ ]
+}
+EXIT=0

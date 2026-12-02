@@ -1,0 +1,3 @@
+ERROR Error: Invalid voice
+    at file:///root/video-make/clipforge/integrations/deepseek-harness/jobs.mjs:47:315
+EXIT=1
