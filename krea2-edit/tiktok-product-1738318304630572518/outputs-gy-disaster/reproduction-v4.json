@@ -1,0 +1,120 @@
+{
+  "task": "最后一滴水 (Bollywood-style no-water disaster → divine miracle → deadpan joke), Thai UGC, 30s 9:16",
+  "status": "delivered_with_issues",
+  "seed": null,
+  "reproducible": false,
+  "model": "wan3.0-video-prime",
+  "parameters": {
+    "resolution": "720P",
+    "duration": 30,
+    "ratio": "9:16",
+    "audio": true,
+    "prompt_extend": false
+  },
+  "taskId": "9a03ebe0-6f40-4891-a61e-f77612647a98",
+  "requestId": "dryshampoo-th-30s-disaster-v4",
+  "assets": [
+    {
+      "path": "/root/video-make/krea2-edit/tiktok-product-1738318304630572518/inputs/presenter-turnaround.png",
+      "role": "Image 1 presenter",
+      "sha256": "cb4e1f7c32ca977af120357b35a90b20475d158247d7d7abe98ab5128dfc1d83"
+    },
+    {
+      "path": "/root/video-make/krea2-edit/tiktok-product-1738318304630572518/inputs/product-gy.png",
+      "role": "Image 2 product",
+      "sha256": "12289495301592dbee589f6e20bcdc79f12f56131e48f8f5ae39329302311f50"
+    }
+  ],
+  "promptFile": "prompt-th-disaster-v4.txt",
+  "promptSha256": "be2ef7d53dc44bbac03ac5e393c9b300dd110269c3ca1f059af0a42326832982",
+  "plan": [
+    {
+      "shot": 1,
+      "start": 0,
+      "end": 3,
+      "dialogue_th": "น้ำไม่ไหลเลย!",
+      "meaning_zh": "没水了！"
+    },
+    {
+      "shot": 2,
+      "start": 3,
+      "end": 6,
+      "dialogue_th": "นัดอีกสิบนาทีแล้ว!",
+      "meaning_zh": "十分钟后就要约会了！"
+    },
+    {
+      "shot": 3,
+      "start": 6,
+      "end": 9,
+      "dialogue_th": "แล้วแก...ต้องยี่สิบนาที",
+      "meaning_zh": "而你呢……要二十分钟。"
+    },
+    {
+      "shot": 4,
+      "start": 9,
+      "end": 11,
+      "dialogue_th": "จบกันนะ",
+      "meaning_zh": "我们完了。"
+    },
+    {
+      "shot": 5,
+      "start": 11,
+      "end": 15,
+      "dialogue_th": "นางฟ้าส่งมาเหรอ?",
+      "meaning_zh": "是天使送来的吗？"
+    },
+    {
+      "shot": 6,
+      "start": 15,
+      "end": 20,
+      "dialogue_th": "นุ่มฟูสุดๆ",
+      "meaning_zh": "蓬松到不行。"
+    },
+    {
+      "shot": 7,
+      "start": 20,
+      "end": 24,
+      "dialogue_th": "เดี๋ยวนะ... ฉันยังไม่ได้สระผมเลย",
+      "meaning_zh": "等等……我根本没洗头啊。"
+    },
+    {
+      "shot": 8,
+      "start": 24,
+      "end": 30,
+      "dialogue_th": "lululemonster Dry Shampoo Towel... หลับให้สบายนะ แชมพู",
+      "meaning_zh": "lululemonster Dry Shampoo Towel……安息吧，洗发水。"
+    }
+  ],
+  "scriptFile": "script.json",
+  "cutsCsv": "cuts.csv",
+  "outputs": {
+    "raw": {
+      "file": "raw-v4.mp4",
+      "sha256": "36fa0572ec2c7110965a9858a2df588e59886b9cfedfb6e4759bd90f3247533d"
+    },
+    "final": {
+      "file": "final-th-subs-v4.mp4",
+      "sha256": "b51ae2bd7c99e2d60c84e6df175e9b77ab0e6837d8d585d8a2fad084922172ad",
+      "subtitles": "subtitles-th-v4.srt"
+    }
+  },
+  "qc": {
+    "promptGate": "PASS",
+    "dialogueGate": "FAIL (whisper-tiny Thai)",
+    "visual": {
+      "fixed": [
+        "towel pulled out clean, no stain on towel or sachet in any shot",
+        "shot 6 order: pull out -> sniff with eyes closed (16.5-18.5s) -> wipe roots (19-20s)",
+        "bottle lowered by hand in contact, patted (9-11s)",
+        "low bun kept in every shot, no floating hair"
+      ],
+      "issues": [
+        "empty sachet leaves her left hand after the pull-out and is not seen again until the final shot",
+        "grease-to-matte change on roots subtle",
+        "Thai dialogue gate unreliable"
+      ]
+    }
+  },
+  "notes": "no color grading; no BGM; subtitles burned; no OSS upload",
+  "revision": "v4"
+}
