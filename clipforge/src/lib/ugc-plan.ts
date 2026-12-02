@@ -148,7 +148,8 @@ export function validateUgcPlan(value: unknown, images: UgcImage[], duration: nu
   }
   if (end !== duration) throw new Error(`镜头时间轴总长 ${end}s 与请求时长 ${duration}s 不一致`);
   const first = p.scenes[0], last = p.scenes.at(-1)!;
-  if (!limits && !fashion && (first.end > 3 || !first.presenterVisible || ((!first.delivery || first.delivery === 'on_camera') && !first.mouthVisible) || !last.presenterVisible || ((!last.delivery || last.delivery === 'on_camera') && !last.mouthVisible) || p.scenes.filter(s => s.presenterVisible).length < 3)) throw new Error('UGC requires visible speaking presenter at opening, demonstration and close');
+  // 首镜允许纯商品特写配画外音；仍要求结尾主播露脸说话且全片至少 3 镜有主播。
+  if (!limits && !fashion && (!last.presenterVisible || ((!last.delivery || last.delivery === 'on_camera') && !last.mouthVisible) || p.scenes.filter(s => s.presenterVisible).length < 3)) throw new Error('UGC requires visible speaking presenter at close and in at least 3 shots');
   if (limits?.firstSceneMaxSec && first.end>limits.firstSceneMaxSec) throw new Error('Opening exceeds configured limit');
   if (literalDialogue.length && (literalDialogue.length !== p.scenes.length || literalDialogue.some((line,i) => line !== p.scenes[i].dialogue))) throw new Error('User-supplied dialogue was changed');
   return p;
