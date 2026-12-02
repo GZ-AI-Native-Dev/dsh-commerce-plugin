@@ -83,3 +83,10 @@ test('同类新商品按品类命中历史教训，其他品类不注入', async
   const local = await capture(await mkdtemp(join(tmpdir(), 'lessons-')), { jobId: 'job-z', symptom: 's', fix: 'f', tags: ['prop:bottle'], keywords: ['瓶子'], categories: ['洗发'] });
   assert.equal(local.created.split('-')[0], 'local');
 });
+
+test('整词匹配：短关键词/标签不得命中更长单词的子串', async () => {
+  const seed = await readSeed();
+  assert.deepEqual(selectLessons([seed], 'Teal GameSir controller with gold feather grips and a charging dock; adult woman lowers it onto the dock'), []);
+  assert.ok(selectLessons([seed], 'she tears the sachet open while wiping her hair').some((l) => l.id === 'tear-sachet-morphs'));
+  assert.ok(selectLessons([seed], 'the bottle topples and she is crying').some((l) => l.id === 'release-topple-floats'));
+});
