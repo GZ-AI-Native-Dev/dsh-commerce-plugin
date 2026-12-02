@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,readFile} from 'node:fs/promises';
-import {assertReferenceSetReady,prepareReferenceSet,validateReferenceSetPlan,referenceRoleConnection,ensurePresenterReferenceSlot} from '../reference-set.mjs';
+import {assertReferenceSetReady,prepareReferenceSet,validateReferenceSetPlan,referenceRoleConnection,ensurePresenterReferenceSlot,presenterSheetLayout} from '../reference-set.mjs';
 const roles=['product-views','product-detail','product-kit','presenter-product','usage-scene'];
 const usage={function:'Wear to keep warm',evidence:'Product is a coat',environment:'Cool outdoor weather',operation:'Wear coat over torso with arms in sleeves'};
 const usageReview={checks:Object.fromEntries(['fitsRole','sameProduct','clearDetails','accurateStructure','textPreserved','functionSupported','sceneAppropriate','correctOperation','naturalInteraction','samePresenter','noUnsupportedEffects','noAdvertisingOverlay'].map(k=>[k,true])),issues:[],description:'An adult wearing the coat outdoors'};
@@ -110,7 +110,7 @@ test('on keeps qualified originals untouched and the video boundary accepts asse
 });
 test('casting without an explicit presenter binds the chosen listing model as the identity',async()=>{
  const dir=await mkdtemp('/tmp/casting-select-');const sources=[1,2,3].map(id=>({id,path:`${dir}/${id}.png`}));for(const source of sources)await writeFile(source.path,'source');
- const job={input:{adMode:'commerce',presenterGender:'female',presenter:'成年女性主播'},images:sources,referenceSetPlan:{slots:[{role:'product-views',action:'keep',sourceIds:[1],brief:'White background glasses',checks},{role:'presenter-product',action:'edit',sourceIds:[3,1],castingSourceId:3,brief:'The woman in source 3 wearing the glasses',checks}]}};
+ const job={input:{adMode:'commerce',presenterGender:'female',presenter:'成年女性主播',requirements:'请出一张三视图设定图'},images:sources,referenceSetPlan:{slots:[{role:'product-views',action:'keep',sourceIds:[1],brief:'White background glasses',checks},{role:'presenter-product',action:'edit',sourceIds:[3,1],castingSourceId:3,brief:'The woman in source 3 wearing the glasses',checks}]}};
  const prompts=[];
  const engine={directory:()=>dir,json:async()=>{},visionImage:async()=>'',runtime:async()=>({sharp:()=>({metadata:async()=>({format:'png',width:2048,height:1152}),rotate(){return this;},png(){return this;},toBuffer:async()=>Buffer.from('candidate')})}),fetch:async(_url,request)=>{prompts.push(JSON.parse(request.body).input.messages[0].content.find(x=>x.text).text);return Response.json({data:[{b64_json:'eA=='}]});},ask:async()=>({checks:Object.fromEntries(['fitsRole','sameProduct','clearDetails','accurateStructure','textPreserved','samePersonAcrossViews','appropriateProductInteractionEveryView','naturalHands','presenterMatchesSettings'].map(k=>[k,true])),issues:[],description:'Same adult in turnaround sheet'})};
  const result=await prepareReferenceSet(engine,{referenceFailurePolicy:'fallback',imageRefinement:{model:'editor',baseUrl:'https://edit.example',endpoint:'/edit',apiKey:'fixture',minSide:1024}},job,new AbortController().signal);
@@ -121,7 +121,9 @@ test('casting source must belong to the presenter slot and commerce requires a p
  const images=[1,2].map(id=>({id}));
  const plan={slots:[{role:'presenter-product',action:'edit',sourceIds:[1],castingSourceId:2,brief:'Model',checks}]};assert.throws(()=>validateReferenceSetPlan(plan,images),/选角来源编号/);
  plan.slots[0].castingSourceId=1;assert.doesNotThrow(()=>validateReferenceSetPlan(plan,images));
- assert.throws(()=>validateReferenceSetPlan({slots:[{role:'product-views',action:'keep',sourceIds:[1],brief:'Product',checks}]},images,{requirePresenter:true}),/必须规划一位模特参考/);
+ const auto={slots:[{role:'product-views',action:'keep',sourceIds:[1],brief:'Product',checks}]};assert.doesNotThrow(()=>validateReferenceSetPlan(auto,images,{requirePresenter:true}));
+ assert.equal(auto.slots[0].role,'presenter-product');assert.equal(auto.slots[0].action,'generate');assert.deepEqual(auto.slots[0].sourceIds,[1]);assert.equal(auto.slots.length,2);
+ assert.throws(()=>validateReferenceSetPlan({slots:[{role:'product-detail',action:'edit',sourceIds:[1],brief:'x'}]},images,{requirePresenter:true}),/必须规划一位模特参考/);
  assert.doesNotThrow(()=>validateReferenceSetPlan({slots:[{role:'product-views',action:'keep',sourceIds:[1],brief:'Product',checks}]},images));
 });
 for(const scenario of ['repair','exhausted','network'])test(`quality correction uses rejected candidate and original facts: ${scenario}`,async()=>{
@@ -152,4 +154,23 @@ test('existing presenter slot is kept and full set refuses silent drop',()=>{
  assert.equal(plan.slots.length,1);
  const full={slots:Array.from({length:9},(_,i)=>({role:'product-detail',action:'keep',sourceIds:[i+2],checks,brief:'p'}))};
  assert.throws(()=>ensurePresenterReferenceSlot(full,1),/参考集已满9张/);
+});
+
+test('presenter reference defaults to a single white-background photo; turnaround only when explicitly requested',async()=>{
+ const single=presenterSheetLayout({preferences:{presenterSheet:'single'}},{input:{requirements:' Fifteen second ad, calm mood '}});
+ assert.equal(single,'single');
+ assert.equal(presenterSheetLayout({},{input:{requirements:'show a turnaround sheet of the model'}}),'turnaround');
+ assert.equal(presenterSheetLayout({preferences:{presenterSheet:'turnaround'}},{input:{requirements:''}}),'turnaround');
+ const connection={model:'editor',baseUrl:'https://x',endpoint:'/e',apiKey:'k',options:{referenceRoles:{product:{size:'1280*1920'},'presenter-turnaround':{size:'2048*1152'}},n:1}};
+ assert.equal(referenceRoleConnection(connection,'presenter-product','single').options.size,'1280*1920');
+ assert.equal(referenceRoleConnection(connection,'presenter-product','turnaround').options.size,'2048*1152');
+ const dir=await mkdtemp('/tmp/presenter-single-');const sources=[1].map(id=>({id,path:`${dir}/${id}.png`}));await writeFile(sources[0].path,'source');
+ const job={input:{adMode:'commerce',presenterGender:'female',requirements:''},images:sources,referenceSetPlan:{slots:[{role:'presenter-product',action:'generate',sourceIds:[1],brief:'Adult presenter holding the product',checks}]}};
+ const prompts=[];
+ const engine={directory:()=>dir,json:async()=>{},visionImage:async()=>'',persistUsage:async()=>{},
+  runtime:async()=>({sharp:()=>({metadata:async()=>({format:'png',width:1280,height:1920}),rotate(){return this;},png(){return this;},toBuffer:async()=>Buffer.from('candidate')})}),
+  fetch:async(_url,request)=>{prompts.push([JSON.parse(request.body).parameters?.size,JSON.parse(request.body).input.messages[0].content.find(x=>x.text).text]);return Response.json({data:[{b64_json:'eA=='}]});},
+  ask:async()=>({checks:Object.fromEntries(['fitsRole','sameProduct','clearDetails','accurateStructure','textPreserved','samePersonAcrossViews','appropriateProductInteractionEveryView','naturalHands','presenterMatchesSettings'].map(k=>[k,true])),issues:[],description:'Adult presenter holding the product'})};
+ await prepareReferenceSet(engine,{preferences:{presenterSheet:'single'},referenceFailurePolicy:'fallback',imageRefinement:{model:'editor',baseUrl:'https://edit.example',endpoint:'/edit',apiKey:'fixture',minSide:1024,reviewRetries:0,options:{referenceRoles:{product:{size:'1280*1920'},'presenter-turnaround':{size:'2048*1152'}}}}},job,new AbortController().signal);
+ assert.equal(prompts[0][0],'1280*1920');assert.match(prompts[0][1],/SINGLE adult presenter in one frontal or three-quarter view/);assert.match(prompts[0][1],/no turnaround/);
 });

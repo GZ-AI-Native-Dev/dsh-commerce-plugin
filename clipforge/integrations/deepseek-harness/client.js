@@ -12,6 +12,7 @@ window.__ModuleLoader__.load({
     ];
     const choices = {
       presenterGender: [['female', '女性'], ['male', '男性'], ['auto', '根据商品自动选择']],
+      presenterSheet: [['single', '单张白底高清图（默认）'], ['turnaround', '脸部特写 + 正侧背三视图']],
       generationMode: [['prepare', '准备参考图与分镜（图像模型计费）'], ['generate', '直接生成广告片']],
       imageTranslationMode: [['auto', '自动翻译'], ['required', '必须翻译（失败则停止）'], ['off', '关闭']],
       imageTranslationRegion: [['intl', '新加坡（国际）'], ['cn', '北京（中国内地）']],
@@ -404,6 +405,7 @@ window.__ModuleLoader__.load({
                     picker('mode', 'adMode', '广告模式', mode?.[2], modes, value.adMode),
                     picker('language', 'language', '广告语言', '成片口播使用的语言', languages.map(item => [item.locale, item.label]), value.language),
                     picker('user', 'presenterGender', '主播性别', replicate ? '复刻模式由人物参考图决定' : '指定人物参考图时以参考图为准', choices.presenterGender, value.presenterGender, replicate),
+                    picker('user', 'presenterSheet', '主播参考图', replicate ? '复刻模式使用用户原图' : '默认单张白底高清图；创作要求里明确写三视图/多视角时自动出三视图', choices.presenterSheet, value.presenterSheet === 'turnaround' ? 'turnaround' : 'single', replicate),
                     picker('clock', 'durationSec', '广告时长', replicate ? '复刻时长跟随参考片' : value.adMode === 'fashion' ? '6 – 30 秒' : '15 – 30 秒', durationOptions, value.durationSec, replicate),
                     toggle('captions', 'subtitles', '成片字幕', replicate ? '复刻模式固定关闭' : value.adMode === 'fashion' ? '时尚模式默认无对白；有口播时自动烧录' : '开启后生成完成自动烧录口播字幕', replicate ? false : value.subtitles, replicate),
                   ].concat(replicate ? [
