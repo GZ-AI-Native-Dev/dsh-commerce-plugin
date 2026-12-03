@@ -1,6 +1,6 @@
 {
   "name": "dsh-clipforge-commerce",
-  "version": "0.8.49",
+  "version": "0.8.51",
   "description": "Harness 原生电商口播、时尚广告与复刻爆款视频，Wan3 提示词优化（wan3-pe 五段式）、通用浏览器抓图、官方精简分镜与跨平台媒体工具",
   "keywords": [
     "deepseek-harness",
@@ -88,6 +88,8 @@
       "inject": [
         "@deepseek-ai/dsh-client-ui-settings",
         "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-tool",
         "@deepseek-ai/dsh-client-ui-layout",
         "@deepseek-ai/dsh-client-ui-plugin-manager"
       ],

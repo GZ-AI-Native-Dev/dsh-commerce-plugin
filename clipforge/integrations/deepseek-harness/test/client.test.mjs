@@ -4,9 +4,9 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { preferenceDefaults } from '../preferences.mjs';
 
-async function panel({ reject = false, writable = true, feed, feedError } = {}) {
+async function panel({ reject = false, writable = true, feed, feedError, detail, noSidebar = false } = {}) {
   let plugin, component, cursor = 0;
-  const registeredSlots=[], rpcCalls=[];
+  const registeredSlots=[], rpcCalls=[], opened=[], tabTypes=[], hookStates=[], effects=[];
   const hooks = [], calls = [];
   const state = { status: 'ready', value: { ...preferenceDefaults }, writable, revision: 'rev-1' };
   const scope = {
@@ -18,34 +18,194 @@ async function panel({ reject = false, writable = true, feed, feedError } = {}) 
   };
   const react = {
     createElement: (tag, props, ...children) => typeof tag === 'function' ? tag(props) : ({ tag, props: props || {}, children: children.flat(Infinity) }),
-    useSyncExternalStore: (_subscribe, get) => get(),
+    useSyncExternalStore: (subscribe, get) => { subscribe(() => {}); return get(); },
     useState(initial) { const index = cursor++; if (!(index in hooks)) hooks[index] = initial; return [hooks[index], next => { hooks[index] = typeof next === 'function' ? next(hooks[index]) : next; }]; },
-    useEffect(effect) { const index = cursor++; if (!(index in hooks)) hooks[index] = effect(); },
+    // Like the real hook, an effect re-runs only when a dependency changes; cleanups are kept but never invoked.
+    useEffect(effect, deps) {
+      const index = cursor++;
+      if (deps && hookStates[index] && deps.every((value, i) => Object.is(value, hookStates[index][i]))) return;
+      hookStates[index] = deps;
+      effects.push(effect());
+    },
     useRef(initial) { const index = cursor++; if (!(index in hooks)) hooks[index] = { current: initial }; return hooks[index]; },
   };
   vm.runInNewContext(await readFile(new URL('../client.js', import.meta.url), 'utf8'), {
     window: { __ModuleLoader__: { load({ id, factory }) { assert.equal(id, 'dsh-clipforge-commerce'); plugin = factory(name => { assert.equal(name, 'react'); return react; }); } } },
     fetch: async () => ({ ok: true, json: async () => ({ templates: [{ id: 't1', title: '项链开箱' }] }) }),
   });
+  const components = new Map();
+  const rpc = async (channel, endpoint, payload) => {
+    rpcCalls.push({ channel, endpoint, payload });
+    assert.equal(channel, '/api');
+    if (feedError) throw new Error(feedError);
+    return { ok: true, value: endpoint === 'clipforge-commerce/job' ? (typeof detail === 'function' ? detail(payload) : detail) : feed };
+  };
   const ctx = { configForms: { get(id) { assert.equal(id, 'clipforge-commerce'); return scope; } },
-    inject(_services, callback) { return callback(ctx); }, layout: { selectPanel() {} },
-    ...(feed === undefined && !feedError ? {} : { connection: { rpc: { async call(channel, endpoint, payload) { rpcCalls.push({ channel, endpoint, payload }); if (feedError) throw new Error(feedError); return { ok: true, value: feed }; } } } }), slots: {
+    // A missing service leaves the injection dormant, as cordis does.
+    inject(services, callback) { if (services.some(service => !ctx[service])) return () => {}; return callback(ctx); },
+    effect(effect) { return effect(); }, layout: { selectPanel() {} },
+    ...(noSidebar ? {} : {
+      sidebarRightTabs: { register(definition) { tabTypes.push(definition); return () => {}; } },
+      sidebarRight: { openTab(kind, options) { opened.push({ kind, options }); } },
+    }),
+    ...(feed === undefined && !feedError ? {} : { connection: { rpc: { call: rpc } } }), slots: {
       inject(_name, callback) { return callback(); },
-      register(options, render) { registeredSlots.push(options.name); if (options.name === 'main') component = render; return () => {}; },
+      register(options, render) {
+        registeredSlots.push(options.key ? `${options.name}[${options.key}]` : options.name);
+        components.set(`${options.name}[${options.key ?? ''}]`, render);
+        if (options.name === 'main') component = render;
+        return () => {};
+      },
     } };
   plugin.apply(ctx);
-  const render = () => { cursor = 0; return component(); };
+  const render = (which = 'main[clipforge-commerce]') => { cursor = 0; return components.get(which)(); };
+  const draw = (which, props) => { cursor = 0; return components.get(which)(props); };
   const nodes = (tree, tag) => [tree, ...tree.children.filter(c => c && typeof c === 'object').flatMap(c => nodes(c, tag))].filter(n => n.tag === tag);
   const control = (tree, tag, name) => {
     const node = nodes(tree, tag).find(item => item.props['aria-label'] === name);
     assert.ok(node, name);
     return node;
   };
-  return { render, nodes, control, calls, state, registeredSlots, rpcCalls };
+  return { render, draw, nodes, control, calls, state, registeredSlots, rpcCalls, opened, tabTypes, components };
 }
+const PROGRESS_TAB = 'sidebar.right.pane.tab[dsh-clipforge-commerce/progress]';
+const settled = () => new Promise(resolve => setTimeout(resolve, 20));
+const progressFixture = now => ({
+  total: 2, truncated: false, jobs: [
+    { jobId: 'job-1', status: 'awaiting_approval', stage: 'prompt_gate', adMode: 'commerce', durationSec: 20, title: '保温杯', createdAt: now - 300000, updatedAt: now, delivered: false, qualityStage: '', qualityIssues: 0, error: '', usage: { modelCalls: 1, imageSubmissions: 0, videoSubmissions: 0 },
+      operations: [{ stage: 'ingest', status: 'completed', startedAt: new Date(now - 280000).toISOString(), finishedAt: new Date(now - 270000).toISOString() }, { stage: 'ugc_plan', status: 'completed', startedAt: new Date(now - 200000).toISOString(), finishedAt: new Date(now - 150000).toISOString() }, { stage: 'prompt_gate', status: 'completed', startedAt: new Date(now - 100000).toISOString(), finishedAt: new Date(now - 99000).toISOString() }],
+      pendingApproval: { id: 'appr-1', kind: 'video', model: 'wan3.0-video', purpose: '生成广告片', requests: 1, billedSeconds: 20, estimatedCost: null }, approvalRemaining: 1 },
+    { jobId: 'job-2', status: 'done', stage: 'finished', adMode: 'fashion', durationSec: 10, title: '项链', createdAt: now - 86400000, updatedAt: now - 80000000, delivered: true, qualityStage: 'finished', qualityIssues: 0, error: '', usage: { modelCalls: 0, imageSubmissions: 0, videoSubmissions: 1 }, operations: [{ stage: 'ingest', status: 'completed' }, { stage: 'deliver_video', status: 'completed' }] },
+  ],
+});
+const progressDetail = () => ({
+  jobId: 'job-1', status: 'awaiting_approval', stage: 'prompt_gate', adMode: 'commerce', error: '', promptGate: { status: 'passed', source: 'wan3-pe', at: '2026-12-03T00:00:00.000Z' },
+  product: { title: '保温杯', description: '316 不锈钢真空保温杯' },
+  images: [{ id: 1, referenceRole: 'presenter-product', description: '手持保温杯', qualityVerified: true, url: 'data:image/jpeg;base64,AAA' }, { id: 2, referenceRole: 'product-detail', description: '杯口细节', qualityVerified: true, url: 'data:image/jpeg;base64,BBB' }],
+  bindings: { presenterReferenceId: 1, productReferenceId: 2 },
+  plan: { presenter: '年轻女性', voice: '自然', environment: '明亮厨房', overview: '', scenes: [{ start: 0, end: 8, framing: '中景', action: '举起保温杯', dialogue: '早上装的热水，现在还是烫的。', referenceIds: [1, 2] }] },
+  prompts: { final: '[主体] 女性手持保温杯……', source: 'wan3-pe', native: '[主体] 原始稿' },
+  approval: { pending: { id: 'appr-1', kind: 'video', model: 'wan3.0-video', purpose: '生成广告片', requests: 1, billedSeconds: 20, estimatedCost: null }, remaining: 1 },
+  video: { model: 'wan3.0-video', resolution: '720P', audioEnabled: true, taskId: '', submittedAt: null, submissionUncertain: false, pollingSince: null },
+  quality: { status: '', issues: [], dialogue: { pass: null, recall: null, precision: null, errors: [] }, technical: { duration: null, width: null, height: null, nativeAudio: null }, subtitlesBurned: false, warnings: [] },
+  replicate: null, delivery: { qualityStage: '', artifact: null, finishedAt: null },
+});
+
+test('the progress tab registers as a DSH right-sidebar page type with body, chip and guide entry', async () => {
+  const { registeredSlots, tabTypes } = await panel();
+  assert.equal(tabTypes.length, 1);
+  assert.equal(tabTypes[0].kind, 'clipforge-commerce-progress');
+  assert.equal(tabTypes[0].id, 'dsh-clipforge-commerce/progress');
+  assert.equal(tabTypes[0].title(), '制作进度');
+  assert.equal(typeof tabTypes[0].guide[0].icon, 'function');
+  assert.ok(registeredSlots.includes(PROGRESS_TAB));
+  assert.ok(registeredSlots.includes('sidebar.right.pane.tab.title[dsh-clipforge-commerce/progress]'));
+  for (const tool of ['create', 'resume', 'status']) assert.ok(registeredSlots.includes(`tool.call.toolview[clipforge_commerce_${tool}]`), tool);
+  assert.equal(registeredSlots.filter(name => name.startsWith('main[')).length, 1, 'the settings page stays the only main slot');
+});
+
+test('commerce tool cards show the live stage and open the progress tab; only create and resume open it by themselves', async () => {
+  const { draw, opened, rpcCalls } = await panel({ feed: progressFixture(Date.now()) });
+  const render = (tool) => { const card = draw(`tool.call.toolview[clipforge_commerce_${tool}]`, { toolName: `clipforge_commerce_${tool}`, callId: 'c1' }); return { text: JSON.stringify(card), button: card.children.at(-1) }; };
+  let card = render('create');
+  assert.equal(JSON.stringify(opened), '[{"kind":"clipforge-commerce-progress","options":{"revealIfOpened":true}}]');
+  assert.deepEqual(rpcCalls, [{ channel: '/api', endpoint: 'clipforge-commerce/jobs', payload: null }]);
+  await settled();
+  card = render('create');
+  assert.match(card.text, /保温杯 · 等待确认费用/);
+  card.button.props.onClick();
+  assert.equal(opened.length, 2);
+  const before = opened.length;
+  render('status');
+  assert.equal(opened.length, before, 'a status query never forces the sidebar open');
+  assert.match(render('status').text, /保温杯 · 等待确认费用/);
+});
+
+test('pipeline nodes follow recorded operations, the approval row lights up pending fee facts, and no key leaks', async () => {
+  const { render, nodes, control, rpcCalls } = await panel({ feed: progressFixture(Date.now()), detail: progressDetail() });
+  render(PROGRESS_TAB); await settled();
+  let tree = render(PROGRESS_TAB); await settled(); tree = render(PROGRESS_TAB);
+  const rows = nodes(tree, 'li').filter(node => node.children[0]?.props.className === 'cfp-node');
+  assert.deepEqual(rows.map(row => row.children[0].props['data-state']), ['done', 'waiting', 'done', 'done', 'active', 'waiting', 'waiting', 'waiting']);
+  assert.deepEqual(rows.map(row => row.children[0].props['aria-label']), ['商品解析：已完成', '参考图：未开始', '脚本台词：已完成', '闸门：已完成', '审批：进行中', '视频生成：未开始', '质检：未开始', '交付：未开始']);
+  assert.equal(rows[4].children[0].props['aria-current'], 'step', 'the active node is selected by default');
+  const detail = nodes(tree, 'section')[0];
+  assert.deepEqual(rpcCalls.map(call => call.endpoint).slice(-2), ['clipforge-commerce/jobs', 'clipforge-commerce/job']);
+  assert.equal(JSON.stringify(rpcCalls.at(-1).payload), '{"jobId":"job-1"}');
+  const text = JSON.stringify(detail);
+  assert.match(text, /wan3\.0-video/); assert.match(text, /生成广告片/); assert.match(text, /1 次/); assert.match(text, /20 秒/); assert.match(text, /供应商未提供/);
+  assert.match(text, /本面板只读/);
+  assert.doesNotMatch(text, /appr-1/, 'the approval id stays in the conversation, not in the panel');
+  rows[1].children[0].props.onClick(); tree = render(PROGRESS_TAB);
+  assert.equal(nodes(tree, 'section')[0].props['aria-label'], '参考图详情');
+  assert.deepEqual(nodes(tree, 'section')[0].children[0].children.map(item => item.children[0].children[0].props.src), ['data:image/jpeg;base64,AAA', 'data:image/jpeg;base64,BBB']);
+  assert.match(JSON.stringify(nodes(tree, 'section')[0].children[1]), /人物参考/);
+  assert.equal(nodes(tree, 'button').some(node => node.children[0] === '查看将提交的提示词 →'), false);
+});
+
+test('the script and gate nodes expose the prompt that will be submitted, with the pre-optimization draft folded away', async () => {
+  const { render, nodes } = await panel({ feed: progressFixture(Date.now()), detail: progressDetail() });
+  render(PROGRESS_TAB); await settled(); render(PROGRESS_TAB); await settled();
+  nodes(render(PROGRESS_TAB), 'li').filter(node => node.children[0]?.props.className === 'cfp-node')[2].children[0].props.onClick();
+  let tree = render(PROGRESS_TAB);
+  let section = nodes(tree, 'section')[0];
+  assert.equal(section.props['aria-label'], '脚本台词详情');
+  const text = JSON.stringify(section);
+  assert.match(text, /镜 1 · 0–8 秒/); assert.match(text, /中景/); assert.match(text, /早上装的热水，现在还是烫的。/); assert.match(text, /\[Image 1\]/);
+  assert.doesNotMatch(text, /原始稿/, 'the script node shows the plan, not the prompt');
+  nodes(tree, 'button').find(node => node.children[0] === '查看将提交的提示词 →').props.onClick();
+  tree = render(PROGRESS_TAB); section = nodes(tree, 'section')[0];
+  assert.equal(section.props['aria-label'], '闸门详情');
+  assert.match(JSON.stringify(section), /已通过 · wan3-pe 优化稿/);
+  const prompt = nodes(section, 'pre')[0];
+  assert.equal(prompt.children[0], '[主体] 女性手持保温杯……');
+  assert.equal(nodes(section, 'details')[0].children[1].children[0], '[主体] 原始稿');
+});
+
+test('a finished job marks the path done or skipped and a failed step turns its node red with the error', async () => {
+  const now = Date.now();
+  const feed = progressFixture(now);
+  feed.jobs = [{ ...feed.jobs[1], status: 'failed', stage: 'ugc_plan', delivered: false, error: '脚本模型超时', operations: [{ stage: 'ingest', status: 'completed' }, { stage: 'ugc_plan', status: 'failed_or_unknown' }] }];
+  const { render, nodes } = await panel({ feed, detail: { ...progressDetail(), status: 'failed', approval: { pending: null, remaining: null } } });
+  render(PROGRESS_TAB); await settled(); await settled();
+  const tree = render(PROGRESS_TAB);
+  const rows = nodes(tree, 'li').filter(node => node.children[0]?.props.className === 'cfp-node');
+  assert.deepEqual(rows.map(row => row.children[0].props['data-state']), ['done', 'waiting', 'failed', 'waiting', 'waiting', 'waiting', 'waiting', 'waiting']);
+  assert.equal(rows[2].children[0].props['aria-current'], 'step');
+  assert.match(JSON.stringify(tree), /脚本模型超时/);
+  assert.equal(nodes(tree, 'section')[0].props['aria-label'], '脚本台词详情');
+});
+
+test('the video node reports the submitted task id and wait time instead of an estimated progress', async () => {
+  const now = Date.now();
+  const detail = progressDetail();
+  Object.assign(detail.video, { taskId: 'task-99', submittedAt: new Date(now - 185000).toISOString(), pollingSince: new Date(now - 180000).toISOString() });
+  const { render, nodes } = await panel({ feed: progressFixture(now), detail });
+  render(PROGRESS_TAB); await settled(); render(PROGRESS_TAB); await settled();
+  nodes(render(PROGRESS_TAB), 'li').filter(node => node.children[0]?.props.className === 'cfp-node')[5].children[0].props.onClick();
+  const text = JSON.stringify(nodes(render(PROGRESS_TAB), 'section')[0]);
+  assert.match(text, /task-99/); assert.match(text, /已提交，等待 \d+ 分钟/); assert.match(text, /720P/); assert.match(text, /原生口型/);
+  assert.match(text, /不显示估算进度/);
+});
+
+test('the progress tab explains an unreadable feed instead of inventing progress', async () => {
+  const { render } = await panel({ feedError: '当前 Harness 连接不支持读取任务记录' });
+  render(PROGRESS_TAB); await settled();
+  assert.match(JSON.stringify(render(PROGRESS_TAB)), /无法读取任务记录：当前 Harness 连接不支持读取任务记录/);
+});
+
+test('without the right-sidebar service the tool cards still register and the open button is a no-op', async () => {
+  const { registeredSlots, draw } = await panel({ noSidebar: true, feed: progressFixture(Date.now()) });
+  assert.equal(registeredSlots.includes(PROGRESS_TAB), false);
+  assert.ok(registeredSlots.includes('tool.call.toolview[clipforge_commerce_create]'));
+  const card = () => draw('tool.call.toolview[clipforge_commerce_create]', { toolName: 'clipforge_commerce_create', callId: 'c1' });
+  card(); await settled();
+  assert.match(JSON.stringify(card()), /保温杯 · 等待确认费用/);
+  assert.doesNotThrow(() => card().children.at(-1).props.onClick());
+});
 test('plugin manager remains a single native row with only its enable switch',async()=>{
  const {registeredSlots}=await panel();
- assert.ok(registeredSlots.includes('main'));
+ assert.ok(registeredSlots.includes('main[clipforge-commerce]'));
  assert.ok(registeredSlots.includes('sidebar.panellist'));
  for(const forbidden of ['plugins.item','settings.section','plugins.detail.actions'])assert.ok(!registeredSlots.includes(forbidden),forbidden);
 });
@@ -213,7 +373,6 @@ test('panel save always persists the current refinement switch (default off)',as
  assert.equal(state.value.referenceSetMode,'on');
 });
 
-const settled = () => new Promise(resolve => setTimeout(resolve, 20));
 const text = node => JSON.stringify(node);
 function stat(tree, label) {
   const find = node => node.tag === 'section' && node.props['aria-label'] === label ? node : (node.children || []).filter(child => child && typeof child === 'object').map(find).find(Boolean);

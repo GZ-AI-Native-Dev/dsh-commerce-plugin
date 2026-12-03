@@ -40,12 +40,16 @@ export function apply(ctx, config = {}) {
     for (const definition of toolDefinitions(jobs, exec => harnessImageReader(toolContext, exec))) toolContext.effect(() => registry.register(definition));
     toolContext.effect(() => () => jobs.close());
   });
-  // Read-only task feed for the browser panel, as an exact route on the shared /api channel.
+  // Read-only task feed and per-job node detail for the browser sidebar, as exact routes on the shared /api channel.
   // Connection only routes exact routes to the owner Peer; no other principal reaches it.
   ctx.inject(['connection'], connectionContext => {
     const register = connectionContext.connection?.fetch?.register;
     if (typeof register !== 'function') return;
     connectionContext.effect(() => register({ ...JOBS_ROUTE, fetch: async request => jobsFeedResponse(request, () => jobs ? jobs.list() : { jobs: [], total: 0, truncated: false }) }));
+    connectionContext.effect(() => register({ ...JOB_DETAIL_ROUTE, fetch: async request => jobDetailResponse(request, args => {
+      if (!jobs) throw new Error('任务服务尚未就绪');
+      return jobs.detail(args);
+    }) }));
   });
 }
 
@@ -55,15 +59,23 @@ export const JOBS_ROUTE = {
   methods: ['POST'],
   requestBody: 'buffered',
 };
+const JOB_DETAIL_ENDPOINT = 'clipforge-commerce/job';
+export const JOB_DETAIL_ROUTE = {
+  path: `/api/${JOB_DETAIL_ENDPOINT}`,
+  methods: ['POST'],
+  requestBody: 'buffered',
+};
 
 // Same server-response envelope the Connection client validates for its `rpc.call`.
-export async function jobsFeedResponse(request, listJobs) {
-  let rpcId = 'invalid-request', endpoint;
-  try { const body = await request.json(); if (typeof body?.rpcId === 'string') rpcId = body.rpcId; endpoint = body?.method; } catch {}
+async function rpcReply(request, endpoint, handle) {
+  let rpcId = 'invalid-request', method, payload;
+  try { const body = await request.json(); if (typeof body?.rpcId === 'string') rpcId = body.rpcId; method = body?.method; payload = body?.payload; } catch {}
   const reply = result => Response.json({ type: 'server-response', rpcId, result });
-  if (endpoint !== JOBS_FEED_ENDPOINT) {
-    return reply({ ok: false, error: { code: 'gateway/bad-request', message: `method ${JSON.stringify(endpoint)} does not match endpoint ${JSON.stringify(JOBS_FEED_ENDPOINT)}`, details: { issues: [] } } });
+  if (method !== endpoint) {
+    return reply({ ok: false, error: { code: 'gateway/bad-request', message: `method ${JSON.stringify(method)} does not match endpoint ${JSON.stringify(endpoint)}`, details: { issues: [] } } });
   }
-  try { return reply({ ok: true, value: await listJobs() }); }
+  try { return reply({ ok: true, value: await handle(payload) }); }
   catch (error) { return reply({ ok: false, error: { code: 'internal', message: String(error?.message || error), details: {} } }); }
 }
+export const jobsFeedResponse = (request, listJobs) => rpcReply(request, JOBS_FEED_ENDPOINT, () => listJobs());
+export const jobDetailResponse = (request, getJob) => rpcReply(request, JOB_DETAIL_ENDPOINT, payload => getJob({ jobId: typeof payload?.jobId === 'string' ? payload.jobId : '' }));
