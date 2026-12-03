@@ -32,7 +32,9 @@ try{
  // 全片音轨另转写一次：提示词要求「原生对白连续跨切点」，短句会连读、语音未必落在各自窗内。
  // 逐窗归属会错位（甚至把静音窗幻觉成文字），故以【全片顺序比对】为主判据。
  const fullWav=join(work,'full.wav');run(ffmpeg,['-v','error','-y','-i',video,'-vn','-ar','16000','-ac','1','-c:a','pcm_s16le',fullWav]);
- const output=run(process.execPath,[fileURLToPath(new URL('./transcribe-local.mjs',import.meta.url)),...wavs,fullWav],{env:{...process.env,ASR_MODEL:'onnx-community/whisper-small_timestamped',ASR_LANG:lang}});
+ const output=run(process.execPath,[fileURLToPath(new URL('./transcribe-local.mjs',import.meta.url)),...wavs,fullWav],{env:{...process.env,ASR_MODEL:'onnx-community/whisper-small_timestamped',ASR_LANG:lang,ASR_TIMESTAMPS:'1'}});
+ // 带时间戳分段（供烧字幕复用同一转写，免二次 whisper；判定仍只用纯文本）
+ const chunks={};for(const m of output.matchAll(/^CHUNKS (.+?) (\[.*\])$/gm))chunks[m[1]]=JSON.parse(m[2]);
  const texts={};for(const m of output.matchAll(/^== (.+?) => (".*")$/gm))texts[m[1]]=JSON.parse(m[2]);
  for(let i=0;i<wavs.length;i++){
   const line=lines.find(l=>Number(l.shot)===i+1)?.text||'',heard=texts[wavs[i]]||'';
@@ -47,7 +49,7 @@ try{
  if(pronunciationRisk&&fullScore.pass)console.log('[gate-dialogue] 发音风险：全片通过完整性阈值，但存在局部音素差异（<0.98），须人工听检关键词清晰度');
  if(!fullScore.pass)errs.push(`全片台词不完整或有额外填词：完整率${fullScore.recall.toFixed(2)}，纯净率${fullScore.precision.toFixed(2)}，均须≥0.9`);
  else if(windowIssues.length)console.log(`[gate-dialogue] 注意：逐窗归属错位（对白连续跨切点，短句连读），全片校验已通过：${windowIssues.join('；')}`);
- if(reportPath)writeFileSync(reportPath,JSON.stringify({video,scriptFile,bounds,language:lang,videoDuration:vdur,audioDuration:adur,rows,fullFilm:{heard:fullHeard,...fullScore,pronunciationRisk},windowAttributionIssues:windowIssues,errors:errs,pass:!errs.length},null,2));
+ if(reportPath)writeFileSync(reportPath,JSON.stringify({video,scriptFile,bounds,language:lang,videoDuration:vdur,audioDuration:adur,rows,fullFilm:{heard:fullHeard,chunks:chunks[fullWav]||null,...fullScore,pronunciationRisk},windowAttributionIssues:windowIssues,errors:errs,pass:!errs.length},null,2));
 }finally{rmSync(work,{recursive:true,force:true});}
 if(errs.length){console.error('[gate-dialogue] FAIL:\n - '+errs.join('\n - '));process.exit(1);}
 console.log('[gate-dialogue] PASS：全片台词完整有序、无额外填词、音轨长度吻合；音色清晰度与口型仍须视听验收。');
