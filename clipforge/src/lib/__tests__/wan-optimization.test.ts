@@ -9,14 +9,14 @@ describe('Wan five optimization principles',()=>{
   expect(text).toContain('Androgynous adult model');expect(text).toContain('Low husky male voice');
   expect(text).toContain('Inner thought: "Made for the unexpected."');expect(text).toContain('Lips gently closed; emotion through gaze and breathing');
   expect(text).not.toMatch(/presenter says|lip sync/);
-  const shots=text.split('\n').filter(s=>s.startsWith('Shot '));
+  const shots=text.split('\n').filter(s=>/^\d+\. Shot /.test(s));
   expect(shots).toHaveLength(2);for(const shot of shots){expect(shot).toContain('Burgundy leather bag, brass clasp');expect(shot).toContain('Sound:');expect(shot).not.toContain('Negative prompt');}
   expect(text.match(/hand clipping/g)).toHaveLength(1);
  });
  it('anchors unscored commerce sound positively in each shot',()=>{
   const spoken=structuredClone(plan);spoken.scenes.forEach(s=>{s.delivery='on_camera';s.dialogue='Feel the leather.';s.presenterVisible=true;});
   const text=compileUgcPrompt(spoken,images,6,'en-US');
-  for(const shot of text.split('\n').filter(s=>s.startsWith('Shot '))){expect(shot).toContain('only these physical sounds and the specified voice');expect(shot).toContain('Voice: Low husky male voice');expect(shot).toContain('(lip sync)');}
+  for(const shot of text.split('\n').filter(s=>/^\d+\. Shot /.test(s))){expect(shot).toContain('only these physical sounds and the specified voice');expect(shot).toContain('Voice: Low husky male voice');expect(shot).toContain('(lip sync)');}
  });
  it('rejects malformed shot anchors, sound and delivery',()=>{
   for(const change of [{anchors:['']},{anchors:['a','b','c']},{sounds:''},{delivery:'ambiguous'}]){const bad=structuredClone(plan);Object.assign(bad.scenes[0],change);expect(()=>validateUgcPlan(bad,images,6,'en-US',[],'fashion')).toThrow();}

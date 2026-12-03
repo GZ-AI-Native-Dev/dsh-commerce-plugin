@@ -131,6 +131,17 @@ export function validateUgcPlan(value: unknown, images: UgcImage[], duration: nu
     if (s.anchors !== undefined && (!Array.isArray(s.anchors) || s.anchors.length > 2 || s.anchors.some(a => typeof a !== 'string' || !a.trim()))) throw new Error(`镜头${shot} anchors 无效：须为最多2个非空字符串`);
     if (s.sounds !== undefined && (typeof s.sounds !== 'string' || !s.sounds.trim())) throw new Error(`镜头${shot} sounds 无效：须为非空字符串`);
     if (typeof s.dialogue !== 'string' || (!fashion && !s.dialogue.trim())) throw new Error(`镜头${shot}缺少 dialogue（非时尚模式每镜必须有台词）`);
+    // 台词密度硬闸（与复刻路径同阈值）：中文≤5字/秒、英文≤2.8词/秒（容差1.15）。
+    if (s.dialogue.trim()) {
+      const zh = (s.dialogue.match(/[\u4e00-\u9fff]/g) || []).length;
+      const seconds = s.end - s.start;
+      if (/^zh/i.test(language) || zh > s.dialogue.length * 0.3) {
+        if (zh > seconds * 5 * 1.15) throw new Error(`镜头${shot}台词过密：${zh}字 > ${seconds.toFixed(1)}s×5字/s×1.15；须缩短台词或加长镜头`);
+      } else {
+        const words = s.dialogue.split(/\s+/).filter(Boolean).length;
+        if (words > seconds * 2.8 * 1.15) throw new Error(`镜头${shot}台词过密：${words}词 > ${seconds.toFixed(1)}s×2.8词/s×1.15；须缩短台词或加长镜头`);
+      }
+    }
     if (s.aesthetic !== undefined && (typeof s.aesthetic !== 'string' || !s.aesthetic.trim())) throw new Error(`镜头${shot} aesthetic 无效（start=${s.start}s）`);
     if (typeof s.presenterVisible !== 'boolean' || typeof s.mouthVisible !== 'boolean') throw new Error(`镜头${shot}缺少 presenterVisible/mouthVisible 布尔标记`);
     if (!Array.isArray(s.referenceIds) || !s.referenceIds.length || s.referenceIds.some(id => !images.some(i => i.id === id))) throw new Error(`镜头${shot} referenceIds 引用了不存在的图片编号：${JSON.stringify(s.referenceIds)}；可用编号 ${images.map(i=>i.id).join(',')}`);
@@ -154,6 +165,12 @@ export function validateUgcPlan(value: unknown, images: UgcImage[], duration: nu
   if (literalDialogue.length && (literalDialogue.length !== p.scenes.length || literalDialogue.some((line,i) => line !== p.scenes[i].dialogue))) throw new Error('User-supplied dialogue was changed');
   return p;
 }
+
+/** Gate-visible transition labels: each label carries a cut-type keyword gate-video-prompt.mjs recognises. */
+const TRANSITION_LABEL: Record<ShotTransition['type'], string> = {
+  continuous: 'continuous match', action: 'action match', graphic: 'graphic match',
+  eyeline: 'eyeline gaze match', occlusion: 'occlusion', whip: 'whip', motivated_cut: 'motivated cut',
+};
 
 /** Compile only film direction, keeping the analysis inventory in the downloadable plan. */
 export function compileUgcPrompt(plan: UgcPlan, images: UgcImage[], duration: number, language: string, packagingLock = '', userVoice = '', presenterReferenceId?: number, productReferenceId?: number, adMode: AdMode = "commerce"): string {
@@ -186,12 +203,18 @@ export function compileUgcPrompt(plan: UgcPlan, images: UgcImage[], duration: nu
   ].filter(Boolean).map(sentence).join(' ');
   const negatives = unique([
     'No subtitles or advertising overlays', 'no watermarks',
-    ...(plan.negatives ?? []),
+    // 多人形负面词统一由下方固定否定句承载（写法可被闸门识别为否定表述）；
+    // 过滤 plan 自带的同类词，避免「避免分屏」等非规范否定写法误触单人闸门。
+    ...(plan.negatives ?? []).filter(x => !/分屏|双\s*panel|split[- ]screen|diptych|two panels|both panels/i.test(x)),
   ]);
   return [
     intro,
     ...plan.scenes.map((scene, i) => {
-      const incoming = scene.transition ? `Opening (${scene.transition.type}): ${scene.transition.incoming}` : '';
+      // 内联转场标记：每个非首镜都写 Opening(...)，缺省按 continuous match（电商连续自拍默认），
+      // 保证 gate-video-prompt.mjs 的逐边界转场校验对自由格式 commerce/fashion 提示词同样生效。
+      const incoming = i === 0 ? '' : scene.transition
+        ? `Opening (${TRANSITION_LABEL[scene.transition.type] ?? scene.transition.type}): ${scene.transition.incoming}`
+        : 'Opening (continuous match): the same presenter, product and setting continue';
       const next = plan.scenes[i + 1]?.transition;
       const outgoing = next ? `End cue: ${next.outgoing}` : '';
       const spoken = Boolean(scene.dialogue.trim());
@@ -204,7 +227,7 @@ export function compileUgcPrompt(plan: UgcPlan, images: UgcImage[], duration: nu
       const dialogue = spoken ? (offscreen
         ? ` ${scene.delivery === 'inner_monologue' ? 'Inner thought' : 'Voiceover'}: "${scene.dialogue}"`
         : ` The presenter says: "${scene.dialogue}" (lip sync).`) : '';
-      return `Shot ${i + 1} (${time(scene.start)}-${time(scene.end)}): ${[scene.framing, incoming, scene.action, scene.aesthetic, ...anchors, performance, voice, sound, outgoing].filter((x): x is string => Boolean(x)).map(sentence).join(' ')}${dialogue}`;
+      return `${i + 1}. Shot ${i + 1} (${time(scene.start)}-${time(scene.end)}): ${[scene.framing, incoming, scene.action, scene.aesthetic, ...anchors, performance, voice, sound, outgoing].filter((x): x is string => Boolean(x)).map(sentence).join(' ')}${dialogue}`;
     }),
     `Style and mood: ${sentence(plan.style || (fashion ? 'Editorial fashion photography, natural light, restrained color, playful confidence' : 'Authentic smartphone UGC, warm natural light, relaxed and engaging'))} ${sentence(plan.sounds || 'Soft ambient and handling sounds')}`,
     `Negative prompt list: ${sentence(negatives.join(', '))}`,
