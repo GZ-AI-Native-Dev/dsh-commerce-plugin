@@ -16,7 +16,9 @@ describe('Wan five optimization principles',()=>{
  it('anchors unscored commerce sound positively in each shot',()=>{
   const spoken=structuredClone(plan);spoken.scenes.forEach(s=>{s.delivery='on_camera';s.dialogue='Feel the leather.';s.presenterVisible=true;});
   const text=compileUgcPrompt(spoken,images,6,'en-US');
-  for(const shot of text.split('\n').filter(s=>/^\d+\. Shot /.test(s))){expect(shot).toContain('only these physical sounds and the specified voice');expect(shot).toContain('Voice: Low husky male voice');expect(shot).toContain('(lip sync)');}
+  const shots=text.split('\n').filter(s=>/^\d+\. Shot /.test(s));
+  expect(shots).toHaveLength(2);for(const shot of shots){expect(shot).toContain('Sound:');expect(shot).toContain('(lip sync)');expect(shot).not.toContain('Voice:');expect(shot).not.toContain('only these physical sounds');}
+  expect(text.match(/Voice: Low husky male voice/g)).toHaveLength(1);expect(text).toContain('Audio: only the per-shot physical sounds and the specified voice.');
  });
  it('rejects malformed shot anchors, sound and delivery',()=>{
   for(const change of [{anchors:['']},{anchors:['a','b','c']},{sounds:''},{delivery:'ambiguous'}]){const bad=structuredClone(plan);Object.assign(bad.scenes[0],change);expect(()=>validateUgcPlan(bad,images,6,'en-US',[],'fashion')).toThrow();}

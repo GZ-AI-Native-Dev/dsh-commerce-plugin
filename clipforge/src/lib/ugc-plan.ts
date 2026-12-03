@@ -100,10 +100,11 @@ export const UGC_DIRECTION = `根据当前商品创作真人第一人称带货�
 视觉描述字段用简洁英文；dialogue 严格使用目标语言，用户提供的对白逐字保留。每个字段只写它负责的信息，不复制规则、分析过程或整份图片清单。
 overview 最多两句、40个英文词；presenter、voice、environment 各一句、20词以内；productLocks 最多3项；referenceBindings 只写必要的 Image N 与用途，每项一句，最多3项，不虚构 Audio/Video 引用。
 每段 framing 与 aesthetic 各不超过15词，action 一至两句、不超过40词，只安排一个清晰可执行动作。sounds、style 各一句、不超过25词；negatives 最多3项商品特有的风险，每项不超过8词，不重复通用禁令。
-9:16真实手机UGC，同一成年主播、服装、商品款式与环境保持一致。全片连续自拍近景或中近景，脸与商品同框，握持稳定，动作自然，时间段无缝衔接。首尾嘴部可见、口型同步。声音遵循用户要求，音轨以现场人声与具体物理环境/动作声构成。
+9:16真实手机UGC，同一成年主播、服装、商品款式与环境保持一致。全片自拍近景或中近景，脸与商品同框，握持稳定，动作自然；每镜内机位固定，镜与镜之间干净硬切，不写一镜到底、无缝衔接之类的话。首尾嘴部可见、口型同步。声音遵循用户要求，音轨以现场人声与具体物理环境/动作声构成。
 指定主播图时以该图的脸、发型、肤色、服装为准；商品颜色、花纹、形状以指定商品图为准。未指定人设时用成年女性、棕色长卷发、白色家居上衣、自然妆容。
 包装仅保留清晰可确认原字，不把广告图文案印到商品上。不要字幕、广告叠字、水印、额外人物或商品变形。
-按需求时长安排4–8段，每段2–5秒，开头不超过3秒。叙事结构随品类调性走：功能型商品用痛点钩子→演示→收束；感官型/审美型商品用场景与情绪进入→感官体验→情绪落点，不套痛点与催单。逐镜用短锚点复述必要商品特征与声源，不复制全局规则。
+按需求时长安排4–8段，每段2–5秒，开头不超过3秒。叙事结构随品类调性走：功能型商品用痛点钩子→演示→收束；感官型/审美型商品用场景与情绪进入→感官体验→情绪落点，不套痛点与催单。每条信息全片只写一次：主播身份、服装、音色、光线基调只在总述字段写；逐镜只写本镜的景别、动作、转场、道具当前状态（见道具状态链）与本镜声源，anchors 不复述主播发型服装，aesthetic 只在该镜光线/色调与场景默认不同时才写，不重复全局规则。
+道具状态链：凡出现按下、打开、拧开、取出等操作，该部件从第1镜首帧起就必须处于可操作状态（如按喷头 → 瓶盖已取下放在台面上、喷头裸露），并在每镜 anchors 与 productLocks 里把该部件写成当前状态（如「瓶盖取下立在台面上、喷头裸露」），不要只写部件名称（如「透明瓶盖」会画出盖着的瓶子）；切点两侧同一物体状态一致，变化只能在镜内以连续动作发生；未使用的道具全程不动。
 ${WAN_OPTIMIZATION_RULES}
 ${TRANSITION_RULES}`;
 
@@ -212,7 +213,7 @@ export function validateUgcPlan(value: unknown, images: UgcImage[], duration: nu
 }
 
 /** Gate-visible transition labels: each label carries a cut-type keyword gate-video-prompt.mjs recognises. */
-const TRANSITION_LABEL: Record<ShotTransition['type'], string> = {
+export const TRANSITION_LABEL: Record<ShotTransition['type'], string> = {
   continuous: 'continuous match', action: 'action match', graphic: 'graphic match',
   eyeline: 'eyeline gaze match', occlusion: 'occlusion', whip: 'whip', motivated_cut: 'motivated cut',
 };
@@ -239,12 +240,13 @@ export function compileUgcPrompt(plan: UgcPlan, images: UgcImage[], duration: nu
     .flatMap(image => image.packagingText)).join(', ');
   const intro = [
     plan.overview || (fashion ? 'Playful editorial fashion film, a poised reveal, a visual surprise, and a clean product finish' : 'First-person product demonstration, from an engaging opening to a confident call to action'),
-    `${duration} seconds, 9:16. ${fashion ? "Rhythmic editorial shots" : "One continuous selfie take with seamless timed beats"}`,
+    `${duration} seconds, 9:16. ${fashion ? "Rhythmic editorial shots" : "Selfie framing in every shot; the camera does not move within a shot; shots are joined by clean hard cuts"}`,
     `Presenter: ${plan.presenter}. Setting: ${plan.environment}`,
     ...bindings,
     `Product: ${unique(plan.productLocks).join('; ')}`,
     packaging ? `Exact product lettering: ${packaging}` : '',
     hasDialogue ? `Dialogue language: ${language}. Voice: ${userVoice || plan.voice}` : "No dialogue or voiceover",
+    fashion ? '' : `Audio: only the per-shot physical sounds${hasDialogue ? ' and the specified voice' : ''}`,
   ].filter(Boolean).map(sentence).join(' ');
   const negatives = unique([
     'No subtitles or advertising overlays', 'no watermarks',
@@ -252,6 +254,7 @@ export function compileUgcPrompt(plan: UgcPlan, images: UgcImage[], duration: nu
     // 过滤 plan 自带的同类词，避免「避免分屏」等非规范否定写法误触单人闸门。
     ...(plan.negatives ?? []).filter(x => !/分屏|双\s*panel|split[- ]screen|diptych|two panels|both panels/i.test(x)),
   ]);
+  // 音色、音频范围、主播身份与场景只在总述写一次；逐镜只写本镜特有的内容。
   return [
     intro,
     ...plan.scenes.map((scene, i) => {
@@ -266,13 +269,12 @@ export function compileUgcPrompt(plan: UgcPlan, images: UgcImage[], duration: nu
       const offscreen = scene.delivery === 'voiceover' || scene.delivery === 'inner_monologue';
       const anchors = scene.anchors?.length ? scene.anchors : plan.productLocks.slice(0, 1);
       const audio = scene.sounds || (fashion ? plan.sounds || 'Footsteps and fabric rustle' : 'Physical location sound: soft room tone and product handling');
-      const voice = spoken ? `Voice: ${userVoice || plan.voice}` : '';
       const performance = offscreen && scene.presenterVisible ? 'Lips gently closed; emotion through gaze and breathing' : '';
-      const sound = `Sound: ${audio}${!fashion ? '; only these physical sounds' + (spoken ? ' and the specified voice' : '') : ''}`;
+      const sound = `Sound: ${audio}`;
       const dialogue = spoken ? (offscreen
         ? ` ${scene.delivery === 'inner_monologue' ? 'Inner thought' : 'Voiceover'}: "${scene.dialogue}"`
         : ` The presenter says: "${scene.dialogue}" (lip sync).`) : '';
-      return `${i + 1}. Shot ${i + 1} (${time(scene.start)}-${time(scene.end)}): ${[scene.framing, incoming, scene.action, scene.aesthetic, ...anchors, performance, voice, sound, outgoing].filter((x): x is string => Boolean(x)).map(sentence).join(' ')}${dialogue}`;
+      return `${i + 1}. Shot ${i + 1} (${time(scene.start)}-${time(scene.end)}): ${[scene.framing, incoming, scene.action, scene.aesthetic, ...anchors, performance, sound, outgoing].filter((x): x is string => Boolean(x)).map(sentence).join(' ')}${dialogue}`;
     }),
     `Style and mood: ${sentence(plan.style || (fashion ? 'Editorial fashion photography, natural light, restrained color, playful confidence' : 'Authentic smartphone UGC, warm natural light, relaxed and engaging'))} ${sentence(plan.sounds || 'Soft ambient and handling sounds')}`,
     `Negative prompt list: ${sentence(negatives.join(', '))}`,
