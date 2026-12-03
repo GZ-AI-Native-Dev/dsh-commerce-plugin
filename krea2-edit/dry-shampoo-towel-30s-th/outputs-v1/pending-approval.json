@@ -1,0 +1,142 @@
+{
+  "jobId": "dry-shampoo-towel-30s-th-v1",
+  "status": "awaiting_approval",
+  "pendingApproval": {
+    "key": "video:39193201d6dba9ed03c8a72f7bb3fb1939fc7529cac06f3fc7f686dc7c65dba6",
+    "kind": "video",
+    "model": "wan3.0-video-prime",
+    "purpose": "生成视频（含原生口播与口型）；确认本次提交次数、时长与费用",
+    "requests": 1,
+    "billedSeconds": 30,
+    "promptHash": "7edf055faf82b4a15dd36792fb48341f98f2b6afe159faa27432f8e82f22d244",
+    "id": "video:39193201d6dba9ed03c8a72f7bb3fb1939fc7529cac06f3fc7f686dc7c65dba6",
+    "estimatedCost": "当前未配置可核实单价，费用未知；须向用户明确说明后逐次确认",
+    "dialogueReview": {
+      "category": "母婴/洗护/健康",
+      "register": "care",
+      "status": "rewritten",
+      "summary": "整体是温暖生活流的洗护叙事，动作清楚、语气柔和；需要拆开第2镜的包装卖点，并压短第7、8镜以贴合3秒节奏。",
+      "scores": [
+        {
+          "shot": 1,
+          "score": 4,
+          "issue": "",
+          "suggestion": ""
+        },
+        {
+          "shot": 2,
+          "score": 3,
+          "issue": "一句里并列“ไม่ต้องใช้น้ำ”和“สดชื่นไร้น้ำมัน”两个卖点，像念包装；4秒内信息偏密，缺少单一真实体感。",
+          "suggestion": "หน้าซองเขียนว่าไม่ต้องล้างน้ำค่ะ"
+        },
+        {
+          "shot": 3,
+          "score": 5,
+          "issue": "",
+          "suggestion": ""
+        },
+        {
+          "shot": 4,
+          "score": 4,
+          "issue": "",
+          "suggestion": ""
+        },
+        {
+          "shot": 5,
+          "score": 4,
+          "issue": "",
+          "suggestion": ""
+        },
+        {
+          "shot": 6,
+          "score": 4,
+          "issue": "",
+          "suggestion": ""
+        },
+        {
+          "shot": 7,
+          "score": 3,
+          "issue": "3秒里塞入“เช็ดแล้ว、สอดนิ้ว、ยกขึ้น、รากดูโปร่ง”多个动作和结果，念起来赶，违反一镜一具体动作与自然停顿。",
+          "suggestion": "ยกโคนผมขึ้นให้ดูโปร่งค่ะ"
+        },
+        {
+          "shot": 8,
+          "score": 3,
+          "issue": "3秒内叠加“แค่ซองเดียว”和“วันยุ่ง”两层信息，且重复第2镜的“สดชื่น”；口播偏赶，收束不够松弛。",
+          "suggestion": "ซองเดียวก็รู้สึกสดชื่นขึ้นค่ะ"
+        }
+      ],
+      "rewrittenShots": [
+        2,
+        7,
+        8
+      ],
+      "note": "第 2、7、8 镜台词未达品类调性，已按「母婴/洗护/健康」调性重写；付费提交前请把台词给用户过目"
+    }
+  },
+  "toneProfile": {
+    "category": "母婴/洗护/健康",
+    "register": "care"
+  },
+  "dialogueReview": {
+    "category": "母婴/洗护/健康",
+    "register": "care",
+    "status": "rewritten",
+    "summary": "整体是温暖生活流的洗护叙事，动作清楚、语气柔和；需要拆开第2镜的包装卖点，并压短第7、8镜以贴合3秒节奏。",
+    "scores": [
+      {
+        "shot": 1,
+        "score": 4,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 2,
+        "score": 3,
+        "issue": "一句里并列“ไม่ต้องใช้น้ำ”和“สดชื่นไร้น้ำมัน”两个卖点，像念包装；4秒内信息偏密，缺少单一真实体感。",
+        "suggestion": "หน้าซองเขียนว่าไม่ต้องล้างน้ำค่ะ"
+      },
+      {
+        "shot": 3,
+        "score": 5,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 4,
+        "score": 4,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 5,
+        "score": 4,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 6,
+        "score": 4,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 7,
+        "score": 3,
+        "issue": "3秒里塞入“เช็ดแล้ว、สอดนิ้ว、ยกขึ้น、รากดูโปร่ง”多个动作和结果，念起来赶，违反一镜一具体动作与自然停顿。",
+        "suggestion": "ยกโคนผมขึ้นให้ดูโปร่งค่ะ"
+      },
+      {
+        "shot": 8,
+        "score": 3,
+        "issue": "3秒内叠加“แค่ซองเดียว”和“วันยุ่ง”两层信息，且重复第2镜的“สดชื่น”；口播偏赶，收束不够松弛。",
+        "suggestion": "ซองเดียวก็รู้สึกสดชื่นขึ้นค่ะ"
+      }
+    ],
+    "rewrittenShots": [
+      2,
+      7,
+      8
+    ]
+  }
+}

@@ -1,0 +1,307 @@
+{
+  "title": "lululemonster 柔·醒免洗洗发巾",
+  "plugin": "dsh-clipforge-commerce 0.8.49 universal（sha256 d8d9537891d77ce54e0dc099c55d13b0cf25f445668972ad9a9eb778a834c400，实际提取归档运行）",
+  "model": "wan3.0-video-prime",
+  "provider": "alibaba",
+  "options": {
+    "resolution": "720P",
+    "audioEnabled": true
+  },
+  "videoTaskId": "6a80de7d-3ad2-4e59-8978-1ec6ef315713",
+  "promptGate": "strict_wan3pe",
+  "status": "finished_with_issues",
+  "manualPromptEdits": "无（插件直出）",
+  "inputs": {
+    "presenter": {
+      "path": "krea2-edit/character-views/6073225095787778988.jpg",
+      "sha256": "4f4236eb41eedeb33fcc136fc6e2c0ddfa6e1ebd840a21a27e67b77d5492a5a6"
+    },
+    "product": {
+      "path": "inputs/product-towel.png",
+      "sha256": "da6db8e4a67856264c95290b1c0c65e3971eb125bc0c5a8c332525d67e978136",
+      "note": "用户给的 800x800 webp 转 png，不缩放"
+    },
+    "final": {
+      "path": "final-th-subs.mp4",
+      "sha256": "59c96ccf3d973d6eb9eecc2e16d17fe132d7c75fb8a6dcf88968822e69199129",
+      "bytes": 11226965
+    },
+    "raw": {
+      "path": "raw.mp4",
+      "sha256": "0b348feacee977236495c224e2e05b9840730ef46dd60cd07eda4b9d897f1476"
+    }
+  },
+  "toneProfile": {
+    "category": "母婴/洗护/健康",
+    "register": "care"
+  },
+  "dialogueReview": {
+    "status": "rewritten",
+    "summary": "整体是温暖生活流的洗护叙事，动作清楚、语气柔和；需要拆开第2镜的包装卖点，并压短第7、8镜以贴合3秒节奏。",
+    "scores": [
+      {
+        "shot": 1,
+        "score": 4,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 2,
+        "score": 3,
+        "issue": "一句里并列“ไม่ต้องใช้น้ำ”和“สดชื่นไร้น้ำมัน”两个卖点，像念包装；4秒内信息偏密，缺少单一真实体感。",
+        "suggestion": "หน้าซองเขียนว่าไม่ต้องล้างน้ำค่ะ"
+      },
+      {
+        "shot": 3,
+        "score": 5,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 4,
+        "score": 4,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 5,
+        "score": 4,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 6,
+        "score": 4,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 7,
+        "score": 3,
+        "issue": "3秒里塞入“เช็ดแล้ว、สอดนิ้ว、ยกขึ้น、รากดูโปร่ง”多个动作和结果，念起来赶，违反一镜一具体动作与自然停顿。",
+        "suggestion": "ยกโคนผมขึ้นให้ดูโปร่งค่ะ"
+      },
+      {
+        "shot": 8,
+        "score": 3,
+        "issue": "3秒内叠加“แค่ซองเดียว”和“วันยุ่ง”两层信息，且重复第2镜的“สดชื่น”；口播偏赶，收束不够松弛。",
+        "suggestion": "ซองเดียวก็รู้สึกสดชื่นขึ้นค่ะ"
+      }
+    ],
+    "rewrittenShots": [
+      2,
+      7,
+      8
+    ]
+  },
+  "shots": [
+    {
+      "shot": 1,
+      "start": 0,
+      "end": 4,
+      "framing": "Medium close selfie; face and sachet visible",
+      "delivery": "on_camera",
+      "action": "She holds the unopened sachet by its side edges beside her cheek and speaks to camera.",
+      "dialogue": "วันไหนไม่มีเวลาสระ ฉันหยิบซองนี้มาใช้ค่ะ",
+      "anchors": [
+        "Short black bob, black tank top",
+        "Unopened white sachet, green print"
+      ],
+      "transition": null
+    },
+    {
+      "shot": 2,
+      "start": 4,
+      "end": 8,
+      "framing": "Extreme close-up, sachet front label",
+      "delivery": "voiceover",
+      "action": "Her fingers hold the sachet side edges flat and square to camera.",
+      "dialogue": "หน้าซองเขียนว่าไม่ต้องล้างน้ำค่ะ",
+      "anchors": [
+        "White sachet front, green lululemonster print",
+        "Chinese name and 1 PCS print"
+      ],
+      "transition": {
+        "type": "motivated_cut",
+        "outgoing": "Sachet held beside cheek, front partly angled.",
+        "incoming": "Same sachet front fills frame, side edges gripped."
+      }
+    },
+    {
+      "shot": 3,
+      "start": 8,
+      "end": 12,
+      "framing": "Close-up hands opening sachet",
+      "delivery": "voiceover",
+      "action": "Her hands pinch the top notch and tear the sachet open in one motion.",
+      "dialogue": "ฉีกซองตรงรอยบากเบา ๆ ก็เปิดได้แล้วค่ะ",
+      "anchors": [
+        "White sachet, top tear notch",
+        "Green print at lower edge"
+      ],
+      "transition": {
+        "type": "motivated_cut",
+        "outgoing": "Sachet front centered, side edges held.",
+        "incoming": "Hands turn same sachet to pinch top notch."
+      }
+    },
+    {
+      "shot": 4,
+      "start": 12,
+      "end": 16,
+      "framing": "Medium close selfie, face and white towel",
+      "delivery": "on_camera",
+      "action": "Left hand pulls white nonwoven towel from opened sachet held below chin.",
+      "dialogue": "ผ้าสีขาวเนื้อนุ่มอยู่ในซอง ยังสะอาดอยู่ค่ะ",
+      "anchors": [
+        "Face clear, short black bob, black tank",
+        "Opened white sachet, white nonwoven towel"
+      ],
+      "transition": {
+        "type": "action",
+        "outgoing": "Opened sachet held upright, torn top visible.",
+        "incoming": "Same opened sachet, left hand starts pulling towel out."
+      }
+    },
+    {
+      "shot": 5,
+      "start": 16,
+      "end": 20,
+      "framing": "Medium close selfie, face and vanity",
+      "delivery": "on_camera",
+      "action": "She sets the opened sachet on the vanity, white towel still in left hand.",
+      "dialogue": "วางซองที่เปิดแล้วไว้ตรงนี้ก่อนนะคะ",
+      "anchors": [
+        "Face clear, short black bob, black tank",
+        "Opened sachet on vanity, white towel left hand"
+      ],
+      "transition": {
+        "type": "action",
+        "outgoing": "White towel held left, opened sachet held right.",
+        "incoming": "Same towel and sachet, right hand lowers sachet."
+      }
+    },
+    {
+      "shot": 6,
+      "start": 20,
+      "end": 24,
+      "framing": "Close-up roots at side part and towel",
+      "delivery": "voiceover",
+      "action": "She presses white towel along exposed roots, one brisk stroke; faint grey-brown stain appears.",
+      "dialogue": "ใช้ผ้ากดเช็ดที่โคนผมและหนังศีรษะเบา ๆ ค่ะ",
+      "anchors": [
+        "Exposed black bob side part, white towel",
+        "Faint grey-brown stain after stroke"
+      ],
+      "transition": {
+        "type": "action",
+        "outgoing": "Opened sachet on vanity, white towel in left hand.",
+        "incoming": "Same white towel lifts to exposed side part at roots."
+      }
+    },
+    {
+      "shot": 7,
+      "start": 24,
+      "end": 27,
+      "framing": "Close-up fingers lifting top hair layer",
+      "delivery": "voiceover",
+      "action": "Right fingers slide under top layer at parting, lift; roots spring apart and settle.",
+      "dialogue": "ยกโคนผมขึ้นให้ดูโปร่งค่ะ",
+      "anchors": [
+        "Stained white towel at frame edge",
+        "Matte black bob roots at side part"
+      ],
+      "transition": {
+        "type": "motivated_cut",
+        "outgoing": "Towel lowers from roots, faint grey-brown stain visible.",
+        "incoming": "Same stained towel held left, right fingers reach under top hair."
+      }
+    },
+    {
+      "shot": 8,
+      "start": 27,
+      "end": 30,
+      "framing": "Medium close selfie, face and product",
+      "delivery": "on_camera",
+      "action": "She speaks to camera, holding stained towel; opened sachet on vanity.",
+      "dialogue": "ซองเดียวก็รู้สึกสดชื่นขึ้นค่ะ",
+      "anchors": [
+        "Face clear, short black bob, black tank",
+        "Stained towel, opened sachet on vanity"
+      ],
+      "transition": {
+        "type": "motivated_cut",
+        "outgoing": "Right fingers lift top hair; roots spring apart, towel at edge.",
+        "incoming": "Same woman faces camera, used towel and opened sachet in frame."
+      }
+    }
+  ],
+  "prompt": {
+    "file": "wan3-prompt-final.txt",
+    "sha256": "7edf055faf82b4a15dd36792fb48341f98f2b6afe159faa27432f8e82f22d244",
+    "bytes": 10530
+  },
+  "paidSubmissions": 1,
+  "billedSeconds": 30,
+  "dialogueGate": {
+    "heard": 90,
+    "chunks": [
+      {
+        "start": 0,
+        "end": 3.5,
+        "heard": "วันน่ายไม่ไหนเวกล้าสะ วันนิบสองนี้คมเนธครับ"
+      },
+      {
+        "start": 3.5,
+        "end": 6.4,
+        "heard": "น้าสองขี่อแรกน้ำน้ำน้ำลางน้ำค่ะ"
+      },
+      {
+        "start": 6.96,
+        "end": 10.34,
+        "heard": "ชีคสองตรงร้อยบากบาบเบา ก็อืกแล้วค่ะ"
+      },
+      {
+        "start": 10.34,
+        "end": 14.64,
+        "heard": "พาคิบเภาเนื้อนมไว้ในสอง ยังสะอาจอยู่ค่ะ"
+      },
+      {
+        "start": 14.64,
+        "end": 17.2,
+        "heard": "วางสองไพลงไว้นี้ลี่ก่อนนะคะ"
+      },
+      {
+        "start": 17.2,
+        "end": 21.68,
+        "heard": "สงพากดเชศดะคล้นผม และหามสะอาบเร็วๆ ค่ะ"
+      },
+      {
+        "start": 24.24,
+        "end": 27.08,
+        "heard": "ยกคล้นผมอื่น คิดูปลงค่ะ"
+      },
+      {
+        "start": 27.08,
+        "end": 30,
+        "heard": "สองเดียวก็ลำมาสวกสดเชิญนั้นค่ะ"
+      }
+    ],
+    "matched": 31,
+    "expected": 84,
+    "recall": 0.36904761904761907,
+    "precision": 0.34444444444444444,
+    "pass": false,
+    "pronunciationRisk": true
+  },
+  "contentCheck": {
+    "status": "pass",
+    "issues": []
+  },
+  "knownIssues": [
+    "泰语语检 FAIL（全片 recall 0.37 / precision 0.34）：本地 whisper-small 对泰语识别本身不准，听写文本整体错乱；ASR 仅作筛查，口播是否正确须人工听片确认",
+    "标签竖排 lululemonster 英文在特写里个别字母疑似走样（需逐帧核对）",
+    "第 6–7 镜发根/拨发特写为俯拍，无法从画面确认与主播同一人"
+  ],
+  "reproducibility": "供应商未返回 seed，不声称可逐像素复现；提示词指纹与素材哈希已记录"
+}

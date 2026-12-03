@@ -1,0 +1,231 @@
+{
+  "plan": {
+    "presenter": "Exactly Image 1 adult East Asian woman: short black bob, black square-neck tank, black shorts, black sandals, only her.",
+    "voice": "Young Thai female voice, bright and warm, close-mic conversational pace.",
+    "environment": "Clean warm home bathroom vanity with mirror, soft morning daylight, tidy and calm.",
+    "overview": "Thai first-person UGC care ad: the presenter demonstrates lululemonster dry shampoo towel from printed sachet to root wipe and a matte, airy finish. Tone stays warm, gentle, and assured.",
+    "referenceBindings": [
+      "Image 1 locks the presenter's face, short black bob, black tank, shorts and sandals; never copy its four-panel grid, caption or multiple figures.",
+      "Image 2 locks the single white sachet front, green lululemonster text, Chinese product name and 1 PCS print; ignore surrounding layout."
+    ],
+    "sounds": "Close human voice, paper sachet tear, soft towel friction at roots, quiet room tone; no music.",
+    "style": "Warm life-documentary UGC, natural morning tones, gentle assured care mood.",
+    "negatives": [
+      "mist, haze, glow around hair",
+      "stain before wipe or clean after",
+      "sachet print covered, wrinkles, overlay text, watermark"
+    ],
+    "productLocks": [
+      "White sachet front prints: green lululemonster, 柔·醒免洗洗发巾, Dry Shampoo Towel, 深层滋养, 无需水洗, 速干清爽去油, 1 PCS.",
+      "Pure white nonwoven towel: clean until root wipe; one faint grey-brown stain only after.",
+      "Opened sachet torn at top, laid flat on vanity."
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 4,
+        "framing": "Medium close selfie; face and sachet visible",
+        "action": "She holds the unopened sachet by its side edges beside her cheek and speaks to camera.",
+        "anchors": [
+          "Short black bob, black tank top",
+          "Unopened white sachet, green print"
+        ],
+        "sounds": "Close voice, faint sachet rustle, quiet home room tone.",
+        "delivery": "on_camera",
+        "aesthetic": "Soft morning daylight, 80mm shallow depth, gentle handheld micro-motion.",
+        "dialogue": "วันไหนไม่มีเวลาสระ ฉันหยิบซองนี้มาใช้ค่ะ",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 4,
+        "end": 8,
+        "framing": "Extreme close-up, sachet front label",
+        "action": "Her fingers hold the sachet side edges flat and square to camera.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Sachet held beside cheek, front partly angled.",
+          "incoming": "Same sachet front fills frame, side edges gripped."
+        },
+        "anchors": [
+          "White sachet front, green lululemonster print",
+          "Chinese name and 1 PCS print"
+        ],
+        "sounds": "Close voiceover, soft paper crinkle, quiet room tone.",
+        "delivery": "voiceover",
+        "aesthetic": "Flat soft daylight, crisp label focus, mild vignette.",
+        "dialogue": "หน้าซองเขียนว่าไม่ต้องล้างน้ำค่ะ",
+        "referenceIds": [
+          2
+        ],
+        "presenterVisible": false,
+        "mouthVisible": false
+      },
+      {
+        "start": 8,
+        "end": 12,
+        "framing": "Close-up hands opening sachet",
+        "action": "Her hands pinch the top notch and tear the sachet open in one motion.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Sachet front centered, side edges held.",
+          "incoming": "Hands turn same sachet to pinch top notch."
+        },
+        "anchors": [
+          "White sachet, top tear notch",
+          "Green print at lower edge"
+        ],
+        "sounds": "Paper tear, close voiceover, quiet room tone.",
+        "delivery": "voiceover",
+        "aesthetic": "Natural side light, macro detail, stable close framing.",
+        "dialogue": "ฉีกซองตรงรอยบากเบา ๆ ก็เปิดได้แล้วค่ะ",
+        "referenceIds": [
+          2
+        ],
+        "presenterVisible": false,
+        "mouthVisible": false
+      },
+      {
+        "start": 12,
+        "end": 16,
+        "framing": "Medium close selfie, face and white towel",
+        "action": "Left hand pulls white nonwoven towel from opened sachet held below chin.",
+        "transition": {
+          "type": "action",
+          "outgoing": "Opened sachet held upright, torn top visible.",
+          "incoming": "Same opened sachet, left hand starts pulling towel out."
+        },
+        "anchors": [
+          "Face clear, short black bob, black tank",
+          "Opened white sachet, white nonwoven towel"
+        ],
+        "sounds": "Paper rustle, soft towel friction, on-camera close voice.",
+        "delivery": "on_camera",
+        "aesthetic": "Warm daylight, shallow focus on towel, stable selfie frame.",
+        "dialogue": "ผ้าสีขาวเนื้อนุ่มอยู่ในซอง ยังสะอาดอยู่ค่ะ",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 16,
+        "end": 20,
+        "framing": "Medium close selfie, face and vanity",
+        "action": "She sets the opened sachet on the vanity, white towel still in left hand.",
+        "transition": {
+          "type": "action",
+          "outgoing": "White towel held left, opened sachet held right.",
+          "incoming": "Same towel and sachet, right hand lowers sachet."
+        },
+        "anchors": [
+          "Face clear, short black bob, black tank",
+          "Opened sachet on vanity, white towel left hand"
+        ],
+        "sounds": "Soft sachet tap on vanity, close voice, quiet room.",
+        "delivery": "on_camera",
+        "aesthetic": "Soft morning light, 80mm shallow depth, calm handheld.",
+        "dialogue": "วางซองที่เปิดแล้วไว้ตรงนี้ก่อนนะคะ",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 20,
+        "end": 24,
+        "framing": "Close-up roots at side part and towel",
+        "action": "She presses white towel along exposed roots, one brisk stroke; faint grey-brown stain appears.",
+        "transition": {
+          "type": "action",
+          "outgoing": "Opened sachet on vanity, white towel in left hand.",
+          "incoming": "Same white towel lifts to exposed side part at roots."
+        },
+        "anchors": [
+          "Exposed black bob side part, white towel",
+          "Faint grey-brown stain after stroke"
+        ],
+        "sounds": "Soft towel rub at roots, close voiceover, room tone.",
+        "delivery": "voiceover",
+        "aesthetic": "Natural morning light, macro root texture, stable close angle.",
+        "dialogue": "ใช้ผ้ากดเช็ดที่โคนผมและหนังศีรษะเบา ๆ ค่ะ",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": false,
+        "mouthVisible": false
+      },
+      {
+        "start": 24,
+        "end": 27,
+        "framing": "Close-up fingers lifting top hair layer",
+        "action": "Right fingers slide under top layer at parting, lift; roots spring apart and settle.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Towel lowers from roots, faint grey-brown stain visible.",
+          "incoming": "Same stained towel held left, right fingers reach under top hair."
+        },
+        "anchors": [
+          "Stained white towel at frame edge",
+          "Matte black bob roots at side part"
+        ],
+        "sounds": "Fingers through dry hair, close voiceover, quiet room.",
+        "delivery": "voiceover",
+        "aesthetic": "Warm soft daylight, shallow focus on parting, stable.",
+        "dialogue": "ยกโคนผมขึ้นให้ดูโปร่งค่ะ",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": false,
+        "mouthVisible": false
+      },
+      {
+        "start": 27,
+        "end": 30,
+        "framing": "Medium close selfie, face and product",
+        "action": "She speaks to camera, holding stained towel; opened sachet on vanity.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Right fingers lift top hair; roots spring apart, towel at edge.",
+          "incoming": "Same woman faces camera, used towel and opened sachet in frame."
+        },
+        "anchors": [
+          "Face clear, short black bob, black tank",
+          "Stained towel, opened sachet on vanity"
+        ],
+        "sounds": "Close voice, small towel rustle, quiet room tone.",
+        "delivery": "on_camera",
+        "aesthetic": "Soft morning daylight, natural skin texture, gentle handheld.",
+        "dialogue": "ซองเดียวก็รู้สึกสดชื่นขึ้นค่ะ",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      }
+    ]
+  },
+  "planPath": "/root/video-make/clipforge/data/harness-jobs/dry-shampoo-towel-30s-th-v1/plan.json",
+  "promptPath": "/root/video-make/clipforge/data/harness-jobs/dry-shampoo-towel-30s-th-v1/prompt.txt",
+  "images": [
+    {
+      "id": 1,
+      "path": "/root/video-make/clipforge/data/harness-jobs/dry-shampoo-towel-30s-th-v1/product-1.png"
+    },
+    {
+      "id": 2,
+      "path": "/root/video-make/clipforge/data/harness-jobs/dry-shampoo-towel-30s-th-v1/product-2.png"
+    }
+  ]
+}

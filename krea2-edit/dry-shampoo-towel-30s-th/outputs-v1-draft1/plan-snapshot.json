@@ -1,0 +1,204 @@
+{
+  "plan": {
+    "presenter": "Exactly Image 1 woman: short black bob, black square-neck tank, black shorts, black strappy sandals, natural makeup.",
+    "voice": "Thai; young female, clear friendly timbre, natural colloquial close-mic pace.",
+    "environment": "Clean bright bedroom corner, pale wood table, white wall, soft morning window light.",
+    "overview": "A warm 9:16 UGC care demo: one woman shows a white sachet, tears it open, sniffs the clean towel once, wipes her roots, then lifts matte hair. Gentle, calm, reassuring rhythm.",
+    "referenceBindings": [
+      "Image 1 supplies only presenter identity and outfit; no panel grid, grey background or caption.",
+      "Image 2 supplies only product front and printed label text; no ad layout."
+    ],
+    "sounds": "Quiet room tone, paper sachet crinkle, soft towel friction, fingers through dry hair, close Thai voice.",
+    "style": "Real phone UGC realism; warm morning tones; gentle, reassuring care mood.",
+    "negatives": [
+      "mist, haze, smoke, glow, sparkle, floating hair",
+      "sniffing the towel after the wipe",
+      "sachet smudged, wrinkled or label covered"
+    ],
+    "productLocks": [
+      "White paper sachet front: printed lululemonster, 柔·醒免洗洗发巾, Dry Shampoo Towel, 深层滋养, 无需水洗, 速干清爽去油, 1 PCS; flat to camera.",
+      "Pure white nonwoven towel; after the wipe in scene 5, one same faint grey-brown stain remains.",
+      "Torn sachet stays visible on the pale wood table or in hand after opening."
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 4,
+        "framing": "Close-up product detail, sachet front",
+        "action": "Hold the sealed white sachet flat toward the camera, thumb at the side edge, printed face unobstructed.",
+        "anchors": [
+          "sealed white sachet, printed front",
+          "bare hand at side edge"
+        ],
+        "sounds": "Quiet room tone; light sachet crinkle; soft close voiceover.",
+        "delivery": "voiceover",
+        "aesthetic": "Macro detail, soft left daylight, fixed close shot.",
+        "dialogue": "ซองนี้คือผ้าเช็ดผมแห้งแบบแผ่นเดียว",
+        "referenceIds": [
+          2
+        ],
+        "presenterVisible": false,
+        "mouthVisible": false
+      },
+      {
+        "start": 4,
+        "end": 8,
+        "framing": "Medium close-up selfie, face and sachet",
+        "action": "Hold the sealed sachet beside her cheek by the side edge and speak to camera, printed face clear.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Sealed sachet held beside cheek, printed face clear.",
+          "incoming": "Same sealed sachet above pale table, top edge ready."
+        },
+        "anchors": [
+          "sealed white sachet, printed front",
+          "short black bob, black tank top"
+        ],
+        "sounds": "Soft room tone; sachet light crinkle; close natural Thai voice.",
+        "delivery": "on_camera",
+        "aesthetic": "Warm morning window light, shallow depth, fixed selfie frame.",
+        "dialogue": "พกไว้หนึ่งซอง วางไว้ใกล้มือก็อุ่นใจ",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 8,
+        "end": 12,
+        "framing": "Close-up hands tearing sachet",
+        "action": "Grip the sachet by its side edges, tear the top open, pull out the white towel, and set the empty sachet on the table.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Same sealed sachet beside cheek, printed face clear.",
+          "incoming": "Same sealed sachet above pale table, top edge ready."
+        },
+        "anchors": [
+          "sealed sachet, side-edge grip",
+          "white nonwoven towel emerging"
+        ],
+        "sounds": "Paper tear, soft towel pull, quiet room tone, close voiceover.",
+        "delivery": "voiceover",
+        "aesthetic": "Macro detail, soft left daylight, fixed close shot.",
+        "dialogue": "ฉีกซองออก แล้วดึงผ้าสีขาวออกมา",
+        "referenceIds": [
+          2
+        ],
+        "presenterVisible": false,
+        "mouthVisible": false
+      },
+      {
+        "start": 12,
+        "end": 16,
+        "framing": "Close-up towel texture and lower face",
+        "action": "Lift the clean white towel to her nose, close eyes and sniff once, then lower it folded.",
+        "transition": {
+          "type": "action",
+          "outgoing": "White towel pulled out; torn sachet set on pale table.",
+          "incoming": "Same clean towel lifted toward nose, torn sachet on table."
+        },
+        "anchors": [
+          "clean white nonwoven towel",
+          "torn sachet on pale table"
+        ],
+        "sounds": "Soft towel rustle, one quiet inhale, close voiceover.",
+        "delivery": "voiceover",
+        "aesthetic": "Close detail, soft side light, fixed calm frame.",
+        "dialogue": "ลองสูดกลิ่นจากผ้าสีขาวก่อนเช็ด",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": false
+      },
+      {
+        "start": 16,
+        "end": 21,
+        "framing": "Close-up towel pressing roots",
+        "action": "Press the folded white towel along the roots in short gentle strokes; a faint grey-brown stain appears, then set it on the table.",
+        "transition": {
+          "type": "action",
+          "outgoing": "Clean towel lowered folded after one sniff; torn sachet on table.",
+          "incoming": "Same folded clean towel pressed to hair roots; sachet on table."
+        },
+        "anchors": [
+          "folded white towel, clean at start",
+          "dry roots at parting"
+        ],
+        "sounds": "Soft towel friction on hair; light set-down; close voiceover.",
+        "delivery": "voiceover",
+        "aesthetic": "Close shot, warm daylight, fixed tight frame.",
+        "dialogue": "กดเช็ดตามโคนผมและหนังศีรษะ ไม่ต้องใช้น้ำ",
+        "referenceIds": [
+          2
+        ],
+        "presenterVisible": false,
+        "mouthVisible": false
+      },
+      {
+        "start": 21,
+        "end": 25,
+        "framing": "Close-up fingers lifting hair, stained towel edge",
+        "action": "Slide free fingers under the top hair layer at the parting and lift; roots spring apart matte and dry.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Stained towel rests on pale table after wiping roots.",
+          "incoming": "Same stained towel on table; fingers enter hair at parting."
+        },
+        "anchors": [
+          "faint grey-brown stain on towel edge",
+          "matte lifted roots"
+        ],
+        "sounds": "Fingers through dry hair, soft rustle, close voiceover.",
+        "delivery": "voiceover",
+        "aesthetic": "Macro detail, warm backlight, fixed tight frame.",
+        "dialogue": "ใช้นิ้วสอดใต้ผม ยกขึ้นให้เห็นรากที่แห้งและโปร่ง",
+        "referenceIds": [
+          2
+        ],
+        "presenterVisible": false,
+        "mouthVisible": false
+      },
+      {
+        "start": 25,
+        "end": 30,
+        "framing": "Medium close-up selfie, face and sachet",
+        "action": "Lift the torn sachet by its side edge beside her cheek and speak calmly to camera.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Fingers lift matte dry hair; stained towel on table.",
+          "incoming": "She faces camera, hair settled, torn sachet and towel on table."
+        },
+        "anchors": [
+          "torn white sachet, print clear",
+          "short black bob, black tank top"
+        ],
+        "sounds": "Quiet room tone; close natural Thai voice.",
+        "delivery": "on_camera",
+        "aesthetic": "Warm morning light, shallow depth, fixed selfie frame.",
+        "dialogue": "เสร็จแล้วผมดูเบาสบายและสะอาดตา",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      }
+    ]
+  },
+  "planPath": "/root/video-make/clipforge/data/harness-jobs/dry-shampoo-towel-30s-th-v1/plan.json",
+  "promptPath": "/root/video-make/clipforge/data/harness-jobs/dry-shampoo-towel-30s-th-v1/prompt.txt",
+  "images": [
+    {
+      "id": 1,
+      "path": "/root/video-make/clipforge/data/harness-jobs/dry-shampoo-towel-30s-th-v1/product-1.png"
+    },
+    {
+      "id": 2,
+      "path": "/root/video-make/clipforge/data/harness-jobs/dry-shampoo-towel-30s-th-v1/product-2.png"
+    }
+  ]
+}
