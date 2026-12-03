@@ -48,3 +48,13 @@ test('fashion skill reaches both configured models, stays out of commerce and fi
  assert.ok(!result.prompt.includes(skill));assert.match(result.prompt,/Step right; the hem swings and settles/);
  }
 });
+
+test('collapsed [Transitions & Cuts] in wan3-pe draft is rebuilt per boundary and passes the strict gate',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'transition-rebuild-'));const engine=new NativeEngine();engine.directory=()=>dir;
+ const scenes=[0,4,8].map((start,i)=>({start,end:start+4,framing:'Close-up selfie',action:i?'Tilt the bottle':'Hold the bottle',dialogue:['第一句台词','第二句台词','第三句台词'][i],referenceIds:[1],presenterVisible:true,mouthVisible:true,...(i?{transition:{type:'action',outgoing:'Bottle upright, label to lens',incoming:'Same right hand tilts the bottle'}}:{})}));
+ const job={input:{adMode:'commerce'},plan:{scenes},wan3Prompt:`[Core Task]\nZh-CN spoken UGC perfume video.\n\n[Plot Summary]\n1. Shot 1 (00:00-00:04). The presenter says: "第一句台词" (lip sync).\n2. Shot 2 (00:04-00:08). The presenter says: "第二句台词" (lip sync).\n3. Shot 3 (00:08-00:12). The presenter says: "第三句台词" (lip sync).\n\n[Audio Style]\nSpoken zh-CN, no music.\n\n[Camera & Core Constraints]\nHasselblad medium-format photographic realism: visible pores, fine film grain, natural motion blur.\n\n[Transitions & Cuts]\nClean hard cuts. Shot 1→Shot 2: action match. Shot 2→Shot 3: action match.\n\n[Negative Prompts]\nplastic waxy skin, split-screen.`};
+ const result=await engine.promptGate({video:{model:'wan3.0-video-prime'}},job,new AbortController().signal);
+ assert.equal(result.mode,'strict_wan3pe');assert.equal(job.promptGateUsed,'strict_wan3pe');
+ assert.match(job.wan3Prompt,/- Cut 1 at 4\.00s \(Shot 1 to Shot 2\): action match\. OUT \(last frame of Shot 1\): Bottle upright, label to lens\. IN \(first frame of Shot 2\): Same right hand tilts the bottle\./);
+ assert.match(job.wan3Prompt,/- Cut 2 at 8\.00s \(Shot 2 to Shot 3\)/);assert.match(job.wan3Prompt,/\[Negative Prompts\]\nplastic waxy skin/);assert.doesNotMatch(job.wan3Prompt,/Clean hard cuts\. Shot 1→/);
+});
