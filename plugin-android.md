@@ -1,106 +1,79 @@
-# 移动端打通：现状、障碍与待办
+# 移动端使用电商插件：需求、现状与实现规划
 
-> 更新于 2026-12-02。本文只记录已核实的事实；标注「待确认」的条目尚未核实。
+> 更新于 2026-12-03。本文只记录已核实的事实；标注「待确认」的条目尚未核实。
+>
+> 2026-12-03 改向：移动端方案不再经过 Xagent（`vip.xcodex.remote`）Host 插件，也不要求升级 DSH。目标是手机浏览器直接打开本机 DeepSeek Harness（DSH Web），在其中正常使用 `dsh-clipforge-commerce`。原 Xagent 路径（并行安装 DSH 0.2.2-rc.5 等）整体取消。
 
-## 目标
+## 需求
 
-在手机上发一句「给这个商品链接做口播视频」，由本机（`ecs110-us`）上的 DSH agent 调用 `dsh-clipforge-commerce` 插件完成生成，结果回到手机端会话。
+在手机上打开 DSH Web，像电脑端一样使用电商插件：
 
-## 结论
+1. 在会话里发一句「给这个商品链接做口播视频」，agent 调用 `clipforge_commerce_create` 创建任务，结果回到手机端会话。
+2. 付费步骤的审批在手机上完成：用户看到 `status.pendingApproval` 中的模型、用途、提交次数与费用并同意后，agent 用 `clipforge_commerce_resume` + `approvalId` 继续。
+3. 打开侧栏「电商广告」面板，查看统计、修改成片预设与模型配置、查看任务记录。
+4. 成片链接能在手机上打开。
 
-**目前手机端没有入口，尚未打通。** 电脑侧（DSH + clipforge 插件 + backend）已在运行；缺失的是把 DSH 会话投到手机的 Host 插件（Xagent）。该插件要求 DSH 0.2.2-rc.5，而本机 DSH 是 0.1.5-rc.2，无法直接安装，需要先解决 DSH 版本问题。
+不在范围内：Xagent / Xcodex 账号、手机原生客户端、DSH 升级到 0.2.2、`reference_video` 以外的任何视频规则变更。
+
+## 验收标准
+
+| # | 标准 |
+| --- | --- |
+| 1 | 手机浏览器通过 HTTPS 地址打开 DSH Web，能进入会话并找到「电商广告」入口 |
+| 2 | 面板在 360–430px 宽度下无横向滚动；下拉、开关、输入框可点选；输入框聚焦不触发 iOS 自动放大 |
+| 3 | 手机会话中发送商品链接，`clipforge_commerce_create` 以只准备不计费方式创建任务，结果回到会话，面板出现该任务 |
+| 4 | 付费审批能在手机上完成（看到费用并同意后 `resume`） |
+| 5 | 电脑端 `127.0.0.1:4391` 的现有使用不受影响 |
 
 ## 当前环境（已核实）
 
-| 组件 | 状态 | 位置 / 证据 |
+| 组件 | 状态 | 证据 |
 | --- | --- | --- |
-| DSH Web | 运行中，监听 `127.0.0.1:4391`（仅本机回环） | pid 2333444，`--profile web --no-open --port 4391`，cwd `/root/.dsh/profiles/web`，日志 `/tmp/opencode/dsh-web-restart.log` |
-| DSH 版本 | `0.1.5-rc.2`（所有 `@deepseek-ai/*` 包同版本） | `/root/.dsh/profiles/node_modules/@deepseek-ai/dsh/package.json` |
-| DSH 进程 Node | `v22.22.0`（nvm） | `/proc/2333444/exe` |
-| DSH 进程管理 | 非 systemd，父进程为 1（手动后台启动） | 重启需手动执行同一命令 |
-| `dsh-clipforge-commerce` | 已装并加载，`0.8.43` | `~/.dsh/profiles/web/package.json`；`dist/` 里最新为 `0.8.44` |
-| clipforge backend | 运行中，`127.0.0.1:3199` | 独立于 DSH 进程 |
-| 插件形态 | 仅注册 5 个 tools，无自定义 UI | `clipforge_commerce_create / status / resume / postprocess / doctor` |
-| Xagent 服务端 | 运行中（systemd），`https://agent.xcodex.vip` | `ds-harness-remote-server.service`，`/opt/ds-harness-remote-server/current` → `releases/ios-live-activity-2-20261130-0c8e3b5`，package 版本 `0.5.21` |
-| Xagent Host 插件包 | 已在本机，未安装 | `/root/xagent-baseline-release/xagent-0.7.1-xagent.1.tgz` |
-| 在线 Host | 服务端日志有一个 `role: host` 设备在心跳 | 待确认是哪台机器 |
-| 反向代理 | nginx 占用 80/443，未反代 4391 | `grep 4391 /etc/nginx` 无结果 |
+| DSH Web | 运行中，`127.0.0.1:4391`，仅本机回环；无 token 访问返回 401 | `ss -ltnp`；`curl`；token URL 在 `/tmp/opencode/dsh-web-restart.log` |
+| DSH 版本 | `0.1.5-rc.2`，进程 Node `v22.22.0` | `/root/.dsh/profiles/node_modules/@deepseek-ai/dsh/package.json` |
+| 已装插件 | `dsh-clipforge-commerce` `0.8.43`，`patchReload: live` | `~/.dsh/profiles/web/package.json` |
+| 插件源码 | `clipforge/integrations/deepseek-harness/`，版本 `0.8.46`；`dist/` 有 `0.8.46-universal.tgz` | `package.json` |
+| 插件前端 | `client.js`（500 行）：`main` 插槽整页面板 + `sidebar.panellist` 入口「电商广告」；面板数据经 Harness 连接 RPC 读 `clipforge-commerce/jobs`（只读） | `client.js:475-498`，`index.mjs` |
+| 插件工具 | `clipforge_commerce_create / status / resume / postprocess / cancel / doctor` | `jobs.mjs:143-160` |
+| 面板样式 | 已有 `@media(max-width:1050px)` 与 `@media(max-width:560px)` 断点；输入控件 12–13px，按钮高 30px，行布局为「图标 / 文案 / 120–136px 控件」三列 | `client.js:45-207` |
+| clipforge backend | `127.0.0.1:3199` 在监听；插件配置 `baseUrl` 指向 `3017`（未监听），`backend.mjs` 在不可达时拉起内置后端 | `ss`；`~/.dsh/profiles/web/cordis.patch.yml`；`backend.mjs:41-88` |
+| nginx | 80 默认站点 → `8188`；443 `api.xcodex.vip` → `30082`；没有任何 4391 的反代 | `/etc/nginx/sites-enabled/*` |
+| Node | 默认 `v22.22.0`；本机无 ≥24.9（仅 DSH 0.2.2 需要，本方案不需要） | `node -v`，`ls ~/.nvm/versions/node` |
+| Xagent 包 | `/root/xagent-baseline-release/xagent-0.7.1-xagent.1.tgz`，未安装，本方案不使用 | — |
 
-## 当前障碍
+## 障碍
 
-### 1. DSH 版本不满足 Xagent 要求（主要障碍）
+1. **手机没有入口**：DSH 只监听回环地址，nginx 未反代，手机无法到达。
+2. **DSH 0.1.5 外壳的手机适配未验证**：侧栏在窄屏下是否能展开、「电商广告」入口是否能点到、会话页能否正常输入，均未实测。
+3. **插件面板的手机细节未验证**，从样式推断的风险点：
+   - 输入框 / 下拉框字号 12–13px，iOS Safari 聚焦时会自动放大页面；
+   - 按钮高 30px，低于常见的 44px 触控目标；
+   - 三列行布局在 360px 宽度下文案列只剩约 160px，副标题会被截断；
+   - 部分状态只靠 `:hover` 表达，触屏没有悬停；
+   - `.cf-config` 用 `100vh`，手机浏览器地址栏收展时会跳动。
+4. **公网暴露的安全**：DSH 里的 agent 有本机 shell 能力，一旦反代到公网，DSH 的启动 token 就是唯一凭据，必须走 HTTPS 并妥善保管 token。
 
-- Xagent `0.7.1-xagent.1` 的 peerDependencies 要求 `@deepseek-ai/dsh-api-gateway`、`dsh-settings` 等 `>=0.2.0-rc.1`；发布说明写明在「精确 DSH 0.2.2-rc.5」上验证。
-- 本机全部为 `0.1.5-rc.2`。
-- npm 上 `@deepseek-ai/dsh` 的 latest 为 `0.2.2-rc.5`。
+## 实现规划
 
-### 2. 缺少 Xagent 依赖的 UI 包
+| # | 事项 | 说明 | 执行人 | 状态 |
+| --- | --- | --- | --- | --- |
+| 1 | 手机视口基线测试 | 用本机 Playwright（Chromium 已在 `~/.cache/ms-playwright`）以 iPhone 13（390×844）与 360×640 视口打开 `127.0.0.1:4391`：首页 → 侧栏「电商广告」→ 面板 → 修改一项配置 → 模板弹窗 → 发送一条消息。记录每步是否可用、横向溢出元素、控制台错误与截图 | 电脑侧 | 未开始 |
+| 2 | 修复插件面板的移动端问题 | 只改 `clipforge/integrations/deepseek-harness/client.js`，只修第 1 步实测发现的问题。预计：输入 / 下拉字号在 ≤560px 下提到 16px；触控目标高度 ≥40px；≤400px 时行改为「图标+文案」在上、控件整行在下；`100vh` 改 `100dvh`；底部留 safe-area；hover 状态补 `:active` / `aria` 等价态 | 电脑侧 | 未开始 |
+| 3 | 打包并安装到 web profile | `build-universal.mjs` 产出新版本 tgz → 替换 `~/.dsh/profiles/web/package.json` 中的 0.8.43 → `clipforge_commerce_doctor` 确认加载。此步会改动运行中的 4391 环境，**执行前须用户确认**；失败则指回 0.8.43 | 电脑侧 | 未开始 |
+| 4 | 打开手机访问通道 | 在 nginx 新增一个 443 server block 反代 `127.0.0.1:4391`（保留 `Host`、透传 `Upgrade`/`Connection` 以支持 WebSocket），不改动现有站点。需要域名与证书（见待确认 1）。**执行前须用户确认** | 电脑侧 | 未开始 |
+| 5 | 真机验收 | 按验收标准 1–5 在手机上逐项走一遍，dryRun 只准备不计费 | 双方 | 未开始 |
+| 6 | 回写本文档 | 记录实际修改、域名、版本号与验收结果 | 电脑侧 | 未开始 |
 
-- `dsh-client-ui-plugin-manager`：本机完全不存在（root 与 web profile 均无）。
-- `dsh-client-ui-settings-plugins`、`dsh-client-ui-settings-plugin-inventory`、`dsh-client-ui-settings-general`：存在但为 `0.1.5-rc.2`。
-- 这些 peer 多标记为 optional，安装不会报错，但运行时插件面板能否加载没有保证。
-
-### 3. Node 版本
-
-- DSH `0.2.2-rc.5` 的 engines 要求 `node >=24.9.0`。
-- nvm 下仅有 `v20.19.0`、`v22.22.0`；当前 shell 默认 node 为 `v26.3.0`（满足要求）。
-- Xagent 自身无 engines 限制。
-
-### 4. 登录入口不可达
-
-- DSH 只监听 `127.0.0.1:4391`，nginx 未反代。
-- Xagent 安装后需要在本机 DSH 的插件页面「使用 Xcodex 账号登录」，这一步必须由用户本人完成，因此需要一条用户能打开该页面的通道。
-- 待确认：用户当前通过什么方式访问 DSH 页面（SSH 隧道？）。
-
-### 5. 手机客户端入口待确认
-
-- Xagent 使用 Xcodex 账号（Supabase 登录），原版客户端入口（GitHub Releases APK、`dsh.r2049.cn/app`）不认该账号。
-- 待确认：用户手机上安装的 Xcodex 客户端是哪一个。
-
-### 6. clipforge 在 DSH 0.2.2 上的兼容性未验证
-
-- 插件只依赖 `tools` 服务与 `@deepseek-ai/cordis >=4 <5`，预期兼容，但未实测。
-- `dsh-plugin.json` 的 `manifestVersion 0.15` / `facets.host.apiVersion v1alpha1` 在 0.2.2 上是否仍被接受，待验证。
-
-## 可选路径
-
-| | 做法 | 对现有环境影响 | 风险 |
-| --- | --- | --- | --- |
-| A（建议） | 并行安装：`DSH_HOME=/root/.dsh-v2` 另起 DSH 0.2.2-rc.5，新端口（如 4392），装 Xagent + clipforge；backend 3199 两边共用 | 无，0.1.5 / 4391 不动 | 低；失败直接删除新目录 |
-| B | 原地升级 0.1.5 → 0.2.2-rc.5 | 生产 DSH 停机 | 中；0.2.x 数据格式降级不保证 |
-| C | 直接把 Xagent 装进 0.1.5 | 无 | 高，预期不可用 |
-
-## 需要做的事情（按路径 A）
-
-| # | 事项 | 执行人 | 状态 |
-| --- | --- | --- | --- |
-| 1 | 确认路径（A / B） | 用户 | 待定 |
-| 2 | 准备 Node >=24.9.0（nvm 安装 24.x，或使用现有 v26.3.0） | 电脑侧 | 未开始 |
-| 3 | 以 `DSH_HOME=/root/.dsh-v2` 安装 DSH 0.2.2-rc.5 的 web profile，端口 4392 | 电脑侧 | 未开始 |
-| 4 | 安装 `xagent-0.7.1-xagent.1.tgz` | 电脑侧 | 未开始 |
-| 5 | 安装 `dsh-clipforge-commerce`（0.8.43 或 0.8.44），迁移现有 `cordis.patch.yml` 配置，确认 backend 地址与 `jobsDir` 指向现有目录 | 电脑侧 | 未开始 |
-| 6 | 启动并验证：页面可打开、Xagent 面板出现、`clipforge_commerce_doctor` 通过 | 电脑侧 | 未开始 |
-| 7 | 打开登录入口（反代或隧道），用户在插件页面用 Xcodex 账号登录 | 用户 | 未开始 |
-| 8 | 手机客户端用同一账号登录，选择本机 Host，打开 `/root/video-make` 工作区 | 用户 | 未开始 |
-| 9 | 端到端 dryRun：发商品链接，`clipforge_commerce_create` 只准备不计费，确认结果回到手机 | 双方 | 未开始 |
-| 10 | 验证通过后决定是否退役 0.1.5 环境 | 用户 | 待定 |
+依赖顺序：1 → 2 → 3，4 可与 1–3 并行，5 需要 3 与 4 都完成。
 
 ## 回滚
 
-- 路径 A：停止新进程，删除 `/root/.dsh-v2`，现有环境不受影响。
-- 路径 B：升级前需完整备份 `~/.dsh`（不含 `node_modules`），回滚时整体恢复；0.2.x 写入的数据能否被 0.1.5 读取不保证。
+- 访问通道：删除新增的 nginx 站点文件，`nginx -t && systemctl reload nginx`。
+- 插件：把 `~/.dsh/profiles/web/package.json` 指回 `dist/dsh-clipforge-commerce-0.8.43-universal.tgz` 并重装。
+- 本方案不修改 DSH 本体、4391 端口、backend 与 `/root/.dsh` 的其他内容。
 
-## 待确认清单
+## 待确认
 
-1. 用户当前如何打开本机 DSH 页面。
-2. 用户手机上使用的 Xcodex 客户端。
-3. 服务端日志中在线的 Host 是哪台机器、DSH 版本。
-4. `dsh-clipforge-commerce` 在 DSH 0.2.2-rc.5 上的兼容性。
-5. Xagent Host `0.7.1-xagent.1` 与服务端 `0.5.21`（定制）的协议兼容性。
-
-## 参考
-
-- Xagent 服务端说明：`/opt/ds-harness-remote-server/current/README.md`
-- Xagent 发布记录：`/root/xagent-baseline-release/*.md`
-- 上游项目：<https://github.com/liguobao/ds-harness-remote>
-- 上游兼容性说明：<https://github.com/liguobao/ds-harness-remote/blob/main/docs/compatibility.md>
+1. 手机访问用的域名：复用 `api.xcodex.vip` 的子路径（需要处理路径前缀与 cookie 作用域，较复杂），还是新开子域名（需 DNS 与证书）。
+2. 是否在 nginx 层再加一层 Basic Auth，作为 DSH token 之外的第二道凭据。
+3. 用户手机的系统与机型（iOS / Android），决定第 5 步的真机范围。
