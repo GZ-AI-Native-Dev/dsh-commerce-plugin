@@ -1,0 +1,177 @@
+{
+  "title": "CHANEL COCO MADEMOISELLE EAU DE PARFUM INTENSE",
+  "plugin": "dsh-clipforge-commerce 0.8.49 universal；本单用同源码归档运行，最终包 sha256 d8d9537891d77ce54e0dc099c55d13b0cf25f445668972ad9a9eb778a834c400（本单跑完后仅加强了写手 brief 的道具状态措辞，提示词产出路径未变）",
+  "model": "wan3.0-video-prime",
+  "provider": "alibaba",
+  "options": {
+    "resolution": "720P",
+    "audioEnabled": true
+  },
+  "videoTaskId": "dc8d055d-2aaa-4e12-a9a1-8e2b2f3611f6",
+  "promptGate": "strict_wan3pe",
+  "status": "finished_with_issues",
+  "inputs": {
+    "presenter": {
+      "path": "inputs/presenter-nanzhu.jpg",
+      "sha256": "4f4236eb41eedeb33fcc136fc6e2c0ddfa6e1ebd840a21a27e67b77d5492a5a6"
+    },
+    "product": {
+      "path": "inputs/product-coco-320.png",
+      "sha256": "5ed80ac127697967f078d71231dfbe64c158bb9b6157f500ad38e674f816a8c1",
+      "note": "原图 182x320 补白到 320x320（不缩放），满足 wan3 ≥240x240"
+    },
+    "final": {
+      "path": "final-zh-subs.mp4",
+      "sha256": "5c68abe0bc9e9cb14b8c9a6ee59dd7955674af71d4ded75bd2237b224f08902d",
+      "bytes": 5302174
+    },
+    "raw": {
+      "path": "raw.mp4",
+      "sha256": "d44072336b099c3253a5991b5c1ede052d3d74d5a14301b51c71e81e20ff97db"
+    }
+  },
+  "toneProfile": {
+    "category": "香水/香氛",
+    "register": "sensory"
+  },
+  "dialogueReview": {
+    "status": "pass",
+    "summary": "整体贴合感官型香水调性，短句克制、意象连贯，且能由画面承接。",
+    "scores": [
+      {
+        "shot": 1,
+        "score": 5,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 2,
+        "score": 4,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 3,
+        "score": 5,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 4,
+        "score": 4,
+        "issue": "",
+        "suggestion": ""
+      }
+    ]
+  },
+  "shots": [
+    {
+      "shot": 1,
+      "start": 0,
+      "end": 4,
+      "framing": "Close-up selfie, face and bottle label visible.",
+      "action": "Right hand slowly lifts the same pink perfume bottle from chest to beside her jaw, label flat to camera.",
+      "dialogue": "傍晚的光，停在瓶身上。",
+      "anchors": [
+        "Short black bob, black tank, consistent outfit.",
+        "Pink bottle right hand; label to camera; cap on vanity; nozzle exposed."
+      ],
+      "transition": null
+    },
+    {
+      "shot": 2,
+      "start": 4,
+      "end": 8,
+      "framing": "Selfie medium close-up, face, bottle and left wrist visible.",
+      "action": "Left index slowly presses the gold nozzle once above her wrist; her face stays to camera.",
+      "dialogue": "空气里，多了一点暖。",
+      "anchors": [
+        "Short black bob, black tank, consistent outfit.",
+        "Pink bottle right hand; left finger nozzle; cap on vanity; nozzle exposed."
+      ],
+      "transition": {
+        "type": "motivated_cut",
+        "outgoing": "Bottle beside jaw, label flat to camera, clear cap on vanity.",
+        "incoming": "Same right hand holds bottle beside jaw; left hand enters toward gold nozzle; cap on vanity."
+      }
+    },
+    {
+      "shot": 3,
+      "start": 8,
+      "end": 12,
+      "framing": "Close-up selfie, face, neck and bottle in frame.",
+      "action": "Right hand slowly brings the same pink bottle to her neck side, clear of her mouth; label angled to camera.",
+      "dialogue": "气息落在颈侧。",
+      "anchors": [
+        "Short black bob, black tank, consistent outfit.",
+        "Pink bottle right hand; label angled; cap on vanity; nozzle exposed."
+      ],
+      "transition": {
+        "type": "motivated_cut",
+        "outgoing": "Left finger released nozzle; mist cleared above wrist; bottle beside jaw.",
+        "incoming": "Same right hand beside jaw; left finger just released nozzle; cap on vanity."
+      }
+    },
+    {
+      "shot": 4,
+      "start": 12,
+      "end": 15,
+      "framing": "Close-up selfie, full face and bottle at chest.",
+      "action": "Right hand slowly lowers the same pink bottle to chest height, label toward camera; face square to camera.",
+      "dialogue": "今晚，把傍晚带在身边。",
+      "anchors": [
+        "Short black bob, black tank, consistent outfit.",
+        "Pink bottle right hand; label toward camera; cap on vanity; nozzle exposed."
+      ],
+      "transition": {
+        "type": "action",
+        "outgoing": "Bottle at neck side, clear of mouth, label angled to camera.",
+        "incoming": "Same right hand at neck side, clear of mouth; label angled to camera."
+      }
+    }
+  ],
+  "prompt": {
+    "file": "wan3-prompt-final.txt",
+    "sha256": "2ae5e61f0c9d2f68c9e861f1c5e0a669f791ec66523f3bbc662695eff48570b1",
+    "bytes": 7422,
+    "manualEdits": "无（插件直出，未经人工修稿）"
+  },
+  "paidSubmissions": 1,
+  "billedSeconds": 15,
+  "dialogueGate": {
+    "heard": 32,
+    "chunks": [
+      [
+        0,
+        8,
+        "傍晚的光停在瓶身上,空氣裡多了一點暖。"
+      ],
+      [
+        8,
+        15,
+        "氣息落在景側,今晚把傍晚待在身邊。"
+      ]
+    ],
+    "matched": 32,
+    "expected": 32,
+    "recall": 1,
+    "precision": 1,
+    "pass": true,
+    "pronunciationRisk": false
+  },
+  "contentCheck": {
+    "status": "issues",
+    "issues": [
+      "成片内容检查未通过：presenterIdentityMatches",
+      "成片内容检查未通过：outfitMatches",
+      "Presenter identity does not conclusively match the reference: facial proportions, eye shape, apparent age, and a visible cheek mole differ from the reference images.",
+      "Outfit match cannot be fully verified: only a black square-neck tank top is visible; the reference also includes black shorts and a cropped hem that are not shown in the sampled frames."
+    ]
+  },
+  "knownIssues": [
+    "镜头1 瓶盖盖在瓶上，镜头2–4 瓶盖取下立在台面：切点1 两侧瓶盖状态跳变（anchors 已写 cap on vanity，但商品绑定里的 clear glass cap 让模型在首镜画了盖着的瓶子）",
+    "内容检查：人物身份与转身图不完全一致（脸型/眼型/年龄感/脸颊痣）；画面只见黑色方领背心，短裤与下摆未入镜",
+    "皮肤高光偏油亮"
+  ],
+  "reproducibility": "供应商未返回 seed，不声称可逐像素复现；提示词指纹与素材哈希已记录"
+}

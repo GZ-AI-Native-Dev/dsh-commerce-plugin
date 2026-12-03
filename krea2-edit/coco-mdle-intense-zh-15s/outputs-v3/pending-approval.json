@@ -1,0 +1,51 @@
+{
+  "jobId": "coco-mdle-intense-zh-15s-v3",
+  "status": "awaiting_approval",
+  "pendingApproval": {
+    "key": "video:ceca270d6af1616d37f0fd029d30d8defed9a29d39e01fadcf33f3785da15dc5",
+    "kind": "video",
+    "model": "wan3.0-video-prime",
+    "purpose": "生成视频（含原生口播与口型）；确认本次提交次数、时长与费用",
+    "requests": 1,
+    "billedSeconds": 15,
+    "promptHash": "2ae5e61f0c9d2f68c9e861f1c5e0a669f791ec66523f3bbc662695eff48570b1",
+    "id": "video:ceca270d6af1616d37f0fd029d30d8defed9a29d39e01fadcf33f3785da15dc5",
+    "estimatedCost": "当前未配置可核实单价，费用未知；须向用户明确说明后逐次确认"
+  },
+  "toneProfile": {
+    "category": "香水/香氛",
+    "register": "sensory"
+  },
+  "dialogueReview": {
+    "category": "香水/香氛",
+    "register": "sensory",
+    "status": "pass",
+    "summary": "整体贴合感官型香水调性，短句克制、意象连贯，且能由画面承接。",
+    "scores": [
+      {
+        "shot": 1,
+        "score": 5,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 2,
+        "score": 4,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 3,
+        "score": 5,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 4,
+        "score": 4,
+        "issue": "",
+        "suggestion": ""
+      }
+    ]
+  }
+}
