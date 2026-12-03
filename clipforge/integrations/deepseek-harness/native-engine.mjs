@@ -22,7 +22,7 @@ import { queuedTranslation } from '../../src/lib/image-translation.ts';
 import { HASSELBLAD_STYLE, ACTION_PHYSICS, LIGHT_REALISM, exposureGate, densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, outputWindowSeconds, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt, toneDrift, COLOR_TAGS, referenceTopologyBounds, transitionPlanErrors, transitionPromptPlan, normalizeTransitionPrompt, wan3PromptLengthErrors, referenceVideoBudget, referenceMediaPlan, dialogueSpanPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt, lintReplicateAudioIsolation, speechBudgetPlan, silenceSpansFromDetect, speechBudgetCheck, speechChunksFromTranscript, GENERIC_PHYSICS, SCENE_IMAGE_BINDING, NO_ADDED_OPENING} from './replicate-live.mjs';
 export { densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt, toneDrift, COLOR_TAGS, referenceTopologyBounds, transitionPlanErrors, transitionPromptPlan, normalizeTransitionPrompt, wan3PromptLengthErrors, referenceVideoBudget, referenceMediaPlan, dialogueSpanPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt } from './replicate-live.mjs';
 import { uploadTranslationImage } from '../../src/lib/dashscope-upload.ts';
-import { UGC_DIRECTION, FASHION_DIRECTION, SHOWCASE_DIRECTION, validateUgcPlan, normalizePlanTiming, compileUgcPrompt } from '../../src/lib/ugc-plan.ts';
+import { UGC_DIRECTION, FASHION_DIRECTION, SHOWCASE_DIRECTION, validateUgcPlan, normalizePlanTiming, compileUgcPrompt, classifyProductTone, dialogueToneBrief } from '../../src/lib/ugc-plan.ts';
 import { refineReference, editReference, requireConnection } from './reference-images.mjs';
 import { prepareImageInputs } from './product-images.mjs';
 const MB=1024*1024;
@@ -84,6 +84,7 @@ export class NativeEngine{
   }
   const requests=Math.max(1,Number(details.requests)||1);
   job.pendingApproval={...details,id:key,requests,estimatedCost:details.estimatedCost||'当前未配置可核实单价，费用未知；须向用户明确说明后逐次确认'};
+  if(job.dialogueReview?.status==='needs_user_review')job.pendingApproval.dialogueReview={...job.dialogueReview,note:'用户逐字台词未达品类调性，已原样保留；付费提交前请把建议稿给用户过目'};
   await c.persistUsage?.();
   const error=new Error('本次付费请求等待用户确认');error.code='PAID_APPROVAL_REQUIRED';throw error;
  }
@@ -129,23 +130,51 @@ export class NativeEngine{
   for(const [bi,batch] of batches.entries())for(const image of batch)images.push({...results[bi].find(x=>x.id===image.id),referenceRole:image.referenceRole,path:image.path,url:pathToFileURL(image.path).href});
  const p={...job.input,...job.preparedReferenceBindings};for(const key of ['presenterReferenceId','productReferenceId'])if(p[key]&&!images.some(x=>x.id===p[key]))throw new Error('指定的参考图编号不存在');
  const showcase=p.adMode==='showcase';const fashion=p.adMode==='fashion'||showcase;
+ // 0.8.48 品类→调性：逐图盘点结果转成口播调性档位，写手 brief 与台词评审都按它执行。
+ const tone=classifyProductTone(String(job.product?.title||p.productName||''),String(job.product?.description||''),images.map(x=>x.description||'').join(' '));
+ job.toneProfile={category:tone.category,register:tone.register};
  // 用户明确要求的次要被摄对象（如被换尿布的婴儿）允许与主播同框；否则成片每镜只出现主播一人。
  const castRule=p.supportingCast?`成片除主播外只允许出现创作要求指定的次要对象（${p.supportingCast}），该对象不说话、不替代主播、不得复制拼版、白底或三视图布局。`:'成片每镜只出现该人物一人，不能复制拼版、白底或三视图布局。';
  const castRuleProduct=p.supportingCast?'成片不得出现第二位成年主播。':'成片每镜一人。';
  let instruction=`${fashion?(showcase?SHOWCASE_DIRECTION:FASHION_DIRECTION)+'\n'+fashionSkill:UGC_DIRECTION+'\n'+HASSELBLAD_STYLE+'\n'+ACTION_PHYSICS}\n模特参考中 presenter-turnaround 只锁定人物外貌、服装和全身比例，presenter-face 只锁定同一人的脸部身份；它们是同一人的多视角设定图，${castRule}product/product-views/product-detail/product-kit 只锁定商品外观；保留信息图中的尺寸线、广告字和拼版布局不是成片场景。presenter-product 锁定同一模特及自然持商品关系，参考图多视角只表示同一个人，${castRuleProduct}usage-scene 是同一人物正确使用当前商品的场景参考，绑定已验证的功能、环境、接触与操作方向；不得引入与商品不符的用途或夸张功效。\n图片分析：${JSON.stringify(images.map(({path,url,...x})=>x))}\n商品事实：${JSON.stringify(job.product)}\n广告语言：${p.language}。时长：${p.durationSec}秒。主播：${p.presenter}；音色：${p.voice}。${p.presenterReferenceId?`主播身份必须严格匹配图${p.presenterReferenceId}，商品款式匹配图${p.productReferenceId||p.presenterReferenceId}。`:''}\n创作要求：${p.requirements}\n包装锁定：${p.packagingLock}\n只输出JSON {"presenter":"固定人物","voice":"语言音色","environment":"场景","overview":"一句话总述：主题、当前模式叙事视角、整体情绪与节奏变化","referenceBindings":["每张参考图控制什么属性的绑定句，如'Image 2只参考使用场景的光线，不带入其构图'"],"sounds":"本片具体的音效与氛围声设计：写出哪些动作发出什么声音，供模型自动匹配环境声","style":"艺术风格+色调+情绪三段式，符合当前广告模式","negatives":["本片额外要避免的画面元素，只写不希望出现的，不复述正向描述"],"productLocks":["真实商品外观"],"scenes":[{"start":0,"end":3,"framing":"${fashion?'全身、中景或细节特写，说明运镜和转场':'Close-up selfie'}","action":"自然连续动作","transition":{"type":"continuous/action/graphic/eyeline/occlusion/whip/motivated_cut中选一个；第一镜省略本对象","outgoing":"上一镜结束的具体连接状态，最多20英文词","incoming":"本镜接续状态，最多20英文词"},"anchors":["本镜关键商品颜色、款式或人物身份的具体短锚点"],"sounds":"本镜的具体环境/动作声、人声或音乐声源","delivery":"on_camera","aesthetic":"本段的美学控制：焦距景深、光线方向、运镜速度","dialogue":"${fashion?'默认空字符串':'所选语言原文'}","referenceIds":[1],"presenterVisible":true,"mouthVisible":true}]}。${fashion?'2–8段，允许无对白和商品特写，不要求露脸':'4–8段，结尾主播露脸、嘴部可见；首镜按创作要求，可以是纯商品特写配画外音（delivery=voiceover，presenterVisible=false）'}。每段2–5秒，起止秒数必须是整数（如0-3、3-6），连续覆盖${p.durationSec}秒。视觉字段使用简洁英文，dialogue使用${p.language}。用户花括号内对白逐字保留。`;
  if(c.planning){instruction=instruction.replace(/4–8段/g,'按内容安排分段').replace(/2–8段/g,'按内容安排分段').replace(/每段2–5秒/g,'每段按动作所需时间').replace(/每段 2–5秒/g,'每段按动作所需时间').replace(/首段不超过3秒/g,'首段自然开场').replace(/开头不超过3秒/g,'开头自然开场').replace(/不超过8镜/g,'不按固定镜数凑段');instruction+=`\n分镜数和时间限制仅以此配置为准，0表示不限：${JSON.stringify(c.planning)}。时间覆盖总时长，转场描述是质量建议；requireTransitions=false时缺少转场字段不阻断。`;}
- const lessons=selectLessons([await readSeed(),await readLocal(c.jobsDir)],`${p.requirements} ${p.packagingLock} ${JSON.stringify(job.product||{})} ${p.adMode}`,);if(lessons.length){instruction+=renderLessons(lessons);job.lessonsApplied=lessons.map(x=>x.id);}const draft=await this.ask(c,[{type:'text',text:instruction}],signal);let reviewed;try{reviewed=await this.ask({...c,llm:c.review||c.llm},[{type:'text',text:`${instruction}\n审核并修正草稿：逐对检查相邻镜头transition的具体连接依据、姿态阶段、方向、构图、光照及可读落点；禁止无动机跳切与用叠化掩盖不匹配，修正时同步调整两镜action和framing；再逐项执行五条优化原则，确认正向可渲染锚点、无非刻意逻辑冲突、每镜必要商品/声源锁定、VO/内心OS无说话动作、负向简短且针对风险；参考图真实、主播固定、语言正确、自然动作、时长匹配、不虚构功效价格。输出修正后完整JSON：${JSON.stringify(draft)}`}],signal);}catch(error){if(signal?.aborted||c.referenceFailurePolicy!=='fallback')throw error;recordDegradation(c,job,'script_review',error);reviewed=draft;}
+ if(!fashion)instruction+=`\n${dialogueToneBrief(tone)}`;const lessons=selectLessons([await readSeed(),await readLocal(c.jobsDir)],`${p.requirements} ${p.packagingLock} ${JSON.stringify(job.product||{})} ${p.adMode}`,);if(lessons.length){instruction+=renderLessons(lessons);job.lessonsApplied=lessons.map(x=>x.id);}const draft=await this.ask(c,[{type:'text',text:instruction}],signal);let reviewed;try{reviewed=await this.ask({...c,llm:c.review||c.llm},[{type:'text',text:`${instruction}\n审核并修正草稿：逐对检查相邻镜头transition的具体连接依据、姿态阶段、方向、构图、光照及可读落点；禁止无动机跳切与用叠化掩盖不匹配，修正时同步调整两镜action和framing；再逐项执行五条优化原则，确认正向可渲染锚点、无非刻意逻辑冲突、每镜必要商品/声源锁定、VO/内心OS无说话动作、负向简短且针对风险；再逐句检查台词是否符合品类调性与台词写法：套话、用法说明式台词、相邻镜头句式雷同须改写（用户花括号内的对白逐字保留，只标注不改）；参考图真实、主播固定、语言正确、自然动作、时长匹配、不虚构功效价格。输出修正后完整JSON：${JSON.stringify(draft)}`}],signal);}catch(error){if(signal?.aborted||c.referenceFailurePolicy!=='fallback')throw error;recordDegradation(c,job,'script_review',error);reviewed=draft;}
  const literals=[...p.requirements.matchAll(/\{([^{}]+)\}/g)].map(x=>x[1].trim()).filter(Boolean);// 纯商品/道具特写镜头规划器偶发留空 referenceIds；按商品参考图补默认值，避免整单因校验停报。
  const fillReferenceIds=value=>{if(Array.isArray(value?.scenes)&&images.length)for(const s of value.scenes)if(!Array.isArray(s.referenceIds)||!s.referenceIds.length)s.referenceIds=[images.find(x=>x.id===p.productReferenceId)?.id??images.at(-1).id];return value;};const validate=value=>validateUgcPlan(c.planning?normalizePlanTiming(fillReferenceIds(value),p.durationSec):fillReferenceIds(value),images,p.durationSec,p.language,literals,p.adMode||'commerce',c.planning?.requireTransitions??true,c.planning);let plan;try{plan=validate(reviewed);}catch(error){
  // 一次定向修复（对齐复刻路径）：把具体校验错误回喂审核模型，仅修正所报问题（台词密度/时间轴等），修复失败才走原降级策略。
  if(!signal?.aborted){try{const repaired=await this.ask({...c,llm:c.review||c.llm},[{type:'text',text:`${instruction}\n上次方案校验未通过：${String(error.message).slice(0,600)}。只修正报告的问题：台词密度超限的镜头须缩短台词或加长该镜头（时间轴保持连续、总时长仍为 ${p.durationSec}s、动作与转场结构不变）；用户花括号内的对白逐字保留不得改写。输出修正后的完整JSON：${JSON.stringify(reviewed)}`}],signal);plan=validate(repaired);recordDegradation(c,job,'plan_validation_repair',error);}catch{}}
  if(!plan){if(signal?.aborted||c.referenceFailurePolicy!=='fallback')throw error;recordDegradation(c,job,'reviewed_plan_validation',error);plan=validate(draft);}}
  if(c.planning&&JSON.stringify(plan.scenes.map(x=>[x.start,x.end]))!==JSON.stringify(reviewed.scenes?.map(x=>[x.start,x.end])))recordDegradation(c,job,'timeline_normalized',new Error('已按原镜头顺序和相对时长对齐总时长；未改写动作或台词'));
+ // 0.8.48 台词质量闸：按品类调性逐句评审。非用户逐字给的台词只重写被判不合格的句子（动作/转场/时间不动）；
+ // 用户花括号逐字台词不改动，标 needs_user_review 并附建议稿，随 pendingApproval 露给调用方。
+ if(!fashion&&plan.scenes.some(s=>String(s.dialogue||'').trim())&&!signal?.aborted){
+  const review=await this.reviewDialogue(c,job,plan,tone,signal);
+  if(review?.status==='rewritten'){try{plan=validate(review.plan);job.dialogueReview={...job.dialogueReview,status:'rewritten',rewrittenShots:review.rewrittenShots};}catch(error){if(signal?.aborted)throw error;recordDegradation(c,job,'dialogue_rewrite',error);}}
+ }
  // 规则14 对齐：commerce/fashion 编译稿此前不含写实/物理条款（仅注入规划指令），非 wan3 模型完全裸奔。
  // 确定性追加（不依赖 LLM 承诺），所有模型一致生效；wan3-pe 优化器的补丁逻辑与此互补。
  const realismBlock=`\n\nPhotographic realism and physics: ${HASSELBLAD_STYLE} ${LIGHT_REALISM} ${GENERIC_PHYSICS}\n\nAdditional negative prompts: plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, finger clipping, extra fingers, missing fingers, morphing, identity drift, product distortion, no split-screen, no diptych, no two panels.`;
  const prompt=compileUgcPrompt(plan,images,p.durationSec,p.language,p.packagingLock,p.voice,p.presenterReferenceId,p.productReferenceId,p.adMode||'commerce')+realismBlock;
  const dir=this.directory(c,job);const planPath=join(dir,'plan.json'),promptPath=join(dir,'prompt.txt');await this.json(planPath,{plan,images,prompt});await writeFile(promptPath,prompt);return {plan,images,prompt,planPath,promptPath};
+ }
+ // 台词质量闸：审核模型按品类调性逐句打分（1–5），低于 4 分视为不合格。
+ // 返回 {status:'pass'|'needs_user_review'|'rewritten', plan?, rewrittenShots?}；评审基础设施不可用返回 null（记 warning，不污损任务）。
+ async reviewDialogue(c,job,plan,tone,signal){
+  const product=JSON.stringify({title:job.product?.title,description:job.product?.description});
+  const lines=plan.scenes.map((s,i)=>({shot:i+1,seconds:Number((s.end-s.start).toFixed(2)),dialogue:String(s.dialogue||'').trim()})).filter(x=>x.dialogue);
+  const limit=/^zh/i.test(job.input?.language||'')?'中文每秒不超过5个字':'每秒不超过2.8个词（含1.15容差）';
+  const judge=`${dialogueToneBrief(tone)}\n商品事实：${product}\n逐镜台词：${JSON.stringify(lines)}\n请按品类调性与台词写法逐句评审：每句 1–5 分，低于 4 分须给出具体原因和一句更好的替代表达（替代表达只表达已证实的商品事实、与该镜动作可互证、${limit}）。只输出 JSON：{"scores":[{"shot":1,"score":4,"issue":"","suggestion":""}],"summary":"一句话总评"}`;
+  let verdict;try{verdict=await this.ask({...c,llm:c.review||c.llm},[{type:'text',text:judge}],signal);}catch(error){if(signal?.aborted)throw error;recordDegradation(c,job,'dialogue_review',error);return null;}
+  const scores=Array.isArray(verdict?.scores)?verdict.scores.filter(x=>Number.isInteger(x?.shot)&&lines.some(l=>l.shot===x.shot)&&Number.isFinite(Number(x.score))):[];
+  if(!scores.length){recordDegradation(c,job,'dialogue_review',new Error('台词评审未返回逐句评分；沿用已审核分镜'));return null;}
+  const weak=scores.filter(x=>Number(x.score)<4);
+  job.dialogueReview={category:tone.category,register:tone.register,status:weak.length?'weak':'pass',summary:String(verdict.summary||'').slice(0,200),scores:scores.map(x=>({shot:Number(x.shot),score:Number(x.score),issue:String(x.issue||'').slice(0,200),suggestion:String(x.suggestion||'').slice(0,200)}))};
+  if(!weak.length)return job.dialogueReview;
+  const literals=[...String(job.input?.requirements||'').matchAll(/\{([^{}]+)\}/g)].map(x=>x[1].trim()).filter(Boolean);
+  if(literals.length){job.dialogueReview.status='needs_user_review';recordDegradation(c,job,'dialogue_review',new Error(`用户逐字提供的台词未达「${tone.category}」调性，已原样保留；建议稿见 dialogueReview.scores[].suggestion`));return job.dialogueReview;}
+  const rewrite=`${dialogueToneBrief(tone)}\n商品事实：${product}\n当前分镜：${JSON.stringify(plan)}\n评审意见：${JSON.stringify(weak)}\n只重写评审点名的镜头的 dialogue（${weak.map(x=>'镜头'+x.shot).join('、')}），其余字段逐字不变：动作、景别、转场、时间轴、其他台词都不动。新台词只表达已证实的商品事实，与该镜动作可互证，${limit}。只输出完整 JSON。`;
+  let next;try{next=await this.ask(c,[{type:'text',text:rewrite}],signal);if(!next?.scenes)throw new Error('台词重写未返回分镜');}catch(error){if(signal?.aborted)throw error;recordDegradation(c,job,'dialogue_rewrite',error);return job.dialogueReview;}
+  return {status:'rewritten',plan:next,rewrittenShots:weak.map(x=>Number(x.shot))};
  }
  // wan3-pe 提示词优化：把已编译的自由格式 prompt 按 wan3-pe 技能重排为五段式
  // [Core Task]/[Plot Summary]/[Audio Style]/[Camera & Core Constraints]/[Negative Prompts]。

@@ -41,7 +41,9 @@ test('fashion skill reaches both configured models, stays out of commerce and fi
  const plan={presenter:'Adult model',voice:'Natural voice',environment:'Studio',productLocks:['White dress'],scenes:[{start:0,end:15,framing:'Medium shot',action:'Step right; the hem swings and settles',dialogue:mode==='commerce'?'Notice the fabric.':'',referenceIds:[1],presenterVisible:true,mouthVisible:true}]};
  engine.ask=async(c,content)=>{calls.push({model:c.llm.model,text:content[0].text});return calls.length===1?{images:[{id:1,description:'Dress',packagingText:[],advertisingText:[],uncertainText:[]}]}:structuredClone(plan);};
  const result=await engine.plan({llm:{model:'custom-writer'},review:{model:'custom-review'},planning:{minSceneSec:0,maxSceneSec:0,minScenes:1,maxScenes:0,firstSceneMaxSec:0,requireTransitions:false}},{images:[{id:1,path:'/original.png'}],product:{title:'Dress'},input:{adMode:mode,durationSec:15,language:'en-US',requirements:''}},new AbortController().signal);
- assert.equal(calls.length,3);assert.equal(calls[1].model,'custom-writer');assert.equal(calls[2].model,'custom-review');
+ // commerce 有对白时多一次台词质量评审（审核模型，非计费）；fashion 无对白不触发
+ assert.equal(calls.length,mode==='commerce'?4:3);assert.equal(calls[1].model,'custom-writer');assert.equal(calls[2].model,'custom-review');
+ if(mode==='commerce'){assert.equal(calls[3].model,'custom-review');assert.match(calls[3].text,/台词写法/);}
  for(const call of calls.slice(1))assert.equal(call.text.includes(skill),mode==='fashion');
  assert.ok(!result.prompt.includes(skill));assert.match(result.prompt,/Step right; the hem swings and settles/);
  }

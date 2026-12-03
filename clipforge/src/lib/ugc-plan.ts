@@ -50,6 +50,51 @@ occlusion仅在已有不透明前景能完整遮满画面时使用，交代遮�
 声音需要跨切点时在已有sounds字段写出具体声源与延续关系，遵循所选音轨设置，不凭空添加音乐。禁止凭静帧声称声音或动态已验证。
 当前插件单次提交整片并直接下载：以上是生成前的转场目标，不是已验证剪辑。不追加后期、桥接模型调用或付费重试，不声称多张外观参考图能锁定首尾帧。参考图只承担已声明的身份、商品或场景用途。审核逐对核对outgoing与incoming，并同步修正相邻action/framing，保留合格部分。`;
 
+/** 口播调性档位：决定台词的叙事结构与措辞标准，以及整份提示词的画面语汇。 */
+export type ToneRegister = 'sensory' | 'care' | 'functional' | 'generic';
+export interface ToneProfile { category: string; register: ToneRegister; guide: string; visual: string; }
+const TONE_PROFILES: Array<{ category: string; register: ToneRegister; pattern: RegExp; guide: string; visual: string }> = [
+  { category: '香水/香氛', register: 'sensory', pattern: /香水|香氛|淡香精|香精|香薰|perfume|fragrance|eau de (parfum|toilette)|cologne|\bedp\b|\bedt\b/i,
+    guide: '感官型：写气息带来的情绪、气质与场景记忆，句子短、克制、有留白；不写用法步骤、用量、"好闻/好用"这类工具评价；全片只留一个记忆点，不堆卖点',
+    visual: '画面走感官广告语汇：暗一档的暖调侧光或逆光、玻璃与液体的高光和折射、缓起缓停的手部动作、细节特写（喷头、瓶颈、手腕、锁骨）、浅景深与轻微颗粒；场景取有质感的真实空间（傍晚卧室、酒店梳妆台、丝绒窗帘），不用白墙棚拍或明亮客厅那种电商布光；转场以动作匹配和细节接力为主，节奏留白' },
+  { category: '美妆/珠宝/服饰/腕表/包袋', register: 'sensory', pattern: /美妆|彩妆|口红|唇釉|粉底|眼影|精华|面霜|珠宝|首饰|项链|耳环|戒指|腕表|手表|包袋|手袋|服饰|连衣裙|lipstick|serum|foundation|jewel(l)?ry|necklace|earring|watch|handbag|makeup/i,
+    guide: '审美型：写质感、光泽、上身气场与场合感，每句只落在一个具体细节（质地、切工、光泽、佩戴感）；不堆成分、不喊"超值好用"',
+    visual: '画面走 editorial 美妆语汇：皮肤质感与光泽的真实微距、柔和定向光、布料与金属的材质特写、上身效果的从容中景；转场用视线与动作匹配，节奏克制不催促，不用促销式快切' },
+  { category: '母婴/洗护/健康', register: 'care', pattern: /婴儿|宝宝|尿不湿|尿布|湿巾|洗发|护发|沐浴|牙膏|牙刷|卫生巾|维生素|保健品|baby|diaper|wipe|shampoo|conditioner|toothpaste|supplement|skincare/i,
+    guide: '关怀型：讲使用后的真实体感与安心感，像有经验的朋友叮嘱；语气温柔笃定，不制造焦虑，不用医学承诺',
+    visual: '画面走温暖生活纪实语汇：清晨或午后自然光、干净整洁的真实家居、手势轻柔、节奏舒缓；让"用完之后的松弛感"成为画面主体，不用夸张对比或焦虑化演示' },
+  { category: '食品/饮品', register: 'sensory', pattern: /零食|饮料|咖啡|茶|糕点|糖果|巧克力|酒|snack|drink|coffee|tea|chocolate|candy|wine/i,
+    guide: '感官型：写入口的滋味、香气与享用它的那一刻；不念配料表和营养参数',
+    visual: '画面走食欲感语汇：暖色自然光、入口瞬间与质地流动的微距、一两帧慢动作点缀、真实餐桌场景；转场以动作匹配接力（拿起→入口→表情），节奏轻快但不急促' },
+  { category: '3C/家电/工具/日用', register: 'functional', pattern: /手机|耳机|充电|数据线|吸尘|扫地机|电饭|空气炸|风扇|加湿|灯|工具|键盘|鼠标|收纳|清洁|纸巾|洗衣|phone|earbud|charger|vacuum|appliance|\bfan\b|keyboard|cleaner|tissue/i,
+    guide: '功能型：讲清一个真实用法与一个看得见的结果，口语直接；不念参数表，不用"用量刚刚好"式空话',
+    visual: '画面走清晰可信的功能演示语汇：明亮均匀的自然光、使用前后结果同框可见、手持稳定、动作完整看得见起落；转场用动作匹配切入细节，节奏明快但每镜留足看清结果的时间' },
+];
+const GENERIC_TONE: ToneProfile = { category: '日用/其他', register: 'generic', guide: '先判断商品是解决问题还是提供体验：解决问题用功能型（痛点→演示→结果），提供体验用感官型（场景→体验→情绪落点）；两条路都不写空洞评价', visual: '先判断商品是解决问题还是提供体验：解决问题用清晰的功能演示语汇（明亮自然光、结果同框、动作完整），提供体验用感官型语汇（定向光、材质微距、留白节奏）；不要默认套电商棚拍或明亮客厅' };
+
+/** 由商品名、商品事实与逐图盘点识别品类调性；识别不到时交给写手按商品自行判断。 */
+export function classifyProductTone(title = '', description = '', inventory = ''): ToneProfile {
+  const hits = (text: string, pattern: RegExp) => pattern.test(text);
+  for (const profile of TONE_PROFILES) {
+    if (hits(title, profile.pattern) || hits(description, profile.pattern) || hits(inventory, profile.pattern)) return profile;
+  }
+  return GENERIC_TONE;
+}
+
+/** 台词写法硬规则，与品类调性一起注入写手 brief 并作为评审标准。 */
+export const DIALOGUE_CRAFT_RULES = `台词写法（commerce 有对白时逐句执行）：
+1. 先定品类调性再动笔：功能型商品才用"痛点→演示→收束"；感官型/审美型商品用"场景或情绪进入→感官体验→情绪落点"，禁止把香水、美妆、珠宝写成用法说明或用量描述。
+2. 每句只给一个具体意象或一个真实动作，不堆形容词、不列卖点；长度是一句话的呼吸。
+3. 禁用套话与空洞评价：刚刚好、超好用、绝了、爱了、yyds、闭眼入、家人们、宝子们、谁懂啊、不允许你还不知道、不踩雷、心情都不一样。
+4. 不重复：同一卖点全片只说一次；相邻镜头句式不雷同，不用同义词凑句。
+5. 台词与画面互证：句中的质感、气味、动作须在本镜可见或可感，不脱离画面空谈。
+6. 念出来检验：口语、自然停顿、无书面语与翻译腔；非中文语言用当地口语短句，不逐字翻译中文。
+整份提示词与商品调性一致：场景、光线、镜头语言、节奏与转场都按下方「画面调性」写，不得套用与品类无关的电商模板画面；台词里的感受必须由画面承接。`;
+
+export function dialogueToneBrief(tone: ToneProfile): string {
+  return `商品品类调性：${tone.category}（${tone.register}）。台词调性：${tone.guide}。画面调性：${tone.visual}\n${DIALOGUE_CRAFT_RULES}`;
+}
+
 export const UGC_DIRECTION = `根据当前商品创作真人第一人称带货口播，主播面对手机亲口说话并自然演示实物。只使用已证实的外观与用途，不编造经历、价格、优惠或功效。
 按 Wan 3.0 官方示例写精简提示词：总述与必要参考引用 → 带时间码的分镜（主体、场景、动作、摄影与对白）→ 风格情绪 → 简短负面清单。借用结构，不套用仙侠题材。
 视觉描述字段用简洁英文；dialogue 严格使用目标语言，用户提供的对白逐字保留。每个字段只写它负责的信息，不复制规则、分析过程或整份图片清单。
@@ -58,7 +103,7 @@ overview 最多两句、40个英文词；presenter、voice、environment 各一�
 9:16真实手机UGC，同一成年主播、服装、商品款式与环境保持一致。全片连续自拍近景或中近景，脸与商品同框，握持稳定，动作自然，时间段无缝衔接。首尾嘴部可见、口型同步。声音遵循用户要求，音轨以现场人声与具体物理环境/动作声构成。
 指定主播图时以该图的脸、发型、肤色、服装为准；商品颜色、花纹、形状以指定商品图为准。未指定人设时用成年女性、棕色长卷发、白色家居上衣、自然妆容。
 包装仅保留清晰可确认原字，不把广告图文案印到商品上。不要字幕、广告叠字、水印、额外人物或商品变形。
-按需求时长安排4–8段，每段2–5秒，开头不超过3秒：痛点钩子、商品展示与演示、收束CTA。逐镜用短锚点复述必要商品特征与声源，不复制全局规则。
+按需求时长安排4–8段，每段2–5秒，开头不超过3秒。叙事结构随品类调性走：功能型商品用痛点钩子→演示→收束；感官型/审美型商品用场景与情绪进入→感官体验→情绪落点，不套痛点与催单。逐镜用短锚点复述必要商品特征与声源，不复制全局规则。
 ${WAN_OPTIMIZATION_RULES}
 ${TRANSITION_RULES}`;
 
