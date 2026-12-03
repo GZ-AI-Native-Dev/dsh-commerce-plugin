@@ -1,0 +1,105 @@
+{
+  "video": "/root/video-make/clipforge/data/harness-jobs/dry-shampoo-towel-th-15s-v1/native.mp4",
+  "scriptFile": "/root/video-make/clipforge/data/harness-jobs/dry-shampoo-towel-th-15s-v1/script.json",
+  "bounds": [
+    0,
+    4,
+    8,
+    12,
+    15.022993
+  ],
+  "language": "th",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 4,
+      "line": "วันนี้รีบ ไม่ได้สระ ผมมันชี้แบน",
+      "heard": 8,
+      "matched": 4,
+      "expected": 10,
+      "recall": 0.4,
+      "precision": 0.5,
+      "pass": false
+    },
+    {
+      "shot": 2,
+      "t0": 4,
+      "t1": 8,
+      "line": "คลี่ผ้าออกมา ใช้ได้เลย ไม่ต้องล้างน้ำ",
+      "heard": 11,
+      "matched": 4,
+      "expected": 10,
+      "recall": 0.4,
+      "precision": 0.36363636363636365,
+      "pass": false
+    },
+    {
+      "shot": 3,
+      "t0": 8,
+      "t1": 12,
+      "line": "เช็ดโคนผม ผมสะอาด ฟูขึ้น",
+      "heard": 8,
+      "matched": 4,
+      "expected": 7,
+      "recall": 0.5714285714285714,
+      "precision": 0.5,
+      "pass": false
+    },
+    {
+      "shot": 4,
+      "t0": 12,
+      "t1": 15.022993,
+      "line": "พกได้ทุกที่ หอมซ่าสดชื่น",
+      "heard": 7,
+      "matched": 2,
+      "expected": 7,
+      "recall": 0.2857142857142857,
+      "precision": 0.2857142857142857,
+      "pass": false
+    }
+  ],
+  "fullFilm": {
+    "heard": 29,
+    "chunks": [
+      [
+        0,
+        3.46,
+        "หนูรีบ ดิดธะ ผมมันชีแบน"
+      ],
+      [
+        3.46,
+        7.46,
+        "ขลีภาออกมา ตุ้ยด้วย น้อยกลางน้ำ"
+      ],
+      [
+        7.46,
+        11.58,
+        "เชชตคลภม ผมสะอาด ฟูเทิญ"
+      ],
+      [
+        11.58,
+        15,
+        "พกไทยที่ หอมสาสดชิน"
+      ]
+    ],
+    "matched": 12,
+    "expected": 34,
+    "recall": 0.35294117647058826,
+    "precision": 0.41379310344827586,
+    "pass": false,
+    "pronunciationRisk": true
+  },
+  "windowAttributionIssues": [
+    "S1 完整率0.40 纯净率0.50",
+    "S2 完整率0.40 纯净率0.36",
+    "S3 完整率0.57 纯净率0.50",
+    "S4 完整率0.29 纯净率0.29"
+  ],
+  "errors": [
+    "全片台词不完整或有额外填词：完整率0.35，纯净率0.41，均须≥0.9"
+  ],
+  "pass": false
+}

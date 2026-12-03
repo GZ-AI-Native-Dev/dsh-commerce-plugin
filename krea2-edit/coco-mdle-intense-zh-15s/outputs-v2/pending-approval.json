@@ -1,0 +1,15 @@
+{
+  "jobId": "coco-mdle-intense-zh-15s-v2",
+  "status": "awaiting_approval",
+  "pendingApproval": {
+    "key": "video:cb5e6dc5fd818cf74ee0bf37afc5a7323036574be8a16fafe7e3e6babe455fb4",
+    "kind": "video",
+    "model": "wan3.0-video-prime",
+    "purpose": "生成视频（含原生口播与口型）；确认本次提交次数、时长与费用",
+    "requests": 1,
+    "billedSeconds": 15,
+    "promptHash": "01597c7ed4bb782c0b5f71f895cb2b7cabb95a6ae5620534dd0340f69866f453",
+    "id": "video:cb5e6dc5fd818cf74ee0bf37afc5a7323036574be8a16fafe7e3e6babe455fb4",
+    "estimatedCost": "当前未配置可核实单价，费用未知；须向用户明确说明后逐次确认"
+  }
+}

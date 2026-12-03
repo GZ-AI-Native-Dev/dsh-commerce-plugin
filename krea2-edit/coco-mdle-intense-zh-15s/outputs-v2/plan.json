@@ -1,0 +1,150 @@
+{
+  "plan": {
+    "presenter": "The only woman: Image 1 young East Asian, short black bob, black square-neck cropped tank, black shorts, black strappy sandals.",
+    "voice": "zh-CN young female voice, bright and friendly, natural conversational pace, close-mic intimacy.",
+    "environment": "Modern bedroom vanity, light beige wall, warm evening side light from window, clean background.",
+    "overview": "First-person selfie UGC fragrance demo in a warm bedroom, friendly and calm, from label reveal to wrist spray, close sniff and final smile.",
+    "referenceBindings": [
+      "Image 1 locks only the adult woman’s face, short black bob, black square-neck cropped tank, black shorts and black strappy sandals; never copy its panel grid or Nanzhu caption.",
+      "Image 2 locks only the rectangular clear glass bottle with pink liquid, gold neck ring, clear glass cap and printed label text; not its background."
+    ],
+    "sounds": "No BGM; quiet bedroom room tone, soft fabric movement, one fine spray hiss, subtle inhale, close on-camera voice.",
+    "style": "Hasselblad medium-format realism, natural warm evening tones, intimate friendly UGC mood.",
+    "negatives": [
+      "label text warping or changing",
+      "bottle shape or pink liquid shifting",
+      "spray becoming smoke or light particles"
+    ],
+    "productLocks": [
+      "Rectangular clear glass bottle with pink liquid",
+      "Gold neck ring and sprayer with clear glass cap",
+      "Label text COCO / MADEMOISELLE / CHANEL / PARIS / EAU DE PARFUM INTENSE"
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 4,
+        "framing": "Close-up selfie, face and bottle in frame",
+        "action": "Her right hand holds the pink bottle beside her right cheek, label facing camera while she speaks to camera.",
+        "anchors": [
+          "adult woman, short black bob, black tank top",
+          "pink liquid bottle, gold neck ring, clear cap"
+        ],
+        "sounds": "Quiet bedroom room tone, soft fabric movement, close on-camera voice, no music.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm lens, shallow depth, warm side light, steady selfie",
+        "dialogue": "这瓶可可小姐，浓郁版淡香精",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 4,
+        "end": 8,
+        "framing": "Hand close-up with face at top, mouth visible",
+        "action": "Right hand holds the bottle steady aimed at her left inner wrist; her thumb presses the nozzle once, a small fine mist appears and fades.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Right hand holds pink bottle beside right cheek, label facing camera.",
+          "incoming": "Same right hand aims bottle at left inner wrist; left hand steady."
+        },
+        "anchors": [
+          "right hand grips pink bottle, gold sprayer",
+          "left inner wrist, clear cap"
+        ],
+        "sounds": "One fine spray hiss, faint wrist-contact hush, quiet bedroom room tone, on-camera voice, no music.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm, shallow depth, warm side light, fixed hand close-up",
+        "dialogue": "对着手腕喷一下，用量刚刚好",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 8,
+        "end": 12,
+        "framing": "Close-up, face and wrist near neck, mouth visible",
+        "action": "Right hand holds the bottle low at chest as she lifts her left wrist to her neck side, tilts her head, half-closes her eyes to sniff, then looks to camera.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Mist fades; right hand still holds bottle at left wrist.",
+          "incoming": "Right hand lowers bottle to chest; left wrist rises toward neck."
+        },
+        "anchors": [
+          "adult woman, short black bob, black tank top",
+          "pink bottle in right hand, gold neck"
+        ],
+        "sounds": "Soft fabric shift, subtle inhale, quiet bedroom room tone, close on-camera voice, no music.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm, shallow depth, warm side light, steady close framing",
+        "dialogue": "凑近闻一下，是我很喜欢的味道",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 12,
+        "end": 15,
+        "framing": "Medium close-up selfie, face and bottle in frame",
+        "action": "She lifts the bottle to upper chest, label squarely facing camera, shoulders relaxed, and smiles while speaking to camera.",
+        "transition": {
+          "type": "action",
+          "outgoing": "Left wrist near neck; right hand holds bottle low at chest.",
+          "incoming": "Same right hand lifts bottle to upper chest, label square to camera."
+        },
+        "anchors": [
+          "adult woman, short black bob, black tank top",
+          "pink liquid bottle, gold neck ring, clear cap"
+        ],
+        "sounds": "Soft clothing rustle, close on-camera voice, quiet bedroom room tone, no music.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm, shallow depth, warm side light, steady selfie framing",
+        "dialogue": "出门前喷一下，心情都不一样",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      }
+    ]
+  },
+  "images": [
+    {
+      "id": 1,
+      "description": "四张拼图，展示同一位年轻女性。她留着黑色短发，穿着黑色吊带上衣和黑色短裤，在全身照中穿着黑色高跟凉鞋。背景为纯白色或浅灰色。",
+      "packagingText": [],
+      "advertisingText": [
+        "Nanzhu"
+      ],
+      "uncertainText": [],
+      "path": "/root/video-make/clipforge/data/harness-jobs/coco-mdle-intense-zh-15s-v1/product-1.png",
+      "url": "file:///root/video-make/clipforge/data/harness-jobs/coco-mdle-intense-zh-15s-v1/product-1.png"
+    },
+    {
+      "id": 2,
+      "description": "一瓶长方形透明玻璃香水，内装粉色液体。带有透明玻璃瓶盖和金色喷头及瓶颈环。",
+      "packagingText": [
+        "COCO",
+        "MADEMOISELLE",
+        "CHANEL",
+        "PARIS",
+        "EAU DE PARFUM INTENSE"
+      ],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/clipforge/data/harness-jobs/coco-mdle-intense-zh-15s-v1/product-2.png",
+      "url": "file:///root/video-make/clipforge/data/harness-jobs/coco-mdle-intense-zh-15s-v1/product-2.png"
+    }
+  ],
+  "prompt": "First-person selfie UGC fragrance demo in a warm bedroom, friendly and calm, from label reveal to wrist spray, close sniff and final smile. 15 seconds, 9:16. One continuous selfie take with seamless timed beats. Presenter: The only woman: Image 1 young East Asian, short black bob, black square-neck cropped tank, black shorts, black strappy sandals.. Setting: Modern bedroom vanity, light beige wall, warm evening side light from window, clean background. Presenter appearance references Image 1. Product appearance references Image 2. Product: Rectangular clear glass bottle with pink liquid; Gold neck ring and sprayer with clear glass cap; Label text COCO / MADEMOISELLE / CHANEL / PARIS / EAU DE PARFUM INTENSE. Exact product lettering: \"COCO\" / \"MADEMOISELLE\" / \"CHANEL\" / \"PARIS\" / \"EAU DE PARFUM INTENSE\". Dialogue language: zh-CN. Voice: zh-CN；年轻女声，清亮亲切，自然口语节奏，像朋友分享好物，近距离收音.\n\n1. Shot 1 (00:00-00:04): Close-up selfie, face and bottle in frame. Her right hand holds the pink bottle beside her right cheek, label facing camera while she speaks to camera. 80mm lens, shallow depth, warm side light, steady selfie. adult woman, short black bob, black tank top. pink liquid bottle, gold neck ring, clear cap. Voice: zh-CN；年轻女声，清亮亲切，自然口语节奏，像朋友分享好物，近距离收音. Sound: Quiet bedroom room tone, soft fabric movement, close on-camera voice, no music.; only these physical sounds and the specified voice. End cue: Right hand holds pink bottle beside right cheek, label facing camera. The presenter says: \"这瓶可可小姐，浓郁版淡香精\" (lip sync).\n\n2. Shot 2 (00:04-00:08): Hand close-up with face at top, mouth visible. Opening (motivated cut): Same right hand aims bottle at left inner wrist; left hand steady. Right hand holds the bottle steady aimed at her left inner wrist; her thumb presses the nozzle once, a small fine mist appears and fades. 80mm, shallow depth, warm side light, fixed hand close-up. right hand grips pink bottle, gold sprayer. left inner wrist, clear cap. Voice: zh-CN；年轻女声，清亮亲切，自然口语节奏，像朋友分享好物，近距离收音. Sound: One fine spray hiss, faint wrist-contact hush, quiet bedroom room tone, on-camera voice, no music.; only these physical sounds and the specified voice. End cue: Mist fades; right hand still holds bottle at left wrist. The presenter says: \"对着手腕喷一下，用量刚刚好\" (lip sync).\n\n3. Shot 3 (00:08-00:12): Close-up, face and wrist near neck, mouth visible. Opening (motivated cut): Right hand lowers bottle to chest; left wrist rises toward neck. Right hand holds the bottle low at chest as she lifts her left wrist to her neck side, tilts her head, half-closes her eyes to sniff, then looks to camera. 80mm, shallow depth, warm side light, steady close framing. adult woman, short black bob, black tank top. pink bottle in right hand, gold neck. Voice: zh-CN；年轻女声，清亮亲切，自然口语节奏，像朋友分享好物，近距离收音. Sound: Soft fabric shift, subtle inhale, quiet bedroom room tone, close on-camera voice, no music.; only these physical sounds and the specified voice. End cue: Left wrist near neck; right hand holds bottle low at chest. The presenter says: \"凑近闻一下，是我很喜欢的味道\" (lip sync).\n\n4. Shot 4 (00:12-00:15): Medium close-up selfie, face and bottle in frame. Opening (action match): Same right hand lifts bottle to upper chest, label square to camera. She lifts the bottle to upper chest, label squarely facing camera, shoulders relaxed, and smiles while speaking to camera. 80mm, shallow depth, warm side light, steady selfie framing. adult woman, short black bob, black tank top. pink liquid bottle, gold neck ring, clear cap. Voice: zh-CN；年轻女声，清亮亲切，自然口语节奏，像朋友分享好物，近距离收音. Sound: Soft clothing rustle, close on-camera voice, quiet bedroom room tone, no music.; only these physical sounds and the specified voice. The presenter says: \"出门前喷一下，心情都不一样\" (lip sync).\n\nStyle and mood: Hasselblad medium-format realism, natural warm evening tones, intimate friendly UGC mood. No BGM; quiet bedroom room tone, soft fabric movement, one fine spray hiss, subtle inhale, close on-camera voice.\n\nNegative prompt list: No subtitles or advertising overlays, no watermarks, label text warping or changing, bottle shape or pink liquid shifting, spray becoming smoke or light particles.\n\nPhotographic realism and physics: Hasselblad medium-format photographic realism: SKIN MUST NOT BE OVER-SMOOTH OR OVER-BRIGHT — visible pores and micro-texture at 100% view, natural subsurface scattering, subtle real-skin variation (faint redness/blemishes/uneven tone), matte-satin skin sheen with specular highlights only on naturally oily zones, natural face exposure matching scene light (never brightened/airbrushed/beauty-filtered); real 80mm f/2.8 lens character with organic depth-of-field falloff and slight vignette, fine film grain, Hasselblad natural color science with gentle highlight rolloff, physical light falloff, real fabric weave and wrinkles, subtle handheld micro-motion, natural motion blur on moving hands and objects; NOT plastic/waxy/porcelain skin, NOT CG-smooth surfaces, NOT over-sharpened, NOT render-like uniform lighting. ENVIRONMENT LIGHT MUST NOT BE OVER-BRIGHT: natural indoor exposure matching the reference film measured level (medium-low key), directional window light with physical falloff, retained shadow detail and texture in walls/bedding, gentle highlight rolloff, no flood-filled bright ambient, no HDR over-lit look, no blown highlights; exposure stays consistent across shots. Any hinged part rotates continuously on its visible hinge pivot (never detached or floating); lids are seated and lifted by visible hands. Held objects travel continuously with the same hand (never teleport between hands), fingers never intersect solid edges, grip and contact points stay continuous, eased start/stop with natural motion blur; one main action per beat, no morphing or teleporting; OBJECT PERMANENCE: once an object is revealed it remains visible in every subsequent frame until explicitly placed down; no object may vanish or appear between frames.\n\nAdditional negative prompts: plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, finger clipping, extra fingers, missing fingers, morphing, identity drift, product distortion, no split-screen, no diptych, no two panels."
+}

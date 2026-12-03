@@ -1,0 +1,184 @@
+{
+ "deliverable": "outputs-fashion-v1/final.mp4",
+ "sha256": "465b8cf59b7a13e9f11b2c363042a6754a17dff658b372a4e6cc8c8af172d3e4",
+ "nativeSha256": "465b8cf59b7a13e9f11b2c363042a6754a17dff658b372a4e6cc8c8af172d3e4",
+ "pluginVersion": "0.8.46",
+ "jobId": "handheld-fan-zh-fashion-15s-v1",
+ "createdAt": "2026-12-03T01:29:26.473Z",
+ "mode": "fashion",
+ "product": {
+  "title": "粉色迷你手持风扇",
+  "description": "粉色迷你手持风扇：整体高 13.2cm，扇头直径 6.3cm，扇头厚 4.1cm；手柄正面一个圆形按键（下方一个小指示灯孔），柄底一圈环状握纹；小巧一手可握，可放口袋或随身包。只能使用这些可见事实，不要编造电池容量、档位、充电方式、续航、材质、价格或认证。"
+ },
+ "references": [
+  {
+   "id": 1,
+   "path": "/root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-fashion-15s-v1/product-1.png",
+   "sha256": "337aca367bed7062e970562cec16239497a41be6658180b8b4b3e71e75bf5fa1"
+  },
+  {
+   "id": 2,
+   "path": "/root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-fashion-15s-v1/product-2.png",
+   "sha256": "977758288b03d7a07cb644ced7c4fb5cb86c0e25ec7fa41ba6738a951845eb82"
+  },
+  {
+   "id": 3,
+   "path": "/root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-fashion-15s-v1/product-3.png",
+   "sha256": "9eb8692948ee54a2a5129b8555d978a1e92d48d5dca9fbbf48498c3bb8360815"
+  }
+ ],
+ "video": {
+  "connection": {
+   "provider": "alibaba",
+   "model": "wan3.0-video-prime",
+   "baseUrl": "https://dashscope-intl.aliyuncs.com/api/v1",
+   "protocol": "dashscope-video",
+   "endpoint": "/services/aigc/video-generation/video-synthesis",
+   "pollEndpoint": "/tasks/{id}",
+   "options": {
+    "resolution": "720P",
+    "audioEnabled": true
+   }
+  },
+  "model": "wan3.0-video-prime",
+  "taskId": "5c7c6afd-698b-4465-ae69-2a6b1cbcde04",
+  "billedSeconds": 15,
+  "resolution": "720P",
+  "ratio": "9:16",
+  "audio": true,
+  "prompt_extend": false
+ },
+ "scenes": [
+  {
+   "start": 0,
+   "end": 4,
+   "framing": "Medium-wide; slow push-in from full body to waist and fan.",
+   "action": "She stands under tree shade, looks down at the pink fan in her right hand, and lifts her thumb toward the circular button.",
+   "anchors": [
+    "long black single braid, mint sheer outfit",
+    "pink mini fan at waist"
+   ],
+   "sounds": "Soft garden ambience, faint fabric rustle, quiet breath, no music.",
+   "delivery": "on_camera",
+   "aesthetic": "35mm, shallow depth, soft side light, slow push-in.",
+   "dialogue": "",
+   "referenceIds": [
+    1,
+    2
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  },
+  {
+   "start": 4,
+   "end": 7,
+   "framing": "Macro close-up; slow lateral drift across button, grip, and pink shell.",
+   "action": "Her thumb presses the circular button; fingers stay wrapped around the ringed grip; the matte pink shell and radial grille remain clear.",
+   "transition": {
+    "type": "action",
+    "outgoing": "Her thumb is poised at the fan's circular button, fan tilted down at waist.",
+    "incoming": "Same thumb presses the button; fingers remain wrapped on the ringed grip."
+   },
+   "anchors": [
+    "pink matte fan shell, circular button",
+    "ringed grip, fingers wrapped"
+   ],
+   "sounds": "Crisp button click, soft fan whirr starts, faint skin-on-plastic grip sound.",
+   "delivery": "on_camera",
+   "aesthetic": "65mm macro, crisp texture, controlled highlight, slight lateral drift.",
+   "dialogue": "",
+   "referenceIds": [
+    2,
+    3
+   ],
+   "presenterVisible": true,
+   "mouthVisible": false
+  },
+  {
+   "start": 7,
+   "end": 11,
+   "framing": "Medium close-up; follow fan up to neck, then hold steady.",
+   "action": "She lifts the humming pink fan toward her neck; breeze lifts the mint scarf tail and skirt hem; she turns her head slightly, lips closed.",
+   "transition": {
+    "type": "action",
+    "outgoing": "Thumb rests on the pressed button; fan still at waist, grille facing her.",
+    "incoming": "Same right hand lifts the humming fan from waist toward her neck."
+   },
+   "anchors": [
+    "long black braid, closed mouth",
+    "pink round fan head, mint scarf"
+   ],
+   "sounds": "Low fan whirr, chiffon flutter, light skirt rustle, soft garden ambience.",
+   "delivery": "on_camera",
+   "aesthetic": "50mm, soft backlight through chiffon, gentle follow, natural speed.",
+   "dialogue": "",
+   "referenceIds": [
+    1,
+    2
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  },
+  {
+   "start": 11,
+   "end": 15,
+   "framing": "Full shot; backward tracking with her forward step, clean settle.",
+   "action": "She steps toward camera with chin raised; mint scarf tail and skirt hem fall and settle; the pink fan stays in her right hand near her chest.",
+   "transition": {
+    "type": "action",
+    "outgoing": "Fan near her neck, scarf tail lifted left, her chin raised.",
+    "incoming": "Same raised posture begins a forward step; scarf and hem fall."
+   },
+   "anchors": [
+    "same woman, long black braid",
+    "mint dress, pink fan in hand"
+   ],
+   "sounds": "Fan whirr fades under footsteps, chiffon settling, soft breeze; no music.",
+   "delivery": "on_camera",
+   "aesthetic": "40mm, full-body clarity, soft directional light, steady backward track.",
+   "dialogue": "",
+   "referenceIds": [
+    1,
+    2
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  }
+ ],
+ "promptSha256": "4404eadf46714d7bba7f4cef188da1c79119d9674aaca7d09e45b55028def525",
+ "lessonsApplied": [
+  "wipe-hair-floats",
+  "hair-staying-state-break"
+ ],
+ "quality": null,
+ "contentCheck": {
+  "status": "pass",
+  "checks": {
+   "noSplitScreen": true,
+   "onePerson": true,
+   "samePersonAcrossShots": true,
+   "presenterIdentityMatches": true,
+   "outfitMatches": true,
+   "productMatches": true
+  },
+  "required": [
+   "noSplitScreen",
+   "onePerson",
+   "samePersonAcrossShots",
+   "presenterIdentityMatches",
+   "outfitMatches",
+   "productMatches"
+  ],
+  "frames": [
+   1.5,
+   7.5,
+   13.5
+  ],
+  "description": "Single presenter appears consistently across shots in the same outfit, holding the matching pink handheld fan; no split screen, identity, outfit, or product discrepancies observed.",
+  "issues": []
+ },
+ "reproducible": false,
+ "note": "无 seed；随机模型不承诺逐次一致。",
+ "status": "pass",
+ "ossPath": "20261203/handheld-fan-zh/fashion/final-v1.mp4"
+}

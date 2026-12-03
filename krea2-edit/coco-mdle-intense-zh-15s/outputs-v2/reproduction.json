@@ -1,0 +1,87 @@
+{
+  "task": "CHANEL COCO MADEMOISELLE EAU DE PARFUM INTENSE 15s 中文口播广告 v2（插件 0.8.47 标准流程；v1 因商品图 182x320 低于 240x240 被供应商参数校验拒绝，v2 仅把商品参考图补白到 320x320，提示词逐字不变）",
+  "status": "delivered_with_issues",
+  "issues": [
+    "第 4 镜（12-15s）画面右下角台面上出现第二瓶带盖香水（提示词要求的是「瓶盖立在台面」，模型生成了整瓶）",
+    "第 4 镜手中瓶子带盖，与第 2 镜裸露喷头状态不一致（切点状态锁未完全生效）",
+    "第 2 镜手指部分压住标签（握持自然，可接受）"
+  ],
+  "model": "wan3.0-video-prime",
+  "parameters": {
+    "resolution": "720P",
+    "duration": 15,
+    "ratio": "9:16",
+    "audio": true,
+    "prompt_extend": false
+  },
+  "taskId": "ec27b9e5-d680-4438-a595-93faa6d04b10",
+  "assets": [
+    {
+      "path": "/root/video-make/clipforge/data/harness-jobs/coco-mdle-intense-zh-15s-v2/product-1.png",
+      "role": "Image 1 presenter",
+      "sha256": "d26a35b5b8b4cd2d9992b29a6e3426a6fead221a822763b0491f948cf372ad85"
+    },
+    {
+      "path": "/root/video-make/clipforge/data/harness-jobs/coco-mdle-intense-zh-15s-v2/product-2.png",
+      "role": "Image 2 product (padded 320x320, original 182x320 not resampled)",
+      "sha256": "5ed80ac127697967f078d71231dfbe64c158bb9b6157f500ad38e674f816a8c1"
+    }
+  ],
+  "promptEdits": [
+    {
+      "at": "2026-12-03T02:52:50.971Z",
+      "edits": [
+        "人物绑定补 identity and clothing lock only 范围（根闸门 FAIL 项）",
+        "瓶盖状态链：开场即开盖，瓶盖立在台面，喷头裸露，全程不盖回",
+        "第 2 镜：喷头朝下对准左手腕内侧，瓶子不晃",
+        "转场段：三条边界改为干净硬切 + OUT/IN/LOCK/CUT 状态锁"
+      ]
+    }
+  ],
+  "promptGate": "strict_wan3pe (root gate PASS)",
+  "promptSha256": "01597c7ed4bb782c0b5f71f895cb2b7cabb95a6ae5620534dd0340f69866f453",
+  "outputs": {
+    "raw": {
+      "path": "krea2-edit/coco-mdle-intense-zh-15s/outputs-v2/raw.mp4",
+      "sha256": "eb27fcca1c95613b257d502faaeb7040e1073d3be2ef12eb461ba7e81d37cbb3"
+    },
+    "final": {
+      "path": "krea2-edit/coco-mdle-intense-zh-15s/outputs-v2/final-zh-subs.mp4",
+      "sha256": "2ed422b7fad37ba01da69ba4b6202c3d2cb1501f2fcb3b56a2339e0dc9dfb925",
+      "note": "插件烧录中文字幕"
+    }
+  },
+  "shots": [
+    [
+      0,
+      4
+    ],
+    [
+      4,
+      8
+    ],
+    [
+      8,
+      12
+    ],
+    [
+      12,
+      15
+    ]
+  ],
+  "script": [
+    "这瓶可可小姐，浓郁版淡香精",
+    "对着手腕喷一下，用量刚刚好",
+    "凑近闻一下，是我很喜欢的味道",
+    "出门前喷一下，心情都不一样"
+  ],
+  "dialogueGate": {
+    "recall": 1,
+    "precision": 1,
+    "pass": true,
+    "note": "插件 dialogue_gate（本地 ASR 顺序比对）"
+  },
+  "contentCheck": "pass",
+  "seed": null,
+  "reproducible": false
+}

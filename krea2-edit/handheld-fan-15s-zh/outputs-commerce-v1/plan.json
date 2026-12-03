@@ -1,0 +1,132 @@
+{
+  "plan": {
+    "presenter": "Same adult Image 1 woman: long black side braid, white lace vest, mint sheer dress and scarf, natural makeup.",
+    "voice": "Young clear zh-CN female voice, warm and friendly, close-mic natural pace.",
+    "environment": "Bright spring-summer indoor by a window, clean uncluttered background, soft natural daylight.",
+    "overview": "15-second real phone UGC first-person selfie: one presenter shows a pink mini handheld fan, from palm fit to button airflow, friendly and brisk.",
+    "referenceBindings": [
+      "Image 1 only locks presenter face, black side braid and mint outfit; never copy its turnaround grid or white background.",
+      "Image 2 only locks pink fan round head, radial grille, single button and ring-groove handle; ignore its airflow graphic.",
+      "Image 3 only confirms fan dimensions: 13.2cm height, 6.3cm head, 4.1cm thickness; ignore black color, dimension lines and text."
+    ],
+    "sounds": "No BGM: window room tone, one thumb click, soft fan whoosh, chiffon flutter, close natural speech.",
+    "style": "Vertical 9:16 Hasselblad UGC realism, natural spring daylight, soft mint-pink palette, intimate friendly mood, brisk pace.",
+    "negatives": [
+      "pink fan deforms or changes color",
+      "extra person or dimension text visible",
+      "mouth covered while speaking"
+    ],
+    "productLocks": [
+      "Pink mini fan with round head, radial grille, visible blades.",
+      "One round button above small indicator hole.",
+      "Ring-groove grip; 13.2cm tall, 6.3cm head, 4.1cm thick."
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 5,
+        "framing": "Close selfie, three-quarter face, mouth clear at frame edge, fan beside right cheek.",
+        "action": "She presses the round button once while holding the pink fan beside her right cheek; the mint scarf end lifts.",
+        "anchors": [
+          "pink round fan in right hand",
+          "black side braid, mint sheer outfit"
+        ],
+        "sounds": "Window room tone, soft thumb click, fan whoosh begins, chiffon flutter, close speech.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm shallow depth, soft window light, fixed selfie frame, gentle handheld micro-motion.",
+        "dialogue": "十三点二厘米高，一手就能握住。",
+        "referenceIds": [
+          1,
+          2,
+          3
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 5,
+        "end": 10,
+        "framing": "Close selfie, same three-quarter face, mouth clear, fan near neck.",
+        "action": "She slowly turns the same fan head toward her face and neck; the scarf end and loose hair flutter.",
+        "transition": {
+          "type": "action",
+          "outgoing": "Fan beside lower right cheek, button pressed, scarf end lifted, mouth clear.",
+          "incoming": "Same right hand continues from pressed button into slow wrist turn toward face and neck."
+        },
+        "anchors": [
+          "same pink fan, round grille",
+          "same black braid, mint scarf"
+        ],
+        "sounds": "Continuous fan whoosh, chiffon flutter, loose hair rustle, close natural speech.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm shallow depth, side window light, fixed selfie frame, slow natural motion.",
+        "dialogue": "拇指按一下，风就吹过来。",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 10,
+        "end": 15,
+        "framing": "Medium close selfie, fan at chest, mouth clear, full face.",
+        "action": "She lowers the same pink fan to chest level, keeping her ring-groove grip unchanged and the fan visible.",
+        "transition": {
+          "type": "action",
+          "outgoing": "Fan head near neck, scarf and loose hair settling, mouth clear.",
+          "incoming": "Same right hand lowers fan from neck to chest, ring-groove grip unchanged."
+        },
+        "anchors": [
+          "pink mini fan at chest, ring-groove grip",
+          "same woman, mint sheer dress, scarf"
+        ],
+        "sounds": "Fan whoosh fades under close speech, light fabric rustle, window room tone.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm shallow depth, soft daylight, fixed selfie frame, calm handheld.",
+        "dialogue": "口袋大小，随手拿出来就能用。",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      }
+    ]
+  },
+  "images": [
+    {
+      "id": 1,
+      "description": "亚洲女性，黑色长发侧编辫，穿白色蕾丝无袖上衣/马甲、浅绿色薄纱围巾、浅绿色分层长裙，裙身有蕾丝和蓝白花纹装饰，脚穿浅色平底鞋；画面包含面部近景及正面、侧面、背面全身展示。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v1/product-1.png",
+      "url": "file:///root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v1/product-1.png"
+    },
+    {
+      "id": 2,
+      "description": "一只手掌托着粉色迷你手持风扇；风扇为圆形扇头，内有放射状格栅和扇叶，手柄正面有一个圆形按键，按键下方有一个小孔，柄底有环状握纹；风扇右侧有白色气流示意线。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v1/product-2.png",
+      "url": "file:///root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v1/product-2.png"
+    },
+    {
+      "id": 3,
+      "description": "黑色迷你手持风扇，左侧为侧面图，右侧为正面图；可见圆形扇头、放射状格栅和扇叶，手柄正面有圆形按键及下方小孔，柄底有环状握纹。图片标注有尺寸文字。",
+      "packagingText": [],
+      "advertisingText": [
+        "4.1cm/1.61inch",
+        "6.3cm/2.48inch",
+        "13.2cm/5.20inch"
+      ],
+      "uncertainText": [],
+      "path": "/root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v1/product-3.png",
+      "url": "file:///root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v1/product-3.png"
+    }
+  ],
+  "prompt": "15-second real phone UGC first-person selfie: one presenter shows a pink mini handheld fan, from palm fit to button airflow, friendly and brisk. 15 seconds, 9:16. One continuous selfie take with seamless timed beats. Presenter: Same adult Image 1 woman: long black side braid, white lace vest, mint sheer dress and scarf, natural makeup.. Setting: Bright spring-summer indoor by a window, clean uncluttered background, soft natural daylight. Presenter appearance references Image 1. Product appearance references Image 2. Image 3 only confirms fan dimensions: 13.2cm height, 6.3cm head, 4.1cm thickness; ignore black color, dimension lines and text. Product: Pink mini fan with round head, radial grille, visible blades.; One round button above small indicator hole.; Ring-groove grip; 13.2cm tall, 6.3cm head, 4.1cm thick. Dialogue language: zh-CN. Voice: zh-CN；年轻女声，清亮亲切，自然口语节奏，像朋友分享好物，近距离收音.\n\nShot 1 (00:00-00:05): Close selfie, three-quarter face, mouth clear at frame edge, fan beside right cheek. She presses the round button once while holding the pink fan beside her right cheek; the mint scarf end lifts. 80mm shallow depth, soft window light, fixed selfie frame, gentle handheld micro-motion. pink round fan in right hand. black side braid, mint sheer outfit. Voice: zh-CN；年轻女声，清亮亲切，自然口语节奏，像朋友分享好物，近距离收音. Sound: Window room tone, soft thumb click, fan whoosh begins, chiffon flutter, close speech.; only these physical sounds and the specified voice. End cue: Fan beside lower right cheek, button pressed, scarf end lifted, mouth clear. The presenter says: \"十三点二厘米高，一手就能握住。\" (lip sync).\n\nShot 2 (00:05-00:10): Close selfie, same three-quarter face, mouth clear, fan near neck. Opening (action): Same right hand continues from pressed button into slow wrist turn toward face and neck. She slowly turns the same fan head toward her face and neck; the scarf end and loose hair flutter. 80mm shallow depth, side window light, fixed selfie frame, slow natural motion. same pink fan, round grille. same black braid, mint scarf. Voice: zh-CN；年轻女声，清亮亲切，自然口语节奏，像朋友分享好物，近距离收音. Sound: Continuous fan whoosh, chiffon flutter, loose hair rustle, close natural speech.; only these physical sounds and the specified voice. End cue: Fan head near neck, scarf and loose hair settling, mouth clear. The presenter says: \"拇指按一下，风就吹过来。\" (lip sync).\n\nShot 3 (00:10-00:15): Medium close selfie, fan at chest, mouth clear, full face. Opening (action): Same right hand lowers fan from neck to chest, ring-groove grip unchanged. She lowers the same pink fan to chest level, keeping her ring-groove grip unchanged and the fan visible. 80mm shallow depth, soft daylight, fixed selfie frame, calm handheld. pink mini fan at chest, ring-groove grip. same woman, mint sheer dress, scarf. Voice: zh-CN；年轻女声，清亮亲切，自然口语节奏，像朋友分享好物，近距离收音. Sound: Fan whoosh fades under close speech, light fabric rustle, window room tone.; only these physical sounds and the specified voice. The presenter says: \"口袋大小，随手拿出来就能用。\" (lip sync).\n\nStyle and mood: Vertical 9:16 Hasselblad UGC realism, natural spring daylight, soft mint-pink palette, intimate friendly mood, brisk pace. No BGM: window room tone, one thumb click, soft fan whoosh, chiffon flutter, close natural speech.\n\nNegative prompt list: No subtitles or advertising overlays, no watermarks, pink fan deforms or changes color, extra person or dimension text visible, mouth covered while speaking."
+}
