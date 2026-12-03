@@ -41,7 +41,7 @@ test('host serves the task feed as one owner-only exact route on the shared /api
  await writeFile(join(dir,'rpc-job-0001.json'),JSON.stringify({jobId:'rpc-job-0001',status:'done',stage:'finished',createdAt:'2026-11-20T00:00:00.000Z',updatedAt:'2026-11-20T00:00:05.000Z',input:{adMode:'commerce',language:'zh-CN'},product:{title:'项链'},prompt:'never leave the host'}));
  const {fiber,registered,routes}=await connectionHarness(true);
  try{
-  assert.deepEqual([...routes.keys()],['/api/clipforge-commerce/jobs']);
+  assert.deepEqual([...routes.keys()],['/api/clipforge-commerce/jobs','/api/clipforge-commerce/job']);
   const route=routes.get('/api/clipforge-commerce/jobs');
   assert.deepEqual([...route.methods],['POST']);assert.equal(route.requestBody,'buffered');
   const response=await route.fetch(jobsRequest());
@@ -50,8 +50,15 @@ test('host serves the task feed as one owner-only exact route on the shared /api
   assert.deepEqual(Object.keys(envelope).sort(),['result','rpcId','type']);assert.equal(envelope.type,'server-response');assert.equal(envelope.rpcId,'rpc-1');
   assert.equal(envelope.result.ok,true);assert.equal(envelope.result.value.total,1);
   assert.equal(envelope.result.value.jobs[0].title,'项链');assert.equal(envelope.result.value.jobs[0].elapsedSec,5);
-  assert.deepEqual(Object.keys(envelope.result.value.jobs[0]).sort(),['adMode','createdAt','delivered','durationSec','elapsedSec','error','jobId','language','qualityIssues','qualityStage','stage','status','title','updatedAt','usage','videoModel'].sort());
+  assert.deepEqual(Object.keys(envelope.result.value.jobs[0]).sort(),['adMode','approvalRemaining','createdAt','delivered','durationSec','elapsedSec','error','jobId','language','operations','pendingApproval','qualityIssues','qualityStage','stage','status','title','updatedAt','usage','videoModel'].sort());
   assert.ok(!JSON.stringify(envelope).includes('never leave the host'));
+  const detailRoute=routes.get('/api/clipforge-commerce/job');
+  assert.deepEqual([...detailRoute.methods],['POST']);assert.equal(detailRoute.requestBody,'buffered');
+  const detail=await (await detailRoute.fetch(jobsRequest({...JOBS_ENVELOPE,method:'clipforge-commerce/job',payload:{jobId:'rpc-job-0001'}}))).json();
+  assert.equal(detail.result.ok,true);assert.equal(detail.result.value.status,'done');assert.equal(detail.result.value.product.title,'项链');assert.deepEqual(detail.result.value.plan.scenes,[]);
+  assert.ok(!JSON.stringify(detail).includes('never leave the host'),'legacy prompt fields are not exposed');
+  const missing=await (await detailRoute.fetch(jobsRequest({...JOBS_ENVELOPE,method:'clipforge-commerce/job',payload:{}}))).json();
+  assert.equal(missing.result.ok,false);assert.equal(missing.result.error.code,'internal');assert.match(missing.result.error.message,/jobId/);
   for(const [label,request]of [['another method name',jobsRequest({...JOBS_ENVELOPE,method:'jobs.start'})],['not JSON',jobsRequest('{not json')]]){
    const other=await route.fetch(request);
    const body=await other.json();assert.equal(body.result.ok,false,label);assert.equal(body.result.error.code,'gateway/bad-request',label);

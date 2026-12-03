@@ -472,19 +472,262 @@ window.__ModuleLoader__.load({
                       [['主播', gender], ['画幅', '9:16 竖屏'], ['字幕', value.subtitles ? '开启' : '关闭'], ['图片文字', imageText]].map(([label, detail]) =>
                         h('div', { className: 'cf-preset-row', key: label }, h('span', null, label), h('strong', null, detail)))))))))));
     }
+    // Right-sidebar progress tab: one row per pipeline node, the selected node's facts from the job detail route.
+    const PROGRESS_TAB = 'dsh-clipforge-commerce/progress', PROGRESS_KIND = 'clipforge-commerce-progress';
+    const PIPELINE = [['product', '商品解析'], ['references', '参考图'], ['script', '脚本台词'], ['gate', '闸门'], ['approval', '审批'], ['video', '视频生成'], ['quality', '质检'], ['delivery', '交付']];
+    const STAGE_NODE = [['product', /^ingest$/], ['references', /^(assess_and_prepare_reference_set|translate_image_|refine_reference_)/], ['script', /^(ugc_plan|wan3_pe_optimize)/], ['gate', /^prompt_gate$/], ['video', /^(native_ugc_video_|replicate_video|save_video)/], ['quality', /^(dialogue_gate|content_check|subtitle_gate)/], ['delivery', /^(burn_subtitles|deliver_video)/]];
+    const STAGE_TEXT = { ingest: '抓取并解析商品', assess_and_prepare_reference_set: '评估并准备参考集', translate_image_: '图片文字翻译', refine_reference_: '精修参考图', ugc_plan: '撰写分镜与台词', wan3_pe_optimize: 'wan3-pe 五段式优化', prompt_gate: '提示词闸门', native_ugc_video_submit: '提交视频任务', replicate_video: '复刻视频生成', native_ugc_video_poll: '等待视频模型生成', save_video: '下载成片', dialogue_gate: '台词语检', content_check: '内容质检', subtitle_gate: '字幕成片校验', burn_subtitles: '烧录字幕', deliver_video: '交付成片' };
+    const ROLE_TEXT = { 'presenter-product': '人物与商品', 'product-views': '商品视角', 'product-detail': '商品细节', 'product-kit': '商品套装', scene: '场景' };
+    const QUALITY_TEXT = { passed: '通过', pass: '通过', issues: '有问题', failed: '未通过', clean: '通过' };
+    const stageText = stage => Object.entries(STAGE_TEXT).find(([key]) => stage.startsWith(key))?.[1] || stage;
+    const stageNode = stage => STAGE_NODE.find(([, pattern]) => pattern.test(stage))?.[0];
+    const NODE_STATE = { done: '已完成', active: '进行中', waiting: '未开始', failed: '出错', skipped: '未执行' };
+    const stateLabel = node => node.id === 'approval' && node.state === 'skipped' ? '无需确认' : NODE_STATE[node.state];
+    function pipelineNodes(job) {
+      const ops = Array.isArray(job.operations) ? job.operations : [], broken = BROKEN_JOBS.has(job.status);
+      return PIPELINE.map(([id, label]) => {
+        const mine = ops.filter(op => stageNode(op.stage) === id), running = mine.find(op => op.status === 'started');
+        let state = 'waiting';
+        if (running) state = 'active';
+        else if (broken && mine.some(op => op.status === 'failed_or_unknown')) state = 'failed';
+        else if (mine.length) state = 'done';
+        else if (id === 'approval') state = job.pendingApproval ? 'active' : ops.some(op => /^(native_ugc_video_submit|replicate_video)$/.test(op.stage)) || job.status === 'done' ? 'skipped' : 'waiting';
+        else if (job.status === 'done') state = 'skipped';
+        return { id, label, state, since: running?.startedAt || '', stage: running?.stage || '' };
+      });
+    }
+    const elapsed = (from, now) => { const s = Math.max(0, Math.round((now - Date.parse(from)) / 1000)); return s < 60 ? `${s} 秒` : s < 3600 ? `${Math.floor(s / 60)} 分钟` : `${Math.floor(s / 3600)} 小时 ${Math.floor(s % 3600 / 60)} 分`; };
+    const bytes = n => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+    // Shared job feed: polls fast only while subscribers watch an active job and stops with no subscribers.
+    function createFeed(rpc) {
+      let snapshot = { jobs: [], total: 0, status: 'idle', message: '', updatedAt: 0 }, listeners = new Set(), timer, inFlight = false;
+      const publish = patch => { snapshot = { ...snapshot, ...patch }; listeners.forEach(listener => listener()); };
+      const schedule = () => {
+        if (typeof setTimeout !== 'function') return;
+        if (timer !== undefined) clearTimeout(timer);
+        timer = undefined;
+        if (!listeners.size) return;
+        timer = setTimeout(load, snapshot.jobs.some(job => ACTIVE_JOBS.has(job.status)) ? 1000 : 10000);
+      };
+      const load = async () => {
+        if (inFlight) return;
+        inFlight = true;
+        try { const value = await rpc('clipforge-commerce/jobs', null); publish({ jobs: value?.jobs || [], total: value?.total || 0, status: 'ready', message: '', updatedAt: Date.now() }); }
+        catch (error) { publish({ status: 'error', message: String(error?.message || error) }); }
+        finally { inFlight = false; schedule(); }
+      };
+      return {
+        getSnapshot: () => snapshot,
+        subscribe(listener) { listeners.add(listener); if (listeners.size === 1) load(); else schedule(); return () => { listeners.delete(listener); if (!listeners.size && timer !== undefined) { clearTimeout(timer); timer = undefined; } }; },
+      };
+    }
+    function useClock(enabled) {
+      const [now, setNow] = React.useState(Date.now());
+      React.useEffect(() => { if (!enabled || typeof setInterval !== 'function') return; const id = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(id); }, [enabled]);
+      return now;
+    }
+    function ProgressGlyph({ size = 16, className }) {
+      return h('svg', { className, width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('rect', { x: 3, y: 4, width: 18, height: 16, rx: 3 }), h('path', { d: 'm7 12 3 3 7-7' }));
+    }
+    function ProgressTitle() { return h('span', { className: 'cfp-title' }, h(ProgressGlyph, { size: 14 }), '制作进度'); }
+    const kv = pairs => h('dl', { className: 'cfp-kv' }, pairs.filter(([, value]) => value !== null && value !== undefined && value !== '').flatMap(([key, value]) => [h('dt', { key: key + ':dt' }, key), h('dd', { key: key + ':dd' }, value)]));
+    const list = items => items.length ? h('ul', { className: 'cfp-list' }, items.map((item, index) => h('li', { key: index }, item))) : null;
+    function promptBlock(final, native, ui) {
+      if (!final) return h('p', { className: 'cfp-empty' }, '提示词尚未生成。');
+      const copy = () => {
+        const clipboard = typeof navigator !== 'undefined' ? navigator.clipboard : undefined;
+        if (!clipboard?.writeText) return;
+        clipboard.writeText(final).then(() => { ui.setCopied(true); if (typeof setTimeout === 'function') setTimeout(() => ui.setCopied(false), 2000); }, () => {});
+      };
+      return h('div', { className: 'cfp-prompt' },
+        h('div', { className: 'cfp-prompt-head' }, h('span', null, `${final.length} 字`), h('button', { type: 'button', className: 'cfp-link', onClick: copy }, ui.copied ? '已复制' : '复制')),
+        h('pre', { className: 'cfp-pre' }, final),
+        native && native !== final ? h('details', { className: 'cfp-editor' }, h('summary', null, '原始编译稿（优化前）'), h('pre', { className: 'cfp-pre' }, native)) : null);
+    }
+    function nodeDetail(id, d, nodes, now, ui) {
+      const state = name => nodes.find(node => node.id === name)?.state;
+      switch (id) {
+        case 'product': return [h('h4', { key: 't' }, d.product?.title || '商品'), d.product?.description ? h('p', { key: 'd', className: 'cfp-text' }, d.product.description) : h('p', { key: 'e', className: 'cfp-empty' }, '尚未解析商品信息。')];
+        case 'references': return [
+          d.images.length ? h('ul', { key: 'i', className: 'cfp-thumbs' }, d.images.map(image => h('li', { key: image.id },
+            image.url ? h('button', { type: 'button', className: 'cfp-thumb', 'aria-expanded': ui.expanded === image.id, 'aria-label': `参考图 ${image.id}：${image.description || ''}`, onClick: () => ui.setExpanded(ui.expanded === image.id ? 0 : image.id) }, h('img', { src: image.url, alt: `参考图 ${image.id}`, loading: 'lazy' })) : h('div', { key: 'm', className: 'cfp-thumb cfp-thumb-missing' }, `#${image.id}`),
+            h('span', { key: 'c', className: 'cfp-thumb-caption' }, `[Image ${image.id}]`, image.referenceRole ? ` · ${ROLE_TEXT[image.referenceRole] || image.referenceRole}` : '', image.qualityVerified === false ? ' · 未审核' : image.qualityVerified ? ' · 已审核' : ''),
+            image.description ? h('span', { key: 'd', className: 'cfp-thumb-desc' }, image.description) : null))) : h('p', { key: 'e', className: 'cfp-empty' }, '参考图尚未准备好。'),
+          kv([['人物参考', d.bindings.presenterReferenceId ? `[Image ${d.bindings.presenterReferenceId}]` : '未绑定'], ['商品参考', d.bindings.productReferenceId ? `[Image ${d.bindings.productReferenceId}]` : '未绑定']])];
+        case 'script': return [
+          kv([['主播', d.plan.presenter], ['音色', d.plan.voice], ['场景', d.plan.environment]]),
+          d.plan.scenes.length ? h('ol', { key: 's', className: 'cfp-scenes' }, d.plan.scenes.map((scene, index) => h('li', { key: index },
+            h('div', { className: 'cfp-scene-head' }, `镜 ${index + 1} · ${scene.start}–${scene.end} 秒`, scene.framing ? ` · ${scene.framing}` : ''),
+            scene.action ? h('p', { className: 'cfp-text' }, scene.action) : null,
+            scene.dialogue ? h('blockquote', { className: 'cfp-line' }, scene.dialogue) : null,
+            scene.referenceIds.length ? h('span', { className: 'cfp-tags' }, scene.referenceIds.map(ref => h('span', { key: ref, className: 'cfp-tag' }, `[Image ${ref}]`))) : null))) : h('p', { key: 'e', className: 'cfp-empty' }, '分镜与台词尚未生成。'),
+          d.prompts.final ? h('button', { key: 'p', type: 'button', className: 'cfp-link', onClick: () => ui.select('gate') }, '查看将提交的提示词 →') : null];
+        case 'gate': return [
+          kv([['闸门', d.promptGate ? `已通过 · ${d.promptGate.source === 'wan3-pe' ? 'wan3-pe 优化稿' : '原始编译稿'} · ${clock(Date.parse(d.promptGate.at))}` : state('gate') === 'active' ? '正在校验' : '尚未校验'], ['版本', d.prompts.final ? (d.prompts.source === 'wan3-pe' ? 'wan3-pe 五段式' : '原始编译稿') : '']]),
+          promptBlock(d.prompts.final, d.prompts.native, ui)];
+        case 'approval': return d.approval.pending ? [
+          h('div', { key: 'c', className: 'cfp-card' }, kv([['模型', d.approval.pending.model], ['用途', d.approval.pending.purpose], ['提交次数', d.approval.pending.requests != null ? `${d.approval.pending.requests} 次` : ''], ['计费秒数', d.approval.pending.billedSeconds != null ? `${d.approval.pending.billedSeconds} 秒` : ''], ['预估费用', d.approval.pending.estimatedCost != null ? String(d.approval.pending.estimatedCost) : '供应商未提供']])),
+          h('p', { key: 'n', className: 'cfp-note' }, '在对话中确认这笔费用后，助手才会继续提交；本面板只读，不会发起任何计费请求。', d.approval.remaining > 1 ? ` 本次还有 ${d.approval.remaining} 项待确认。` : '')]
+          : h('p', { className: 'cfp-empty' }, state('approval') === 'skipped' ? '本次无需付费确认。' : '尚未到付费确认。');
+        case 'video': return [
+          kv([['模型', d.video.model], ['分辨率', d.video.resolution], ['原生口型', d.video.audioEnabled == null ? '' : d.video.audioEnabled ? '开启' : '关闭'], ['任务 ID', d.video.taskId]]),
+          d.video.submittedAt ? h('p', { key: 'w', className: 'cfp-note' }, `已提交，等待 ${elapsed(d.video.submittedAt, now)}`, d.video.pollingSince && d.video.pollingSince !== d.video.submittedAt ? `（轮询自 ${clock(Date.parse(d.video.pollingSince))}）` : '', '。耗时由视频模型决定，这里不显示估算进度。') : state('video') === 'active' ? h('p', { key: 's', className: 'cfp-note' }, '正在提交视频任务…') : h('p', { key: 'e', className: 'cfp-empty' }, '尚未提交视频任务。'),
+          d.video.submissionUncertain ? h('p', { key: 'u', className: 'cfp-warning', role: 'status' }, '上次提交结果未知，可能已计费：请在对话中核对回执，勿直接重试。') : null];
+        case 'quality': return [
+          kv([['内容质检', QUALITY_TEXT[d.quality.status] || d.quality.status || '未出具'], ['台词语检', d.quality.dialogue.pass == null ? '无对白或未执行' : d.quality.dialogue.pass ? '通过' : '未通过'], ['台词完整率', d.quality.dialogue.recall ?? ''], ['台词纯净率', d.quality.dialogue.precision ?? ''], ['时长', d.quality.technical.duration != null ? `${Number(d.quality.technical.duration).toFixed(1)} 秒` : ''], ['画幅', d.quality.technical.width ? `${d.quality.technical.width}×${d.quality.technical.height}` : ''], ['原生音轨', d.quality.technical.nativeAudio == null ? '' : d.quality.technical.nativeAudio ? '有' : '无'], ['字幕', d.quality.subtitlesBurned ? '已烧录' : '']]),
+          d.quality.issues.length ? h('div', { key: 'i', className: 'cfp-issues' }, h('b', null, '问题'), list(d.quality.issues)) : null,
+          d.quality.dialogue.errors.length ? h('div', { key: 'd', className: 'cfp-issues' }, h('b', null, '语检明细'), list(d.quality.dialogue.errors)) : null,
+          d.quality.warnings.length ? h('div', { key: 'w', className: 'cfp-issues' }, h('b', null, '降级记录'), list(d.quality.warnings.map(w => `${stageText(w.stage)}：${w.reason}`))) : null];
+        case 'delivery': return [
+          kv([['结果', d.delivery.qualityStage === 'finished_with_issues' ? '已交付（带有质检问题）' : d.delivery.qualityStage === 'finished' ? '已交付' : d.status === 'done' ? '已结束' : '尚未交付'], ['成片', d.delivery.artifact?.name], ['大小', d.delivery.artifact?.bytes != null ? bytes(d.delivery.artifact.bytes) : ''], ['完成时间', d.delivery.finishedAt ? clock(Date.parse(d.delivery.finishedAt)) : '']]),
+          h('p', { key: 'n', className: 'cfp-note' }, '成片以对话中的附件交付，可在对话里直接打开。')];
+        default: return null;
+      }
+    }
+    function Pipeline({ feed, loadDetail }) {
+      const snapshot = React.useSyncExternalStore(feed.subscribe, feed.getSnapshot);
+      const [picked, setPicked] = React.useState('');
+      const [manual, setManual] = React.useState({ jobId: '', nodeId: '' });
+      const [detail, setDetail] = React.useState({ jobId: '', status: 'idle', value: null, message: '' });
+      const [expanded, setExpanded] = React.useState(0);
+      const [copied, setCopied] = React.useState(false);
+      const jobs = snapshot.jobs;
+      const job = jobs.find(item => item.jobId === picked) || jobs.find(item => ACTIVE_JOBS.has(item.status)) || jobs[0];
+      const nodes = job ? pipelineNodes(job) : PIPELINE.map(([id, label]) => ({ id, label, state: 'waiting', since: '', stage: '' }));
+      const nodeId = job && manual.jobId === job.jobId && nodes.some(node => node.id === manual.nodeId) ? manual.nodeId : (nodes.find(node => node.state === 'active') || [...nodes].reverse().find(node => node.state === 'done' || node.state === 'failed') || nodes[0]).id;
+      const now = useClock(nodes.some(node => node.state === 'active'));
+      const jobStamp = job ? `${job.jobId}:${job.updatedAt}:${job.status}` : '';
+      React.useEffect(() => {
+        if (!job) return;
+        const controller = typeof AbortController === 'function' ? new AbortController() : undefined;
+        setDetail(previous => ({ jobId: job.jobId, status: previous.jobId === job.jobId ? previous.status : 'loading', value: previous.jobId === job.jobId ? previous.value : null, message: '' }));
+        loadDetail(job.jobId, controller?.signal).then(value => { if (!controller?.signal.aborted) setDetail({ jobId: job.jobId, status: 'ready', value, message: '' }); }, error => { if (!controller?.signal.aborted) setDetail({ jobId: job.jobId, status: 'error', value: null, message: String(error?.message || error) }); });
+        return () => controller?.abort();
+      }, [jobStamp]);
+      const ui = { expanded, setExpanded, copied, setCopied, select: id => setManual({ jobId: job?.jobId || '', nodeId: id }) };
+      return h('div', { className: 'cfp' }, h('style', null, pipelineStyles),
+        h('div', { className: 'cfp-eyebrow' }, 'CLIPFORGE · 制作进度'),
+        jobs.length ? h('label', { className: 'cfp-pick' }, h('span', { className: 'cfp-sr' }, '任务'),
+          h('select', { 'aria-label': '任务', value: job.jobId, onChange: event => { setPicked(event.target.value); setManual({ jobId: '', nodeId: '' }); } },
+            jobs.slice(0, 30).map(item => h('option', { key: item.jobId, value: item.jobId }, `${item.title} · ${JOB_STATUS[item.status] || item.status}`))))
+          : h('p', { className: 'cfp-empty', role: 'status' }, snapshot.status === 'error' ? `无法读取任务记录：${snapshot.message}` : snapshot.status === 'idle' ? '正在读取任务记录…' : '还没有任务。在对话中发送商品链接或上传商品图即可开始。'),
+        job && h('p', { className: 'cfp-sub' }, [modes.find(([id]) => id === job.adMode)?.[1], job.durationSec ? `${job.durationSec} 秒` : '', clock(job.createdAt)].filter(Boolean).join(' · ')),
+        job?.error && h('p', { className: 'cfp-error', role: 'status' }, job.error),
+        job && h('ol', { className: 'cfp-nodes', 'aria-label': '制作流程' }, nodes.map(node => {
+          const live = node.state === 'active';
+          return h('li', { key: node.id }, h('button', { type: 'button', className: 'cfp-node', 'data-state': node.state, 'aria-current': node.id === nodeId ? 'step' : undefined, 'aria-label': `${node.label}：${stateLabel(node)}`, onClick: () => ui.select(node.id) },
+            h('span', { className: 'cfp-dot', 'data-state': node.state, 'aria-hidden': true }),
+            h('span', { className: 'cfp-node-main' }, h('span', { className: 'cfp-node-label' }, node.label),
+              live && node.id !== 'approval' && node.stage ? h('span', { className: 'cfp-node-stage' }, stageText(node.stage)) : null,
+              live && node.id === 'approval' ? h('span', { className: 'cfp-node-stage' }, '等待你确认费用') : null),
+            h('span', { className: 'cfp-node-state' }, live && node.since ? elapsed(node.since, now) : stateLabel(node))));
+        })),
+        job && h('section', { className: 'cfp-detail', 'aria-label': nodes.find(node => node.id === nodeId).label + '详情', 'aria-live': 'polite' },
+          detail.value && detail.jobId === job.jobId ? nodeDetail(nodeId, detail.value, nodes, now, ui)
+            : h('p', { className: 'cfp-empty', role: 'status' }, detail.status === 'error' ? `无法读取任务详情：${detail.message}` : '正在读取…')));
+    }
+    function ToolProgress({ feed, reveal, toolName }) {
+      const snapshot = React.useSyncExternalStore(feed.subscribe, feed.getSnapshot);
+      React.useEffect(() => { if (toolName !== 'clipforge_commerce_status') reveal(); }, [toolName]);
+      const job = snapshot.jobs.find(item => ACTIVE_JOBS.has(item.status)) || snapshot.jobs[0];
+      const current = job && pipelineNodes(job).find(node => node.state === 'active');
+      return h('div', { className: 'cfp-tool' },
+        job ? h('span', { className: current ? 'cfp-tool-live' : '', 'aria-hidden': true }) : null,
+        h('span', { className: 'cfp-tool-text' }, job ? `${job.title} · ${current ? (current.id === 'approval' ? '等待确认费用' : stageText(current.stage)) : JOB_STATUS[job.status] || job.status}` : '电商广告任务'),
+        h('button', { type: 'button', className: 'cfp-tool-link', onClick: reveal }, '查看进度'));
+    }
+    const pipelineStyles = `
+.cfp{--cfp-accent:#356cf4;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-height:100%;padding:14px 14px 18px;color:var(--dsw-alias-label-primary,#1d2433);font:12.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+.cfp *,.cfp-tool{box-sizing:border-box}
+.cfp-eyebrow{font-size:10px;letter-spacing:.16em;font-weight:600;color:var(--dsw-alias-label-tertiary,#a0a8b8)}
+.cfp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cfp-pick{position:relative;display:block}
+.cfp-pick select{appearance:none;-webkit-appearance:none;width:100%;height:32px;margin:0;padding:0 28px 0 10px;border:1px solid var(--dsw-alias-border-l4,#e0e3ea);border-radius:9px;background:var(--dsw-alias-bg-layer-1,#fff);color:inherit;font:inherit;font-size:13px;text-overflow:ellipsis;cursor:pointer}
+.cfp-pick:after{content:'';position:absolute;right:12px;top:13px;width:6px;height:6px;border-right:1.5px solid var(--dsw-alias-label-secondary,#7b8497);border-bottom:1.5px solid var(--dsw-alias-label-secondary,#7b8497);transform:rotate(45deg);pointer-events:none}
+.cfp-pick select:focus-visible{outline:2px solid var(--cfp-accent);outline-offset:2px}
+.cfp-sub{margin:0;font-size:11.5px;color:var(--dsw-alias-label-secondary,#7b8497)}
+.cfp-error{margin:0;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,#d95c5c 10%,transparent);color:#c2410c;font-size:11.5px;word-break:break-word}
+.cfp-nodes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.cfp-nodes li{position:relative}
+.cfp-nodes li:not(:last-child) .cfp-dot:after{content:'';position:absolute;left:4.5px;top:13px;width:1px;height:30px;background:var(--dsw-alias-border-l4,#e0e3ea)}
+.cfp .cfp-node{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:start;gap:10px;width:100%;min-height:40px;margin:0;padding:9px 8px 9px 6px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cfp .cfp-node:hover{background:var(--dsw-alias-interactive-bg-hover,#f3f4f8)}
+.cfp .cfp-node:focus-visible{outline:2px solid var(--cfp-accent);outline-offset:-2px}
+.cfp .cfp-node[aria-current]{background:color-mix(in srgb,var(--cfp-accent) 8%,transparent)}
+.cfp-dot{position:relative;width:10px;height:10px;margin-top:5px;border-radius:50%;background:var(--dsw-alias-border-l4,#c8ced9)}
+.cfp-dot[data-state=done]{background:#3fb27f}
+.cfp-dot[data-state=active]{background:#e8a354;box-shadow:0 0 0 4px color-mix(in srgb,#e8a354 22%,transparent)}
+.cfp-dot[data-state=failed]{background:#d95c5c}
+.cfp-dot[data-state=skipped]{background:transparent;box-shadow:inset 0 0 0 1.5px var(--dsw-alias-border-l4,#c8ced9)}
+.cfp-node-main{min-width:0;display:flex;flex-direction:column;gap:1px}
+.cfp-node-label{font-size:13px;font-weight:600}
+.cfp-node-stage{font-size:11px;color:var(--dsw-alias-label-secondary,#7b8497);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cfp-node-state{font-size:11px;color:var(--dsw-alias-label-tertiary,#a0a8b8);white-space:nowrap;padding-top:2px;font-variant-numeric:tabular-nums}
+.cfp-node[data-state=active] .cfp-node-state{color:#b97a2a}
+.cfp-node[data-state=failed] .cfp-node-state{color:#c2410c}
+.cfp-node[data-state=done] .cfp-node-state{color:#2f9e74}
+.cfp-detail{padding:12px;border-radius:12px;background:var(--dsw-alias-bg-layer-1,#fff);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l4,#e8eaef);display:flex;flex-direction:column;gap:10px;min-width:0}
+.cfp-detail h4{margin:0;font-size:14px;font-weight:650}
+.cfp-kv{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:12px}
+.cfp-kv dt{color:var(--dsw-alias-label-secondary,#7b8497);white-space:nowrap}
+.cfp-kv dd{margin:0;word-break:break-word}
+.cfp-text{margin:0;white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.6}
+.cfp-empty{margin:0;font-size:12px;color:var(--dsw-alias-label-tertiary,#a0a8b8);line-height:1.6}
+.cfp-note{margin:0;padding:8px 10px;border-radius:9px;background:var(--dsw-alias-interactive-bg-hover,#f3f4f8);color:var(--dsw-alias-label-secondary,#7b8497);font-size:11.5px;line-height:1.6}
+.cfp-warning{margin:0;padding:8px 10px;border-radius:9px;background:#fff5e6;color:#9a6619;font-size:11.5px;line-height:1.6}
+.cfp-card{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#e8a354 12%,transparent)}
+.cfp-thumbs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cfp-thumbs li{min-width:0;display:flex;flex-direction:column;gap:4px}
+.cfp-thumbs li:has(.cfp-thumb[aria-expanded=true]){grid-column:1/-1}
+.cfp .cfp-thumb{display:block;width:100%;aspect-ratio:3/4;margin:0;padding:0;border:1px solid var(--dsw-alias-border-l4,#e8eaef);border-radius:9px;overflow:hidden;background:var(--dsw-alias-interactive-bg-hover,#f3f4f8);cursor:zoom-in;color:var(--dsw-alias-label-tertiary,#a0a8b8);font:inherit}
+.cfp .cfp-thumb[aria-expanded=true]{cursor:zoom-out;aspect-ratio:auto}
+.cfp-thumb img{display:block;width:100%;height:100%;object-fit:cover;max-height:520px}
+.cfp .cfp-thumb-missing{display:grid;place-items:center;aspect-ratio:3/4;cursor:default}
+.cfp-thumb-caption{font-size:10.5px;color:var(--dsw-alias-label-secondary,#7b8497);word-break:break-word}
+.cfp-thumb-desc{font-size:10.5px;color:var(--dsw-alias-label-tertiary,#a0a8b8);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cfp-scenes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cfp-scenes li{padding:8px 10px;border-radius:9px;background:var(--dsw-alias-interactive-bg-hover,#f3f4f8);display:flex;flex-direction:column;gap:4px}
+.cfp-scene-head{font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary,#7b8497)}
+.cfp-line{margin:0;padding-left:8px;border-left:2px solid var(--cfp-accent);font-size:12px}
+.cfp-tags{display:flex;gap:4px;flex-wrap:wrap}
+.cfp-tag{padding:1px 6px;border-radius:5px;background:var(--dsw-alias-bg-layer-1,#fff);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l4,#e8eaef);font-size:10px;color:var(--dsw-alias-label-secondary,#7b8497)}
+.cfp-prompt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cfp-prompt-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--dsw-alias-label-tertiary,#a0a8b8)}
+.cfp .cfp-link{border:0;background:transparent;margin:0;padding:2px 4px;color:var(--cfp-accent);font:inherit;font-size:11.5px;cursor:pointer;border-radius:6px;align-self:flex-start}
+.cfp .cfp-link:hover{background:color-mix(in srgb,var(--cfp-accent) 10%,transparent)}
+.cfp-pre{margin:0;padding:10px 12px;max-height:360px;overflow:auto;border-radius:9px;background:var(--dsw-alias-interactive-bg-hover,#f3f4f8);font:11.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;user-select:text}
+.cfp-editor summary{cursor:pointer;font-size:11.5px;color:var(--dsw-alias-label-secondary,#7b8497)}
+.cfp-issues{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:#c2410c}
+.cfp-issues b{font-size:11.5px}
+.cfp-list{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:3px;word-break:break-word}
+.cfp-title{display:inline-flex;align-items:center;gap:6px}
+.cfp-tool{display:flex;align-items:center;gap:8px;min-width:0;height:calc(24px + var(--dsh-content-font-delta,0px));font-size:var(--dsh-content-font-size-secondary,13px);color:var(--dsw-alias-label-secondary,#7b8497);font-family:inherit}
+.cfp-tool-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cfp-tool-live{display:inline-flex;flex:none;width:6px;height:6px;border-radius:50%;background:#e8a354;animation:cfp-pulse 1.4s ease-in-out infinite}
+@keyframes cfp-pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.cfp .cfp-tool-link,.cfp-tool-link{flex:none;border:.5px solid var(--dsw-alias-border-l4,#e0e3ea);border-radius:999px;background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-secondary,#7b8497);font:inherit;font-size:11px;line-height:16px;height:auto;padding:2px 8px;cursor:pointer}
+.cfp-tool-link:hover{background:var(--dsw-alias-interactive-bg-hover-solid,#eceef3);color:var(--dsw-alias-label-primary,#1d2433)}
+body[data-ds-dark-theme] .cfp-error,body[data-ds-dark-theme] .cfp-issues,body[data-ds-dark-theme] .cfp-node[data-state=failed] .cfp-node-state{color:#ff8f6b}
+body[data-ds-dark-theme] .cfp-node[data-state=active] .cfp-node-state{color:#e8b56a}
+@media(prefers-reduced-motion:reduce){.cfp-tool-live{animation:none}}
+`;
     return {
       inject: ['slots', 'configForms'],
       apply(ctx) {
         const scope = ctx.configForms.get('clipforge-commerce');
         // The Host halves of the panel speak over the Harness connection RPC, never a second HTTP server.
         const connection = () => (typeof ctx.get === 'function' ? ctx.get('connection') : undefined) || ctx.connection;
-        const listJobs = async signal => {
+        const rpc = async (endpoint, payload, signal) => {
           const handle = connection();
           if (typeof handle?.rpc?.call !== 'function') throw new Error('当前 Harness 连接不支持读取任务记录');
-          const result = await handle.rpc.call('/api', 'clipforge-commerce/jobs', null, signal);
+          const result = await handle.rpc.call('/api', endpoint, payload, signal ?? new AbortController().signal);
           if (!result?.ok) throw new Error(result?.error?.message || '读取任务记录失败');
           return result.value;
         };
+        const listJobs = signal => rpc('clipforge-commerce/jobs', null, signal);
+        const feed = createFeed(signal => rpc('clipforge-commerce/jobs', null, signal));
+        const loadDetail = (jobId, signal) => rpc('clipforge-commerce/job', { jobId }, signal);
         const content = () => h('div', { style: { height: '100%', overflow: 'auto' } }, h(Panel, { scope, listJobs }));
         ctx.inject(['layout'], pageCtx => pageCtx.slots.inject('main', () => {
           const stopPage = pageCtx.slots.register({ name: 'main', key: 'clipforge-commerce' }, content);
@@ -494,6 +737,21 @@ window.__ModuleLoader__.load({
             h('rect', { x: 3, y: 4, width: 18, height: 16, rx: 3 }), h('path', { d: 'm10 8 6 4-6 4Z' }))));
           return () => { stopSidebar(); stopPage(); };
         }));
+        // The progress tab lives in DSH's own right sidebar: a page type opened by kind, with its body and chip in that tab's slots.
+        let reveal = () => {};
+        ctx.inject(['sidebarRightTabs', 'sidebarRight', 'slots'], tabCtx => {
+          reveal = () => { try { tabCtx.sidebarRight.openTab(PROGRESS_KIND, { revealIfOpened: true }); } catch {} };
+          tabCtx.effect(() => tabCtx.sidebarRightTabs.register({ id: PROGRESS_TAB, kind: PROGRESS_KIND, title: () => '制作进度', guide: [{ id: 'overview', order: 40, title: () => '电商广告制作进度', description: () => '商品解析到交付的逐节点进度、提示词与质检', icon: ProgressGlyph }] }));
+          tabCtx.effect(() => tabCtx.slots.inject('sidebar.right.pane.tab.title', () => tabCtx.slots.register({ name: 'sidebar.right.pane.tab.title', key: PROGRESS_TAB }, ProgressTitle)));
+          tabCtx.effect(() => tabCtx.slots.inject('sidebar.right.pane.tab', () => tabCtx.slots.register({ name: 'sidebar.right.pane.tab', key: PROGRESS_TAB }, () => h('div', { style: { height: '100%', overflow: 'auto' } }, h(Pipeline, { feed, loadDetail })))));
+          return () => { reveal = () => {}; };
+        });
+        // The commerce tool calls otherwise show as a generic row for minutes; each becomes a live line into the progress tab.
+        ctx.inject(['slots'], toolCtx => {
+          for (const toolName of ['clipforge_commerce_create', 'clipforge_commerce_resume', 'clipforge_commerce_status']) {
+            toolCtx.slots.inject('tool.call.toolview', () => toolCtx.slots.register({ name: 'tool.call.toolview', key: toolName }, () => h(ToolProgress, { feed, reveal, toolName })));
+          }
+        });
       },
     };
   },

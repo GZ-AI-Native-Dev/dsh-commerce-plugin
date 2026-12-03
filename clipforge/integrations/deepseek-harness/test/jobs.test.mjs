@@ -321,3 +321,41 @@ test('jobs.list projects receipts newest-first, skips unrelated or corrupt files
  const prior=process.env.CLIPFORGE_JOBS_DIR;process.env.CLIPFORGE_JOBS_DIR=dir;
  try{assert.deepEqual(await new CommerceJobs(async()=>{throw new Error('config down');}).list(),seen);}finally{prior===undefined?delete process.env.CLIPFORGE_JOBS_DIR:process.env.CLIPFORGE_JOBS_DIR=prior;}
 });
+
+test('job detail exposes prompts, scenes, approval facts and thumbnails to the sidebar without local paths or approval keys',async()=>{
+ const {jobs,engine}=await fixture();engine.visionImage=async path=>'data:image/jpeg;base64,'+path.split('/').pop();
+ await jobs.start(args);await wait(jobs);
+ const detail=await jobs.detail({jobId:args.requestId});
+ assert.equal(detail.status,'done');assert.equal(detail.prompts.source,'wan3-pe');assert.equal(detail.prompts.final,'[Core Task]\noptimized five-section request');assert.equal(detail.prompts.native,'native voice prompt');
+ assert.equal(detail.promptGate.source,'wan3-pe');assert.deepEqual(detail.plan.scenes,[]);assert.equal(detail.product.title,'商品');
+ assert.equal(detail.video.model,'wan3.0-video-prime');assert.equal(detail.video.taskId,'wan-task-123');assert.ok(detail.video.submittedAt);assert.equal(detail.video.submissionUncertain,false);
+ assert.equal(detail.quality.status,null);assert.equal(detail.quality.issues.length,0);assert.equal(detail.delivery.qualityStage,'finished');assert.equal(detail.delivery.artifact.name,'ad.mp4');
+ assert.ok(detail.images.some(image=>image.url==='data:image/jpeg;base64,product.png'));
+ for(const forbidden of ['/product.png','/translated.png','/plan.json','/prompt.txt','native.mp4','video-key','test-key'])assert.ok(!JSON.stringify(detail).includes(forbidden),forbidden);
+ await assert.rejects(jobs.detail({jobId:'../etc'}),/jobId/);
+});
+
+test('the job detail route answers the Harness rpc envelope and rejects foreign methods and bad ids',async()=>{
+ const {JOB_DETAIL_ROUTE,JOBS_ROUTE,jobsFeedResponse,jobDetailResponse}=await import('../index.mjs');
+ assert.equal(JOB_DETAIL_ROUTE.path,'/api/clipforge-commerce/job');assert.equal(JOBS_ROUTE.path,'/api/clipforge-commerce/jobs');
+ const request=(method,payload,rpcId='rpc-7')=>({json:async()=>({type:'client-request',rpcId,method,payload})});
+ const body=async response=>response.json();
+ let seen;const response=await jobDetailResponse(request('clipforge-commerce/job',{jobId:'job-1'}),async payload=>{seen=payload;return {status:'running'};});
+ assert.deepEqual(seen,{jobId:'job-1'});
+ assert.deepEqual(await body(response),{type:'server-response',rpcId:'rpc-7',result:{ok:true,value:{status:'running'}}});
+ const payloadMissing=await jobDetailResponse(request('clipforge-commerce/job',null),async payload=>payload);assert.deepEqual((await body(payloadMissing)).result.value,{jobId:''});
+ const wrong=await body(await jobDetailResponse(request('clipforge-commerce/jobs',{}),async()=>({})));assert.equal(wrong.result.error.code,'gateway/bad-request');
+ const broken=await body(await jobDetailResponse(request('clipforge-commerce/job',{jobId:'x'}),async()=>{throw new Error('任务不存在');}));
+ assert.equal(broken.result.ok,false);assert.equal(broken.result.error.message,'任务不存在');
+ const feed=await jobsFeedResponse(request('clipforge-commerce/jobs',null,'rpc-9'),async()=>({jobs:[],total:0,truncated:false}));
+ assert.deepEqual(await body(feed),{type:'server-response',rpcId:'rpc-9',result:{ok:true,value:{jobs:[],total:0,truncated:false}}});
+});
+
+test('the task feed carries per-stage operations and the pending fee card, never the approval key',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'commerce-summary-'));const stamp=new Date().toISOString();
+ await writeFile(join(dir,'job-appr.json'),JSON.stringify({jobId:'job-appr',status:'awaiting_approval',stage:'refine_reference_2_of_3',createdAt:stamp,updatedAt:stamp,input:{adMode:'commerce',productName:'保温杯'},operations:[{stage:'ingest',status:'completed',startedAt:stamp,finishedAt:stamp},{stage:'refine_reference_2_of_3',status:'failed_or_unknown',startedAt:stamp}],pendingApproval:{id:'approval-77',key:'image-edit:secret',kind:'image_edit',model:'editor-x',purpose:'精修参考图',requests:2,billedSeconds:null,estimatedCost:0.4},approvalState:{remaining:1}}),{mode:0o600});
+ const [job]= (await new CommerceJobs(async()=>({jobsDir:dir})).list()).jobs;
+ assert.equal(job.title,'保温杯');assert.equal(job.pendingApproval.id,'approval-77');assert.equal(job.pendingApproval.model,'editor-x');assert.equal(job.pendingApproval.requests,2);assert.equal(job.pendingApproval.estimatedCost,0.4);assert.equal(job.pendingApproval.billedSeconds,null);
+ assert.equal(job.approvalRemaining,1);assert.deepEqual(job.operations.map(o=>o.stage),['ingest','refine_reference_2_of_3']);assert.equal(job.operations[1].status,'failed_or_unknown');
+ assert.ok(!JSON.stringify(job).includes('image-edit:secret'));assert.equal(job.pendingApproval.key,undefined);
+});
