@@ -1,0 +1,126 @@
+{
+  "jobId": "dry-shampoo-towel-30s-th-v1",
+  "status": "awaiting_approval",
+  "pendingApproval": {
+    "key": "video:10d31871e22223c0743bb79ec71ce0acbcdc53e2c058d92b438db087596dce94",
+    "kind": "video",
+    "model": "wan3.0-video-prime",
+    "purpose": "生成视频（含原生口播与口型）；确认本次提交次数、时长与费用",
+    "requests": 1,
+    "billedSeconds": 30,
+    "promptHash": "bf1404a61ce6abb003703e317d3d1308f2fbb48d52c3debde0aca6ebad14c671",
+    "id": "video:10d31871e22223c0743bb79ec71ce0acbcdc53e2c058d92b438db087596dce94",
+    "estimatedCost": "当前未配置可核实单价，费用未知；须向用户明确说明后逐次确认",
+    "dialogueReview": {
+      "category": "母婴/洗护/健康",
+      "register": "care",
+      "status": "rewritten",
+      "summary": "整体温柔克制，动作与已给事实基本互证；仅第4镜把香气写成“淡香”超出包装事实，改为只描述闻香动作更稳。",
+      "scores": [
+        {
+          "shot": 1,
+          "score": 4,
+          "issue": "",
+          "suggestion": ""
+        },
+        {
+          "shot": 2,
+          "score": 4,
+          "issue": "",
+          "suggestion": ""
+        },
+        {
+          "shot": 3,
+          "score": 5,
+          "issue": "",
+          "suggestion": ""
+        },
+        {
+          "shot": 4,
+          "score": 3,
+          "issue": "「อ่อนๆ」把香气强度写成淡香，商品事实只支持『香』，未给浓度；且应更贴画面只描述闻香动作。",
+          "suggestion": "ลองสูดกลิ่นจากผ้าสีขาวก่อนเช็ด"
+        },
+        {
+          "shot": 5,
+          "score": 5,
+          "issue": "",
+          "suggestion": ""
+        },
+        {
+          "shot": 6,
+          "score": 4,
+          "issue": "",
+          "suggestion": ""
+        },
+        {
+          "shot": 7,
+          "score": 4,
+          "issue": "",
+          "suggestion": ""
+        }
+      ],
+      "rewrittenShots": [
+        4
+      ],
+      "note": "第 4 镜台词未达品类调性，已按「母婴/洗护/健康」调性重写；付费提交前请把台词给用户过目"
+    }
+  },
+  "toneProfile": {
+    "category": "母婴/洗护/健康",
+    "register": "care"
+  },
+  "dialogueReview": {
+    "category": "母婴/洗护/健康",
+    "register": "care",
+    "status": "rewritten",
+    "summary": "整体温柔克制，动作与已给事实基本互证；仅第4镜把香气写成“淡香”超出包装事实，改为只描述闻香动作更稳。",
+    "scores": [
+      {
+        "shot": 1,
+        "score": 4,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 2,
+        "score": 4,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 3,
+        "score": 5,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 4,
+        "score": 3,
+        "issue": "「อ่อนๆ」把香气强度写成淡香，商品事实只支持『香』，未给浓度；且应更贴画面只描述闻香动作。",
+        "suggestion": "ลองสูดกลิ่นจากผ้าสีขาวก่อนเช็ด"
+      },
+      {
+        "shot": 5,
+        "score": 5,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 6,
+        "score": 4,
+        "issue": "",
+        "suggestion": ""
+      },
+      {
+        "shot": 7,
+        "score": 4,
+        "issue": "",
+        "suggestion": ""
+      }
+    ],
+    "rewrittenShots": [
+      4
+    ]
+  }
+}
