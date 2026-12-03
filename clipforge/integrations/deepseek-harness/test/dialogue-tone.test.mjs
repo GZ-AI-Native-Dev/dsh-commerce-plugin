@@ -40,13 +40,13 @@ test('model-written dialogue below tone standard is rewritten once, actions unto
  assert.equal(job.toneProfile.register,'sensory');
 });
 
-test('user-confirmed literal dialogue is kept verbatim and flagged for review',async()=>{
+test('brace-enclosed dialogue below tone standard is rewritten too and passes plan validation',async()=>{
  const lines=['对手腕喷一下用量刚刚好','凑近闻一下','淡淡的余香','出门前喷一下'];
  const requirements=`口播广告，四镜。台词：{${lines[0]}} {${lines[1]}} {${lines[2]}} {${lines[3]}}`;
  const {result,job,calls}=await fixture({lines,verdict:weakVerdict,requirements});
- assert.deepEqual(result.plan.scenes.map(s=>s.dialogue),lines);assert.equal(job.dialogueReview.status,'needs_user_review');
- assert.equal(job.dialogueReview.scores[0].suggestion,'手腕上的一点余香');assert.equal(calls.length,4);
- assert.ok(job.warnings.some(w=>w.stage==='dialogue_review'&&/未达/.test(w.reason)));
+ assert.equal(result.plan.scenes[0].dialogue,'手腕上的一点余香');assert.deepEqual(result.plan.scenes.slice(1).map(s=>s.dialogue),lines.slice(1));
+ assert.equal(job.dialogueReview.status,'rewritten');assert.deepEqual(job.dialogueReview.rewrittenShots,[1]);assert.equal(calls.length,5);
+ assert.ok(!(job.warnings||[]).some(w=>w.stage==='dialogue_rewrite'));
 });
 
 test('passing dialogue and review outage both leave the reviewed plan intact',async()=>{
