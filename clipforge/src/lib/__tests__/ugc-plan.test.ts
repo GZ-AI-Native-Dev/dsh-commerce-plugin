@@ -32,7 +32,7 @@ describe('native UGC plan',()=>{
     const text = compileUgcPrompt(plan, noisyImages, 30, 'th-TH', '', '', 3, 3);
     expect(text).not.toMatch(/UNUSED_ANALYSIS|AD_COPY|UNCERTAIN|@图/);
     expect(text.length).toBeLessThan(4500);
-    for (const line of text.split('\n').filter(l => l.startsWith('Shot '))) {
+    for (const line of text.split('\n').filter(l => /^\d+\. Shot /.test(l))) {
       expect(line).not.toMatch(/Image|no identity drift/);
     }
   });
@@ -73,8 +73,26 @@ describe('adjacent shot transitions',()=>{
   it('places exit and entry cues in their own adjacent shots without adding paragraphs',()=>{
     const p=connected();const paragraphs=compileUgcPrompt(p,images,30,'th-TH').split('\n\n');
     expect(paragraphs[1]).toContain('End cue: Right hand lifts');expect(paragraphs[1]).not.toContain('Opening (');
-    expect(paragraphs[2]).toContain('Opening (action): Same right hand continues');
+    expect(paragraphs[2]).toContain('Opening (action match): Same right hand continues');
     expect(paragraphs[7]).not.toContain('End cue:');expect(paragraphs).toHaveLength(10);
+  });
+  it('emits a numbered inline transition cue on every non-first boundary, defaulting to continuous match',()=>{
+    // 闸门对齐：未规划转场的旧式 plan 也逐边界给 Opening(...) 标记，gate-video-prompt.mjs 的
+    // 内联转场校验（数量≥切点数、须含可识别切点类型词）对 commerce/fashion 自由格式同样生效。
+    const paragraphs=compileUgcPrompt(plan,images,30,'th-TH').split('\n\n');
+    const cues=paragraphs.slice(1,8).map(p=>p.match(/Opening \(([^)]+)\):/)?.[1]).filter(Boolean);
+    expect(cues).toHaveLength(6);
+    expect(cues.every(c=>c==='continuous match')).toBe(true);
+    expect(paragraphs[1]).not.toContain('Opening (');
+    for(const [i,scene] of plan.scenes.entries())expect(paragraphs[i+1]).toMatch(new RegExp(`^${i+1}\\. Shot ${i+1} \\(00:`));
+  });
+  it('rejects over-dense dialogue at the same thresholds as the replicate path',()=>{
+    const p=structuredClone(plan);
+    p.scenes[0].dialogue='这是一句特别特别长的中文台词'.repeat(3); // 54字 / 3s 窗口
+    expect(()=>validateUgcPlan(p,images,30,'zh-CN')).toThrow(/台词过密/);
+    const en=structuredClone(plan);
+    en.scenes[0].dialogue='word '.repeat(20).trim(); // 20词 / 3s 窗口
+    expect(()=>validateUgcPlan(en,images,30,'en-US')).toThrow(/台词过密/);
   });
   it('rejects missing endpoint, unsupported effect, excess prose and opening transition',()=>{
     for(const change of [
