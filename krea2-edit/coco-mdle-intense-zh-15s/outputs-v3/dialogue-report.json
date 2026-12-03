@@ -1,0 +1,88 @@
+{
+  "video": "/root/video-make/clipforge/data/harness-jobs/coco-mdle-intense-zh-15s-v3/native.mp4",
+  "scriptFile": "/root/video-make/clipforge/data/harness-jobs/coco-mdle-intense-zh-15s-v3/script.json",
+  "bounds": [
+    0,
+    4,
+    8,
+    12,
+    15.022993
+  ],
+  "language": "zh",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 4,
+      "line": "傍晚的光，停在瓶身上。",
+      "heard": 9,
+      "matched": 9,
+      "expected": 9,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 2,
+      "t0": 4,
+      "t1": 8,
+      "line": "空气里，多了一点暖。",
+      "heard": 8,
+      "matched": 8,
+      "expected": 8,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 3,
+      "t0": 8,
+      "t1": 12,
+      "line": "气息落在颈侧。",
+      "heard": 6,
+      "matched": 6,
+      "expected": 6,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 4,
+      "t0": 12,
+      "t1": 15.022993,
+      "line": "今晚，把傍晚带在身边。",
+      "heard": 9,
+      "matched": 9,
+      "expected": 9,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    }
+  ],
+  "fullFilm": {
+    "heard": 32,
+    "chunks": [
+      [
+        0,
+        8,
+        "傍晚的光停在瓶身上,空氣裡多了一點暖。"
+      ],
+      [
+        8,
+        15,
+        "氣息落在景側,今晚把傍晚待在身邊。"
+      ]
+    ],
+    "matched": 32,
+    "expected": 32,
+    "recall": 1,
+    "precision": 1,
+    "pass": true,
+    "pronunciationRisk": false
+  },
+  "windowAttributionIssues": [],
+  "errors": [],
+  "pass": true
+}

@@ -1,0 +1,133 @@
+{
+  "plan": {
+    "presenter": "Adult light-medium East Asian woman, short black layered bob, natural makeup, cropped square-neck black tank, black shorts, black strappy heels.",
+    "voice": "zh-CN young female, mid-high bright timbre, close-mic, friendly natural pace.",
+    "environment": "Dim warm evening bedroom vanity, velvet curtain, soft amber side light.",
+    "overview": "Warm evening first-person UGC perfume monologue, intimate and restrained. The same presenter moves one pink bottle from label reveal to a fine spray, then a neck-side detail and a close final line.",
+    "referenceBindings": [
+      "Image 1 locks the presenter's face, short black bob, skin tone, black cropped tank and black shorts outfit only; never copy its panel grid, caption, grey background, or multiple figures.",
+      "Image 2 locks the perfume bottle's rectangular shape, pink liquid, gold neck ring, clear cap, gold nozzle, and label lettering only."
+    ],
+    "sounds": "No BGM; soft evening room tone, faint curtain rustle, glass click, one fine spray hiss, close natural voice.",
+    "style": "9:16 Hasselblad UGC realism, warm low-key amber light, intimate restrained sensory mood, clean hard cuts.",
+    "negatives": [
+      "label lettering and pink liquid shift",
+      "bottle warps or fingers intersect",
+      "spray becomes smoke or particles"
+    ],
+    "productLocks": [
+      "Rectangular clear glass bottle with pink liquid.",
+      "Gold neck ring, clear glass cap, gold spray nozzle.",
+      "Label text: COCO / MADEMOISELLE / CHANEL / PARIS / EAU DE PARFUM INTENSE."
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 4,
+        "framing": "Close-up selfie, face and bottle label visible.",
+        "action": "Right hand slowly lifts the same pink perfume bottle from chest to beside her jaw, label flat to camera.",
+        "anchors": [
+          "Short black bob, black tank, consistent outfit.",
+          "Pink bottle right hand; label to camera; cap on vanity; nozzle exposed."
+        ],
+        "sounds": "Soft evening room tone, faint curtain and sleeve rustle, close natural voice.",
+        "delivery": "on_camera",
+        "aesthetic": "Fixed 80mm selfie, shallow depth, warm low-key side light.",
+        "dialogue": "傍晚的光，停在瓶身上。",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 4,
+        "end": 8,
+        "framing": "Selfie medium close-up, face, bottle and left wrist visible.",
+        "action": "Left index slowly presses the gold nozzle once above her wrist; her face stays to camera.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Bottle beside jaw, label flat to camera, clear cap on vanity.",
+          "incoming": "Same right hand holds bottle beside jaw; left hand enters toward gold nozzle; cap on vanity."
+        },
+        "anchors": [
+          "Short black bob, black tank, consistent outfit.",
+          "Pink bottle right hand; left finger nozzle; cap on vanity; nozzle exposed."
+        ],
+        "sounds": "One fine spray hiss above wrist, soft room tone, close natural voice.",
+        "delivery": "on_camera",
+        "aesthetic": "Fixed 80mm selfie, shallow focus, warm rim light on glass.",
+        "dialogue": "空气里，多了一点暖。",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 8,
+        "end": 12,
+        "framing": "Close-up selfie, face, neck and bottle in frame.",
+        "action": "Right hand slowly brings the same pink bottle to her neck side, clear of her mouth; label angled to camera.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Left finger released nozzle; mist cleared above wrist; bottle beside jaw.",
+          "incoming": "Same right hand beside jaw; left finger just released nozzle; cap on vanity."
+        },
+        "anchors": [
+          "Short black bob, black tank, consistent outfit.",
+          "Pink bottle right hand; label angled; cap on vanity; nozzle exposed."
+        ],
+        "sounds": "Soft room tone, faint sleeve rustle, close natural voice.",
+        "delivery": "on_camera",
+        "aesthetic": "Fixed 80mm selfie, shallow depth, warm side light, glass highlights.",
+        "dialogue": "气息落在颈侧。",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 12,
+        "end": 15,
+        "framing": "Close-up selfie, full face and bottle at chest.",
+        "action": "Right hand slowly lowers the same pink bottle to chest height, label toward camera; face square to camera.",
+        "transition": {
+          "type": "action",
+          "outgoing": "Bottle at neck side, clear of mouth, label angled to camera.",
+          "incoming": "Same right hand at neck side, clear of mouth; label angled to camera."
+        },
+        "anchors": [
+          "Short black bob, black tank, consistent outfit.",
+          "Pink bottle right hand; label toward camera; cap on vanity; nozzle exposed."
+        ],
+        "sounds": "Soft evening room tone, faint curtain rustle, close natural voice.",
+        "delivery": "on_camera",
+        "aesthetic": "Fixed 80mm selfie, shallow focus, warm low-key glow, gentle grain.",
+        "dialogue": "今晚，把傍晚带在身边。",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      }
+    ]
+  },
+  "planPath": "/root/video-make/clipforge/data/harness-jobs/coco-mdle-intense-zh-15s-v3/plan.json",
+  "promptPath": "/root/video-make/clipforge/data/harness-jobs/coco-mdle-intense-zh-15s-v3/prompt.txt",
+  "images": [
+    {
+      "id": 1,
+      "path": "/root/video-make/clipforge/data/harness-jobs/coco-mdle-intense-zh-15s-v3/product-1.png"
+    },
+    {
+      "id": 2,
+      "path": "/root/video-make/clipforge/data/harness-jobs/coco-mdle-intense-zh-15s-v3/product-2.png"
+    }
+  ]
+}
