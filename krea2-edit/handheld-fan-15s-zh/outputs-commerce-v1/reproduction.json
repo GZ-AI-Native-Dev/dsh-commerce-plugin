@@ -1,0 +1,229 @@
+{
+ "deliverable": "outputs-commerce-v1/final.mp4",
+ "sha256": "c43a4dbf6e47d5dcbe17042b80f499a06248afa8e10f09ad5d4cc80893e13d5a",
+ "nativeSha256": "c43a4dbf6e47d5dcbe17042b80f499a06248afa8e10f09ad5d4cc80893e13d5a",
+ "pluginVersion": "0.8.46",
+ "jobId": "handheld-fan-zh-commerce-15s-v1",
+ "createdAt": "2026-12-03T01:25:42.856Z",
+ "mode": "commerce",
+ "product": {
+  "title": "粉色迷你手持风扇",
+  "description": "粉色迷你手持风扇：整体高 13.2cm，扇头直径 6.3cm，扇头厚 4.1cm；手柄正面一个圆形按键（下方一个小指示灯孔），柄底一圈环状握纹；小巧一手可握，可放口袋或随身包。只能使用这些可见事实，不要编造电池容量、档位、充电方式、续航、材质、价格或认证。"
+ },
+ "references": [
+  {
+   "id": 1,
+   "path": "/root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v1/product-1.png",
+   "sha256": "337aca367bed7062e970562cec16239497a41be6658180b8b4b3e71e75bf5fa1"
+  },
+  {
+   "id": 2,
+   "path": "/root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v1/product-2.png",
+   "sha256": "977758288b03d7a07cb644ced7c4fb5cb86c0e25ec7fa41ba6738a951845eb82"
+  },
+  {
+   "id": 3,
+   "path": "/root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v1/product-3.png",
+   "sha256": "9eb8692948ee54a2a5129b8555d978a1e92d48d5dca9fbbf48498c3bb8360815"
+  }
+ ],
+ "video": {
+  "connection": {
+   "provider": "alibaba",
+   "model": "wan3.0-video-prime",
+   "baseUrl": "https://dashscope-intl.aliyuncs.com/api/v1",
+   "protocol": "dashscope-video",
+   "endpoint": "/services/aigc/video-generation/video-synthesis",
+   "pollEndpoint": "/tasks/{id}",
+   "options": {
+    "resolution": "720P",
+    "audioEnabled": true
+   }
+  },
+  "model": "wan3.0-video-prime",
+  "taskId": "89d3c43e-a79e-4d21-98c7-948cd6ff60f4",
+  "billedSeconds": 15,
+  "resolution": "720P",
+  "ratio": "9:16",
+  "audio": true,
+  "prompt_extend": false
+ },
+ "scenes": [
+  {
+   "start": 0,
+   "end": 5,
+   "framing": "Close selfie, three-quarter face, mouth clear at frame edge, fan beside right cheek.",
+   "action": "She presses the round button once while holding the pink fan beside her right cheek; the mint scarf end lifts.",
+   "anchors": [
+    "pink round fan in right hand",
+    "black side braid, mint sheer outfit"
+   ],
+   "sounds": "Window room tone, soft thumb click, fan whoosh begins, chiffon flutter, close speech.",
+   "delivery": "on_camera",
+   "aesthetic": "80mm shallow depth, soft window light, fixed selfie frame, gentle handheld micro-motion.",
+   "dialogue": "十三点二厘米高，一手就能握住。",
+   "referenceIds": [
+    1,
+    2,
+    3
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  },
+  {
+   "start": 5,
+   "end": 10,
+   "framing": "Close selfie, same three-quarter face, mouth clear, fan near neck.",
+   "action": "She slowly turns the same fan head toward her face and neck; the scarf end and loose hair flutter.",
+   "transition": {
+    "type": "action",
+    "outgoing": "Fan beside lower right cheek, button pressed, scarf end lifted, mouth clear.",
+    "incoming": "Same right hand continues from pressed button into slow wrist turn toward face and neck."
+   },
+   "anchors": [
+    "same pink fan, round grille",
+    "same black braid, mint scarf"
+   ],
+   "sounds": "Continuous fan whoosh, chiffon flutter, loose hair rustle, close natural speech.",
+   "delivery": "on_camera",
+   "aesthetic": "80mm shallow depth, side window light, fixed selfie frame, slow natural motion.",
+   "dialogue": "拇指按一下，风就吹过来。",
+   "referenceIds": [
+    1,
+    2
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  },
+  {
+   "start": 10,
+   "end": 15,
+   "framing": "Medium close selfie, fan at chest, mouth clear, full face.",
+   "action": "She lowers the same pink fan to chest level, keeping her ring-groove grip unchanged and the fan visible.",
+   "transition": {
+    "type": "action",
+    "outgoing": "Fan head near neck, scarf and loose hair settling, mouth clear.",
+    "incoming": "Same right hand lowers fan from neck to chest, ring-groove grip unchanged."
+   },
+   "anchors": [
+    "pink mini fan at chest, ring-groove grip",
+    "same woman, mint sheer dress, scarf"
+   ],
+   "sounds": "Fan whoosh fades under close speech, light fabric rustle, window room tone.",
+   "delivery": "on_camera",
+   "aesthetic": "80mm shallow depth, soft daylight, fixed selfie frame, calm handheld.",
+   "dialogue": "口袋大小，随手拿出来就能用。",
+   "referenceIds": [
+    1,
+    2
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  }
+ ],
+ "promptSha256": "42f796a0baadd10384ff2b7c33072ab62f066df8adaf419cd0550d369183586d",
+ "lessonsApplied": [
+  "mouth-hidden-during-action",
+  "hair-staying-state-break",
+  "prop-state-timing"
+ ],
+ "quality": null,
+ "contentCheck": {
+  "status": "pass",
+  "checks": {
+   "noSplitScreen": true,
+   "onePerson": true,
+   "samePersonAcrossShots": true,
+   "presenterIdentityMatches": true,
+   "outfitMatches": true,
+   "productMatches": true
+  },
+  "required": [
+   "noSplitScreen",
+   "onePerson",
+   "samePersonAcrossShots",
+   "presenterIdentityMatches",
+   "outfitMatches",
+   "productMatches"
+  ],
+  "frames": [
+   1.5,
+   7.5,
+   13.5
+  ],
+  "description": "All sampled frames show a single presenter matching the reference face, hairstyle, and outfit; the pink handheld fan is consistent with the product reference.",
+  "issues": []
+ },
+ "reproducible": false,
+ "note": "无 seed；随机模型不承诺逐次一致。",
+ "dialogueGate": {
+  "video": "clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v1/native.mp4",
+  "scriptFile": "krea2-edit/handheld-fan-15s-zh/outputs-commerce/script.json",
+  "bounds": [
+   0,
+   5,
+   10,
+   15
+  ],
+  "language": "zh",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+   {
+    "shot": 1,
+    "t0": 0,
+    "t1": 5,
+    "line": "十三点二厘米高，一手就能握住。",
+    "heard": 6,
+    "matched": 3,
+    "expected": 12,
+    "recall": 0.25,
+    "precision": 0.5,
+    "pass": false
+   },
+   {
+    "shot": 2,
+    "t0": 5,
+    "t1": 10,
+    "line": "拇指按一下，风就吹过来。",
+    "heard": 11,
+    "matched": 5,
+    "expected": 10,
+    "recall": 0.5,
+    "precision": 0.45454545454545453,
+    "pass": false
+   },
+   {
+    "shot": 3,
+    "t0": 10,
+    "t1": 15,
+    "line": "口袋大小，随手拿出来就能用。",
+    "heard": 12,
+    "matched": 12,
+    "expected": 12,
+    "recall": 1,
+    "precision": 1,
+    "pass": true
+   }
+  ],
+  "fullFilm": {
+   "heard": 40,
+   "matched": 31,
+   "expected": 34,
+   "recall": 0.9117647058823529,
+   "precision": 0.775,
+   "pass": false,
+   "pronunciationRisk": true
+  },
+  "windowAttributionIssues": [
+   "S1 完整率0.25 纯净率0.50",
+   "S2 完整率0.50 纯净率0.45"
+  ],
+  "errors": [
+   "全片台词不完整或有额外填词：完整率0.91，纯净率0.78，均须≥0.9"
+  ],
+  "pass": false
+ },
+ "status": "delivered_with_issues",
+ "ossPath": "20261203/handheld-fan-zh/commerce/final-v1.mp4"
+}

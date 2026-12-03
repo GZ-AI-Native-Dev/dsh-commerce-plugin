@@ -1,0 +1,131 @@
+{
+  "plan": {
+    "presenter": "Single adult East Asian woman matching Image 1: black low bun, natural makeup, white lace top, cream trousers, black sandals.",
+    "voice": "Young Thai woman’s bright, friendly close-mic voice, natural conversational pace, on-camera lip sync.",
+    "environment": "Morning bedroom vanity, pale wood, round mirror, sheer curtain daylight from left, simple off-white background.",
+    "overview": "Thai first-person selfie UGC: a pre-torn dry-shampoo sachet is shown, the white towel wipes oily flat roots, and the presenter presents the package with dry, lifted hair; friendly, brisk, credible.",
+    "referenceBindings": [
+      "Image 1 locks the single presenter’s face, low bun, makeup, white lace top, cream trousers, and black sandals only.",
+      "Image 2 locks the sachet’s white surface, decoration placement, and exact printed text only."
+    ],
+    "sounds": "No BGM; close room tone, sachet paper crinkle at side, soft towel pull, hair-light friction, natural on-camera Thai speech.",
+    "style": "Hasselblad-style real smartphone UGC realism, soft morning neutral palette, friendly credible intimate pace.",
+    "negatives": [
+      "sachet tearing, bending, or morphing on camera",
+      "towel color, shape, or stain change",
+      "mist, glow, floating hair, towel over mouth"
+    ],
+    "productLocks": [
+      "White single-serve sachet, exact front print: lulumonster / 柔·醒免洗洗发巾 / Soft·Awake Dry Shampoo Towel / 柔醒之间·蓬松与香同时发生 / 深层滋养 / Deep Nourishment / 无需水洗 / Quick-Drying / 速干清爽去油 / Refreshing and Degreasing without washing / 净含量：6g / 1 PCS.",
+      "Top already torn before Shot 2; front faces lens only in Shots 2 and 4; stays flat, rigid, unbent; fingers only on side edge, never over print.",
+      "One soft white nonwoven dry-shampoo towel stays the same piece, no color or shape change."
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 4,
+        "framing": "Medium close-up selfie at vanity, face and top strand visible",
+        "action": "Seated at the vanity, her right hand pinches a small crown strand toward the lens; roots look oily, flat, dull.",
+        "anchors": [
+          "adult woman, black low bun, white lace top",
+          "small oily crown strand"
+        ],
+        "sounds": "Quiet bedroom room tone; fingertips touch hair; natural Thai speech close to mic.",
+        "delivery": "on_camera",
+        "aesthetic": "50mm look, soft left window light, fixed camera, shallow depth",
+        "dialogue": "วันนี้รีบ ไม่ได้สระ ผมมันชี้แบน",
+        "referenceIds": [
+          1
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 4,
+        "end": 8,
+        "framing": "Hand close-up, face at top edge, mouth visible",
+        "action": "Left hand holds only the pre-torn sachet side edge, printed front flat to lens; right hand draws the folded white towel up and open in one continuous pull.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Right fingers still pinch the small oily strand at the crown.",
+          "incoming": "Right hand now pulls the white towel from the pre-torn sachet; face above."
+        },
+        "anchors": [
+          "pre-torn white sachet, exact printed front",
+          "same folded white dry-shampoo towel"
+        ],
+        "sounds": "Sachet paper crinkle at side edge, soft towel pull, quiet room tone, natural Thai speech.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm macro feel, soft left daylight, fixed camera, crisp print",
+        "dialogue": "คลี่ผ้าออกมา ใช้ได้เลย ไม่ต้องล้างน้ำ",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 8,
+        "end": 12,
+        "framing": "Close-up hair part and forehead, eyes lower frame, mouth visible",
+        "action": "The same white towel wipes back and forth along the hairline and center part at natural pace; after contact, roots look dry and lifted.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Opened white towel is held clear of the sachet, face above.",
+          "incoming": "Same white towel is already aligned at the hairline and center part; mouth visible."
+        },
+        "anchors": [
+          "same white nonwoven towel",
+          "dry lifted roots along center part"
+        ],
+        "sounds": "Soft towel friction on hair, faint room tone, natural Thai speech close to mic.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm close detail, soft directional daylight, fixed camera, natural texture",
+        "dialogue": "เช็ดโคนผม ผมสะอาด ฟูขึ้น",
+        "referenceIds": [
+          1
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 12,
+        "end": 15,
+        "framing": "Medium close-up selfie at vanity, face and package visible",
+        "action": "Right hand raises the sachet at chest, printed front flat to lens; left fingers hold one fluffy strand; she smiles.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Towel finishes its last pass along the part; roots look dry and lifted.",
+          "incoming": "Sachet enters at chest with printed front flat to lens; left fingers hold a fluffy strand."
+        },
+        "anchors": [
+          "white sachet front flat to lens",
+          "dry voluminous roots, black low bun"
+        ],
+        "sounds": "Light fabric movement, quiet room tone, natural Thai speech close to mic.",
+        "delivery": "on_camera",
+        "aesthetic": "50mm look, soft left window light, fixed camera, natural skin texture",
+        "dialogue": "พกได้ทุกที่ หอมซ่าสดชื่น",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      }
+    ]
+  },
+  "planPath": "/root/video-make/clipforge/data/harness-jobs/dry-shampoo-towel-th-15s-v1/plan.json",
+  "promptPath": "/root/video-make/clipforge/data/harness-jobs/dry-shampoo-towel-th-15s-v1/prompt.txt",
+  "images": [
+    {
+      "id": 1,
+      "path": "/root/video-make/clipforge/data/harness-jobs/dry-shampoo-towel-th-15s-v1/product-1.png"
+    },
+    {
+      "id": 2,
+      "path": "/root/video-make/clipforge/data/harness-jobs/dry-shampoo-towel-th-15s-v1/product-2.png"
+    }
+  ]
+}

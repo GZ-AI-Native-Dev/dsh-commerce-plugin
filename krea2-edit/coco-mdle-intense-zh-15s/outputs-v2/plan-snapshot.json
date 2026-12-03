@@ -1,0 +1,133 @@
+{
+  "plan": {
+    "presenter": "The only woman: Image 1 young East Asian, short black bob, black square-neck cropped tank, black shorts, black strappy sandals.",
+    "voice": "zh-CN young female voice, bright and friendly, natural conversational pace, close-mic intimacy.",
+    "environment": "Modern bedroom vanity, light beige wall, warm evening side light from window, clean background.",
+    "overview": "First-person selfie UGC fragrance demo in a warm bedroom, friendly and calm, from label reveal to wrist spray, close sniff and final smile.",
+    "referenceBindings": [
+      "Image 1 locks only the adult woman’s face, short black bob, black square-neck cropped tank, black shorts and black strappy sandals; never copy its panel grid or Nanzhu caption.",
+      "Image 2 locks only the rectangular clear glass bottle with pink liquid, gold neck ring, clear glass cap and printed label text; not its background."
+    ],
+    "sounds": "No BGM; quiet bedroom room tone, soft fabric movement, one fine spray hiss, subtle inhale, close on-camera voice.",
+    "style": "Hasselblad medium-format realism, natural warm evening tones, intimate friendly UGC mood.",
+    "negatives": [
+      "label text warping or changing",
+      "bottle shape or pink liquid shifting",
+      "spray becoming smoke or light particles"
+    ],
+    "productLocks": [
+      "Rectangular clear glass bottle with pink liquid",
+      "Gold neck ring and sprayer with clear glass cap",
+      "Label text COCO / MADEMOISELLE / CHANEL / PARIS / EAU DE PARFUM INTENSE"
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 4,
+        "framing": "Close-up selfie, face and bottle in frame",
+        "action": "Her right hand holds the pink bottle beside her right cheek, label facing camera while she speaks to camera.",
+        "anchors": [
+          "adult woman, short black bob, black tank top",
+          "pink liquid bottle, gold neck ring, clear cap"
+        ],
+        "sounds": "Quiet bedroom room tone, soft fabric movement, close on-camera voice, no music.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm lens, shallow depth, warm side light, steady selfie",
+        "dialogue": "这瓶可可小姐，浓郁版淡香精",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 4,
+        "end": 8,
+        "framing": "Hand close-up with face at top, mouth visible",
+        "action": "Right hand holds the bottle steady aimed at her left inner wrist; her thumb presses the nozzle once, a small fine mist appears and fades.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Right hand holds pink bottle beside right cheek, label facing camera.",
+          "incoming": "Same right hand aims bottle at left inner wrist; left hand steady."
+        },
+        "anchors": [
+          "right hand grips pink bottle, gold sprayer",
+          "left inner wrist, clear cap"
+        ],
+        "sounds": "One fine spray hiss, faint wrist-contact hush, quiet bedroom room tone, on-camera voice, no music.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm, shallow depth, warm side light, fixed hand close-up",
+        "dialogue": "对着手腕喷一下，用量刚刚好",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 8,
+        "end": 12,
+        "framing": "Close-up, face and wrist near neck, mouth visible",
+        "action": "Right hand holds the bottle low at chest as she lifts her left wrist to her neck side, tilts her head, half-closes her eyes to sniff, then looks to camera.",
+        "transition": {
+          "type": "motivated_cut",
+          "outgoing": "Mist fades; right hand still holds bottle at left wrist.",
+          "incoming": "Right hand lowers bottle to chest; left wrist rises toward neck."
+        },
+        "anchors": [
+          "adult woman, short black bob, black tank top",
+          "pink bottle in right hand, gold neck"
+        ],
+        "sounds": "Soft fabric shift, subtle inhale, quiet bedroom room tone, close on-camera voice, no music.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm, shallow depth, warm side light, steady close framing",
+        "dialogue": "凑近闻一下，是我很喜欢的味道",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 12,
+        "end": 15,
+        "framing": "Medium close-up selfie, face and bottle in frame",
+        "action": "She lifts the bottle to upper chest, label squarely facing camera, shoulders relaxed, and smiles while speaking to camera.",
+        "transition": {
+          "type": "action",
+          "outgoing": "Left wrist near neck; right hand holds bottle low at chest.",
+          "incoming": "Same right hand lifts bottle to upper chest, label square to camera."
+        },
+        "anchors": [
+          "adult woman, short black bob, black tank top",
+          "pink liquid bottle, gold neck ring, clear cap"
+        ],
+        "sounds": "Soft clothing rustle, close on-camera voice, quiet bedroom room tone, no music.",
+        "delivery": "on_camera",
+        "aesthetic": "80mm, shallow depth, warm side light, steady selfie framing",
+        "dialogue": "出门前喷一下，心情都不一样",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      }
+    ]
+  },
+  "planPath": "/root/video-make/clipforge/data/harness-jobs/coco-mdle-intense-zh-15s-v2/plan.json",
+  "promptPath": "/root/video-make/clipforge/data/harness-jobs/coco-mdle-intense-zh-15s-v2/prompt.txt",
+  "images": [
+    {
+      "id": 1,
+      "path": "/root/video-make/clipforge/data/harness-jobs/coco-mdle-intense-zh-15s-v2/product-1.png"
+    },
+    {
+      "id": 2,
+      "path": "/root/video-make/clipforge/data/harness-jobs/coco-mdle-intense-zh-15s-v2/product-2.png"
+    }
+  ]
+}

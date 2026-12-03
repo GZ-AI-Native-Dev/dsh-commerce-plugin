@@ -1,0 +1,217 @@
+{
+ "deliverable": "outputs-fashion/final.mp4",
+ "version": "v2",
+ "supersedes": "outputs-fashion-v1",
+ "sha256": "059a861ef5ce4c9c037d0382be708df288b06159d23c44679a9aa029119834c9",
+ "pluginVersion": "0.8.46 (source tree, prompt_gate/dialogue_gate enabled)",
+ "jobId": "handheld-fan-zh-fashion-15s-v2",
+ "createdAt": "2026-12-03T01:55:22.229Z",
+ "mode": "fashion",
+ "product": {
+  "title": "粉色迷你手持风扇",
+  "description": "粉色迷你手持风扇：整体高 13.2cm，扇头直径 6.3cm，扇头厚 4.1cm；手柄正面一个圆形按键（下方一个小指示灯孔），柄底一圈环状握纹；小巧一手可握，可放口袋或随身包。只能使用这些可见事实，不要编造电池容量、档位、充电方式、续航、材质、价格或认证。"
+ },
+ "references": [
+  {
+   "id": 1,
+   "path": "/root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-fashion-15s-v2/product-1.png",
+   "sha256": "337aca367bed7062e970562cec16239497a41be6658180b8b4b3e71e75bf5fa1"
+  },
+  {
+   "id": 2,
+   "path": "/root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-fashion-15s-v2/product-2.png",
+   "sha256": "977758288b03d7a07cb644ced7c4fb5cb86c0e25ec7fa41ba6738a951845eb82"
+  },
+  {
+   "id": 3,
+   "path": "/root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-fashion-15s-v2/product-3.png",
+   "sha256": "9eb8692948ee54a2a5129b8555d978a1e92d48d5dca9fbbf48498c3bb8360815"
+  }
+ ],
+ "video": {
+  "connection": {
+   "provider": "alibaba",
+   "model": "wan3.0-video-prime",
+   "baseUrl": "https://dashscope-intl.aliyuncs.com/api/v1",
+   "protocol": "dashscope-video",
+   "endpoint": "/services/aigc/video-generation/video-synthesis",
+   "pollEndpoint": "/tasks/{id}",
+   "options": {
+    "resolution": "720P",
+    "audioEnabled": true
+   }
+  },
+  "model": "wan3.0-video-prime",
+  "taskId": "ef215c19-1aa5-4568-9939-c278d8d8e3b5",
+  "billedSeconds": 15,
+  "resolution": "720P",
+  "ratio": "9:16",
+  "audio": true,
+  "prompt_extend": false
+ },
+ "promptGate": "strict_wan3pe",
+ "promptSha256": "741ac644a88e2512ef3fb5adc5b2ed5cb2cb64523d99d87211a9d6c613e15d21",
+ "promptEdits": "PE 稿删去剧情段第 6 条非镜头节点、人物绑定补 identity/clothing lock only（格式修复，strict 过闸）",
+ "scenes": [
+  {
+   "start": 0,
+   "end": 3,
+   "framing": "Low-angle full shot, 35mm, fixed; sharp diagonal wall light.",
+   "action": "She stands side-on by the hard diagonal wall light, right hand down holding the pink fan, scarf tail at waist; only chiffon and loose strands stir.",
+   "anchors": [
+    "Same left-braid woman, mint sheer dress, white lace vest, closed lips",
+    "pink mini fan in right hand"
+   ],
+   "sounds": "Quiet room tone; faint chiffon shift; no music.",
+   "delivery": "on_camera",
+   "aesthetic": "Hard directional light, deep clear shadows, restrained exposure, mint-pink palette.",
+   "dialogue": "",
+   "referenceIds": [
+    1,
+    2
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  },
+  {
+   "start": 3,
+   "end": 6,
+   "framing": "Medium close-up, 85mm, fixed; fan at chest over lace vest.",
+   "action": "She raises right hand to chest and presses the fan button once with her thumb; matte pink edge catches a sharp highlight.",
+   "transition": {
+    "type": "action",
+    "outgoing": "Fan hangs at right side; body side-on to hard wall light.",
+    "incoming": "Same right hand lifts fan from side toward chest."
+   },
+   "anchors": [
+    "Same left-braid woman, white lace vest, mint dress, closed lips",
+    "pink fan handle, circular button, indicator hole"
+   ],
+   "sounds": "Crisp button click; quiet room tone; faint fabric rustle; no music.",
+   "delivery": "on_camera",
+   "aesthetic": "85mm shallow focus, hard side light, crisp pink highlight, restrained skin.",
+   "dialogue": "",
+   "referenceIds": [
+    1,
+    2,
+    3
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  },
+  {
+   "start": 6,
+   "end": 9,
+   "framing": "Close-up, 85mm, fixed; scarf, fan, cheek and forearm.",
+   "action": "Fan airflow lifts the scarf tail and ear strands; translucent chiffon slides along her forearm as her eyes half-close.",
+   "transition": {
+    "type": "action",
+    "outgoing": "Pressed fan stays at chest, grille aimed up near scarf edge.",
+    "incoming": "Same fan airflow lifts scarf tail and ear strands."
+   },
+   "anchors": [
+    "Same woman, left braid, closed lips",
+    "pink grille near mint scarf and forearm"
+   ],
+   "sounds": "Soft fan hum grows; chiffon flutters; quiet room tone; no music.",
+   "delivery": "on_camera",
+   "aesthetic": "Backlit sheer chiffon, hard rim light, shallow depth, cool mint and pink.",
+   "dialogue": "",
+   "referenceIds": [
+    1,
+    2
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  },
+  {
+   "start": 9,
+   "end": 12,
+   "framing": "Near shot, 85mm, fixed; face and fan below neck.",
+   "action": "She turns her head to face the lens, fan held below her neck; hard light divides her face as she holds still.",
+   "transition": {
+    "type": "action",
+    "outgoing": "Half-side face, eyes lightly closed, fan grille near scarf.",
+    "incoming": "Head turns from half-side toward lens; fan lowers to neck."
+   },
+   "anchors": [
+    "Same woman, left braid, closed lips",
+    "pink fan below neck, circular grille"
+   ],
+   "sounds": "Fan low hum continues; fabric settles; quiet room tone; no music.",
+   "delivery": "on_camera",
+   "aesthetic": "Hard split light, calm direct gaze, 85mm shallow focus, controlled highlights.",
+   "dialogue": "",
+   "referenceIds": [
+    1,
+    2
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  },
+  {
+   "start": 12,
+   "end": 15,
+   "framing": "Full shot, 35mm low angle, fixed; hard diagonal wall light.",
+   "action": "She steps forward and stops with the same fan lifted to her chest; skirt and scarf fall back into place.",
+   "transition": {
+    "type": "action",
+    "outgoing": "Head faces lens, fan below neck, shoulders square to wall.",
+    "incoming": "Same fan below neck rises with her forward step toward chest."
+   },
+   "anchors": [
+    "Same woman, mint sheer dress, scarf, cream flats, closed lips",
+    "pink fan held at chest"
+   ],
+   "sounds": "One soft footstep; skirt and scarf rustle settle; faint fan hum; no music.",
+   "delivery": "on_camera",
+   "aesthetic": "35mm low angle, geometric hard light, crisp silhouette, restrained exposure.",
+   "dialogue": "",
+   "referenceIds": [
+    1,
+    2
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  }
+ ],
+ "lessonsApplied": [
+  "local-mx6wafxq",
+  "local-mx6wafp8",
+  "wipe-hair-floats",
+  "hair-staying-state-break",
+  "mouth-hidden-during-action",
+  "cry-teardrops-fake"
+ ],
+ "quality": null,
+ "qualityReport": null,
+ "contentCheck": {
+  "status": "pass",
+  "checks": {
+   "noSplitScreen": true,
+   "onePerson": true,
+   "samePersonAcrossShots": true,
+   "presenterIdentityMatches": true,
+   "outfitMatches": true,
+   "productMatches": true
+  },
+  "required": [
+   "noSplitScreen",
+   "onePerson",
+   "samePersonAcrossShots",
+   "presenterIdentityMatches",
+   "outfitMatches",
+   "productMatches"
+  ],
+  "frames": [
+   1.5,
+   7.5,
+   13.5
+  ],
+  "description": "All checks pass: single presenter, consistent identity, outfit, and pink handheld fan across frames.",
+  "issues": []
+ },
+ "reproducible": false,
+ "note": "无 seed；随机模型不承诺逐次一致。",
+ "status": "pass"
+}

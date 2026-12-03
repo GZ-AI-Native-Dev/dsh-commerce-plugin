@@ -1,0 +1,15 @@
+{
+  "jobId": "dry-shampoo-towel-th-15s-v1",
+  "status": "awaiting_approval",
+  "pendingApproval": {
+    "key": "video:8d61d8edda98cf5a1ffe1fbbbf58a27b059588bc4d359e720c113628a26cb349",
+    "kind": "video",
+    "model": "wan3.0-video-prime",
+    "purpose": "生成视频（含原生口播与口型）；确认本次提交次数、时长与费用",
+    "requests": 1,
+    "billedSeconds": 15,
+    "promptHash": "dd333b34f01086ae33924e26885e5935bbd82c4805796ff35fffc47a50f4ae75",
+    "id": "video:8d61d8edda98cf5a1ffe1fbbbf58a27b059588bc4d359e720c113628a26cb349",
+    "estimatedCost": "当前未配置可核实单价，费用未知；须向用户明确说明后逐次确认"
+  }
+}

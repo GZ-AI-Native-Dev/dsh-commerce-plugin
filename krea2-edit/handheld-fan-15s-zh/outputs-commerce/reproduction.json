@@ -1,0 +1,279 @@
+{
+ "deliverable": "outputs-commerce/final.mp4",
+ "version": "v2",
+ "supersedes": "outputs-commerce-v1",
+ "sha256": "a3a92cc5b857c6bbe6fa4eff28c3e3cb38b5060a5bd895bdffd5b319a9d74c9e",
+ "pluginVersion": "0.8.46 (source tree, prompt_gate/dialogue_gate enabled)",
+ "jobId": "handheld-fan-zh-commerce-15s-v2",
+ "createdAt": "2026-12-03T01:50:29.947Z",
+ "mode": "commerce",
+ "product": {
+  "title": "粉色迷你手持风扇",
+  "description": "粉色迷你手持风扇：整体高 13.2cm，扇头直径 6.3cm，扇头厚 4.1cm；手柄正面一个圆形按键（下方一个小指示灯孔），柄底一圈环状握纹；小巧一手可握，可放口袋或随身包。只能使用这些可见事实，不要编造电池容量、档位、充电方式、续航、材质、价格或认证。"
+ },
+ "references": [
+  {
+   "id": 1,
+   "path": "/root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v2/product-1.png",
+   "sha256": "337aca367bed7062e970562cec16239497a41be6658180b8b4b3e71e75bf5fa1"
+  },
+  {
+   "id": 2,
+   "path": "/root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v2/product-2.png",
+   "sha256": "977758288b03d7a07cb644ced7c4fb5cb86c0e25ec7fa41ba6738a951845eb82"
+  },
+  {
+   "id": 3,
+   "path": "/root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v2/product-3.png",
+   "sha256": "9eb8692948ee54a2a5129b8555d978a1e92d48d5dca9fbbf48498c3bb8360815"
+  }
+ ],
+ "video": {
+  "connection": {
+   "provider": "alibaba",
+   "model": "wan3.0-video-prime",
+   "baseUrl": "https://dashscope-intl.aliyuncs.com/api/v1",
+   "protocol": "dashscope-video",
+   "endpoint": "/services/aigc/video-generation/video-synthesis",
+   "pollEndpoint": "/tasks/{id}",
+   "options": {
+    "resolution": "720P",
+    "audioEnabled": true
+   }
+  },
+  "model": "wan3.0-video-prime",
+  "taskId": "00775eda-1e3d-43ff-b711-a98f44da3e57",
+  "billedSeconds": 15,
+  "resolution": "720P",
+  "ratio": "9:16",
+  "audio": true,
+  "prompt_extend": false
+ },
+ "promptGate": "strict_wan3pe",
+ "promptSha256": "e501896b57ba4d00e4dc63d3bbb491b10cc0bbc2474b54f0f985dd915d31fb54",
+ "promptEdits": null,
+ "scenes": [
+  {
+   "start": 0,
+   "end": 5,
+   "framing": "Close-up selfie, face and pink fan in frame, mouth clear",
+   "action": "She holds the pink fan beside her right cheek and presses its circular button once; the mint scarf tail lifts gently.",
+   "anchors": [
+    "Pink mini fan with circular button",
+    "Single black braid, mint sheer scarf"
+   ],
+   "sounds": "Quiet indoor room tone, close spoken voice, one soft button click, soft fan airflow, faint scarf flutter; no music.",
+   "delivery": "on_camera",
+   "aesthetic": "Natural window light, 80mm shallow depth, stable handheld, real skin texture",
+   "dialogue": "小小一支，一手就能握住",
+   "referenceIds": [
+    1,
+    2
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  },
+  {
+   "start": 5,
+   "end": 10,
+   "framing": "Close-up selfie, same right-hand grip, mouth unobstructed",
+   "action": "Keeping the same handle grip, she slowly tilts the fan head toward her face and neck; the scarf tail and loose strands flutter.",
+   "transition": {
+    "type": "action",
+    "outgoing": "Thumb press completed, pink fan at right cheek, mint scarf tail lifted",
+    "incoming": "Same right-hand grip, pink fan beside cheek, wrist begins slow tilt"
+   },
+   "anchors": [
+    "Same pink fan, same right-hand grip",
+    "Single black braid, mint sheer scarf"
+   ],
+   "sounds": "Quiet room tone, close spoken voice, soft fan airflow, scarf and hair rustle; no music.",
+   "delivery": "on_camera",
+   "aesthetic": "Same window light, 80mm shallow depth, gentle handheld, natural skin texture",
+   "dialogue": "拇指按一下，风就吹过来",
+   "referenceIds": [
+    1,
+    2
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  },
+  {
+   "start": 10,
+   "end": 15,
+   "framing": "Medium close-up selfie, face and chest-level fan in frame, mouth clear",
+   "action": "She lowers the same pink fan to chest level with the same handle grip, keeping it clearly in frame.",
+   "transition": {
+    "type": "action",
+    "outgoing": "Fan head near neck, same right hand gripping handle, scarf tail lifted",
+    "incoming": "Same grip lowers pink fan to chest, face and mouth stay clear"
+   },
+   "anchors": [
+    "Same pink fan at chest, same grip",
+    "Single black braid, mint-green chiffon outfit"
+   ],
+   "sounds": "Quiet room tone, close spoken voice, faint fan airflow, fabric rustle as fan lowers; no music.",
+   "delivery": "on_camera",
+   "aesthetic": "Same window light, 80mm shallow depth, slight handheld micro-motion, real skin texture",
+   "dialogue": "口袋大小，出门随手带上",
+   "referenceIds": [
+    1,
+    2,
+    3
+   ],
+   "presenterVisible": true,
+   "mouthVisible": true
+  }
+ ],
+ "lessonsApplied": [
+  "local-mx6wafp8",
+  "mouth-hidden-during-action",
+  "local-mx6wafxq",
+  "hair-staying-state-break",
+  "prop-state-timing"
+ ],
+ "quality": null,
+ "qualityReport": {
+  "content": {
+   "status": "issues",
+   "checks": {
+    "noSplitScreen": true,
+    "onePerson": true,
+    "samePersonAcrossShots": false,
+    "presenterIdentityMatches": false,
+    "outfitMatches": false,
+    "productMatches": true
+   },
+   "required": [
+    "noSplitScreen",
+    "onePerson",
+    "samePersonAcrossShots",
+    "presenterIdentityMatches",
+    "outfitMatches",
+    "productMatches"
+   ],
+   "frames": [
+    1.5,
+    7.5,
+    13.5
+   ],
+   "description": "Single presenter and single-frame layout pass, and the product matches the reference. However, presenter identity/facial consistency across shots and outfit color/full visibility do not fully match.",
+   "issues": [
+    "成片内容检查未通过：samePersonAcrossShots",
+    "成片内容检查未通过：presenterIdentityMatches",
+    "成片内容检查未通过：outfitMatches",
+    "The face in the 7.5s frame appears narrower with different eyebrow/eye proportions than the 1.5s and 13.5s frames, indicating possible identity drift across shots.",
+    "The presenter’s facial proportions, such as a rounder face and different nose/eyebrow shape in most frames, do not consistently match the reference person.",
+    "The long-sleeve base layer appears light blue/mint in the frames, while the reference shows a light gray/white base layer. The lower skirt and shoes are not visible, so full outfit consistency cannot be verified."
+   ]
+  },
+  "status": "issues",
+  "issues": [
+   "成片内容检查未通过：samePersonAcrossShots",
+   "成片内容检查未通过：presenterIdentityMatches",
+   "成片内容检查未通过：outfitMatches",
+   "The face in the 7.5s frame appears narrower with different eyebrow/eye proportions than the 1.5s and 13.5s frames, indicating possible identity drift across shots.",
+   "The presenter’s facial proportions, such as a rounder face and different nose/eyebrow shape in most frames, do not consistently match the reference person.",
+   "The long-sleeve base layer appears light blue/mint in the frames, while the reference shows a light gray/white base layer. The lower skirt and shoes are not visible, so full outfit consistency cannot be verified."
+  ]
+ },
+ "contentCheck": {
+  "status": "issues",
+  "checks": {
+   "noSplitScreen": true,
+   "onePerson": true,
+   "samePersonAcrossShots": false,
+   "presenterIdentityMatches": false,
+   "outfitMatches": false,
+   "productMatches": true
+  },
+  "required": [
+   "noSplitScreen",
+   "onePerson",
+   "samePersonAcrossShots",
+   "presenterIdentityMatches",
+   "outfitMatches",
+   "productMatches"
+  ],
+  "frames": [
+   1.5,
+   7.5,
+   13.5
+  ],
+  "description": "Single presenter and single-frame layout pass, and the product matches the reference. However, presenter identity/facial consistency across shots and outfit color/full visibility do not fully match.",
+  "issues": [
+   "成片内容检查未通过：samePersonAcrossShots",
+   "成片内容检查未通过：presenterIdentityMatches",
+   "成片内容检查未通过：outfitMatches",
+   "The face in the 7.5s frame appears narrower with different eyebrow/eye proportions than the 1.5s and 13.5s frames, indicating possible identity drift across shots.",
+   "The presenter’s facial proportions, such as a rounder face and different nose/eyebrow shape in most frames, do not consistently match the reference person.",
+   "The long-sleeve base layer appears light blue/mint in the frames, while the reference shows a light gray/white base layer. The lower skirt and shoes are not visible, so full outfit consistency cannot be verified."
+  ]
+ },
+ "reproducible": false,
+ "note": "无 seed；随机模型不承诺逐次一致。",
+ "dialogueGate": {
+  "video": "clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v2/native.mp4",
+  "scriptFile": "krea2-edit/handheld-fan-15s-zh/outputs-commerce/script.json",
+  "bounds": [
+   0,
+   5,
+   10,
+   15
+  ],
+  "language": "zh",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+   {
+    "shot": 1,
+    "t0": 0,
+    "t1": 5,
+    "line": "小小一支，一手就能握住",
+    "heard": 10,
+    "matched": 10,
+    "expected": 10,
+    "recall": 1,
+    "precision": 1,
+    "pass": true
+   },
+   {
+    "shot": 2,
+    "t0": 5,
+    "t1": 10,
+    "line": "拇指按一下，风就吹过来",
+    "heard": 10,
+    "matched": 10,
+    "expected": 10,
+    "recall": 1,
+    "precision": 1,
+    "pass": true
+   },
+   {
+    "shot": 3,
+    "t0": 10,
+    "t1": 15,
+    "line": "口袋大小，出门随手带上",
+    "heard": 10,
+    "matched": 10,
+    "expected": 10,
+    "recall": 1,
+    "precision": 1,
+    "pass": true
+   }
+  ],
+  "fullFilm": {
+   "heard": 30,
+   "matched": 30,
+   "expected": 30,
+   "recall": 1,
+   "precision": 1,
+   "pass": true,
+   "pronunciationRisk": false
+  },
+  "windowAttributionIssues": [],
+  "errors": [],
+  "pass": true
+ },
+ "status": "pass_with_identity_note"
+}

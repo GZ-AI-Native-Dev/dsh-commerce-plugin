@@ -1,0 +1,63 @@
+{
+  "video": "clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v2/native.mp4",
+  "scriptFile": "krea2-edit/handheld-fan-15s-zh/outputs-commerce/script.json",
+  "bounds": [
+    0,
+    5,
+    10,
+    15
+  ],
+  "language": "zh",
+  "videoDuration": 15,
+  "audioDuration": 15.022993,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 5,
+      "line": "小小一支，一手就能握住",
+      "heard": 10,
+      "matched": 10,
+      "expected": 10,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 2,
+      "t0": 5,
+      "t1": 10,
+      "line": "拇指按一下，风就吹过来",
+      "heard": 10,
+      "matched": 10,
+      "expected": 10,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 3,
+      "t0": 10,
+      "t1": 15,
+      "line": "口袋大小，出门随手带上",
+      "heard": 10,
+      "matched": 10,
+      "expected": 10,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    }
+  ],
+  "fullFilm": {
+    "heard": 30,
+    "matched": 30,
+    "expected": 30,
+    "recall": 1,
+    "precision": 1,
+    "pass": true,
+    "pronunciationRisk": false
+  },
+  "windowAttributionIssues": [],
+  "errors": [],
+  "pass": true
+}
