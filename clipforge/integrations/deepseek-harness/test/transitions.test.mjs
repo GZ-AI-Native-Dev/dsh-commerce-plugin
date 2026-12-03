@@ -11,9 +11,12 @@ for(const valid of [true,false])test(`bundled planning checks transition boundar
  const calls=[];engine.ask=async(c,content)=>{calls.push({c,text:content[0].text});return calls.length===1?{images:[{id:1,description:'White dress',packagingText:[],advertisingText:[],uncertainText:[]}]}:structuredClone(plan);};
  const c={llm:{model:'configured-writer'},review:{model:'configured-reviewer'}};
  const job={images:[{id:1,path:'/fixture.png'}],product:{title:'Dress'},input:{adMode:'fashion',durationSec:8,language:'en-US',requirements:'',presenter:'Adult model',voice:'No dialogue'}};
- if(valid){const result=await engine.plan(c,job,new AbortController().signal);const text=await readFile(result.promptPath,'utf8');assert.match(text,/End cue: Shoulders turn halfway right/);assert.match(text,/Opening \(action\): Continue the right turn from halfway/);assert.equal(result.plan.scenes.length,2);}
+ if(valid){const result=await engine.plan(c,job,new AbortController().signal);const text=await readFile(result.promptPath,'utf8');assert.match(text,/End cue: Shoulders turn halfway right/);assert.match(text,/Opening \(action match\): Continue the right turn from halfway/);assert.equal(result.plan.scenes.length,2);}
  else await assert.rejects(engine.plan(c,job,new AbortController().signal),/缺少转场/);
- assert.equal(calls.length,3);assert.equal(calls[2].c.llm.model,'configured-reviewer');assert.match(calls[1].text,/相邻镜头连续性/);assert.match(calls[2].text,/逐对检查相邻镜头/);
+ // 校验失败才触发一次定向修复（审核模型，仅修正所报问题）；成功路径保持 3 次调用
+ assert.equal(calls.length,valid?3:4);assert.equal(calls[2].c.llm.model,'configured-reviewer');
+ if(!valid){assert.equal(calls[3].c.llm.model,'configured-reviewer');assert.match(calls[3].text,/上次方案校验未通过/);}
+ assert.match(calls[1].text,/相邻镜头连续性/);assert.match(calls[2].text,/逐对检查相邻镜头/);
 });
 
 test('review outage uses valid draft and configurable timing instead of discarding work',async()=>{
