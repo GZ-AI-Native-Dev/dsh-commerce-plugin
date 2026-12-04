@@ -34,7 +34,8 @@ test('product category selects a tone register',()=>{
  assert.equal(classifyProductTone('','','White box with retail packaging').category,'日用/其他','包装不是包袋');
  assert.match(dialogueReviewBrief(classifyProductTone('香水')),/画面一致/,'评审标准含与本镜画面一致');
  assert.doesNotMatch(dialogueReviewBrief(classifyProductTone('香水')),/画面调性/,'评审标准不带写手的画面调性');
- for(const must of ['通顺','画面一致','得体','以商品为中心','逻辑','美感'])assert.match(dialogueReviewBrief(classifyProductTone('香水')),new RegExp(must));
+ for(const must of ['通顺','画面一致','得体','围绕商品','逻辑','美感'])assert.match(dialogueReviewBrief(classifyProductTone('香水')),new RegExp(must));
+ assert.doesNotMatch(dialogueReviewBrief(classifyProductTone('香水')),/每句都在介绍这件商品/,'围绕商品只作全片标准');
 });
 
 test('model-written dialogue below tone standard is rewritten once, actions untouched',async()=>{
@@ -46,7 +47,7 @@ test('model-written dialogue below tone standard is rewritten once, actions unto
  assert.equal(calls.length,5);assert.equal(calls[3].model,'reviewer');assert.match(calls[3].text,/香水\/香氛/);assert.match(calls[3].text,/用量刚刚好/);
  assert.match(calls[3].text,/近景自拍 \/ Hold the bottle/,'评审指令带各镜画面以核对台词与画面一致');
  assert.match(calls[4].text,/只改镜头 1 的 dialogue/,'逐句不过只改点名句');assert.match(calls[4].text,/当一段话重写/);assert.match(calls[4].text,/是报画面的名词短语/);
- assert.doesNotMatch(calls[3].text,/画面调性/,'评审指令不带写手的画面调性');assert.match(calls[3].text,/不通顺、与画面不符、不像人话、不得体或偏离商品/);
+ assert.doesNotMatch(calls[3].text,/画面调性/,'评审指令不带写手的画面调性');assert.match(calls[3].text,/不通顺、与画面不符、不像人话或不得体/);
  assert.equal(job.toneProfile.register,'sensory');
 });
 

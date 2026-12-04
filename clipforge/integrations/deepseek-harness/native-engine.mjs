@@ -19,7 +19,7 @@ export { scrapeProductViaAgentBrowser } from './agent-browser.mjs';
 import { safeFetch } from '../../src/lib/ssrf-guard.ts';
 import languages from './languages.json' with { type: 'json' };
 import { queuedTranslation } from '../../src/lib/image-translation.ts';
-import { HASSELBLAD_STYLE, ACTION_PHYSICS, LIGHT_REALISM, exposureGate, densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, outputWindowSeconds, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt, toneDrift, COLOR_TAGS, referenceTopologyBounds, transitionPlanErrors, transitionPromptPlan, normalizeTransitionPrompt, wan3PromptLengthErrors, referenceVideoBudget, referenceMediaPlan, dialogueSpanPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt, lintReplicateAudioIsolation, speechBudgetPlan, silenceSpansFromDetect, speechBudgetCheck, speechChunksFromTranscript, GENERIC_PHYSICS, SCENE_IMAGE_BINDING, NO_ADDED_OPENING} from './replicate-live.mjs';
+import { HASSELBLAD_STYLE, ACTION_PHYSICS, LIGHT_REALISM, missingRealismClauses, exposureGate,densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, outputWindowSeconds, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt, toneDrift, COLOR_TAGS, referenceTopologyBounds, transitionPlanErrors, transitionPromptPlan, normalizeTransitionPrompt, wan3PromptLengthErrors, referenceVideoBudget, referenceMediaPlan, dialogueSpanPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt, lintReplicateAudioIsolation, speechBudgetPlan, silenceSpansFromDetect, speechBudgetCheck, speechChunksFromTranscript, GENERIC_PHYSICS, SCENE_IMAGE_BINDING, NO_ADDED_OPENING, WAN3_PROMPT_LEAN_LIMIT, actionLinkErrors} from './replicate-live.mjs';
 export { densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt, toneDrift, COLOR_TAGS, referenceTopologyBounds, transitionPlanErrors, transitionPromptPlan, normalizeTransitionPrompt, wan3PromptLengthErrors, referenceVideoBudget, referenceMediaPlan, dialogueSpanPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt } from './replicate-live.mjs';
 import { uploadTranslationImage } from '../../src/lib/dashscope-upload.ts';
 import { UGC_DIRECTION, FASHION_DIRECTION, SHOWCASE_DIRECTION, validateUgcPlan, normalizePlanTiming, compileUgcPrompt, classifyProductTone, dialogueToneBrief, dialogueReviewBrief, TRANSITION_LABEL, compileWan3Prompt } from '../../src/lib/ugc-plan.ts';
@@ -89,7 +89,8 @@ export class NativeEngine{
   }
   const requests=Math.max(1,Number(details.requests)||1);
   job.pendingApproval={...details,id:key,requests,estimatedCost:details.estimatedCost||'当前未配置可核实单价，费用未知；须向用户明确说明后逐次确认'};
-  if(job.dialogueReview?.status==='rewritten')job.pendingApproval.dialogueReview={...job.dialogueReview,note:`第 ${job.dialogueReview.rewrittenShots.join('、')} 镜台词未达评审标准（通顺、简约、得体、以商品为中心），已重写；付费提交前请把台词给用户过目`};
+  if(job.dialogueReview?.status==='rewritten')job.pendingApproval.dialogueReview={...job.dialogueReview,note:`第 ${job.dialogueReview.rewrittenShots.join('、')} 镜台词未达评审标准（通顺、简约、得体、围绕商品），已重写；付费提交前请把台词给用户过目`};
+  if(job.dialogueReview?.keptOriginal)job.pendingApproval.dialogueReview={...job.dialogueReview,note:`第 ${job.dialogueReview.flaggedShots.join('、')} 镜台词未达评审标准（通顺、简约、得体、围绕商品），按 replicateScriptReview=flag 保留原台词未改写；付费提交前把评审意见连同台词给用户过目，由用户决定是否修改`};
   await c.persistUsage?.();
   const error=new Error('本次付费请求等待用户确认');error.code='PAID_APPROVAL_REQUIRED';throw error;
  }
@@ -150,7 +151,7 @@ export class NativeEngine{
  if(!signal?.aborted){try{const repaired=await this.ask({...c,llm:c.review||c.llm},[{type:'text',text:`${instruction}\n上次方案校验未通过：${String(error.message).slice(0,600)}。只修正报告的问题：台词密度超限的镜头须缩短台词或加长该镜头（时间轴保持连续、总时长仍为 ${p.durationSec}s、动作与转场结构不变）；用户花括号内的对白逐字保留不得改写。输出修正后的完整JSON：${JSON.stringify(reviewed)}`}],signal);plan=validate(repaired);recordDegradation(c,job,'plan_validation_repair',error);}catch{}}
  if(!plan){if(signal?.aborted||c.referenceFailurePolicy!=='fallback')throw error;recordDegradation(c,job,'reviewed_plan_validation',error);plan=validate(draft);}}
  if(c.planning&&JSON.stringify(plan.scenes.map(x=>[x.start,x.end]))!==JSON.stringify(reviewed.scenes?.map(x=>[x.start,x.end])))recordDegradation(c,job,'timeline_normalized',new Error('已按原镜头顺序和相对时长对齐总时长；未改写动作或台词'));
- // 台词质量闸：口播与复刻走同一套评审标准（通顺、简约、得体、以商品为中心），时尚/展示暂不引入台词闸；花括号内外一视同仁，未达标准的句子重写一次（只改台词，动作/转场/时间不动），随 pendingApproval 露给调用方。
+ // 台词质量闸：口播与复刻走同一套评审标准（通顺、简约、得体、围绕商品），时尚/展示暂不引入台词闸；花括号内外一视同仁，未达标准的句子重写一次（只改台词，动作/转场/时间不动），随 pendingApproval 露给调用方。
  if(!fashion&&plan.scenes.some(s=>String(s.dialogue||'').trim())&&!signal?.aborted){
   const review=await this.reviewDialogue(c,job,plan,tone,signal);
   if(review?.status==='rewritten'){try{const shots=review.plan.scenes;// 被重写的花括号台词按新稿放行逐字校验，其余台词仍须与花括号一致
@@ -173,14 +174,14 @@ plan=validate(review.plan,literals.length===shots.length?literals.map((l,i)=>rev
   const light=LIGHT_REALISM.replace('exposure matching the reference film measured level','exposure').replace('walls/bedding','walls and fabrics').replace(', no flood-filled bright ambient, no HDR over-lit look, no blown highlights','');
   return compileWan3Prompt(plan,job.images||job.imageReferences||[],p.language||'en-US',p.packagingLock||'',p.voice||'',p.presenterReferenceId,p.productReferenceId,p.adMode||'commerce',{realism,light,physics:`${GENERIC_PHYSICS} ${BODY_MECHANICS}.`,extraNegatives:EXTRA_NEGATIVES});
  }
- // 台词质量闸：口播与复刻共用。逐句评（通顺、画面一致、得体、以商品为中心），另评全片整体的逻辑与美感；任一低于 4 分视为不合格。
- // 画面一致只在调用方给出本镜画面时评（口播传分镜动作；复刻的台词对应原片镜头，不传画面）。
+ // 台词质量闸：口播与复刻共用。逐句评（通顺、画面一致、得体、围绕商品），另评全片整体的逻辑与美感；任一低于 4 分视为不合格。
+ // 画面一致只在调用方给出本镜画面时评（口播传分镜动作；复刻传手写分镜的 actions）。
  // 返回 {weak, overall}；评审基础设施不可用返回 null（记 warning，不污损任务）。
  async judgeDialogue(c,job,tone,lines,signal){
   const product=JSON.stringify({title:job.product?.title,description:job.product?.description});
   const limit=/^zh/i.test(job.input?.language||'')?'中文每秒不超过5个字':'每秒不超过2.8个词（含1.15容差）';
   const pictured=lines.some(l=>l.picture);
-  const judge=`${dialogueReviewBrief(tone)}\n商品事实：${product}\n逐句台词${pictured?'（含各镜画面）':''}：${JSON.stringify(lines)}\n请逐句评审：每句 1–5 分，四项全过记 4–5 分；低于 4 分须指出具体问题（不通顺、与画面不符、不像人话、不得体或偏离商品）并给一句更好的替代表达（${limit}）。再给全片整体分：逻辑与美感任一不过即低于 4 分并说明问题。只输出 JSON：{"scores":[{"shot":1,"score":4,"issue":"","suggestion":""}],"overall":{"score":4,"issue":"","suggestion":""},"summary":"一句话总评"}`;
+  const judge=`${dialogueReviewBrief(tone)}\n商品事实：${product}\n逐句台词${pictured?'（含各镜画面）':''}：${JSON.stringify(lines)}\n请逐句评审：每句 1–5 分，三项全过记 4–5 分；低于 4 分须指出具体问题（不通顺、与画面不符、不像人话或不得体）并给一句更好的替代表达（${limit}）。再给全片整体分：逻辑、美感与围绕商品任一不过即低于 4 分并说明问题。只输出 JSON：{"scores":[{"shot":1,"score":4,"issue":"","suggestion":""}],"overall":{"score":4,"issue":"","suggestion":""},"summary":"一句话总评"}`;
   let verdict;try{verdict=await this.ask({...c,llm:c.review||c.llm},[{type:'text',text:judge}],signal);}catch(error){if(signal?.aborted)throw error;recordDegradation(c,job,'dialogue_review',error);return null;}
   const scores=Array.isArray(verdict?.scores)?verdict.scores.filter(x=>Number.isInteger(x?.shot)&&lines.some(l=>l.shot===x.shot)&&Number.isFinite(Number(x.score))):[];
   if(!scores.length){recordDegradation(c,job,'dialogue_review',new Error('台词评审未返回逐句评分；沿用已审核分镜'));return null;}
@@ -204,30 +205,35 @@ plan=validate(review.plan,literals.length===shots.length?literals.map((l,i)=>rev
   let next;try{next=await this.ask(c,[{type:'text',text:rewrite}],signal);if(!next?.scenes)throw new Error('台词重写未返回分镜');}catch(error){if(signal?.aborted)throw error;recordDegradation(c,job,'dialogue_rewrite',error);return job.dialogueReview;}
   return {status:'rewritten',plan:next,rewrittenShots:scope.map(x=>Number(x.shot))};
  }
- // 复刻台词质量闸：与口播同一套逐句标准（不传原片画面，画面一致一项不评）；编剧模型写的与手写 replicateScript 一视同仁。
- // 只替换被点名的句子；重写缺句或超出该句说话窗口的密度上限时整段沿用原台词并记 warning。
- // 只替换被点名的句子；重写缺句或超出该句说话窗口的密度上限时整段沿用原台词并记 warning。
+ // 复刻台词质量闸：与口播同一套逐句标准，评审带上本镜画面（手写分镜的 actions），画面一致一项照评；
+ // 编剧模型写的与手写 replicateScript 一视同仁。
+ // 默认只替换被点名的句子；重写缺句或超出密度上限时整段沿用原台词并记 warning。
+ // replicateScriptReview:'flag' 只记评审结论，不改动任何台词。
  async reviewReplicateDialogue(c,job,lines,speechBudget,bounds,signal){
   const tone=classifyProductTone(String(job.product?.title||job.input?.productName||''),String(job.product?.description||''));
   const language=job.input?.language||'en-US';
-  // 完整句（跨镜连读）用说话窗口预算；逐镜独立句没有预算条目，用该镜自身时长，与手写台词闸一致。
+  // 完整句（跨镜连读）用说话窗口预算；逐镜独立句没有预算条目，用该镜自身时长。
   const speechWindow=shot=>speechBudget.find(x=>Number(x.startShot)===shot)?.window||Math.max(0,(bounds[shot]??0)-(bounds[shot-1]??0));
-  const items=lines.filter(x=>x.text).map(x=>({shot:x.shot,seconds:Number(speechWindow(x.shot).toFixed(2)),dialogue:x.text}));
+  // 手写台词的密度按该镜自身时长算：手写台词闸与整片提示词闸都是这个窗口，按跨镜说话窗口放宽会放过后面的闸门再整单失败。
+  const windowOf=item=>item.source==='written'?Math.max(0,(bounds[item.shot]??0)-(bounds[item.shot-1]??0)):speechWindow(item.shot);
+  const items=lines.filter(x=>x.text).map(x=>{const action=job.writtenScene?.actions?.[x.shot-1];return {shot:x.shot,seconds:Number(windowOf(x).toFixed(2)),...(action?{picture:String(action)}:{}),dialogue:x.text};});
   if(!items.length)return null;
   const judged=await this.judgeDialogue(c,job,tone,items,signal);
   if(!judged||!judged.weak.length)return null;
   const weak=judged.weak;const weakShots=weak.map(x=>Number(x.shot));
+  if(job.input?.replicateScriptReview==='flag'){job.dialogueReview={...job.dialogueReview,keptOriginal:true,flaggedShots:weakShots};return null;}
   const limit=/^zh/i.test(language)?'中文每秒不超过5个字':'每秒不超过2.8个词（含1.15容差）';
-  const budgetText=weak.map(x=>`镜头${x.shot}：${speechWindow(x.shot).toFixed(1)} 秒的说话窗口，上限 ${Math.floor(speechWindow(x.shot)*(/^zh/i.test(language)?5:2.8)*1.15)} ${/^zh/i.test(language)?'字':'词'}`).join('；');
-  const rewrite=`${dialogueReviewBrief(tone)}\n商品事实：${JSON.stringify({title:job.product?.title,description:job.product?.description})}\n全部台词（按镜头）：${JSON.stringify(items)}\n评审意见：${JSON.stringify(weak)}\n只重写评审点名的句子（镜头${weakShots.join('、')}），输出 JSON {"lines":[${weakShots.map(x=>`{"shot":${x},"text":"…"}`).join(',')}]}。新台词只表达已证实的商品事实，通顺、简约、得体、以商品为中心，${limit}（${budgetText}）；不要求贴合原片或本镜画面动作。只输出 JSON。`;
+  const zh=/^zh/i.test(language);
+  const budgetText=weak.map(x=>{const w=windowOf(lines.find(l=>l.shot===Number(x.shot)));return `镜头${x.shot}：${w.toFixed(1)} 秒的说话窗口，上限 ${Math.floor(w*(zh?5:2.8)*1.15)} ${zh?'字':'词'}`;}).join('；');
+  const rewrite=`${dialogueReviewBrief(tone)}\n商品事实：${JSON.stringify({title:job.product?.title,description:job.product?.description})}\n全部台词（按镜头，picture 为本镜画面）：${JSON.stringify(items)}\n评审意见：${JSON.stringify(weak)}\n只重写评审点名的句子（镜头${weakShots.join('、')}），输出 JSON {"lines":[${weakShots.map(x=>`{"shot":${x},"text":"…"}`).join(',')}]}。新台词只表达已证实的商品事实，通顺、简约、得体、围绕商品，${limit}（${budgetText}）；${items.some(x=>x.picture)?'新台词须与本镜画面一致：讲画面里正在发生的动作或使用状态好在哪，不写画面之外的动作，也不逐字复述画面；不要求贴合原片。':'不要求贴合原片或本镜画面动作。'}只输出 JSON。`;
   let next;try{next=await this.ask(c,[{type:'text',text:rewrite}],signal);}catch(error){if(signal?.aborted)throw error;recordDegradation(c,job,'dialogue_rewrite',error);return null;}
   const got=Array.isArray(next?.lines)?next.lines:[];
   const replaced=lines.map(x=>{const hit=got.find(g=>Number(g?.shot)===x.shot);return hit?{...x,text:String(hit.text||'').trim()}:x;});
   const errs=[];
   for(const shot of weakShots){
-   const t=replaced.find(x=>x.shot===shot)?.text;
-   if(!t){errs.push(`镜头${shot}未返回新台词`);continue;}
-   const d=densityCheck(t,speechWindow(shot),language);if(d)errs.push(`镜头${shot}: ${d}`);
+   const item=replaced.find(x=>x.shot===shot);
+   if(!item?.text){errs.push(`镜头${shot}未返回新台词`);continue;}
+   const d=densityCheck(item.text,windowOf(item),language);if(d)errs.push(`镜头${shot}: ${d}`);
   }
   if(errs.length){recordDegradation(c,job,'dialogue_rewrite',new Error('复刻台词重写未通过校验，沿用原台词：'+errs.join('; ')));return null;}
   job.dialogueReview={...job.dialogueReview,status:'rewritten',rewrittenShots:weakShots};
@@ -238,7 +244,7 @@ plan=validate(review.plan,literals.length===shots.length?literals.map((l,i)=>rev
  // 只做结构化整理，不扩写剧情、不新增素材；输出仅请求体本身。对 wan3 系列视频模型生效。
  async optimizeWan3Prompt(c,job,signal){const prompt=job.nativePrompt;if(!prompt)throw new Error('缺少已编译的提示词，无法进行 wan3-pe 优化');// 逐图分析出的包装印刷文字随清单交给优化器：商品上的文字必须逐字进入 wan3 提示词，避免生成错字；无法确认的文字不得补写。
 const inventory=(job.imageReferences||[]).map(x=>`Image ${x.id}: ${x.description||''}${x.packagingText?.length?` 包装印刷文字（须逐字写入提示词）：${x.packagingText.join(' / ')}`:''}${x.uncertainText?.length?` 无法确认的文字（不得凭空补写）：${x.uncertainText.join(' / ')}`:''}`).join('\n');const product=JSON.stringify(job.product||{});const content=[{type:'text',text:`下面是 wan3-pe 技能。请把随后给出的「待整理视频请求」严格整理成该技能规定的五段式结构（[Core Task]、[Plot Summary]、[Audio Style]、[Camera & Core Constraints]、[Negative Prompts]），只输出请求体本身，不要开场白、总结或分析。关键约束：待整理请求的广告形式（口播/时尚/展示）、规划后的关键镜头数量与顺序、每镜时间码、台词原文、人物/商品锚点、风格与音效必须原样保留，只改变组织结构、不改变广告内容与形式；商品及其包装上可辨认的印刷文字（参考图清单中列出的「包装印刷文字」）须逐字写入 [Core Task] 的商品外观描述并附印刷锁定（包装正面平正对镜、只捏边缘不压字、字形不得改写变形），不得改写、意译或省略；素材引用统一并入 [Core Task]；人物/商品/场景各自单独绑定；画幅与总时长只作 API 参数、不得写入任何正文段落，若待整理请求中出现「15 seconds, 9:16」之类的参数表述须从正文删除（剧情段内的分镜时间码除外）。同一描述只保留一次，不得在多个段落重复：音色只写 [Audio Style]（不要逐镜重复 Voice）；主播身份/服装、场景与光线基调、机位固定与硬切只写一处，不要把逐镜光线形容词汇总堆进 [Camera & Core Constraints]，也不要在 [Transitions & Cuts] 再写一遍机位约束；音频范围（仅这些物理声与人声）只写 [Audio Style]；包装印刷文字只列一次。去重只删重复，不得删掉任何逐镜的景别、动作、转场类型与切点条件、道具状态、台词和本镜声源。**必须逐字保留 [Transitions & Cuts] 段（含每边界类型与条件）以及每镜的 FRAMING/CAMERA、environment echo、non-perfect event 文本；五段之外允许附加 [Transitions & Cuts] 段；不得压缩或删除这些内容**。剧情段每句台词固定写成 The presenter says: "<台词原文>"（英文双引号）。「voiceover / narration / 旁白」字样只允许出现在 [Plot Summary] 对应镜头节点内（画外音镜头写 The presenter says (voiceover, Thai): "<台词原文>"），[Core Task]、[Audio Style] 等其他段落一律改用 spoken off camera 表述；剧情段须写明口播语言（如 Thai）。最后用 JSON 包裹：{"request":"<五段式请求体全文>"}。\n\n=== wan3-pe 技能 ===\n${wan3PeSkill}\n\n=== 参考图清单（Image 编号对应关系） ===\n${inventory}\n\n=== 商品事实 ===\n${product}\n\n=== 包装印刷文字锁定（每个引号内的字符串须逐字原样出现在 [Core Task] 的商品外观描述中，不得改写、意译、翻译或省略） ===\n${job.input.packagingLock||'（无）'}\n\n=== 待整理的视频请求 ===\n${prompt}`}];const out=await this.ask(c,content,signal);const request=typeof out.request==='string'?out.request.trim():'';if(!request)throw new Error('wan3-pe 优化未返回有效请求体');let checked=request.replace(/says:\s*'([^'\n]*)'/g,'says: "$1"');// 包装锁定里引号内的印刷文字若在优化稿中丢失，补回逐字印刷锁定段，避免模型生成错字。
-{const quoted=[...String(job.input.packagingLock||'').matchAll(/["“]([^"”]{1,40})["”]/g)].map(m=>m[1]).filter(t=>!checked.includes(t));if(quoted.length)checked=checked.replace('[Negative Prompts]',`Packaging print lock (verbatim, copy exactly): ${quoted.join(', ')}.\n\n[Negative Prompts]`);}if(!/Hasselblad medium-format/.test(checked))checked=checked.replace('[Plot Summary]',HASSELBLAD_STYLE+'\n\n[Plot Summary]');if(!/OVER-BRIGHT/.test(checked))checked=checked.replace('[Plot Summary]','ENVIRONMENT LIGHT MUST NOT BE OVER-BRIGHT: natural indoor exposure (medium-low key), directional window light with physical falloff, retained shadow detail and texture in walls and fabrics, gentle highlight rolloff, no flood-filled bright ambient, no HDR over-lit look, no blown highlights; exposure stays consistent across shots.\n\n[Plot Summary]');if(!/hinge pivot/.test(checked))checked=checked.replace('[Plot Summary]',GENERIC_PHYSICS+'\n\n[Plot Summary]');if(!/airbrushed skin/.test(checked))checked=checked.replace('[Negative Prompts]','[Negative Prompts]\nplastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, finger clipping, extra fingers, missing fingers');return checked;}
+{const quoted=[...String(job.input.packagingLock||'').matchAll(/["“]([^"”]{1,40})["”]/g)].map(m=>m[1]).filter(t=>!checked.includes(t));if(quoted.length)checked=checked.replace('[Negative Prompts]',`Packaging print lock (verbatim, copy exactly): ${quoted.join(', ')}.\n\n[Negative Prompts]`);}if(!/Hasselblad medium-format/.test(checked)||!/pores/.test(checked)||!/OVER-SMOOTH OR OVER-BRIGHT/.test(checked))checked=checked.replace('[Plot Summary]',HASSELBLAD_STYLE+'\n\n[Plot Summary]');if(!/OVER-BRIGHT/.test(checked)||!/flood-filled/.test(checked))checked=checked.replace('[Plot Summary]','ENVIRONMENT LIGHT MUST NOT BE OVER-BRIGHT: natural indoor exposure (medium-low key), directional window light with physical falloff, retained shadow detail and texture in walls and fabrics, gentle highlight rolloff, no flood-filled bright ambient, no HDR over-lit look, no blown highlights; exposure stays consistent across shots.\n\n[Plot Summary]');if(!/hinge pivot/.test(checked))checked=checked.replace('[Plot Summary]',GENERIC_PHYSICS+'\n\n[Plot Summary]');if(!/airbrushed skin/.test(checked))checked=checked.replace('[Negative Prompts]','[Negative Prompts]\nplastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, finger clipping, extra fingers, missing fingers');return checked;}
  // reference_video 的分析能力随插件交付；源码开发态才兼容已有 OpenMotion 安装。
  runtimeFile(name){const packaged=fileURLToPath(new URL('./runtime/'+name,import.meta.url));if(existsSync(packaged))return packaged;return fileURLToPath(new URL('../../../scripts/'+name,import.meta.url));}
  async hfJson(c,args){const {execFile}=await import('node:child_process');const {promisify}=await import('node:util');const packaged=fileURLToPath(new URL('./node_modules/hyperframes/bin/hyperframes.mjs',import.meta.url));const legacy=c.openmotion?.dir?join(c.openmotion.dir,'node_modules','hyperframes','bin','hyperframes.mjs'):'';const bin=existsSync(packaged)?packaged:legacy;if(!bin||!existsSync(bin))throw new Error('插件缺少内置 Hyperframes 参考片分析运行时，请重新安装完整 universal 包');
@@ -263,6 +269,11 @@ const inventory=(job.imageReferences||[]).map(x=>`Image ${x.id}: ${x.description
  async readJsonArg(value){
   const text=String(value).trim();if(/^[\[{]/.test(text))return JSON.parse(text);
   return JSON.parse(await readFile(text,'utf8'));
+ }
+ async readTextArg(value){
+  const t=String(value).trim();
+  if(!/^[\[{]/.test(t)&&!/[\r\n]/.test(t)&&t.length<1024){try{if((await stat(t)).isFile())return await readFile(t,'utf8');}catch{}}
+  return String(value);
  }
  writtenSceneErrors(scene,bounds,seconds){
   const errs=[],n=(bounds?.length||0)-1;
@@ -297,19 +308,26 @@ const inventory=(job.imageReferences||[]).map(x=>`Image ${x.id}: ${x.description
     const refVideoMode=p.replicateMode==='reference_video';
     // 规则24（与 V1 任务一致）：motion（默认）不继承原片动作链/嘴形/切点。分镜与场景由调用方目检参考帧后手写，不由模型自动规划。
         const topology=referenceTopologyBounds(cuts,seconds,asked);if(refVideoMode&&topology.errs.length)throw new Error('参考语义镜头拓扑闸门 FAIL：'+topology.errs.join('; '));
-    let writtenScene=null,writtenTransitions=null;
+    let writtenScene=null,writtenTransitions=null,writtenPrompt=null;
     if(!refVideoMode){
-     if(!p.replicateScene){
+     if(p.replicatePrompt)writtenPrompt=await this.readTextArg(p.replicatePrompt);
+     if(writtenPrompt!=null&&!writtenPrompt.trim())throw new Error('replicatePrompt 为空');
+     if(writtenPrompt!=null&&!p.replicateScript)throw new Error('replicatePrompt 模式须同时提供 replicateScript：提示词里的台词必须与它逐字一致');
+     if(!p.replicateScene&&writtenPrompt==null){
       const frames=await this.refCheckFrames(c,job,refPath,seconds,signal);
       job.replicateRefCheck={frames,seconds,width:refW,height:refH,ratio,productFacts,usageNotes};job.openmotionPrepared={revision:null,versionId:null};
-      return {videoPath:null,prepared:true,needsScene:true,refCheckFrames:frames,seconds,width:refW,height:refH,ratio,productFacts,usageNotes,next:'已抽出参考片目检帧（refCheckFrames）。请逐张目检场景/陈设/光线冷暖与曝光/景别机位（不要记录原片动作步骤与口型），再按目标商品的真实用法手写演示流程，用 replicateScene（environment/actions/framings/physics/transitions 的 JSON 或文件路径）+ replicateBounds（自定分镜边界，末值≈参考片时长）重新创建任务；逐镜台词用 replicateScript；场景参考帧缺省由 ffmpeg 抽参考片 50% 处作「仅环境」参考图，可用 replicateSceneFrame 指定（0–1 比例或秒，false 关闭）。'};
+      return {videoPath:null,prepared:true,needsScene:true,refCheckFrames:frames,seconds,width:refW,height:refH,ratio,productFacts,usageNotes,next:'已抽出参考片目检帧（refCheckFrames）。请逐张目检场景/陈设/光线冷暖与曝光/景别机位（不要记录原片动作步骤与口型），再按目标商品的真实用法手写演示流程：先加载 skill wan3-gate-rules，按其五段式模板直接写完整提示词全文（≤10000 字符），用 replicatePrompt（全文或 .txt 文件路径）+ replicateBounds（自定分镜边界，末值≈参考片时长）重新创建任务；逐镜台词用 replicateScript（提示词里的台词须与它逐字一致）；提交前跑该 skill 的 preflight.mjs --prompt；场景参考帧缺省由 ffmpeg 抽参考片 50% 处作「仅环境」参考图，可用 replicateSceneFrame 指定（0–1 比例或秒，false 关闭）。'};
      }
+     topology.bounds=asked.slice();topology.keptCuts=[];topology.mergedCuts=[];topology.errs=[];
+     if(p.replicateScene){
      writtenScene=await this.readJsonArg(p.replicateScene);
      const serrs=this.writtenSceneErrors(writtenScene,asked,seconds);
      if(serrs.length)throw new Error('手写场景闸门 FAIL（规则24）：'+serrs.join('; '));
-     topology.bounds=asked.slice();topology.keptCuts=[];topology.mergedCuts=[];topology.errs=[];job.writtenScene=writtenScene;
+     job.writtenScene=writtenScene;
      writtenTransitions=Array.isArray(writtenScene.transitions)?writtenScene.transitions:null;
      if(writtenTransitions){const terrs=transitionPlanErrors(writtenTransitions,topology.bounds);if(terrs.length)throw new Error('手写转场方案闸门 FAIL：'+terrs.join('; '));}
+     if(writtenPrompt!=null){const link=actionLinkErrors({actions:writtenScene.actions,framings:writtenScene.framings,transitions:writtenTransitions||undefined});if(link.errors.length)throw new Error('手写衔接闸门 FAIL：'+link.errors.join('; '));for(const n of link.notes)console.log('[replicate] 注意:',n);}
+     }
      // 规则26：场景参考图 = ffmpeg 直接抽参考帧（replicateSceneFrame 为 0–1 比例或秒，缺省 0.5；false 关闭），排在全部参考图之后，提示词只作「仅环境」绑定。
      if(p.replicateSceneFrame!==false){
       const a=p.replicateSceneFrame==null?0.5:Number(p.replicateSceneFrame);const at=a>1?a:seconds*a;
@@ -335,7 +353,7 @@ const shotTable=bounds.slice(0,-1).map((st,i)=>`镜头${i+1}: ${st.toFixed(2)}�
    const scriptAsk=`你是带货口播编剧。把商品卖点转化为用户可感知的利益点（不说参数说体验、口语化）。语言 ${p.language}。\n${dialogueReviewBrief(classifyProductTone(String(job.product?.title||p.productName||''),String(job.product?.description||'')))}\n不要每镜一句短词；写成 ${speechBudget.length} 句完整自然口语，每句跨越指定的多个画面切点，切点处不得重新起音。中文≈3字/秒、英文≈2词/秒；硬上限中文5字/秒、英文2.8词/秒。完整句预算（不含标点）：${budgetText}。逐句落在目标±15%且不超上限，绝不参考原片嘴部、台词或原声节奏。镜头表：\n${shotTable}\n商品：${JSON.stringify(job.product||{})}\n【商品逐字事实】${JSON.stringify(productFacts||{})}\n【正确用法】${usageNotes||'未提供'}。只输出 JSON {"sellingPoints":["..."],"utterances":[{"startShot":1,"endShot":3,"text":"完整句"}]}；startShot/endShot 必须逐项严格等于给定跨镜范围。`;
        const scriptPromise=(async()=>{
 let writtenLines=null,writtenScript=null;
-    if(writtenScene&&p.replicateScript!=null&&String(p.replicateScript).trim()!==''){
+    if((writtenScene||writtenPrompt!=null)&&p.replicateScript!=null&&String(p.replicateScript).trim()!==''){
      writtenScript=await this.readJsonArg(p.replicateScript);
      const texts=Array.isArray(writtenScript)?writtenScript.map(x=>String(x??'').trim()):Array.isArray(writtenScript?.lines)?bounds.slice(0,-1).map((_,i)=>String(writtenScript.lines.find(x=>Number(x.shot)===i+1)?.text??'').trim()):null;
      const werrs=[];
@@ -357,8 +375,9 @@ let linesResp,utterances;
        }
 
 let lines=writtenLines?writtenLines:bounds.slice(0,-1).map((_,i)=>{const shot=i+1,u=utterances.find(x=>Number(x.startShot)===shot),owner=utterances.find(x=>Number(x.startShot)<shot&&Number(x.endShot)>=shot),budget=speechBudget.find(x=>Number(x.startShot)===shot);return u?{shot,text:u.text,spanEndShot:Number(u.endShot),speechStart:budget?.speechStart,speechEnd:budget?.speechEnd}:{shot,text:'',continuationOf:Number(owner?.startShot),spanEndShot:Number(owner?.endShot)};});
-   // 复刻台词质量闸：编剧模型写的与手写 replicateScript 都按口播同一套标准评审（通顺、简约、得体、以商品为中心），不合格的句子重写一次。
-   if(lines.some(x=>x.text)&&!signal?.aborted){const reviewed=await this.reviewReplicateDialogue(c,job,lines,speechBudget,bounds,signal);if(reviewed)lines=reviewed;}
+   // 复刻台词质量闸：编剧模型写的与手写 replicateScript 都按口播同一套标准评审（通顺、简约、得体、围绕商品），不合格的句子重写一次；replicateScriptReview=flag 时只记结论不改词。
+   // replicatePrompt 模式台词以提示词全文为准：评审只记录意见，不改词。
+   if(lines.some(x=>x.text)&&!signal?.aborted&&writtenPrompt==null){const reviewed=await this.reviewReplicateDialogue(c,job,lines,speechBudget,bounds,signal);if(reviewed)lines=reviewed;}
    job.replicateSellingPoints=writtenLines?(writtenScript?.sellingPoints||[]):linesResp?.sellingPoints||[];job.replicateUtterances=lines.filter(x=>x.text).map(x=>({startShot:x.shot,endShot:x.spanEndShot,text:x.text}));job.replicateLines=lines;job.replicateScriptSource=writtenLines?'written':'model';
 
       return {lines,utterances,linesResp,writtenLines,writtenScript};
@@ -379,7 +398,7 @@ const framesDir=join(dir,'rep-frames');await mkdir(framesDir,{recursive:true});
     })();
     framesAndVisPromise.catch(()=>{});
     const transitionsPromise=(async()=>{
-      if(!singleGen)return null;
+      if(!singleGen||writtenPrompt!=null)return null;
       let actions=refVideoMode?[]:(writtenScene?.actions||[]);let framesDir=join(dir,'rep-frames');
       if(refVideoMode){const fv=await framesAndVisPromise;actions=Array.isArray(fv.vis?.actions)?fv.vis.actions:[];framesDir=fv.framesDir;}
 const transitionSkill=readFileSync(new URL('./skills/ai-transition-prompts/SKILL.md',import.meta.url),'utf8');
@@ -412,7 +431,10 @@ const environment=typeof vis?.environment==='string'?vis.environment:'';
      }
      const refLook=await refLookPromise;
 const shots=bounds.slice(0,-1).map((t,i)=>({i:i+1,t0:t,t1:bounds[i+1],line:lines[i].text,dialogueEndShot:lines[i].spanEndShot,continuationOf:lines[i].continuationOf,speechStart:lines[i].speechStart,speechEnd:lines[i].speechEnd,action:actions[i]||'',framing:framings[i]||''}));
-    let prompt=refVideoMode?(()=>{refBudget=referenceVideoBudget(seconds,Math.round(seconds));if(refBudget.errs.length)throw new Error('reference_video 预算闸门 FAIL: '+refBudget.errs.join('; '));refMap={person:p.presenterReferenceId||1,product:p.productReferenceId||(p.outfitReferenceId?3:2),video:1};if(p.outfitReferenceId)refMap.outfit=p.outfitReferenceId;return buildReferenceVideoPrompt({shots,language:p.language,product:job.product,presenter:p.presenter||job.presenter,outfit:p.outfitReferenceId?(p.outfitDescription||''):'',outfitText:p.outfitReferenceId?'':(p.outfitDescription||''),personOutfit,identityAnchors,keep,environment,camera,gestures,requirements:p.requirements,transitions,map:refMap,topology,actionTopology,interactionProps});})():buildSingleGenPrompt({shots,language:p.language,product:job.product,presenter:p.presenter||job.presenter,requirements:p.requirements,transitions,environment,outfit,physics:(String(writtenScene?.physics||'').trim()+' '+GENERIC_PHYSICS).trim(),identityAnchors:writtenScene?.identityAnchors||identityAnchors,map:{person:p.presenterReferenceId||1,product:p.productReferenceId||(p.outfitReferenceId?3:2),...(job.sceneFrame?{scene:job.sceneFrame.imageIndex}:{})},sceneImage:job.sceneFrame?.imageIndex});
+    let prompt=writtenPrompt!=null?writtenPrompt:refVideoMode?(()=>{refBudget=referenceVideoBudget(seconds,Math.round(seconds));if(refBudget.errs.length)throw new Error('reference_video 预算闸门 FAIL: '+refBudget.errs.join('; '));refMap={person:p.presenterReferenceId||1,product:p.productReferenceId||(p.outfitReferenceId?3:2),video:1};if(p.outfitReferenceId)refMap.outfit=p.outfitReferenceId;return buildReferenceVideoPrompt({shots,language:p.language,product:job.product,presenter:p.presenter||job.presenter,outfit:p.outfitReferenceId?(p.outfitDescription||''):'',outfitText:p.outfitReferenceId?'':(p.outfitDescription||''),personOutfit,identityAnchors,keep,environment,camera,gestures,requirements:p.requirements,transitions,map:refMap,topology,actionTopology,interactionProps});})():buildSingleGenPrompt({shots,language:p.language,product:job.product,presenter:p.presenter||job.presenter,requirements:p.requirements,transitions,environment,outfit,physics:(String(writtenScene?.physics||'').trim()+' '+GENERIC_PHYSICS).trim(),identityAnchors:writtenScene?.identityAnchors||identityAnchors,map:{person:p.presenterReferenceId||1,product:p.productReferenceId||(p.outfitReferenceId?3:2),...(job.sceneFrame?{scene:job.sceneFrame.imageIndex}:{})},sceneImage:job.sceneFrame?.imageIndex});
+    // 手写五段式提示词原样提交：不编译、不优化、不回灌（固定条款由 rules.md 规定作者写进全文，缺了由闸门拦下改稿）。
+    if(writtenPrompt!=null){const le=wan3PromptLengthErrors(prompt,WAN3_PROMPT_LEAN_LIMIT);if(le.length)throw new Error('手写提示词长度闸门 FAIL：'+le.join('; '));}
+    else{
     prompt=normalizeTransitionPrompt(prompt);
     const lengthErrs=wan3PromptLengthErrors(prompt);if(lengthErrs.length)throw new Error('提示词长度闸门 FAIL：'+lengthErrs.join('; '));
     const promptOrig=prompt;
@@ -420,10 +442,7 @@ const shots=bounds.slice(0,-1).map((t,i)=>({i:i+1,t0:t,t1:bounds[i+1],line:lines
     // 0.8.43 修复：优化器有时把 [Transitions & Cuts] 追加到 [Negative Prompts] 之后，后续约束段补回会连同负向清单一起删掉。
     {const negAt=prompt.indexOf('[Negative Prompts]'),trAt=prompt.indexOf('[Transitions & Cuts]');if(negAt>=0&&trAt>negAt){const head='[Transitions & Cuts]',rest=prompt.slice(trAt+head.length),nextHeading=rest.search(/\n\[[^\]]+\]/),blockEnd=nextHeading<0?prompt.length:trAt+head.length+nextHeading,block=prompt.slice(trAt,blockEnd).trim();let remaining=(prompt.slice(0,trAt)+prompt.slice(blockEnd)).replace(/\n{3,}/g,'\n\n');const at=remaining.indexOf('[Negative Prompts]');remaining=remaining.slice(0,at)+block+'\n\n'+remaining.slice(at);prompt=remaining;}}
     // 代码级确定性回灌：pe 重整丢条款/转场段/逐镜密度文本时自动补回（不依赖 LLM 承诺）
-    const miss=[];
-    if(!/Hasselblad medium-format/.test(prompt))miss.push(HASSELBLAD_STYLE);
-    if(!/OVER-BRIGHT/.test(prompt))miss.push(LIGHT_REALISM);
-    if(!/hinge pivot/.test(prompt))miss.push(ACTION_PHYSICS);
+    const miss=missingRealismClauses(prompt);
     if(miss.length)prompt=prompt.replace('[Plot Summary]',miss.join(' ')+'\n\n[Plot Summary]');
     if(!/\[Transitions & Cuts\]/.test(prompt)){const trOrig=(promptOrig.match(/\[Transitions & Cuts\][\s\S]*?(?=\[Negative Prompts\])/)||[''])[0];prompt=prompt.replace('[Negative Prompts]',trOrig+'\n[Negative Prompts]');}
     const plotOrig=(promptOrig.match(/\[Plot Summary\][\s\S]*?(?=\[Audio Style\])/)||[''])[0];
@@ -440,7 +459,8 @@ const shots=bounds.slice(0,-1).map((t,i)=>({i:i+1,t0:t,t1:bounds[i+1],line:lines
     if(!prompt.includes('NO ADDED OPENING'))prompt=prompt.replace('[Plot Summary]',NO_ADDED_OPENING+'\n\n[Plot Summary]');
     prompt=normalizeTransitionPrompt(prompt);
     const finalLengthErrs=wan3PromptLengthErrors(prompt);if(finalLengthErrs.length)throw new Error('优化后提示词长度闸门 FAIL：'+finalLengthErrs.join('; '));
-    const lint=refVideoMode?lintReferenceVideoPrompt(prompt,{shots,language:p.language,environment,camera,map:refMap,outfit:p.outfitReferenceId?(p.outfitDescription||''):''}):lintSingleGenPrompt(prompt,{shots,language:p.language,environment,outfit,sceneImage:job.sceneFrame?.imageIndex});if(lint.length)throw new Error((refVideoMode?'reference_video':'整片')+'提示词闸门 FAIL: '+lint.join('; '));
+    }
+    const lint=refVideoMode?lintReferenceVideoPrompt(prompt,{shots,language:p.language,environment,camera,map:refMap,outfit:p.outfitReferenceId?(p.outfitDescription||''):''}):lintSingleGenPrompt(prompt,{shots,language:p.language,environment,outfit,sceneImage:job.sceneFrame?.imageIndex,written:writtenPrompt!=null});if(lint.length)throw new Error((refVideoMode?'reference_video':'整片')+'提示词闸门 FAIL: '+lint.join('; '));
     const isoMedia=[...job.images.map(()=>({type:'reference_image'})),...(job.sceneFrame?[{type:'reference_image'}]:[]),...(refVideoMode?[{type:'reference_video'}]:[])];
     const iso=lintReplicateAudioIsolation({prompt,lines,media:isoMedia,refHasAudio:refVideoMode?(p.replicateRefKeepAudio?true:false):false,bgmPath:p.bgmPath&&existsSync(p.bgmPath)?p.bgmPath:''});
     if(iso.errs.length)throw new Error('音频隔离闸门 FAIL（规则17）: '+iso.errs.join('; '));
@@ -854,7 +874,7 @@ const shots=bounds.slice(0,-1).map((t,i)=>({i:i+1,t0:t,t1:bounds[i+1],line:lines
   }
   const final=job.wan3Prompt||job.nativePrompt;
   if(!final)throw new Error('缺少最终提示词，无法执行提交前闸门');
-  if(isWan3){const lengthErrs=wan3PromptLengthErrors(final);if(lengthErrs.length)throw new Error('提示词长度闸门 FAIL：'+lengthErrs.join('；'));}
+  if(isWan3){const lengthErrs=wan3PromptLengthErrors(final,job.input?.replicatePrompt?WAN3_PROMPT_LEAN_LIMIT:undefined);if(lengthErrs.length)throw new Error('提示词长度闸门 FAIL：'+lengthErrs.join('；'));}
   const path=join(dir,'prompt-final.txt');await writeFile(path,final);
   await runGate(path,baseFlags);
   job.promptGateUsed='basic';

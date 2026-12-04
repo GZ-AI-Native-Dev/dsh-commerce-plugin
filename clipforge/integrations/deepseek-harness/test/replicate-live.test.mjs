@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, lintSourceActionTopology } from '../replicate-live.mjs';
+import { densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, lintSourceActionTopology, lintSingleGenPrompt, writtenPromptErrors, writtenPromptRows } from '../replicate-live.mjs';
 
 test('densityCheck 中文/英文密度硬约束', () => {
   assert.equal(densityCheck('今天开箱这只玫瑰金星期日历型。', 3.667, 'zh'), '');
@@ -287,4 +287,36 @@ test('lintSourceActionTopology：真实归档回归（腕表 v1 FAIL / v2 PASS�
   assert.ok(e1.some((e) => /「佩戴」类动作/.test(e)), e1.join('\n'));
   assert.ok(e1.some((e) => /压过原片动作/.test(e)) && e1.some((e) => /改写成目标商品用法/.test(e)), e1.join('\n'));
   assert.deepEqual(e2, []);
+});
+
+test('pe 重整回灌：闸门要求的字面量缺任何一个都补回整条，补回后过闸', async () => {
+  const { missingRealismClauses, HASSELBLAD_STYLE, LIGHT_REALISM } = await import('../replicate-live.mjs');
+  const full = buildReplicateShotPrompt({ i: 1, t0: 0, t1: 3, line: '开箱。', language: 'zh', product: {}, presenter: '', requirements: '', outfit: '', framing: '' });
+  assert.deepEqual(missingRealismClauses(full), []);
+  // 模型保留了条款首句、改写了后面的字面量：只看首句的旧判定不触发，闸门却按字面量拦下整单
+  const paraphrased = full
+    .replace('SKIN MUST NOT BE OVER-SMOOTH OR OVER-BRIGHT — visible pores', 'SKIN LOOKS NATURAL — fine texture')
+    .replace('no flood-filled bright ambient', 'no flat ambient');
+  assert.ok(/Hasselblad medium-format/.test(paraphrased) && /OVER-BRIGHT/.test(paraphrased));
+  assert.deepEqual(lintReplicatePrompt(paraphrased, { language: 'zh', dur: 3 }).filter((e) => /皮肤|环境光/.test(e)), ['缺皮肤不过滑不过亮条款', '缺环境光不过亮条款']);
+  const miss = missingRealismClauses(paraphrased);
+  assert.deepEqual(miss, [HASSELBLAD_STYLE, LIGHT_REALISM]);
+  assert.deepEqual(lintReplicatePrompt(paraphrased.replace('[Plot Summary]', miss.join(' ') + '\n\n[Plot Summary]'), { language: 'zh', dur: 3 }), []);
+});
+
+test('手写提示词闸（replicatePrompt）：上限 10000，逐镜行的时间码、动作、机位逐镜校验', () => {
+  const shots = [{ i: 1, t0: 0, t1: 3 }, { i: 2, t0: 3, t1: 5.4 }];
+  const prompt = '[Core Task]\nx\n\n[Plot Summary]\n1. Shot 1 0.00-3.00 sec: ' + 'a'.repeat(60) + '; FRAMING/CAMERA: fixed medium shot, smiling into the lens. The presenter says at a natural pace: "Hello there."\n2. Shot 2 3.00-5.40 sec: ' + 'b'.repeat(60) + '; FRAMING/CAMERA: fixed close-up on hands. Continuation: Continue the same utterance started in Shot 1 without pausing or restarting.\n\n[Audio Style]\ny\n\n[Transitions & Cuts]\n\n[Negative Prompts]\nn';
+  assert.deepEqual(writtenPromptErrors(prompt, shots), []);
+  assert.deepEqual(writtenPromptRows(prompt, shots).map((r) => [r.i, r.t0, r.t1, r.action.length, r.framing]), [[1, 0, 3, 60, 'fixed medium shot, smiling into the lens.'], [2, 3, 5.4, 60, 'fixed close-up on hands.']]);
+  assert.match(writtenPromptErrors(prompt + 'x'.repeat(10000), shots)[0], /手写提示词 \d+ 字符超过上限 10000：压缩场景\/材质\/排除清单的重复描述/);
+  const missing = writtenPromptErrors(prompt.replace(/^2\. Shot 2[^\n]*\n/m, ''), shots).join('|');
+  assert.match(missing, /^镜头2 缺逐镜行（应为 2\. Shot 2 3\.00-5\.40 sec: 动作; FRAMING\/CAMERA: 机位\. 台词）$/);
+  const short = prompt.replace('a'.repeat(60), 'a'.repeat(59)).replace('fixed close-up on hands.', 'close-up.').replace('3.00-5.40 sec', '3.00-5.50 sec');
+  const errs = writtenPromptErrors(short, shots);
+  assert.match(errs.join('|'), /镜头1 动作描述仅 59 字符/);
+  assert.match(errs.join('|'), /镜头2 缺 FRAMING\/CAMERA 机位描述/);
+  assert.match(errs.join('|'), /镜头2 逐镜行起止时间 3-5\.5 与分镜边界 3\.00-5\.40 不一致/);
+  const linted = lintSingleGenPrompt(prompt, { shots, language: 'en-US', written: true });
+  assert.equal(linted.some((e) => /缺显式环境描述|缺显式动作描述|缺逐字台词/.test(e)), false, linted.join('|'));
 });

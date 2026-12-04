@@ -5,8 +5,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { NativeEngine } from '../engine.mjs';
 import { dialogueSpanPlan, referenceTopologyBounds } from '../replicate-live.mjs';
 
@@ -75,7 +77,7 @@ async function fixture(t) {
       return { utterances: budget.map(b => ({ startShot: b.startShot, endShot: b.endShot, text: zhLine(b.targetChars) })), sellingPoints: ['模型写的卖点'] };
     }
     if (text.includes('请逐句评审')) {
-      const lines = JSON.parse(text.match(/逐句台词：(\[.*?\])\n/)[1]);
+      const lines = JSON.parse(text.match(/逐句台词(?:（含各镜画面）)?：(\[.*?\])\n/)[1]);
       return { scores: lines.map(l => ({ shot: l.shot, score: state.weak[l.shot] ? 2 : 5, issue: state.weak[l.shot] ? '不通顺' : '', suggestion: state.weak[l.shot] ? '改顺一点' : '' })), summary: '逐句已评' };
     }
     if (text.includes('只重写评审点名的句子')) return { lines: Object.keys(state.rewrite).map(shot => ({ shot: Number(shot), text: state.rewrite[shot] })) };
@@ -134,8 +136,10 @@ test('motion 第二步：目检后手写 scene.json/script.json + 自定边界�
   assert.equal(f.state.modelScript, false, '给了手写台词不得再让模型写稿');
   assert.equal(job.dialogueReview.status, 'pass', '手写 replicateScript 同样过台词闸');
   const judgeAsk = f.state.asks.find(a => /请逐句评审/.test(a));
-  assert.doesNotMatch(judgeAsk, /画面调性|含各镜画面/, '复刻台词闸不带写手画面调性，也不传原片画面');
-  for (const must of ['通顺', '画面一致', '得体', '以商品为中心', '全片整体分']) assert.match(judgeAsk, new RegExp(must));
+  assert.doesNotMatch(judgeAsk, /画面调性/, '复刻台词闸不带写手画面调性');
+  assert.match(judgeAsk, /"picture":"He pours coffee beans/, '评审拿到的是手写分镜的本镜动作，不传原片画面');
+  for (const must of ['通顺', '画面一致', '得体', '围绕商品', '全片整体分']) assert.match(judgeAsk, new RegExp(must));
+  assert.doesNotMatch(judgeAsk, /每句都在介绍这件商品/, '围绕商品是全片标准，不逐句要求');
   assert.equal(has(/只重写评审点名的句子/)(f.state.asks), false, '评审通过不重写');
   assert.equal(has(/ai-transition-prompts skill/)(f.state.asks), false, '给了手写转场不得再让模型设计转场');
   assert.equal(has(/带货视频的若干代表帧|reference_video 全参考模式/)(f.state.asks), false, '不得让模型看原片规划动作');
@@ -165,7 +169,7 @@ test('motion：未给手写台词时由脚本模型按手写分镜画面写稿�
   const { job, prompt, reproduction } = await f.run({ replicateScene: JSON.stringify(SCENE), replicateBounds: BOUNDS });
   assert.equal(reproduction.scriptSource, 'model');
   assert.equal(f.state.modelScript, true);
-  assert.match(f.state.asks.find(a => /你是带货口播编剧/.test(a)), /以商品为中心/, '编剧指令自带同一套台词标准，一次写对而不是写完再改');
+  assert.match(f.state.asks.find(a => /你是带货口播编剧/.test(a)), /围绕商品/, '编剧指令自带同一套台词标准，一次写对而不是写完再改');
   assert.deepEqual(job.replicateSellingPoints, ['模型写的卖点']);
   assert.match(f.state.asks.find(a => /你是带货口播编剧/.test(a)), /画面：He pours coffee beans/);
   assert.match(prompt, /Continue the same utterance started in Shot/);
@@ -183,11 +187,33 @@ test('复刻台词闸：评审点名的句子按同一标准重写一次，跨�
   assert.deepEqual(job.replicateUtterances.map(x => [x.startShot, x.endShot]), [[1, 1], [2, 2], [3, 3], [4, 4]]);
   assert.match(prompt, /豆子直接倒进去/);assert.equal(prompt.includes(old), false, '原句不得残留');
   assert.equal(reproduction.scriptSource, 'written');assert.equal(f.submitted(), 0);
-  assert.match(f.state.asks.find(a => /只重写评审点名的句子/.test(a)), /不要求贴合原片或本镜画面动作/);
+  const rewriteAsk = f.state.asks.find(a => /只重写评审点名的句子/.test(a)), judgeAsk = f.state.asks.find(a => /请逐句评审/.test(a));
+  assert.match(judgeAsk, /"picture":"He seats the transparent lid[^"]*","dialogue":"不锈钢杯身，豆子直接倒。"/, '评审拿到本镜画面，画面一致一项照评');
+  assert.match(rewriteAsk, /"picture":"He seats the transparent lid/);
+  assert.match(rewriteAsk, /新台词须与本镜画面一致/);
+  assert.match(rewriteAsk, /镜头2：3\.0 秒的说话窗口，上限 17 字/, '重写上限按该镜自身时长，与手写台词闸同窗');
 });
 
-test('复刻台词闸：重写稿缺句或超出说话窗口密度时沿用原台词并记 warning', async t => {
-  for (const [rewrite, needle] of [[{ 3: '' }, '未返回新台词'], [{ 3: '豆'.repeat(400) }, '400字>']]) {
+test('复刻台词闸：replicateScriptReview=flag 只记评审结论，手写台词逐字保留', async t => {
+  const f = await fixture(t);
+  f.state.bounds = BOUNDS;
+  f.state.weak = { 2: true };f.state.rewrite = { 2: '不锈钢杯身，豆子直接倒进去。' };
+  const { job, prompt, reproduction } = await f.run({ replicateScene: f.scenePath, replicateScript: f.scriptPath, replicateBounds: BOUNDS, replicateScriptReview: 'flag' });
+  assert.deepEqual(job.replicateLines.map(x => x.text), SCRIPT.lines.map(x => x.text));
+  assert.equal(job.dialogueReview.status, 'weak');
+  assert.equal(job.dialogueReview.keptOriginal, true);
+  assert.deepEqual(job.dialogueReview.flaggedShots, [2]);
+  assert.equal(f.state.asks.some(a => /只重写评审点名的句子/.test(a)), false, 'flag 模式不发起重写');
+  assert.equal(reproduction.scriptSource, 'written');
+  for (const line of SCRIPT.lines) assert.ok(prompt.includes(line.text));
+  try { await f.engine.approvePaidCall({ usageJob: job }, { kind: 'video', model: 'wan3.0-video-prime', purpose: 'offline test' }); }
+  catch (error) { assert.equal(error.code, 'PAID_APPROVAL_REQUIRED'); }
+  assert.match(job.pendingApproval.dialogueReview.note, /第 2 镜台词未达评审标准.*保留原台词未改写/);
+});
+
+test('复刻台词闸：重写稿缺句或超出密度上限时沿用原台词并记 warning', async t => {
+  // 第 3 镜自身 3 秒（上限 17 字），跨镜说话窗口 6 秒：重写稿按前者算，否则会放过后面的整片提示词闸
+  for (const [rewrite, needle] of [[{ 3: '' }, '未返回新台词'], [{ 3: '豆'.repeat(400) }, '400字>'], [{ 3: '豆'.repeat(20) }, '20字>']]) {
     const f = await fixture(t);
     f.state.bounds = BOUNDS;
     f.state.weak = { 3: true };f.state.rewrite = rewrite;
@@ -260,4 +286,45 @@ test('reference_video 显式选用时旧路径仍可用（共用代码回归）'
   assert.equal(reproduction.scriptSource, 'model');
   assert.match(prompt, /SOURCE ACTION TOPOLOGY LOCK/);
   assert.equal(has(/带货视频的若干代表帧/)(f.state.asks), false);
+});
+
+// ---- replicatePrompt：手写五段式全文原样提交，不编译、不优化、不回灌 ----
+async function promptFixture(t, patchPrompt = (x) => x) {
+  const f = await fixture(t);
+  f.state.bounds = BOUNDS;
+  const rules = readFileSync(new URL('../skills/wan3-gate-rules/rules.md', import.meta.url), 'utf8');
+  const text = patchPrompt(rules.split('### 示例 prompt.txt')[1].match(/```text\n([\s\S]*?)\n```/)[1] + '\n');
+  const promptPath = join(dirname(f.scriptPath), 'prompt.txt');
+  await writeFile(promptPath, text);
+  const scriptPath = join(dirname(f.scriptPath), 'script-written.json');
+  await writeFile(scriptPath, rules.split('### 示例 script.json')[1].match(/```json\n([\s\S]*?)\n```/)[1]);
+  let optimized = 0;
+  f.engine.optimizeWan3Prompt = async () => { optimized++; throw new Error('手写全文不得进优化器'); };
+  const run = (extra = {}) => f.run({ replicatePrompt: promptPath, replicateScript: scriptPath, replicateBounds: BOUNDS, ...extra });
+  return { ...f, text, promptPath, scriptPath, run, optimized: () => optimized };
+}
+
+test('motion：replicatePrompt 手写全文原样落盘，不编译不优化，全闸通过并止于提交前', async t => {
+  const f = await promptFixture(t);
+  const { job, result, prompt, reproduction } = await f.run();
+  assert.equal(result.prepared, true);
+  assert.equal(f.submitted(), 0);
+  assert.equal(prompt, f.text, '落盘的提示词与手写全文逐字相同');
+  assert.equal(f.optimized(), 0);
+  assert.equal(has(/ai-transition-prompts skill|你是带货口播编剧|只重写评审点名的句子/)(f.state.asks), false, '不得让模型写转场、写稿或改词');
+  assert.equal(job.replicateLines.filter(x => x.text).length, 4);
+  assert.equal(job.dialogueReview, undefined, '手写全文模式不发起台词评审，提示词全文为准');
+  assert.equal(job.writtenScene, undefined);
+  assert.equal(reproduction.promptSha256, createHash('sha256').update(f.text).digest('hex'));
+  assert.equal(job.sceneFrame.imageIndex, 3);
+});
+
+test('motion：replicatePrompt 超过 10000 字符、台词不一致或缺少 replicateScript 时停报且不提交', async t => {
+  const long = await promptFixture(t, (x) => x + 'x'.repeat(10000));
+  await assert.rejects(long.run(), /手写提示词长度闸门 FAIL：Wan3 prompt \d+字符超过本地安全上限10000/);
+  assert.equal(long.submitted(), 0);
+  const drift = await promptFixture(t, (x) => x.replace('解馋就选它！', '解馋就选它'));
+  await assert.rejects(drift.run(), /新商品台词未逐字入剧情段/);
+  await assert.rejects(drift.run({ replicateScript: undefined }), /replicatePrompt 模式须同时提供 replicateScript/);
+  assert.equal(drift.submitted(), 0);
 });
