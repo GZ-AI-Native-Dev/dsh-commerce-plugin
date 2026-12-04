@@ -1,0 +1,46 @@
+{
+  "environment": "A <room>: <furniture and dressing>, <window or light source> with <warm/cool> <daylight/lamplight> from the <direction>, <bright and airy / medium-low key> exposure",
+  "identityAnchors": "<3 to 5 most recognisable facial features from the character image, visible ones only>",
+  "physics": "<state of each prop at the start>; <how and when each prop changes, inside which shot>",
+  "actions": [
+    "She is already <standing/seated> <where>, <the product> in her <hand> with <what faces the lens>, <other props in their resting positions>; toward the end of the shot <the hand movement that reaches the outgoing state of cut 1>, so the shot ends with <the outgoing state of cut 1, same words>",
+    "<the incoming state of cut 1, same words>; she <ONE main action: grip and contact point> <direction and pace>, <visible change of the first phase>, <visible change of the second phase>, until <the outgoing state of cut 2, same words>",
+    "<the incoming state of cut 2, same words>; <what fills the frame>; her <hand> <ONE action and its visible phases>, ending with <the outgoing state of cut 3, same words>",
+    "<the incoming state of cut 3, same words>; she <ONE main action and its visible phases>, <gaze and expression>"
+  ],
+  "framings": [
+    "fixed eye-level medium shot from across <surface>, her face and the product centred, <gaze and expression>",
+    "fixed medium close-up of <hands and product>, her <chin and eyes at the top of frame>, <gaze and expression>",
+    "fixed overhead top-down close-up of <the prop>, her hand coming in from the top of frame",
+    "fixed eye-level medium shot from across <surface>, her face and the product centred, <gaze and expression>"
+  ],
+  "transitions": [
+    {
+      "at": 3,
+      "type": "action match cut",
+      "outgoing": "<hand and prop state at the end of Shot 1, same words as the end of actions[0]>",
+      "incoming": "<the same hand and prop as the first words of actions[1]>",
+      "continuity": "<same hand, same prop and its state, same light>",
+      "condition": "cut on the first frame <a visible change begins>",
+      "dialogue": "the Shot 1 sentence is finished before the cut; the Shot 2 line starts after the cut"
+    },
+    {
+      "at": 6,
+      "type": "clean hard cut",
+      "outgoing": "<settled end state of Shot 2, same words as the end of actions[1]>",
+      "incoming": "<what Shot 3 opens on, same words as the start of actions[2]>",
+      "continuity": "<same prop, same position, same light direction>",
+      "condition": "cut when <the prop reaches its final position>",
+      "dialogue": "the Shot 2 sentence ends before the cut; the Shot 3 line starts after the cut"
+    },
+    {
+      "at": 9,
+      "type": "clean hard cut",
+      "outgoing": "<settled end state of Shot 3, same words as the end of actions[2]>",
+      "incoming": "<what Shot 4 opens on, same words as the start of actions[3]>",
+      "continuity": "<same prop, same position, same light>",
+      "condition": "cut when <a visible end point is reached>",
+      "dialogue": "the Shot 3 sentence is finished before the cut; the Shot 4 line starts after the cut"
+    }
+  ]
+}
