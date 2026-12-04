@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateUgcPlan, compileUgcPrompt, normalizePlanTiming, TRANSITION_RULES, type UgcPlan } from '../ugc-plan';
+import { validateUgcPlan, compileUgcPrompt, compileWan3Prompt, normalizePlanTiming, TRANSITION_RULES, type UgcPlan } from '../ugc-plan';
 const images=[{id:3,url:'/api/files/p/girl.webp',description:'米色衬衫女孩背豹纹包',packagingText:['Wrangler'],advertisingText:[],uncertainText:[]}];
 const plan:UgcPlan={presenter:'参考女孩',voice:'泰语',environment:'家中',productLocks:['豹纹包'],scenes:[0,3,8,13,17,22,26].map((start,i)=>({start,end:[3,8,13,17,22,26,30][i],framing:'自拍',action:'拿包介绍',dialogue:'ดูกระเป๋าใบนี้สิ',referenceIds:[3],presenterVisible:true,mouthVisible:true}))};
 describe('native UGC plan',()=>{
@@ -61,6 +61,17 @@ describe('native UGC plan',()=>{
   it('rejects silent close, broken timeline and rewritten supplied speech',()=>{const p=structuredClone(plan);p.scenes[0].mouthVisible=false;p.scenes[0].presenterVisible=false;expect(validateUgcPlan(p,images,30,'th-TH')).toBe(p);p.scenes[0].mouthVisible=true;p.scenes[0].presenterVisible=true;p.scenes.at(-1)!.mouthVisible=false;expect(()=>validateUgcPlan(p,images,30,'th-TH')).toThrow();p.scenes.at(-1)!.mouthVisible=true;p.scenes[1].start=4;expect(()=>validateUgcPlan(p,images,30,'th-TH')).toThrow();expect(()=>validateUgcPlan(plan,images,30,'th-TH',['changed'])).toThrow();});
    it('enforces a face close-up framing, rejects body/medium reframes, accepts negation framings',()=>{const body=structuredClone(plan);body.scenes[3].framing='中景身体镜头演示刮胸';expect(()=>validateUgcPlan(body,images,30,'th-TH')).toThrow(/不是面部近景/);const box=structuredClone(plan);box.scenes[4].framing='整盒包装特写';expect(()=>validateUgcPlan(box,images,30,'th-TH')).toThrow(/不是面部近景/);const neg=structuredClone(plan);neg.scenes[2].framing='近景，只拍脸和手持商品，不切身体/包装特写，不拉远到全身';expect(validateUgcPlan(neg,images,30,'th-TH')).toBe(neg);expect(validateUgcPlan(plan,images,30,'th-TH')).toBe(plan);});
   it('rejects empty official-section values instead of emitting blank sections',()=>{const emptyOverview={...plan,overview:'  '};expect(()=>validateUgcPlan(emptyOverview,images,30,'th-TH')).toThrow(/Invalid overview/);const emptySounds={...plan,sounds:''};expect(()=>validateUgcPlan(emptySounds,images,30,'th-TH')).toThrow(/Invalid sounds/);const emptyNeg={...plan,negatives:['']};expect(()=>validateUgcPlan(emptyNeg,images,30,'th-TH')).toThrow(/Invalid negatives/);const emptyAesthetic=structuredClone(plan);emptyAesthetic.scenes[0].aesthetic='';expect(()=>validateUgcPlan(emptyAesthetic,images,30,'th-TH')).toThrow(/aesthetic 无效/);});
+  it('keeps each shot sound to one six-word effect; voice, music and room tone stay in the film-level sound bed',()=>{
+    const long=structuredClone(plan);long.scenes[1].sounds='Quiet room tone, thumb brushing stitching, close-mic Thai voice';
+    expect(()=>validateUgcPlan(long,images,30,'th-TH')).toThrow(/镜头2 sounds 须为不超过6个英文词/);
+    const short=structuredClone(plan);short.scenes.forEach((s,i)=>{s.sounds=['thumb brushing the cream stitching','one soft footstep and cord rustle'][i%2];});short.sounds='Minimal rhythmic percussion and courtyard breeze';
+    expect(validateUgcPlan(short,images,30,'th-TH')).toBe(short);
+    // 逐镜缺 sounds 时回退一句短音效，不把全片声音设计抄进每一镜
+    const quiet={...short,scenes:short.scenes.map(({sounds:_sounds,...s})=>s)};
+    const wan3=compileWan3Prompt(quiet,images,'th-TH','','',3,3,'fashion',{realism:'Hasselblad medium-format realism',light:'',physics:'hinge pivot',extraNegatives:''});
+    expect(wan3.match(/Sound: Footsteps and fabric rustle/g)).toHaveLength(7);
+    expect(wan3.split('[Audio Style]')[1].split('\n\n')[0]).toContain('Minimal rhythmic percussion and courtyard breeze');
+  });
 });
 
 describe('adjacent shot transitions',()=>{

@@ -40,7 +40,7 @@ export const WAN_OPTIMIZATION_RULES = `五条优化原则（生成与审核都�
 1. 正向锚定优先：将无BGM定义为纯物理环境声纪实音轨，只含具体环境/动作声与人声；音色写明确音高、质感、语速。沉默或内心OS用眼神、呼吸、下颌张力承载情绪。
 2. 消除歧义：动作、音轨、人物设定与参考绑定互相一致；dialogue为实际台词，delivery区分on_camera / voiceover / inner_monologue，后两者不用开口说话或口型同步。用户刻意的外貌/音色反差必须保留，不擅改身份或生理设定；只修复非刻意冲突。
 3. 抽象词转具体：高级感落实为材质、定向光与构图，速度落实为运动方向、惯性、镜头跟随与物理反馈；商品/服饰用颜色、版型、材质逐一绑定。确认的包装字描述为物体表面的印刷纹理、正对镜头、平整低反光；不把字幕当包装字。方言按明确要求给出短声韵/词汇锚点，不臆造语言规则。
-4. 每镜重申必要约束：每镜anchors含1–2个当前可见商品或人物的具体短锚点，每项不超过12词，重复关键颜色/款式/身份而非整段全局规则；sounds不超过25词，写本镜环境/动作声、人声及音乐的实际声源。无配乐逐镜限定为环境/动作声与人声；需要音乐则逐镜指定节奏或乐器。无对白镜头用表情动作保持情绪；有对白镜头锚定声音归属与音色，VO/内心OS保持嘴唇自然闭合。
+4. 每镜重申必要约束：每镜anchors含1–2个当前可见商品或人物的具体短锚点，每项不超过12词，重复关键颜色/款式/身份而非整段全局规则；每镜sounds不超过6个英文词，只写本镜独有的一声环境/动作音效，符合商品调性与场景。人声、音色、配乐有无与整片共有的环境底噪只在全片sounds与voice字段写一次，不逐镜重复。无对白镜头用表情动作保持情绪；有对白镜头由voice锚定声音归属，VO/内心OS保持嘴唇自然闭合。
 5. 负向只兜底：negatives最多3项场景最高风险（如手部穿模、商品变形或VO说话口型），不堆砌无关禁令，不代替正向描述，不复制全局清单到每镜。
 保持官方总述→真实参考引用→连续时间码分镜→声音/风格情绪→简短负向的结构。每镜一个动作，关键约束短句重复，其他信息只写一次。画幅、分辨率与总时长是 API 参数，不得写进 overview/style/environment 等任何字段；机位固定与硬切由编译器统一写入，style 只写影调、色彩与情绪。`;
 
@@ -119,7 +119,7 @@ export const UGC_DIRECTION = `根据当前商品创作真人第一人称带货�
 按 Wan 3.0 官方示例写精简提示词：总述与必要参考引用 → 带时间码的分镜（主体、场景、动作、摄影与对白）→ 风格情绪 → 简短负面清单。借用结构，不套用仙侠题材。
 视觉描述字段用简洁英文；dialogue 严格使用目标语言，用户提供的对白逐字保留。每个字段只写它负责的信息，不复制规则、分析过程或整份图片清单。
 overview 最多两句、40个英文词；presenter、voice、environment 各一句、20词以内；productLocks 最多3项；referenceBindings 只写必要的 Image N 与用途，每项一句，最多3项，不虚构 Audio/Video 引用。
-每段 framing 与 aesthetic 各不超过15词，action 一至两句、不超过40词，只安排一个清晰可执行动作。sounds、style 各一句、不超过25词；negatives 最多3项商品特有的风险，每项不超过8词，不重复通用禁令。
+每段 framing 与 aesthetic 各不超过15词，action 一至两句、不超过40词，只安排一个清晰可执行动作。每镜sounds不超过6个英文词，只写本镜独有的一声环境/动作音效，符合商品调性与环境；人声与配乐有无只在全片sounds与voice写一次。style 一句、不超过25词；negatives 最多3项商品特有的风险，每项不超过8词，不重复通用禁令。
 9:16真实手机UGC，同一成年主播、服装、商品款式与环境保持一致。全片自拍近景或中近景，脸与商品同框，握持稳定，动作自然；每镜内机位固定，镜与镜之间干净硬切，不写一镜到底、无缝衔接之类的话。首尾嘴部可见、口型同步。声音遵循用户要求，音轨以现场人声与具体物理环境/动作声构成。
 指定主播图时以该图的脸、发型、肤色、服装为准；商品颜色、花纹、形状以指定商品图为准。未指定人设时用成年女性、棕色长卷发、白色家居上衣、自然妆容。
 包装仅保留清晰可确认原字，不把广告图文案印到商品上。不要字幕、广告叠字、水印、额外人物或商品变形。
@@ -135,7 +135,7 @@ export const FASHION_DIRECTION = `为当前商品创作时尚、趣味、高级�
 允许全身、中景、细节特写与有动机的硬切/匹配剪辑；每镜一个可执行动作，写清景别、运镜与转场。人物身份保持一致，搭配和场景按镜头安排，未指定人物时按商品选择成年模特或无人商品场景，不使用默认白衣居家主播。
 9:16竖屏，节奏从有动作的亮相到趣味变化，再以简洁的视觉落点收束，避免长时间静物定格填时长。默认无对白、无旁白，dialogue 为 ""，voice 为 "No dialogue"；可设计简洁节奏配乐和动作音效。用户明确提供台词时保留原文与目标语言，露脸说话时口型同步。无字幕、广告叠字、水印。
 严格按 Wan 3.0 官方结构生成：精简总述和真实素材 Image N 引用、连续时间码的 Shot 分镜、Style and mood、Negative prompt list。参考视频仅用于上述风格提炼，未上传视频，不编造 Video N 或 Audio N 引用。
-视觉字段用英文：overview 最多40词，presenter/voice/environment 各20词以内；framing/aesthetic 各15词以内；每镜 action 最多40词；sounds/style 各25词以内；productLocks/referenceBindings/negatives 各最多3项短句。除每镜必要的短锚点外每项只写一次，不输出分析或规则清单。
+视觉字段用英文：overview 最多40词，presenter/voice/environment 各20词以内；framing/aesthetic 各15词以内；每镜 action 最多40词，sounds 6词以内（只写本镜一声环境/动作音效）；style 25词以内；productLocks/referenceBindings/negatives 各最多3项短句。除每镜必要的短锚点外每项只写一次，不输出分析或规则清单。
 每段2–5秒，时间首尾相接覆盖完整时长。6–10秒用2–4镜，15秒通常4镜，30秒6–8镜；不超过8镜。包装原字只采用已证实文字，不能编造卖点。
 ${WAN_OPTIMIZATION_RULES}
 ${TRANSITION_RULES}`;
@@ -196,6 +196,7 @@ export function validateUgcPlan(value: unknown, images: UgcImage[], duration: nu
     if (s.delivery !== undefined && !['on_camera','voiceover','inner_monologue'].includes(s.delivery)) throw new Error(`镜头${shot} dialogue.delivery=${JSON.stringify(s.delivery)} 无效；允许 on_camera / voiceover / inner_monologue`);
     if (s.anchors !== undefined && (!Array.isArray(s.anchors) || s.anchors.length > 2 || s.anchors.some(a => typeof a !== 'string' || !a.trim()))) throw new Error(`镜头${shot} anchors 无效：须为最多2个非空字符串`);
     if (s.sounds !== undefined && (typeof s.sounds !== 'string' || !s.sounds.trim())) throw new Error(`镜头${shot} sounds 无效：须为非空字符串`);
+    if (s.sounds !== undefined && s.sounds.trim().split(/\s+/).length > 6) throw new Error(`镜头${shot} sounds 须为不超过6个英文词的本镜音效：只写本镜独有的一声环境/动作音效，人声、配乐有无与环境底噪只写在全片 sounds 与 voice`);
     if (typeof s.dialogue !== 'string' || (!fashion && !s.dialogue.trim())) throw new Error(`镜头${shot}缺少 dialogue（非时尚模式每镜必须有台词）`);
     // 台词密度硬闸（与复刻路径同阈值）：中文≤5字/秒、英文≤2.8词/秒（容差1.15）。
     if (s.dialogue.trim()) {
@@ -317,21 +318,33 @@ const dialogueLine = (scene: UgcScene, languageName?: string): string => {
   return `The presenter says: "${line}" (lip sync)`;
 };
 
+/** 单一主播时，用词已全部包含在 presenter 描述里的锚点；[Core Task] 已写一次，逐镜不再重复。 */
+const restatesPresenter = (anchor: string, presenter: string): boolean => {
+  const words = (text: string) => [...new Set(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])];
+  const known = new Set(words(presenter));
+  const used = words(anchor);
+  return used.length > 0 && used.every(word => known.has(word));
+};
+
 export interface Wan3Clauses { realism: string; light: string; physics: string; extraNegatives?: string }
 
 /**
  * wan3-pe five-section prompt rendered deterministically from the approved plan: the planning model
  * writes every shot and transition once under the injected rules, and this only places each field —
  * nothing is re-written, summed up or dropped by a second model pass. The strict gate then checks it.
+ * Information that the film states once (camera rule, presenter appearance, per-cut line condition)
+ * is emitted once.
  */
 export function compileWan3Prompt(plan: UgcPlan, images: UgcImage[], language: string, packagingLock = '', userVoice = '', presenterReferenceId?: number, productReferenceId?: number, adMode: AdMode = "commerce", clauses: Wan3Clauses): string {
   const fashion = adMode === "fashion" || adMode === "showcase";
   const hasDialogue = plan.scenes.some(scene => scene.dialogue.trim());
   const languageName = SPOKEN_LANGUAGE[String(language).split(/[-_]/)[0].toLowerCase()] || language;
   const packaging = productPackaging(plan, images, packagingLock, productReferenceId);
+  // 多模特轮换（showcase）的每镜身份锚点指向不同的人，不按单一 presenter 去重。
+  const shotAnchors = (scene: UgcScene): string[] => !scene.anchors?.length ? plan.productLocks.slice(0, 1)
+    : adMode === 'showcase' ? scene.anchors : scene.anchors.filter(anchor => !restatesPresenter(anchor, plan.presenter));
   const core = [
     noApiParams(plan.overview || (fashion ? 'Playful editorial fashion film, a poised reveal, a visual surprise, and a clean product finish' : 'First-person product demonstration, from an engaging opening to a confident call to action')),
-    fashion ? CAMERA_RULE.fashion : CAMERA_RULE.commerce,
     `Style and mood: ${noApiParams(plan.style || defaultStyle(fashion))}`,
     `Presenter: ${plan.presenter}`,
     ...imageBindings(plan, images, presenterReferenceId, productReferenceId, true),
@@ -343,17 +356,24 @@ export function compileWan3Prompt(plan: UgcPlan, images: UgcImage[], language: s
     ...(hasDialogue ? [`Spoken language: ${languageName} (${language}).`] : []),
     ...plan.scenes.map((scene, i) => {
       const performance = (scene.delivery === 'voiceover' || scene.delivery === 'inner_monologue') && scene.presenterVisible ? 'Lips gently closed; emotion through gaze and breathing' : '';
-      const audio = scene.sounds || (fashion ? plan.sounds || 'Footsteps and fabric rustle' : 'Physical location sound: soft room tone and product handling');
+      const audio = scene.sounds || (fashion ? 'Footsteps and fabric rustle' : 'Physical location sound: soft room tone and product handling');
       const line = dialogueLine(scene, languageName);
-      return `${i + 1}. Shot ${i + 1} (${clock(scene.start)}-${clock(scene.end)}): FRAMING/CAMERA: ${sentence(scene.framing)} ${[scene.action, scene.aesthetic, ...(scene.anchors?.length ? scene.anchors : plan.productLocks.slice(0, 1)), performance, `Sound: ${audio}`].filter((x): x is string => Boolean(x)).map(sentence).join(' ')}${line ? ' ' + sentence(line) : ''}`;
+      return `${i + 1}. Shot ${i + 1} (${clock(scene.start)}-${clock(scene.end)}): FRAMING/CAMERA: ${sentence(scene.framing)} ${[scene.action, scene.aesthetic, ...shotAnchors(scene), performance, `Sound: ${audio}`].filter((x): x is string => Boolean(x)).map(sentence).join(' ')}${line ? ' ' + sentence(line) : ''}`;
     }),
   ].join('\n');
-  const transitions = plan.scenes.slice(1).map((scene, i) => {
+  const cuts = plan.scenes.slice(1).map((scene, i) => {
     const previous = plan.scenes[i];
     const type = scene.transition ? TRANSITION_LABEL[scene.transition.type] ?? scene.transition.type : 'continuous match';
-    const cut = `Cut ${i + 1} at ${Number(previous.end).toFixed(2)}s (Shot ${i + 1} to Shot ${i + 2}): ${type}. OUT (last frame of Shot ${i + 1}): ${sentence(scene.transition?.outgoing || previous.action)} IN (first frame of Shot ${i + 2}): ${sentence(scene.transition?.incoming || scene.action)}`;
-    return previous.dialogue.trim() && previous.delivery !== 'voiceover' ? `${cut} Cut when the spoken line of Shot ${i + 1} is finished.` : cut;
+    return `Cut ${i + 1} at ${Number(previous.end).toFixed(2)}s (Shot ${i + 1} to Shot ${i + 2}), ${type}: OUT: ${sentence(scene.transition?.outgoing || previous.action)} IN: ${sentence(scene.transition?.incoming || scene.action)}`;
   });
+  // 切点连贯性（分镜转场 skill 的通过条件：身份与肢体不变、动作阶段向前推进、轨迹连续）全片写一次。
+  const transitions = cuts.length ? ['Across every cut: same presenter, outfit and product in the same hand, same light direction; the next shot continues the same posture and action phase and does not restart the gesture.', ...cuts] : [];
+  // 出镜口播的镜头说完再切；画外音不露嘴，不受此限。
+  const afterLine = plan.scenes.flatMap((scene, i) => i < plan.scenes.length - 1 && spokenLine(scene) && scene.delivery !== 'voiceover' ? [i + 1] : []);
+  if (afterLine.length) {
+    const every = afterLine.length === plan.scenes.length - 1;
+    transitions.push(`${every ? 'Each cut' : `Cut ${afterLine.join(', ')}`} ${every || afterLine.length === 1 ? 'lands' : 'land'} after the outgoing shot's spoken line is finished.`);
+  }
   const audioStyle = [
     hasDialogue ? `Voice: ${userVoice || plan.voice}` : 'No dialogue or voiceover',
     plan.sounds || 'Soft ambient and handling sounds',
