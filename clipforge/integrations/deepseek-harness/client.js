@@ -43,25 +43,34 @@ window.__ModuleLoader__.load({
       edit: '<path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z"/>',
     };
     const styles = `
-.cf{--bg:#f5f6fa;--card:#fff;--ink:#1d2433;--muted:#7b8497;--faint:#a0a8b8;--line:#eceef3;--accent:#356cf4;--accent-soft:#eef3ff;--tile:#eef2fc;--tile-ink:#5f7fc4;--foot:#fafbfe}
+.cf{--bg:#f5f5f6;--card:#fff;--ink:#1f2025;--muted:#6f727b;--faint:#a3a6ae;--line:#ececef;--accent:#3a64e4;--accent-soft:#e9effc;--tile:#f3f4f6;--tile-ink:#5b6270;--foot:#f7f7f9;--strong:#1b1c21;--cf-hatch:repeating-linear-gradient(135deg,rgba(255,255,255,.82) 0 1.5px,transparent 1.5px 5.5px)}
+.cf [data-kind=done],.cf [data-kind=video]{--c1:#3b5bd9;--c2:#c9d9fb}
+.cf [data-kind=active]{--c1:#e0912e;--c2:#f9dfb4}
+.cf [data-kind=broken]{--c1:#e0505f;--c2:#f8cdd2}
+.cf [data-kind=idle]{--c1:#b3b8c6;--c2:#e9ebf0}
+.cf [data-kind=clean],.cf [data-kind=image]{--c1:#2f9e5b;--c2:#a9e2bb}
+.cf [data-kind=calls]{--c1:#df2a6c;--c2:#f5b3cd}
 .cf, .cf *{box-sizing:border-box}
 .cf{min-height:100%;padding:28px 30px 24px;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
 .cf header,.cf-layout{max-width:1800px;margin:0 auto}
 .cf header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
 .cf-eyebrow{font-size:10px;letter-spacing:.16em;font-weight:600;color:var(--faint);margin-bottom:4px}
-.cf h2{margin:0;font-size:28px;line-height:1.2;letter-spacing:-.02em;font-weight:650}
+.cf h2{margin:0;font-size:34px;line-height:1.15;letter-spacing:-.03em;font-weight:600;color:var(--strong)}
 .cf header p{margin:4px 0 0;font-size:13px;color:var(--muted)}
 .cf-layout{display:grid;gap:22px}
 .cf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .cf-stat{padding:22px 26px;min-height:168px;display:flex;flex-direction:column;align-items:flex-start}
 .cf-stat .cf-stat-note{margin-top:auto;padding-top:12px}
-.cf-stat-label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
-.cf-stat-value{font-size:40px;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:8px}
+.cf-stat-label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.cf-stat-value{font-size:38px;line-height:1.15;letter-spacing:-.03em;font-weight:600;color:var(--strong);font-variant-numeric:tabular-nums;margin-top:10px}
+.cf-meter{display:flex;gap:3px;width:100%;height:10px;margin-top:16px}
+.cf-meter-seg{display:block;height:100%;border-radius:5px;flex-basis:0;min-width:6px;background-image:var(--cf-hatch),linear-gradient(90deg,var(--c1),var(--c2))}
+.cf-meter-seg[data-kind=track]{min-width:0;background:var(--line)}
 .cf-stat-note{font-size:11px;color:var(--muted);margin-top:4px}
-.cf-body{display:grid;grid-template-columns:minmax(374px,29fr) minmax(0,71fr);gap:22px;align-items:stretch}
-.cf-card{background:var(--card);border-radius:24px;box-shadow:0 4px 24px #1d294d04;min-width:0}
+.cf-body{--panel-height:clamp(610px,calc(100vh - 340px),850px);display:grid;grid-template-columns:minmax(374px,29fr) minmax(0,71fr);gap:22px;align-items:stretch}
+.cf-card{background:var(--card);border-radius:24px;box-shadow:0 1px 2px #141e3c0a,0 12px 34px #141e3c0d;min-width:0}
 .cf fieldset{border:0;margin:0;padding:0;min-width:0}
-.cf-config{--control-width:136px;display:flex;flex-direction:column;height:clamp(610px,calc(100vh - 340px),850px);overflow:hidden}
+.cf-config{--control-width:136px;display:flex;flex-direction:column;height:var(--panel-height);overflow:hidden}
 .cf-config-head{display:flex;align-items:center;gap:10px;padding:24px 24px 16px;flex:none}
 .cf-config-head .cf-reset{width:30px;padding:0;color:var(--muted);box-shadow:none;display:grid;place-items:center}
 .cf .cf-config-head .cf-primary{background:var(--accent-soft);color:var(--accent);box-shadow:none}
@@ -85,15 +94,13 @@ window.__ModuleLoader__.load({
 .cf-group-title:after{content:'';flex:1;height:1px;background:var(--line)}
 .cf-row{display:grid;grid-template-columns:36px minmax(0,1fr) var(--control-width);align-items:center;gap:12px;min-height:60px;padding:10px 0;border-radius:10px;transition:background .16s}
 .cf-row:focus-within{background:var(--foot)}
-.cf-tile{width:36px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--tile);color:var(--tile-ink);flex:none}
-.cf-tile[data-icon=language],.cf-tile[data-icon=captions],.cf-tile[data-icon=link],.cf-tile[data-icon=spark]{background:color-mix(in srgb,#8a6ad6 12%,var(--card));color:color-mix(in srgb,#8a6ad6 85%,var(--ink))}
-.cf-tile[data-icon=user],.cf-tile[data-icon=flow],.cf-tile[data-icon=audio],.cf-tile[data-icon=globe]{background:color-mix(in srgb,#2caa93 10%,var(--card));color:color-mix(in srgb,#2caa93 85%,var(--ink))}
+.cf-tile{width:36px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--tile);color:var(--tile-ink);flex:none;box-shadow:inset 0 0 0 1px #141e3c0a}
 .cf-row-copy{min-width:0}
 .cf-row-copy b,.cf-row-copy label{display:block;font-size:13px;font-weight:550;line-height:1.4;color:var(--ink)}
 .cf-row-copy label{cursor:pointer}
 .cf-row-copy small{display:block;margin-top:4px;font-size:10px;line-height:1.4;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cf-pick{position:relative;display:inline-flex;align-items:center;width:var(--control-width);min-width:0;justify-self:end}
-.cf-pick select{appearance:none;-webkit-appearance:none;width:100%;min-width:0;height:32px;margin:0;padding:0 30px 0 12px;border:1px solid var(--line);border-radius:9px;background-color:var(--bg);color:var(--ink);font-family:inherit;font-size:12px;font-weight:400;line-height:30px;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;transition:background .16s,border-color .16s,box-shadow .16s}
+.cf-pick select{appearance:none;-webkit-appearance:none;width:100%;min-width:0;height:32px;margin:0;padding:0 30px 0 12px;border:1px solid var(--line);border-radius:9px;background-color:var(--card);box-shadow:0 1px 2px #141e3c14;color:var(--ink);font-family:inherit;font-size:12px;font-weight:400;line-height:30px;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;transition:background .16s,border-color .16s,box-shadow .16s}
 .cf-pick select:hover:not(:disabled){background-color:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 28%,var(--line))}
 .cf-pick select:focus-visible{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px #356cf429}
 .cf-pick-caret{position:absolute;right:11px;color:var(--muted);pointer-events:none;transition:color .16s}
@@ -122,7 +129,7 @@ window.__ModuleLoader__.load({
 .cf-editor-preview svg{flex:none}
 .cf-editor[open] .cf-editor-preview{color:var(--accent)}
 .cf-editor .cf-text{height:100px;min-height:80px;padding:10px 12px;margin:0 0 12px;text-align:left;line-height:1.6;resize:vertical;background:var(--bg);border-color:var(--line)}
-.cf-row .cf-template{grid-column:3;width:var(--control-width);height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-weight:400;background:var(--bg);border-radius:9px}
+.cf-row .cf-template{grid-column:3;width:var(--control-width);height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-weight:400;background:var(--card);box-shadow:inset 0 0 0 1px var(--line),0 1px 2px #141e3c14;border-radius:9px}
 .cf-row .cf-template:hover:not(:disabled){background:var(--accent-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,var(--line))}
 .cf :is(select,input,textarea):disabled{opacity:.5;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){.cf *,.cf *:after{transition:none!important;scroll-behavior:auto!important}}
@@ -134,48 +141,58 @@ window.__ModuleLoader__.load({
 .cf-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .cf-tag{padding:2px 8px;border-radius:6px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:10px;font-weight:500;color:var(--muted)}
 .cf-tag-accent{background:var(--accent-soft);color:var(--accent)}
-.cf-monitor{display:grid;grid-template-rows:minmax(260px,1fr) auto;gap:22px;min-height:100%}
+.cf-monitor{display:grid;grid-template-rows:minmax(0,.9fr) minmax(0,1fr);gap:22px;height:var(--panel-height)}
 .cf-trend{padding:20px 24px;display:flex;flex-direction:column}
-.cf-trend h3,.cf-recent h3{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.cf-trend h3,.cf-recent h3{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .cf-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:36px 20px;text-align:center}
 .cf-empty-icon{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:var(--bg);color:#a9b6d6;margin-bottom:8px}
 .cf-empty strong{font-size:14px;font-weight:600;color:var(--ink)}
 .cf-empty p{margin:0;max-width:360px;font-size:12px;line-height:1.7;color:var(--muted)}
-.cf-monitor-bottom{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
-.cf-recent{padding:18px 20px 20px}
+.cf-monitor-bottom{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;min-height:0}
+.cf-recent{padding:18px 20px 20px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.cf-recent .cf-card-head{flex:none}
 .cf-recent .cf-empty{padding:18px 8px 4px}
 .cf-card-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:10px}
 .cf-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-left:auto;font-size:11px;color:var(--muted)}
 .cf-legend span{display:flex;align-items:center;gap:6px}
-.cf-legend i{width:8px;height:8px;border-radius:3px;background:var(--c)}
-.cf-chart{flex:1;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:8px;align-items:stretch;min-height:190px;padding-top:6px}
-.cf-col{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
-.cf-bars{flex:1;width:100%;max-width:34px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
-.cf-bar{display:block;width:100%;border-radius:5px;background:var(--c);min-height:3px}
+.cf-legend i{width:12px;height:12px;border-radius:3px;background-image:var(--cf-hatch),linear-gradient(180deg,var(--c1),var(--c2))}
+.cf-chart{flex:1;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));align-items:stretch;min-height:190px;padding-top:6px}
+.cf-col{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:0 9px 0 8px;border-left:1px solid var(--line)}
+.cf-col:first-child{border-left:0;padding-left:0}
+.cf-col[data-top=done]{--wall:#a9c3f5}.cf-col[data-top=active]{--wall:#f1cf9f}.cf-col[data-top=broken]{--wall:#f3b9bf}.cf-col[data-top=idle]{--wall:#d8dbe3}
+.cf-plot{position:relative;flex:1;display:flex;flex-direction:column;width:100%;min-height:0}
+.cf-pill{position:absolute;left:calc(50% - 4px);bottom:0;width:26px;height:6px;margin-left:-13px;border-radius:4px;background:linear-gradient(180deg,#7fa0f7,#2f58dc);box-shadow:inset 0 1px 0 #ffffff99,0 1px 2px #2f58dc59}
+.cf-pill[data-off=true]{visibility:hidden}
+.cf-bars{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;width:calc(100% - 8px)}
+.cf-bar{display:block;width:100%;border-radius:2px;background-image:var(--cf-hatch),linear-gradient(180deg,var(--c1),var(--c2))}
+.cf-bar-none{height:3px;background:var(--line)}
+.cf-wall{position:absolute;right:0;bottom:0;width:8px;clip-path:polygon(0 0,100% 45%,100% 100%,0 100%);background:linear-gradient(180deg,var(--wall,#a9c3f5),#ffffff00)}
 .cf-col-label{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .cf-feed-state{margin-left:auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .cf-refresh{display:inline-grid;place-items:center;width:30px;height:30px;padding:0!important;color:var(--muted)}
-.cf-jobs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.cf-jobs{list-style:none;margin:0;padding:0 2px 2px 0;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#cfd6e4 transparent;overscroll-behavior:contain}
 .cf-job{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .cf-job:first-child{border-top:0;padding-top:4px}
-.cf-dot{width:8px;height:8px;border-radius:50%;background:#3fb27f}
-.cf-dot[data-state=active]{background:#e8a354}
-.cf-dot[data-state=broken]{background:#d95c5c}
-.cf-dot[data-state=idle]{background:#a9b6d6}
+.cf-dot{width:8px;height:8px;border-radius:50%;background:#2f9e5b}
+.cf-dot[data-state=active]{background:#e0912e}
+.cf-dot[data-state=broken]{background:#e0505f}
+.cf-dot[data-state=idle]{background:#b3b8c6}
 .cf-job-main{min-width:0}
 .cf-job-title{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cf-job-meta{font-size:11px;color:var(--muted);margin-top:2px}
 .cf-job-error{font-size:11px;color:#c2410c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .cf-job-status{font-size:11px;color:var(--muted);white-space:nowrap}
-.cf-job-status[data-state=done]{color:#2f9e74}
-.cf-preset{display:flex;flex-direction:column;padding:18px 20px 20px;background:linear-gradient(125deg,#f8d8bb,#e6dfe4 58%,#b5c9ef);color:#3f4560}
-.cf-preset-label{font-size:10px;letter-spacing:.14em;font-weight:600;color:#6b6a80}
-.cf-preset-title{margin-top:6px;font-size:26px;line-height:1.2;letter-spacing:-.02em;font-weight:500}
-.cf-preset-meta{margin-top:4px;font-size:12px;color:#5f6278}
-.cf-preset-rows{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:auto;padding-top:14px}
-.cf-preset-row{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:9px;background:#ffffff59;font-size:12px}
-.cf-preset-row span{color:#5f6278}
-.cf-preset-row strong{font-weight:600}
+.cf-job-status[data-state=done]{color:#2f8f57}
+.cf-preset{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:18px 20px 20px;background:linear-gradient(196deg,#d9966b 0%,#e6c3ad 15%,#cfd6dd 38%,#93b0d8 62%,#4a79b9 100%);color:#fff}
+.cf-preset:before{content:'';position:absolute;inset:0;z-index:0;background:var(--grain);mix-blend-mode:soft-light;opacity:.9;pointer-events:none}
+.cf-preset>*{position:relative;z-index:1}
+.cf-preset-label{align-self:flex-start;padding:6px 12px;border-radius:999px;font-size:11px;letter-spacing:.06em;font-weight:600;color:#454b5c;background:#ffffff6b;box-shadow:inset 0 0 0 1px #ffffffa8;backdrop-filter:blur(8px)}
+.cf-preset-title{margin-top:auto;padding-top:18px;font-size:30px;line-height:1.12;letter-spacing:-.025em;font-weight:500;text-shadow:0 1px 3px #1e326059}
+.cf-preset-meta{margin-top:6px;font-size:12px;color:#ffffffe6;text-shadow:0 1px 2px #1e32604d}
+.cf-preset-rows{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:0;padding-top:16px}
+.cf-preset-row{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:9px;background:#ffffff59;box-shadow:inset 0 0 0 1px #ffffff8c;backdrop-filter:blur(10px);font-size:12px}
+.cf-preset-row span{color:#3f4759c4}
+.cf-preset-row strong{font-weight:600;color:#2b3140}
 .cf-banner{max-width:1240px;margin:0 auto 16px;padding:12px 16px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:13px}
 .cf-modal-root{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0b102080;padding:24px}
 .cf-modal{width:min(760px,100%);max-height:min(82vh,860px);display:flex;flex-direction:column;background:var(--card);border-radius:16px;box-shadow:0 18px 50px #0b102040;overflow:hidden;color:var(--ink)}
@@ -195,14 +212,15 @@ window.__ModuleLoader__.load({
 .cf-tpl-meta{display:block;padding:0 10px 10px;font-size:10px;color:var(--muted)}
 .cf-modal-empty{grid-column:1/-1;padding:30px 10px;text-align:center;color:var(--muted);font-size:12px}
 .cf-modal-foot{padding:12px 18px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
-@media(max-width:1050px){.cf{padding:22px 20px}.cf-body{grid-template-columns:1fr}.cf-config{height:auto;max-height:780px}.cf-monitor{min-height:480px}}
-@media(max-width:560px){.cf{padding:18px 12px}.cf h2{font-size:24px}.cf-stats{gap:10px}.cf-stat{padding:14px 12px;min-height:126px}.cf-stat-label{font-size:10px;gap:4px}.cf-stat-value{font-size:30px}.cf-stat-note{font-size:10px}.cf-monitor-bottom{grid-template-columns:1fr}.cf-config{--control-width:120px}.cf-config-head{padding:20px 16px 12px;gap:8px}.cf-config-list{padding:0 16px 8px}.cf-row{gap:10px;grid-template-columns:32px minmax(0,1fr) var(--control-width)}.cf-tile{width:32px;height:34px}.cf-card{border-radius:20px}.cf-config-foot{margin:8px 10px 10px}.cf-preset-title{font-size:24px}}
-@media(prefers-color-scheme:dark){.cf{--bg:#171a22;--card:#202530;--ink:#e7eaf3;--muted:#9da7bb;--faint:#6f7a90;--line:#323949;--accent:#7582f4;--accent-soft:#2d3552;--tile:#2d3552;--tile-ink:#b7c1ff;--foot:#1c212b;background:var(--bg)}.cf-switch{background:#454d5e}.cf button.cf-primary{color:#fff}.cf-preset{background:linear-gradient(125deg,#5a3b28,#3d3550 58%,#26385f);color:#f1e9e2}.cf-preset-label{color:#c9bfd1}.cf-preset-meta,.cf-preset-row span{color:#c3c8da}.cf-preset-row{background:#ffffff14}}
-:where(.dark,[data-theme="dark"]) .cf{--bg:#171a22;--card:#202530;--ink:#e7eaf3;--muted:#9da7bb;--faint:#6f7a90;--line:#323949;--accent:#7582f4;--accent-soft:#2d3552;--tile:#2d3552;--tile-ink:#b7c1ff;--foot:#1c212b;background:var(--bg)}
+@media(max-width:1050px){.cf{padding:22px 20px}.cf-body{grid-template-columns:1fr}.cf-config{height:auto;max-height:780px}.cf-monitor{height:720px}}
+@media(max-width:560px){.cf{padding:18px 12px}.cf h2{font-size:24px}.cf-stats{gap:10px}.cf-stat{padding:14px 12px;min-height:126px}.cf-stat-label{font-size:10px;gap:4px}.cf-stat-value{font-size:30px}.cf-stat-note{font-size:10px}.cf-monitor-bottom{grid-template-columns:1fr;gap:12px}.cf-monitor{grid-template-rows:minmax(0,.7fr) minmax(0,1.3fr);height:820px}.cf-config{--control-width:120px}.cf-config-head{padding:20px 16px 12px;gap:8px}.cf-config-list{padding:0 16px 8px}.cf-row{gap:10px;grid-template-columns:32px minmax(0,1fr) var(--control-width)}.cf-tile{width:32px;height:34px}.cf-card{border-radius:20px}.cf-config-foot{margin:8px 10px 10px}.cf-preset-title{font-size:24px}}
+@media(prefers-color-scheme:dark){.cf{--bg:#171a22;--card:#202530;--ink:#e7eaf3;--muted:#9da7bb;--faint:#6f7a90;--line:#323949;--accent:#7582f4;--accent-soft:#2a3252;--tile:#2a2f3a;--tile-ink:#a9b1c2;--foot:#1b1f28;--strong:#f2f3f7;--cf-hatch:repeating-linear-gradient(135deg,rgba(255,255,255,.5) 0 1.5px,transparent 1.5px 5.5px);background:var(--bg)}.cf-switch{background:#454d5e}.cf button.cf-primary{color:#fff}.cf-preset{background:linear-gradient(196deg,#8a5535 0%,#6d5a55 15%,#3c434f 40%,#27406a 68%,#16305a 100%);color:#f1e9e2}.cf-preset-label{color:#c9bfd1}.cf-preset-meta,.cf-preset-row span{color:#c3c8da}.cf-preset-row strong{color:#f2f3f7}.cf-preset-row{background:#ffffff14}}
+:where(.dark,[data-theme="dark"]) .cf{--bg:#171a22;--card:#202530;--ink:#e7eaf3;--muted:#9da7bb;--faint:#6f7a90;--line:#323949;--accent:#7582f4;--accent-soft:#2a3252;--tile:#2a2f3a;--tile-ink:#a9b1c2;--foot:#1b1f28;--strong:#f2f3f7;--cf-hatch:repeating-linear-gradient(135deg,rgba(255,255,255,.5) 0 1.5px,transparent 1.5px 5.5px);background:var(--bg)}
 :where(.dark,[data-theme="dark"]) .cf-switch{background:#454d5e}
-:where(.dark,[data-theme="dark"]) .cf-preset{background:linear-gradient(125deg,#5a3b28,#3d3550 58%,#26385f);color:#f1e9e2}
+:where(.dark,[data-theme="dark"]) .cf-preset{background:linear-gradient(196deg,#8a5535 0%,#6d5a55 15%,#3c434f 40%,#27406a 68%,#16305a 100%);color:#f1e9e2}
 :where(.dark,[data-theme="dark"]) .cf-preset-label{color:#c9bfd1}
 :where(.dark,[data-theme="dark"]) .cf-preset-meta,:where(.dark,[data-theme="dark"]) .cf-preset-row span{color:#c3c8da}
+:where(.dark,[data-theme="dark"]) .cf-preset-row strong{color:#f2f3f7}
 :where(.dark,[data-theme="dark"]) .cf-preset-row{background:#ffffff14}
 `;
     function Icon({ name, size = 16, className }) {
@@ -215,6 +233,7 @@ window.__ModuleLoader__.load({
     const pad = n => String(n).padStart(2, '0');
     const clock = ts => { const d = new Date(ts); return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
     const TREND_DAYS = 14;
+    const TONES = [['done', '已完成'], ['active', '进行中'], ['broken', '未成功'], ['idle', '其他']];
     function jobStats(jobs, now) {
       const out = { total: jobs.length, delivered: 0, clean: 0, issues: 0, active: 0, modelCalls: 0, imageSubmissions: 0, videoSubmissions: 0 };
       const first = new Date(now); first.setHours(0, 0, 0, 0); first.setDate(first.getDate() - (TREND_DAYS - 1));
@@ -280,7 +299,7 @@ window.__ModuleLoader__.load({
               h('span', { className: 'cf-tpl-meta' }, Math.round(t.duration || 0) + ' 秒 · ' + (t.category || '爆款效果'))))),
           h('div', { className: 'cf-modal-foot' }, templates ? '共 ' + templates.length + ' 个爆款模板（来自 OpenMotion 模板库）' : '')));
     }
-    function Panel({ scope, listJobs }) {
+    function Panel({ scope, jobFeed }) {
       const state = React.useSyncExternalStore(callback => scope.subscribe(callback), () => scope.getSnapshot());
       const [draft, setDraft] = React.useState({});
       const [revision, setRevision] = React.useState();
@@ -288,24 +307,9 @@ window.__ModuleLoader__.load({
       const [message, setMessage] = React.useState('');
       const [failed, setFailed] = React.useState(false);
       const [templateModal, setTemplateModal] = React.useState(false);
-      const [feed, setFeed] = React.useState({ status: 'loading', jobs: [], total: 0, updatedAt: 0 });
-      const [reloadTick, setReloadTick] = React.useState(0);
-      React.useEffect(() => {
-        let alive = true, timer;
-        const controller = typeof AbortController === 'function' ? new AbortController() : undefined;
-        const load = async () => {
-          try {
-            const value = await listJobs(controller?.signal);
-            if (!alive) return;
-            setFeed({ status: 'ready', jobs: value?.jobs || [], total: value?.total || 0, truncated: !!value?.truncated, updatedAt: Date.now() });
-            if (typeof setTimeout === 'function' && (value?.jobs || []).some(job => ACTIVE_JOBS.has(job.status))) timer = setTimeout(load, 8000);
-          } catch (error) {
-            if (alive) setFeed(previous => ({ ...previous, status: 'error', message: String(error?.message || error) }));
-          }
-        };
-        load();
-        return () => { alive = false; if (timer !== undefined) clearTimeout(timer); controller?.abort(); };
-      }, [listJobs, reloadTick]);
+      // Same feed as the progress tab: one poll loop and one request lane for the whole plugin.
+      const shared = React.useSyncExternalStore(jobFeed.subscribe, jobFeed.getSnapshot);
+      const feed = { status: shared.status === 'idle' ? 'loading' : shared.status, jobs: shared.jobs, total: shared.total, truncated: shared.truncated, updatedAt: shared.updatedAt };
       const ready = state.status === 'ready';
       const value = { ...state.value, ...draft };
       if(value.referenceSetMode==='auto')value.referenceSetMode='on';
@@ -367,11 +371,16 @@ window.__ModuleLoader__.load({
       const hasJobs = !!stats?.total;
       const pendingNote = feed.status === 'error' ? '无法读取任务记录' : feed.status === 'loading' ? '正在读取任务记录…' : '暂无任务数据';
       const pendingValue = feed.status === 'loading' ? '…' : '—';
+      const share = (part, whole) => whole ? part / whole : 0;
+      const calls = stats ? stats.modelCalls + stats.imageSubmissions + stats.videoSubmissions : 0;
       const statCards = [
-        ['film', '成片产出', hasJobs ? String(stats.delivered) : pendingValue, hasJobs ? `${stats.total} 个任务 · 成片率 ${Math.round(stats.delivered / stats.total * 100)}%` : pendingNote],
-        ['clock', '生成用量', hasJobs ? String(stats.modelCalls + stats.imageSubmissions + stats.videoSubmissions) : pendingValue, hasJobs ? `视频 ${stats.videoSubmissions} · 图片 ${stats.imageSubmissions} · 脚本审核 ${stats.modelCalls} 次` : pendingNote],
-        ['shield', '质检表现', stats?.delivered ? `${stats.clean}/${stats.delivered}` : pendingValue, stats?.delivered ? (stats.issues ? `${stats.issues} 个成片带有质检问题` : '已完成成片质检全部通过') : hasJobs ? '尚无已完成成片' : pendingNote],
+        ['film', '成片产出', hasJobs ? String(stats.delivered) : pendingValue, hasJobs ? `${stats.total} 个任务 · 成片率 ${Math.round(stats.delivered / stats.total * 100)}%` : pendingNote, hasJobs ? [['done', share(stats.delivered, stats.total)]] : null],
+        ['clock', '生成用量', hasJobs ? String(calls) : pendingValue, hasJobs ? `视频 ${stats.videoSubmissions} · 图片 ${stats.imageSubmissions} · 脚本审核 ${stats.modelCalls} 次` : pendingNote, hasJobs && calls ? [['video', share(stats.videoSubmissions, calls)], ['image', share(stats.imageSubmissions, calls)], ['calls', share(stats.modelCalls, calls)]] : null],
+        ['shield', '质检表现', stats?.delivered ? `${stats.clean}/${stats.delivered}` : pendingValue, stats?.delivered ? (stats.issues ? `${stats.issues} 个成片带有质检问题` : '已完成成片质检全部通过') : hasJobs ? '尚无已完成成片' : pendingNote, stats?.delivered ? [['clean', share(stats.clean, stats.delivered)]] : null],
       ];
+      const meter = bar => bar && h('div', { className: 'cf-meter', 'aria-hidden': true },
+        bar.filter(([, part]) => part > 0).map(([kind, part]) => h('span', { key: kind, className: 'cf-meter-seg', 'data-kind': kind, style: { flexGrow: Math.max(part, 0.06) } })),
+        bar.length === 1 ? h('span', { className: 'cf-meter-seg', 'data-kind': 'track', style: { flexGrow: Math.max(1 - bar[0][1], 0.02) } }) : null);
       const feedEmpty = (content, emptyNode) => feed.status === 'loading' && !feed.jobs.length
         ? h('div', { className: 'cf-empty' }, h('strong', null, '正在读取任务记录…'))
         : feed.status === 'error' && !feed.jobs.length
@@ -388,10 +397,10 @@ window.__ModuleLoader__.load({
         ready && !state.writable && h('p', { role: 'status', className: 'cf-banner' }, '当前连接仅可查看设置，请在本机 Harness 中修改。'),
         h('fieldset', { disabled: !ready || !state.writable || saving },
           h('div', { className: 'cf-layout' },
-            h('div', { className: 'cf-stats' }, statCards.map(([icon, label, number, note]) =>
+            h('div', { className: 'cf-stats' }, statCards.map(([icon, label, number, note, bar]) =>
               h('section', { key: label, className: 'cf-card cf-stat', 'aria-label': label },
                 h('div', { className: 'cf-stat-label' }, h(Icon, { name: icon }), label),
-                h('div', { className: 'cf-stat-value' }, number), h('div', { className: 'cf-stat-note' }, note)))),
+                h('div', { className: 'cf-stat-value' }, number), meter(bar), h('div', { className: 'cf-stat-note' }, note)))),
             h('div', { className: 'cf-body' },
               h('section', { className: 'cf-card cf-config', 'aria-label': 'Config' },
                 h('div', { className: 'cf-config-head' },
@@ -439,24 +448,28 @@ window.__ModuleLoader__.load({
                   h('div', { title: '模型、接口、密钥与运行参数由 Harness 进程环境变量统一注入，不在创作面板中保存。' }, h('span', null, '目标语言：', language, ' · ', value.imageTranslationMode === 'off' ? '保留原图' : '按配置翻译')), h('div', null, '配置栏可滚动 · 所有选项均保留'))),
               h('div', { className: 'cf-monitor' },
                 h('section', { className: 'cf-card cf-trend' }, h('div', { className: 'cf-card-head' }, h('h3', null, '任务趋势'),
-                  h('div', { className: 'cf-legend', 'aria-hidden': true }, [['var(--accent)', '已完成'], ['#e8a354', '进行中'], ['#d95c5c', '未成功']].map(([color, label]) =>
-                    h('span', { key: label }, h('i', { style: { '--c': color } }), label)))),
+                  h('div', { className: 'cf-legend', 'aria-hidden': true }, TONES.map(([kind, label]) =>
+                    h('span', { key: label }, h('i', { 'data-kind': kind }), label)))),
                 feedEmpty(hasJobs && h('div', { className: 'cf-chart', role: 'img', 'aria-label': `近 ${TREND_DAYS} 天共 ${stats.recent} 个任务` },
                   stats.days.map(day => {
+                    const height = n => Math.max(4, n / trendMax * 78);
+                    const kinds = TONES.map(([kind]) => kind).filter(kind => day[kind]);
                     const count = day.done + day.active + day.broken + day.idle;
-                    const segments = count ? [['done', 'var(--accent)'], ['active', '#e8a354'], ['broken', '#d95c5c'], ['idle', '#a9b6d6']].filter(([kind]) => day[kind])
-                      .map(([kind, color]) => h('span', { key: kind, className: 'cf-bar', style: { '--c': color, height: `${Math.max(6, day[kind] / trendMax * 100)}%` } }))
-                      : [h('span', { key: 'none', className: 'cf-bar', style: { '--c': 'var(--line)', height: '3px' } })];
-                    return h('div', { key: day.key, className: 'cf-col', title: `${clock(day.key)}：${count} 个任务` },
-                      h('div', { className: 'cf-bars' }, segments), h('span', { className: 'cf-col-label' }, clock(day.key).slice(0, 5)));
+                    const top = kinds.reduce((sum, kind) => sum + height(day[kind]), 0) + 2 * (kinds.length - 1);
+                    return h('div', { key: day.key, className: 'cf-col', 'data-top': kinds.at(-1) || '', title: `${clock(day.key)}：${count} 个任务` },
+                      h('div', { className: 'cf-plot' },
+                        h('span', { className: 'cf-pill', 'data-off': !count, style: { bottom: `calc(${top}% + 6px)` } }),
+                        h('div', { className: 'cf-bars' }, kinds.length ? kinds.map(kind => h('span', { key: kind, className: 'cf-bar', 'data-kind': kind, style: { height: `${height(day[kind])}%` } })) : [h('span', { key: 'none', className: 'cf-bar cf-bar-none' })]),
+                        kinds.length ? h('span', { className: 'cf-wall', style: { height: `${top}%` } }) : null),
+                      h('span', { className: 'cf-col-label' }, clock(day.key).slice(0, 5)));
                   })), hasJobs ? null : h('div', { className: 'cf-empty' }, h('span', { className: 'cf-empty-icon' }, h(Icon, { name: 'inbox', size: 24 })), h('strong', null, '暂无任务数据'),
                     h('p', null, '在对话中发送商品链接或上传商品图创建任务，任务进度与用量会显示在这里。')))),
                 h('div', { className: 'cf-monitor-bottom' },
                   h('section', { className: 'cf-card cf-recent' }, h('div', { className: 'cf-card-head' }, h('h3', null, '最近任务'),
                     h('span', { className: 'cf-feed-state', role: 'status' }, feedState),
-                    h('button', { type: 'button', className: 'cf-refresh', 'aria-label': '刷新任务记录', title: '刷新任务记录', onClick: () => { setFeed(previous => ({ ...previous, status: 'loading' })); setReloadTick(tick => tick + 1); } }, h(Icon, { name: 'retry', size: 14 }))),
+                    h('button', { type: 'button', className: 'cf-refresh', 'aria-label': '刷新任务记录', title: '刷新任务记录', onClick: () => jobFeed.refresh() }, h(Icon, { name: 'retry', size: 14 }))),
                   feedEmpty(feed.jobs.length
-                    ? h('ul', { className: 'cf-jobs' }, feed.jobs.slice(0, 8).map(job => h('li', { key: job.jobId, className: 'cf-job' },
+                    ? h('ul', { className: 'cf-jobs' }, feed.jobs.map(job => h('li', { key: job.jobId, className: 'cf-job' },
                         h('span', { className: 'cf-dot', 'data-state': jobTone(job), 'aria-hidden': true }),
                         h('div', { className: 'cf-job-main' },
                           h('div', { className: 'cf-job-title', title: job.title }, job.title),
@@ -475,50 +488,102 @@ window.__ModuleLoader__.load({
     // Right-sidebar progress tab: one row per pipeline node, the selected node's facts from the job detail route.
     const PROGRESS_TAB = 'dsh-clipforge-commerce/progress', PROGRESS_KIND = 'clipforge-commerce-progress';
     const PIPELINE = [['product', '商品解析'], ['references', '参考图'], ['script', '脚本台词'], ['gate', '闸门'], ['approval', '审批'], ['video', '视频生成'], ['quality', '质检'], ['delivery', '交付']];
-    const STAGE_NODE = [['product', /^ingest$/], ['references', /^(assess_and_prepare_reference_set|translate_image_|refine_reference_)/], ['script', /^(ugc_plan|wan3_pe_optimize)/], ['gate', /^prompt_gate$/], ['video', /^(native_ugc_video_|replicate_video|save_video)/], ['quality', /^(dialogue_gate|content_check|subtitle_gate)/], ['delivery', /^(burn_subtitles|deliver_video)/]];
-    const STAGE_TEXT = { ingest: '抓取并解析商品', assess_and_prepare_reference_set: '评估并准备参考集', translate_image_: '图片文字翻译', refine_reference_: '精修参考图', ugc_plan: '撰写分镜与台词', wan3_pe_optimize: 'wan3-pe 五段式优化', prompt_gate: '提示词闸门', native_ugc_video_submit: '提交视频任务', replicate_video: '复刻视频生成', native_ugc_video_poll: '等待视频模型生成', save_video: '下载成片', dialogue_gate: '台词语检', content_check: '内容质检', subtitle_gate: '字幕成片校验', burn_subtitles: '烧录字幕', deliver_video: '交付成片' };
+    const STAGE_NODE = [['product', /^ingest$/], ['references', /^(assess_and_prepare_reference_set|translate_image_|refine_reference_)/], ['script', /^(ugc_plan|wan3_compile|wan3_pe_optimize)/], ['gate', /^prompt_gate$/], ['video', /^(native_ugc_video_|replicate_video|save_video)/], ['quality', /^(dialogue_gate|content_check|subtitle_gate)/], ['delivery', /^(burn_subtitles|deliver_video)/]];
+    const STAGE_TEXT = { ingest: '抓取并解析商品', assess_and_prepare_reference_set: '评估并准备参考集', translate_image_: '图片文字翻译', refine_reference_: '精修参考图', ugc_plan: '撰写分镜与台词', wan3_compile: '编译 wan3 五段式提示词', wan3_pe_optimize: 'wan3-pe 五段式优化', prompt_gate: '提示词闸门', native_ugc_video_submit: '提交视频任务', replicate_video: '复刻视频生成', native_ugc_video_poll: '等待视频模型生成', save_video: '下载成片', dialogue_gate: '台词语检', content_check: '内容质检', subtitle_gate: '字幕成片校验', burn_subtitles: '烧录字幕', deliver_video: '交付成片' };
     const ROLE_TEXT = { 'presenter-product': '人物与商品', 'product-views': '商品视角', 'product-detail': '商品细节', 'product-kit': '商品套装', scene: '场景' };
     const QUALITY_TEXT = { passed: '通过', pass: '通过', issues: '有问题', failed: '未通过', clean: '通过' };
     const stageText = stage => Object.entries(STAGE_TEXT).find(([key]) => stage.startsWith(key))?.[1] || stage;
     const stageNode = stage => STAGE_NODE.find(([, pattern]) => pattern.test(stage))?.[0];
-    const NODE_STATE = { done: '已完成', active: '进行中', waiting: '未开始', failed: '出错', skipped: '未执行' };
+    const NODE_STATE = { done: '已完成', active: '进行中', waiting: '未开始', held: '待确认后执行', failed: '出错', skipped: '未执行' };
     const stateLabel = node => node.id === 'approval' && node.state === 'skipped' ? '无需确认' : NODE_STATE[node.state];
+    // A node's state comes from its latest operation. While a job waits for a paid approval, the step that
+    // asked is recorded as awaiting_approval: it has not run, so the node is held rather than done.
     function pipelineNodes(job) {
-      const ops = Array.isArray(job.operations) ? job.operations : [], broken = BROKEN_JOBS.has(job.status);
+      const ops = Array.isArray(job.operations) ? job.operations : [], broken = BROKEN_JOBS.has(job.status), awaiting = job.status === 'awaiting_approval';
       return PIPELINE.map(([id, label]) => {
-        const mine = ops.filter(op => stageNode(op.stage) === id), running = mine.find(op => op.status === 'started');
+        const mine = ops.filter(op => stageNode(op.stage) === id), last = mine.at(-1), running = last?.status === 'started' ? last : undefined;
         let state = 'waiting';
         if (running) state = 'active';
-        else if (broken && mine.some(op => op.status === 'failed_or_unknown')) state = 'failed';
-        else if (mine.length) state = 'done';
-        else if (id === 'approval') state = job.pendingApproval ? 'active' : ops.some(op => /^(native_ugc_video_submit|replicate_video)$/.test(op.stage)) || job.status === 'done' ? 'skipped' : 'waiting';
-        else if (job.status === 'done') state = 'skipped';
-        return { id, label, state, since: running?.startedAt || '', stage: running?.stage || '' };
+        else if (broken && last?.status === 'failed_or_unknown') state = 'failed';
+        // Replicate step one only extracts reference frames for review; no video exists while the job is prepared.
+        else if (mine.length) state = job.status === 'prepared' && id === 'video' ? 'waiting' : last.status === 'awaiting_approval' && job.status !== 'done' ? 'held' : 'done';
+        // Past the ask in a running job, or in a job that stopped for good, there is nothing left to confirm; a prepared job has not asked yet.
+        else if (id === 'approval') state = awaiting || job.pendingApproval ? 'active' : (ACTIVE_JOBS.has(job.status) ? ops.some(op => /^(native_ugc_video_submit|replicate_video)$/.test(op.stage)) && job.status !== 'prepared' : true) ? 'skipped' : 'waiting';
+        // Nothing will start a node the job never reached once the job has stopped for good.
+        else if (job.status === 'done' || (!ACTIVE_JOBS.has(job.status) && job.status !== 'prepared')) state = 'skipped';
+        const since = running?.startedAt || (state === 'held' ? last.startedAt : '') || (state === 'active' && id === 'approval' ? ops.find(op => op.status === 'awaiting_approval')?.startedAt || job.updatedAt || '' : '');
+        return { id, label, state, since, stage: running?.stage || '' };
       });
     }
     const elapsed = (from, now) => { const s = Math.max(0, Math.round((now - Date.parse(from)) / 1000)); return s < 60 ? `${s} 秒` : s < 3600 ? `${Math.floor(s / 60)} 分钟` : `${Math.floor(s / 3600)} 小时 ${Math.floor(s % 3600 / 60)} 分`; };
     const bytes = n => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
-    // Shared job feed: polls fast only while subscribers watch an active job and stops with no subscribers.
+    // Shared job feed for the settings page, the progress tab and the tool cards: one poll loop, polling
+    // every second while a job is active and every ten seconds otherwise for as long as something watches it.
+    // A failed or stalled poll never stops the loop, and the window coming back to the foreground reloads at
+    // once: browsers slow down or freeze timers in hidden windows, which left the sidebar on an old stage.
     function createFeed(rpc) {
-      let snapshot = { jobs: [], total: 0, status: 'idle', message: '', updatedAt: 0 }, listeners = new Set(), timer, inFlight = false;
+      let snapshot = { jobs: [], total: 0, truncated: false, status: 'idle', message: '', updatedAt: 0 }, listeners = new Set(), timer, inFlight = false, again = false;
       const publish = patch => { snapshot = { ...snapshot, ...patch }; listeners.forEach(listener => listener()); };
       const schedule = () => {
-        if (typeof setTimeout !== 'function') return;
         if (timer !== undefined) clearTimeout(timer);
         timer = undefined;
-        if (!listeners.size) return;
+        if (!listeners.size || typeof setTimeout !== 'function') return;
         timer = setTimeout(load, snapshot.jobs.some(job => ACTIVE_JOBS.has(job.status)) ? 1000 : 10000);
       };
       const load = async () => {
-        if (inFlight) return;
+        if (inFlight) { again = true; return; }
         inFlight = true;
-        try { const value = await rpc('clipforge-commerce/jobs', null); publish({ jobs: value?.jobs || [], total: value?.total || 0, status: 'ready', message: '', updatedAt: Date.now() }); }
+        try { const value = await rpc('clipforge-commerce/jobs', null); publish({ jobs: value?.jobs || [], total: value?.total || 0, truncated: !!value?.truncated, status: 'ready', message: '', updatedAt: Date.now() }); }
         catch (error) { publish({ status: 'error', message: String(error?.message || error) }); }
-        finally { inFlight = false; schedule(); }
+        finally { inFlight = false; if (again) { again = false; load(); } else schedule(); }
       };
+      const wake = () => { if (!listeners.size || typeof setTimeout !== 'function') return; if (timer !== undefined) { clearTimeout(timer); timer = undefined; } load(); };
+      const hasWindow = typeof window !== 'undefined' && typeof window.addEventListener === 'function';
+      const hasDocument = typeof document !== 'undefined' && typeof document.addEventListener === 'function';
       return {
         getSnapshot: () => snapshot,
-        subscribe(listener) { listeners.add(listener); if (listeners.size === 1) load(); else schedule(); return () => { listeners.delete(listener); if (!listeners.size && timer !== undefined) { clearTimeout(timer); timer = undefined; } }; },
+        refresh: () => { if (listeners.size) { publish({ status: snapshot.jobs.length ? snapshot.status : 'loading' }); wake(); } else load(); },
+        subscribe(listener) {
+          listeners.add(listener);
+          if (listeners.size === 1) {
+            if (hasWindow) for (const event of ['focus', 'pageshow', 'online']) window.addEventListener(event, wake);
+            if (hasDocument) document.addEventListener('visibilitychange', wake);
+            load();
+          } else schedule();
+          return () => {
+            listeners.delete(listener);
+            if (listeners.size) return;
+            if (timer !== undefined) { clearTimeout(timer); timer = undefined; }
+            if (hasWindow) for (const event of ['focus', 'pageshow', 'online']) window.removeEventListener(event, wake);
+            if (hasDocument) document.removeEventListener('visibilitychange', wake);
+          };
+        },
+      };
+    }
+    // One request lane for the whole plugin: reads go out one at a time, so the plugin never holds more than
+    // one browser connection, and each is cut off after RPC_TIMEOUT_MS whether or not the transport honours
+    // the abort, so a stalled read can neither queue behind others nor stop the poll loop for good.
+    const RPC_TIMEOUT_MS = 20000;
+    function createRpc(connection) {
+      let tail = Promise.resolve();
+      return (endpoint, payload, callerSignal) => {
+        const run = tail.then(async () => {
+          if (callerSignal?.aborted) throw new Error('已取消的读取');
+          const handle = connection();
+          if (typeof handle?.rpc?.call !== 'function') throw new Error('当前 Harness 连接不支持读取任务记录');
+          const controller = typeof AbortController === 'function' ? new AbortController() : undefined;
+          const onStop = () => controller?.abort();
+          callerSignal?.addEventListener('abort', onStop, { once: true });
+          let timer;
+          const deadline = typeof setTimeout === 'function' ? new Promise((_, reject) => { timer = setTimeout(() => { onStop(); reject(new Error(`读取任务记录超时（${Math.round(RPC_TIMEOUT_MS / 1000)} 秒），稍后自动重试`)); }, RPC_TIMEOUT_MS); }) : new Promise(() => {});
+          try {
+            const result = await Promise.race([handle.rpc.call('/api', endpoint, payload, controller?.signal), deadline]);
+            if (!result?.ok) throw new Error(result?.error?.message || '读取任务记录失败');
+            return result.value;
+          } finally { clearTimeout(timer); callerSignal?.removeEventListener('abort', onStop); }
+        });
+        tail = run.catch(() => {});
+        return run;
       };
     }
     function useClock(enabled) {
@@ -530,7 +595,12 @@ window.__ModuleLoader__.load({
       return h('svg', { className, width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
         h('rect', { x: 3, y: 4, width: 18, height: 16, rx: 3 }), h('path', { d: 'm7 12 3 3 7-7' }));
     }
-    function ProgressTitle() { return h('span', { className: 'cfp-title' }, h(ProgressGlyph, { size: 14 }), '制作进度'); }
+    // The tab title carries a breathing dot while any job runs, so the sidebar shows that work is moving.
+    function ProgressTitle({ feed }) {
+      const snapshot = React.useSyncExternalStore(feed.subscribe, feed.getSnapshot);
+      const live = snapshot.jobs.some(job => ACTIVE_JOBS.has(job.status));
+      return h('span', { className: live ? 'cfp-title cfp-title-live' : 'cfp-title', title: live ? '有任务正在进行' : undefined }, h(ProgressGlyph, { size: 14 }), '制作进度', live ? h('i', { className: 'cfp-breathe', 'aria-hidden': true }) : null);
+    }
     const kv = pairs => h('dl', { className: 'cfp-kv' }, pairs.filter(([, value]) => value !== null && value !== undefined && value !== '').flatMap(([key, value]) => [h('dt', { key: key + ':dt' }, key), h('dd', { key: key + ':dd' }, value)]));
     const list = items => items.length ? h('ul', { className: 'cfp-list' }, items.map((item, index) => h('li', { key: index }, item))) : null;
     function promptBlock(final, native, ui) {
@@ -585,6 +655,28 @@ window.__ModuleLoader__.load({
         default: return null;
       }
     }
+    const stamp = ts => { const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+    const NODE_TONE = { done: 'done', active: 'active', held: 'held', failed: 'broken', skipped: 'idle', waiting: 'idle' };
+    // Marks are drawn on an 8×8 grid of 2px pixels, so every state speaks the same pixel-art language.
+    const px = (cells, extra) => cells.map(([x, y]) => h('rect', { key: x + ',' + y, x, y, width: 2, height: 2, fill: 'currentColor', ...extra }));
+    const PX_RING = [[2, 0], [3, 0], [4, 0], [5, 0], [1, 1], [6, 1], [0, 2], [7, 2], [0, 3], [7, 3], [0, 4], [7, 4], [0, 5], [7, 5], [1, 6], [6, 6], [2, 7], [3, 7], [4, 7], [5, 7]];
+    const PX_DISC = PX_RING.concat([[2, 1], [3, 1], [4, 1], [5, 1], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [1, 3], [2, 3], [4, 3], [5, 3], [6, 3], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [1, 5], [2, 5], [3, 5], [4, 5], [5, 5], [6, 5], [2, 6], [3, 6], [4, 6], [5, 6]]);
+    const PX_SPIN = [[3, 0], [6, 3], [6, 6], [3, 6], [0, 6], [0, 3], [0, 0], [6, 0]];
+    const PX_SKIP = PX_RING.filter((_, index) => index % 2 === 0);
+    const PX_SVG = { className: 'cfp-mark', width: 16, height: 16, viewBox: '0 0 16 16', fill: 'currentColor', shapeRendering: 'crispEdges', 'aria-hidden': true };
+    // The mark at the left of a pipeline row stands for the state of that node alone.
+    function NodeMark({ state }) {
+      if (state === 'done') return h('svg', PX_SVG, px(PX_DISC), px([[1, 4], [2, 5], [3, 6], [4, 5], [5, 4], [6, 3]], { fill: '#fff' }));
+      if (state === 'active') return h('svg', PX_SVG, px([[3, 3]], { opacity: 0.3 }), PX_SPIN.map(([x, y], index) => h('rect', { key: index, className: 'cfp-px', x, y, width: 2, height: 2, fill: 'currentColor', style: { animationDelay: index * 0.125 + 's' } })));
+      if (state === 'held') return h('svg', PX_SVG, px(PX_RING), px([[3, 2], [3, 3], [4, 4], [5, 4]]));
+      if (state === 'failed') return h('svg', PX_SVG, px(PX_DISC), px([[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6], [6, 1], [5, 2], [4, 3], [3, 4], [2, 5], [1, 6]], { fill: '#fff' }));
+      if (state === 'skipped') return h('svg', PX_SVG, px(PX_SKIP));
+      return h('svg', PX_SVG, px(PX_RING));
+    }
+    // A pixel ping: two pixel rings take turns lighting up in steps around the running mark.
+    function NodeHalo() {
+      return h('i', { className: 'cfp-halo', 'aria-hidden': true }, ['far', 'near'].map(ring => h('svg', { key: ring, className: 'cfp-halo-ring cfp-halo-' + ring, width: ring === 'far' ? 32 : 24, height: ring === 'far' ? 32 : 24, viewBox: '0 0 16 16', fill: 'currentColor', shapeRendering: 'crispEdges' }, px(PX_RING))));
+    }
     function Pipeline({ feed, loadDetail }) {
       const snapshot = React.useSyncExternalStore(feed.subscribe, feed.getSnapshot);
       const [picked, setPicked] = React.useState('');
@@ -606,111 +698,197 @@ window.__ModuleLoader__.load({
         return () => controller?.abort();
       }, [jobStamp]);
       const ui = { expanded, setExpanded, copied, setCopied, select: id => setManual({ jobId: job?.jobId || '', nodeId: id }) };
+      const tone = job && jobTone(job);
+      // The step count is read off the node states: finished steps over the steps this job will run.
+      const finished = nodes.filter(node => node.state === 'done').length, planned = nodes.filter(node => node.state !== 'skipped').length;
+      const lastRun = node => [...(job?.operations || [])].reverse().find(op => stageNode(op.stage) === node.id);
+      const fresh = snapshot.status === 'error' ? '连接中断 · 自动重试中' : snapshot.status === 'loading' && !jobs.length ? '正在读取…' : snapshot.updatedAt ? `更新于 ${stamp(snapshot.updatedAt)}` : '';
+      const live = node => node.state === 'active' || node.state === 'held';
+      const current = nodes.find(node => node.id === nodeId);
       return h('div', { className: 'cfp' }, h('style', null, pipelineStyles),
         h('div', { className: 'cfp-eyebrow' }, 'CLIPFORGE · 制作进度'),
-        jobs.length ? h('label', { className: 'cfp-pick' }, h('span', { className: 'cfp-sr' }, '任务'),
-          h('select', { 'aria-label': '任务', value: job.jobId, onChange: event => { setPicked(event.target.value); setManual({ jobId: '', nodeId: '' }); } },
-            jobs.slice(0, 30).map(item => h('option', { key: item.jobId, value: item.jobId }, `${item.title} · ${JOB_STATUS[item.status] || item.status}`))))
-          : h('p', { className: 'cfp-empty', role: 'status' }, snapshot.status === 'error' ? `无法读取任务记录：${snapshot.message}` : snapshot.status === 'idle' ? '正在读取任务记录…' : '还没有任务。在对话中发送商品链接或上传商品图即可开始。'),
-        job && h('p', { className: 'cfp-sub' }, [modes.find(([id]) => id === job.adMode)?.[1], job.durationSec ? `${job.durationSec} 秒` : '', clock(job.createdAt)].filter(Boolean).join(' · ')),
-        job?.error && h('p', { className: 'cfp-error', role: 'status' }, job.error),
-        job && h('ol', { className: 'cfp-nodes', 'aria-label': '制作流程' }, nodes.map(node => {
-          const live = node.state === 'active';
-          return h('li', { key: node.id }, h('button', { type: 'button', className: 'cfp-node', 'data-state': node.state, 'aria-current': node.id === nodeId ? 'step' : undefined, 'aria-label': `${node.label}：${stateLabel(node)}`, onClick: () => ui.select(node.id) },
-            h('span', { className: 'cfp-dot', 'data-state': node.state, 'aria-hidden': true }),
-            h('span', { className: 'cfp-node-main' }, h('span', { className: 'cfp-node-label' }, node.label),
-              live && node.id !== 'approval' && node.stage ? h('span', { className: 'cfp-node-stage' }, stageText(node.stage)) : null,
-              live && node.id === 'approval' ? h('span', { className: 'cfp-node-stage' }, '等待你确认费用') : null),
-            h('span', { className: 'cfp-node-state' }, live && node.since ? elapsed(node.since, now) : stateLabel(node))));
-        })),
-        job && h('section', { className: 'cfp-detail', 'aria-label': nodes.find(node => node.id === nodeId).label + '详情', 'aria-live': 'polite' },
-          detail.value && detail.jobId === job.jobId ? nodeDetail(nodeId, detail.value, nodes, now, ui)
-            : h('p', { className: 'cfp-empty', role: 'status' }, detail.status === 'error' ? `无法读取任务详情：${detail.message}` : '正在读取…')));
+        !jobs.length && h('div', { className: 'cfp-hero', 'data-tone': snapshot.status === 'error' ? 'broken' : 'idle', role: 'status' },
+          h('span', { className: 'cfp-hero-icon' }, h(ProgressGlyph, { size: 22 })),
+          h('strong', null, snapshot.status === 'error' ? '无法读取任务记录' : snapshot.status === 'idle' ? '正在读取任务记录' : '还没有任务'),
+          h('p', null, snapshot.status === 'error' ? `无法读取任务记录：${snapshot.message}` : snapshot.status === 'idle' ? '任务记录会显示在这里。' : '在对话中发送商品链接或上传商品图即可开始，进度会实时显示在这里。')),
+        jobs.length && job && h('div', { className: 'cfp-body' },
+          h('div', { className: 'cfp-panel cfp-head' },
+            h('label', { className: 'cfp-pick' }, h('span', { className: 'cfp-sr' }, '任务'),
+              h('select', { 'aria-label': '任务', value: job.jobId, onChange: event => { setPicked(event.target.value); setManual({ jobId: '', nodeId: '' }); } },
+                jobs.slice(0, 30).map(item => h('option', { key: item.jobId, value: item.jobId }, `${item.title} · ${JOB_STATUS[item.status] || item.status}`)))),
+            h('p', { className: 'cfp-head-meta' }, [modes.find(([id]) => id === job.adMode)?.[1], job.durationSec ? `${job.durationSec} 秒` : '', clock(job.createdAt)].filter(Boolean).join(' · ')),
+            h('div', { className: 'cfp-head-foot' },
+              h('span', { className: 'cfp-pill', 'data-tone': job.status === 'awaiting_approval' ? 'held' : tone, 'data-pulse': ACTIVE_JOBS.has(job.status) ? 'true' : undefined }, JOB_STATUS[job.status] || job.status),
+              h('span', { className: 'cfp-steps' }, `已完成 ${finished}/${planned} 步`),
+              h('span', { className: 'cfp-fresh', role: 'status', 'data-tone': snapshot.status === 'error' ? 'broken' : snapshot.status === 'loading' ? 'loading' : 'live' }, fresh))),
+          job.error && h('p', { className: 'cfp-error', role: 'status' }, job.error),
+          h('ol', { className: 'cfp-nodes', 'aria-label': '制作流程' }, nodes.map(node => {
+            const live = node.state === 'active', run = node.state === 'done' ? lastRun(node) : undefined;
+            const taken = !run?.startedAt || !run?.finishedAt ? '' : Date.parse(run.finishedAt) - Date.parse(run.startedAt) < 1000 ? '不足 1 秒' : elapsed(run.startedAt, Date.parse(run.finishedAt));
+            return h('li', { key: node.id, 'data-reached': node.state === 'done' || node.state === 'active' }, h('button', { type: 'button', className: 'cfp-node', 'data-state': node.state, 'aria-current': node.id === nodeId ? 'step' : undefined, 'aria-label': `${node.label}：${stateLabel(node)}`, onClick: () => ui.select(node.id) },
+              h('span', { className: 'cfp-dot', 'data-state': node.state, 'aria-hidden': true }, h(NodeHalo, null), h(NodeMark, { state: node.state })),
+              h('span', { className: 'cfp-node-main' }, h('span', { className: 'cfp-node-label' }, node.label),
+                live && node.id !== 'approval' && node.stage ? h('span', { className: 'cfp-node-stage' }, stageText(node.stage)) : null,
+                live && node.id === 'approval' ? h('span', { className: 'cfp-node-stage' }, '等待你确认费用') : null),
+              h('span', { className: 'cfp-node-state', title: taken ? `本步用时 ${taken}` : undefined }, live && node.since ? elapsed(node.since, now) : taken || stateLabel(node))));
+          })),
+          h('div', { className: 'cfp-detail-wrap' },
+            h('div', { className: 'cfp-detail-head' }, h('h4', null, current.label), h('span', { className: 'cfp-pill', 'data-tone': NODE_TONE[current.state], 'data-pulse': live(current) ? 'true' : undefined }, stateLabel(current))),
+            h('section', { className: 'cfp-detail', 'aria-label': current.label + '详情', 'aria-live': 'polite' },
+              detail.value && detail.jobId === job.jobId ? nodeDetail(nodeId, detail.value, nodes, now, ui)
+                : detail.status === 'error' ? h('p', { className: 'cfp-empty', role: 'status' }, `无法读取任务详情：${detail.message}`)
+                : h('div', { className: 'cfp-skeleton', role: 'status', 'aria-label': '正在读取…' }, h('span', { style: { width: '42%' } }), h('span', { style: { width: '88%' } }), h('span', { style: { width: '70%' } }))))));
     }
+    // The tool card sits in the conversation stream, outside the progress tab: it carries its own sheet.
+    const toolStyles = `.cfp-tool{--cfp-accent:var(--dsw-alias-brand-primary,#356cf4);--cfp-ok:var(--dsw-alias-state-success-primary,#3fb27f);--cfp-warn:var(--dsw-alias-state-warn-primary,#e8a354);--cfp-bad:var(--dsw-alias-state-error-primary,#d95c5c);--cfp-ok-ink:#2f9e74;--cfp-warn-ink:#b97a2a;--cfp-bad-ink:#c2410c;--cfp-live:#2f62f3;--cfp-live-ink:#2456e0;--cfp-ink:var(--dsw-alias-label-primary,#1d2433);--cfp-ink-2:var(--dsw-alias-label-secondary,#6b7486);--cfp-ink-3:var(--dsw-alias-label-tertiary,#98a1b3);--cfp-line:var(--dsw-alias-border-l4,#e6e8ee);--cfp-line-2:var(--dsw-alias-border-l2,#cfd5e0);--cfp-card:var(--dsw-alias-bg-layer-1,#fff);--cfp-field:var(--dsw-alias-bg-layer-2,#f6f7fa);--cfp-soft:var(--dsw-alias-interactive-bg-hover,#f4f5f9);}
+.cfp-tool *{box-sizing:border-box}
+.cfp-tool{display:flex;align-items:center;gap:8px;min-width:0;height:calc(24px + var(--dsh-content-font-delta,0px));font-size:var(--dsh-content-font-size-secondary,13px);color:var(--cfp-ink-2);font-family:inherit}
+.cfp-tool-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cfp-tool-live{display:inline-flex;flex:none;width:6px;height:6px;border-radius:1px;background:var(--cfp-live);animation:cfp-blink 1.6s steps(2,end) infinite}
+@keyframes cfp-blink{0%,100%{opacity:1}50%{opacity:.25}}
+.cfp .cfp-tool-link,.cfp-tool-link{flex:none;border:.5px solid var(--cfp-line-2);border-radius:999px;background:var(--dsw-alias-bg-base,#fff);color:var(--cfp-ink-2);font:inherit;font-size:11px;line-height:16px;height:auto;padding:2px 8px;cursor:pointer;transition:background .15s,color .15s}
+.cfp-tool-link:hover{background:var(--dsw-alias-interactive-bg-hover-solid,#eceef3);color:var(--cfp-ink)}
+@keyframes cfp-pulse{0%,100%{opacity:1}50%{opacity:.3}}
+body[data-ds-dark-theme] .cfp-tool{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;--cfp-bad-ink:#ff8f6b;--cfp-live:#6b86ff;--cfp-live-ink:#93a9ff}
+@media(prefers-reduced-motion:reduce){.cfp-tool *{animation:none!important;transition:none!important}}
+`;
     function ToolProgress({ feed, reveal, toolName }) {
       const snapshot = React.useSyncExternalStore(feed.subscribe, feed.getSnapshot);
       React.useEffect(() => { if (toolName !== 'clipforge_commerce_status') reveal(); }, [toolName]);
       const job = snapshot.jobs.find(item => ACTIVE_JOBS.has(item.status)) || snapshot.jobs[0];
       const current = job && pipelineNodes(job).find(node => node.state === 'active');
-      return h('div', { className: 'cfp-tool' },
+      return h('div', { className: 'cfp-tool' }, h('style', null, toolStyles),
         job ? h('span', { className: current ? 'cfp-tool-live' : '', 'aria-hidden': true }) : null,
         h('span', { className: 'cfp-tool-text' }, job ? `${job.title} · ${current ? (current.id === 'approval' ? '等待确认费用' : stageText(current.stage)) : JOB_STATUS[job.status] || job.status}` : '电商广告任务'),
         h('button', { type: 'button', className: 'cfp-tool-link', onClick: reveal }, '查看进度'));
     }
+    // Colours come from the DSH theme tokens with light fallbacks, so the tab follows the host theme.
     const pipelineStyles = `
-.cfp{--cfp-accent:#356cf4;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-height:100%;padding:14px 14px 18px;color:var(--dsw-alias-label-primary,#1d2433);font:12.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
-.cfp *,.cfp-tool{box-sizing:border-box}
-.cfp-eyebrow{font-size:10px;letter-spacing:.16em;font-weight:600;color:var(--dsw-alias-label-tertiary,#a0a8b8)}
+.cfp,.cfp-tool{--cfp-accent:var(--dsw-alias-brand-primary,#356cf4);--cfp-ok:var(--dsw-alias-state-success-primary,#3fb27f);--cfp-warn:var(--dsw-alias-state-warn-primary,#e8a354);--cfp-bad:var(--dsw-alias-state-error-primary,#d95c5c);--cfp-ok-ink:#2f9e74;--cfp-warn-ink:#b97a2a;--cfp-bad-ink:#c2410c;--cfp-live:#2f62f3;--cfp-live-ink:#2456e0;--cfp-ink:var(--dsw-alias-label-primary,#1d2433);--cfp-ink-2:var(--dsw-alias-label-secondary,#6b7486);--cfp-ink-3:var(--dsw-alias-label-tertiary,#98a1b3);--cfp-line:var(--dsw-alias-border-l4,#e6e8ee);--cfp-line-2:var(--dsw-alias-border-l2,#cfd5e0);--cfp-card:var(--dsw-alias-bg-layer-1,#fff);--cfp-field:var(--dsw-alias-bg-layer-2,#f6f7fa);--cfp-soft:var(--dsw-alias-interactive-bg-hover,#f4f5f9);}
+.cfp{box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-height:100%;padding:14px 14px 18px;color:var(--cfp-ink);font:calc(12.5px + var(--dsh-content-font-delta,0px))/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.cfp-body{display:flex;flex-direction:column;gap:12px;min-width:0}
+.cfp *{box-sizing:border-box}
+.cfp-eyebrow{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.16em;font-weight:600;color:var(--cfp-ink-3);white-space:nowrap}
+.cfp-eyebrow:after{content:'';flex:1;height:1px;background:var(--cfp-line)}
+.cfp-panel{min-width:0;border:1px solid var(--cfp-line);border-radius:12px;background:var(--cfp-card);box-shadow:0 1px 2px #14203c0a,0 10px 24px -18px #14203c59}
 .cfp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .cfp-pick{position:relative;display:block}
-.cfp-pick select{appearance:none;-webkit-appearance:none;width:100%;height:32px;margin:0;padding:0 28px 0 10px;border:1px solid var(--dsw-alias-border-l4,#e0e3ea);border-radius:9px;background:var(--dsw-alias-bg-layer-1,#fff);color:inherit;font:inherit;font-size:13px;text-overflow:ellipsis;cursor:pointer}
-.cfp-pick:after{content:'';position:absolute;right:12px;top:13px;width:6px;height:6px;border-right:1.5px solid var(--dsw-alias-label-secondary,#7b8497);border-bottom:1.5px solid var(--dsw-alias-label-secondary,#7b8497);transform:rotate(45deg);pointer-events:none}
-.cfp-pick select:focus-visible{outline:2px solid var(--cfp-accent);outline-offset:2px}
-.cfp-sub{margin:0;font-size:11.5px;color:var(--dsw-alias-label-secondary,#7b8497)}
-.cfp-error{margin:0;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,#d95c5c 10%,transparent);color:#c2410c;font-size:11.5px;word-break:break-word}
-.cfp-nodes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.cfp-pick select{appearance:none;-webkit-appearance:none;width:100%;height:34px;margin:0;padding:0 32px 0 12px;border:1px solid var(--cfp-line-2);border-radius:9px;background:var(--cfp-field);color:var(--cfp-ink);font:inherit;font-size:13px;font-weight:600;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s}
+.cfp-pick select:hover:not(:disabled){border-color:color-mix(in srgb,var(--cfp-accent) 45%,var(--cfp-line-2));background:var(--cfp-card)}
+.cfp-pick select:focus-visible{outline:0;border-color:var(--cfp-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--cfp-accent) 22%,transparent)}
+.cfp-pick:after{content:'';position:absolute;right:13px;top:14px;width:6px;height:6px;border-right:1.5px solid var(--cfp-ink-2);border-bottom:1.5px solid var(--cfp-ink-2);transform:rotate(45deg);pointer-events:none}
+.cfp-pick:focus-within:after{border-color:var(--cfp-accent)}
+.cfp-head{display:flex;flex-direction:column;gap:9px;padding:12px}
+.cfp-head-meta{margin:0;font-size:11.5px;color:var(--cfp-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfp-head-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cfp-pill{--p:var(--cfp-ink-3);display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px 0 7px;border-radius:999px;font-size:11px;font-weight:600;line-height:1;white-space:nowrap;background:color-mix(in srgb,var(--p) 13%,transparent);color:var(--p)}
+.cfp-pill:before{content:'';width:5px;height:5px;border-radius:1px;background:currentColor}
+.cfp-pill[data-tone=done]{--p:var(--cfp-ok-ink)}
+.cfp-pill[data-tone=active]{--p:var(--cfp-warn-ink)}
+.cfp-pill[data-tone=held]{--p:var(--cfp-warn-ink)}
+.cfp-pill[data-tone=broken]{--p:var(--cfp-bad-ink)}
+.cfp-pill[data-tone=active]{--p:var(--cfp-live-ink);--p-fill:var(--cfp-live)}
+.cfp-pill[data-pulse]:before{animation:cfp-blink 1.6s steps(2,end) infinite}
+.cfp-steps{font-size:11.5px;color:var(--cfp-ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cfp-fresh{--p:var(--cfp-ok);margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:var(--cfp-ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cfp-fresh:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--p)}
+.cfp-fresh[data-tone=live]:before{animation:cfp-pulse 2.4s ease-in-out infinite}
+.cfp-fresh[data-tone=loading]{--p:var(--cfp-warn)}
+.cfp-fresh[data-tone=broken]{--p:var(--cfp-bad);color:var(--cfp-bad-ink)}
+.cfp-sub{margin:0;font-size:11.5px;color:var(--cfp-ink-2)}
+.cfp-error{margin:0;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,var(--cfp-bad) 10%,transparent);color:var(--cfp-bad-ink);font-size:11.5px;line-height:1.6;word-break:break-word}
+.cfp-nodes{list-style:none;margin:0;padding:4px;display:flex;flex-direction:column}
 .cfp-nodes li{position:relative}
-.cfp-nodes li:not(:last-child) .cfp-dot:after{content:'';position:absolute;left:4.5px;top:13px;width:1px;height:30px;background:var(--dsw-alias-border-l4,#e0e3ea)}
-.cfp .cfp-node{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:start;gap:10px;width:100%;min-height:40px;margin:0;padding:9px 8px 9px 6px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.cfp .cfp-node:hover{background:var(--dsw-alias-interactive-bg-hover,#f3f4f8)}
+.cfp-nodes li:not(:last-child):before{content:'';position:absolute;left:19.5px;top:27px;width:1px;height:calc(100% - 17px);background:var(--cfp-line-2);border-radius:1px}
+.cfp-nodes li:not(:last-child)[data-reached=true]:before{background:color-mix(in srgb,var(--cfp-ok) 60%,var(--cfp-line))}
+.cfp .cfp-node{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:start;gap:10px;width:100%;min-height:40px;margin:0;padding:8px 10px 8px 8px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .15s}
+.cfp .cfp-node:hover{background:var(--cfp-soft)}
 .cfp .cfp-node:focus-visible{outline:2px solid var(--cfp-accent);outline-offset:-2px}
-.cfp .cfp-node[aria-current]{background:color-mix(in srgb,var(--cfp-accent) 8%,transparent)}
-.cfp-dot{position:relative;width:10px;height:10px;margin-top:5px;border-radius:50%;background:var(--dsw-alias-border-l4,#c8ced9)}
-.cfp-dot[data-state=done]{background:#3fb27f}
-.cfp-dot[data-state=active]{background:#e8a354;box-shadow:0 0 0 4px color-mix(in srgb,#e8a354 22%,transparent)}
-.cfp-dot[data-state=failed]{background:#d95c5c}
-.cfp-dot[data-state=skipped]{background:transparent;box-shadow:inset 0 0 0 1.5px var(--dsw-alias-border-l4,#c8ced9)}
+.cfp .cfp-node[aria-current]:not([data-state=active]){background:color-mix(in srgb,var(--cfp-accent) 9%,transparent)}
+/* Breathing light: the running step glows in live blue, with the striped texture of the reference, in stepped (pixel) beats. */
+.cfp .cfp-node[data-state=active]{position:relative;background:color-mix(in srgb,var(--cfp-live) 7%,transparent);animation:cfp-breathe 1.6s steps(4,end) infinite}
+.cfp .cfp-node[data-state=active]:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--cfp-live) 16%,transparent) 0 2px,transparent 2px 6px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%);animation:cfp-stripes 1.6s steps(4,end) infinite}
+@keyframes cfp-breathe{0%,100%{background:color-mix(in srgb,var(--cfp-live) 5%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cfp-live) 18%,transparent)}50%{background:color-mix(in srgb,var(--cfp-live) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cfp-live) 46%,transparent)}}
+@keyframes cfp-stripes{0%,100%{opacity:.25}50%{opacity:.8}}
+.cfp-halo{display:none}
+.cfp-dot[data-state=active] .cfp-halo{display:block;position:absolute;left:50%;top:50%;width:0;height:0;color:var(--cfp-live);pointer-events:none}
+.cfp-halo-ring{position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
+.cfp-halo-far{animation:cfp-ping-far 1.6s steps(3,end) infinite}
+.cfp-halo-near{animation:cfp-ping-near 1.6s steps(3,end) infinite}
+@keyframes cfp-ping-far{0%{opacity:0}35%,50%{opacity:.9}85%,100%{opacity:0}}
+@keyframes cfp-ping-near{0%,50%{opacity:0}85%,100%{opacity:.9}}
+.cfp-px{animation:cfp-px 1s steps(1,end) infinite}
+@keyframes cfp-px{0%{opacity:1}12.5%,100%{opacity:.25}}
+.cfp-dot[data-state=active]{color:var(--cfp-live)}
+.cfp-dot[data-state=active] .cfp-mark{position:relative}
+.cfp-dot[data-state=held]{color:var(--cfp-warn)}
+.cfp-dot{position:relative;display:block;width:16px;height:16px;margin-top:2px;color:var(--cfp-line-2);flex:none}
+.cfp-dot[data-state=done]{color:var(--cfp-ok)}
+.cfp-dot[data-state=failed]{color:var(--cfp-bad)}
+.cfp-mark{display:block;transition:color .2s}
+.cfp-mark .cfp-spin{transform-box:view-box;transform-origin:8px 8px;animation:cfp-rotate .9s linear infinite}
 .cfp-node-main{min-width:0;display:flex;flex-direction:column;gap:1px}
-.cfp-node-label{font-size:13px;font-weight:600}
-.cfp-node-stage{font-size:11px;color:var(--dsw-alias-label-secondary,#7b8497);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cfp-node-state{font-size:11px;color:var(--dsw-alias-label-tertiary,#a0a8b8);white-space:nowrap;padding-top:2px;font-variant-numeric:tabular-nums}
-.cfp-node[data-state=active] .cfp-node-state{color:#b97a2a}
-.cfp-node[data-state=failed] .cfp-node-state{color:#c2410c}
-.cfp-node[data-state=done] .cfp-node-state{color:#2f9e74}
-.cfp-detail{padding:12px;border-radius:12px;background:var(--dsw-alias-bg-layer-1,#fff);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l4,#e8eaef);display:flex;flex-direction:column;gap:10px;min-width:0}
+.cfp-node-label{font-size:13px;font-weight:600;line-height:20px;color:var(--cfp-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfp-node[data-state=waiting] .cfp-node-label,.cfp-node[data-state=skipped] .cfp-node-label{font-weight:500;color:var(--cfp-ink-2)}
+.cfp-node[data-state=skipped] .cfp-node-label{color:var(--cfp-ink-3)}
+.cfp-node-stage{font-size:11px;line-height:16px;color:var(--cfp-ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cfp-node-state{font-size:11px;line-height:20px;color:var(--cfp-ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cfp-node[data-state=active] .cfp-node-state{color:var(--cfp-live-ink);font-weight:600}
+.cfp-node[data-state=held] .cfp-node-state{color:var(--cfp-warn-ink);font-weight:600}
+.cfp-node[data-state=active] .cfp-node-stage{color:var(--cfp-live-ink);opacity:.85}
+.cfp-node[data-state=failed] .cfp-node-state{color:var(--cfp-bad-ink);font-weight:600}
+.cfp-detail-wrap{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cfp-detail-head{display:flex;align-items:center;gap:8px;min-height:20px;padding:0 4px}
+.cfp-detail-head h4{margin:0;font-size:13px;font-weight:650;color:var(--cfp-ink)}
+.cfp-detail{padding:12px;border:1px solid var(--cfp-line);border-radius:12px;background:var(--cfp-card);box-shadow:0 1px 2px #14203c0a;display:flex;flex-direction:column;gap:10px;min-width:0}
 .cfp-detail h4{margin:0;font-size:14px;font-weight:650}
-.cfp-kv{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:12px}
-.cfp-kv dt{color:var(--dsw-alias-label-secondary,#7b8497);white-space:nowrap}
-.cfp-kv dd{margin:0;word-break:break-word}
-.cfp-text{margin:0;white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.6}
-.cfp-empty{margin:0;font-size:12px;color:var(--dsw-alias-label-tertiary,#a0a8b8);line-height:1.6}
-.cfp-note{margin:0;padding:8px 10px;border-radius:9px;background:var(--dsw-alias-interactive-bg-hover,#f3f4f8);color:var(--dsw-alias-label-secondary,#7b8497);font-size:11.5px;line-height:1.6}
-.cfp-warning{margin:0;padding:8px 10px;border-radius:9px;background:#fff5e6;color:#9a6619;font-size:11.5px;line-height:1.6}
-.cfp-card{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#e8a354 12%,transparent)}
+.cfp-kv{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:12px}
+.cfp-kv dt{color:var(--cfp-ink-2);white-space:nowrap}
+.cfp-kv dd{margin:0;word-break:break-word;font-weight:500}
+.cfp-text{margin:0;white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.65}
+.cfp-empty{margin:0;font-size:12px;color:var(--cfp-ink-3);line-height:1.65}
+.cfp-note{margin:0;padding:8px 10px;border-radius:9px;background:var(--cfp-soft);color:var(--cfp-ink-2);font-size:11.5px;line-height:1.65}
+.cfp-warning{margin:0;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,var(--cfp-warn) 14%,transparent);color:var(--cfp-warn-ink);font-size:11.5px;line-height:1.65}
+.cfp-card{padding:10px 12px;border:1px solid color-mix(in srgb,var(--cfp-warn) 28%,transparent);border-radius:10px;background:color-mix(in srgb,var(--cfp-warn) 10%,transparent);box-shadow:none}
+.cfp-skeleton{display:flex;flex-direction:column;gap:10px;padding:2px 0}
+.cfp-skeleton span{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--cfp-soft) 25%,var(--cfp-line) 50%,var(--cfp-soft) 75%);background-size:200% 100%;animation:cfp-shimmer 1.4s linear infinite}
+.cfp-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:28px 16px;border:1px dashed var(--cfp-line-2);border-radius:12px;background:var(--cfp-card)}
+.cfp-hero-icon{display:grid;place-items:center;width:44px;height:44px;margin-bottom:6px;border-radius:13px;background:color-mix(in srgb,var(--cfp-accent) 11%,transparent);color:var(--cfp-accent)}
+.cfp-hero[data-tone=broken] .cfp-hero-icon{background:color-mix(in srgb,var(--cfp-bad) 12%,transparent);color:var(--cfp-bad-ink)}
+.cfp-hero strong{font-size:13.5px;font-weight:650;color:var(--cfp-ink)}
+.cfp-hero p{margin:0;max-width:260px;font-size:12px;line-height:1.7;color:var(--cfp-ink-2);word-break:break-word}
 .cfp-thumbs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cfp-thumbs li{min-width:0;display:flex;flex-direction:column;gap:4px}
 .cfp-thumbs li:has(.cfp-thumb[aria-expanded=true]){grid-column:1/-1}
-.cfp .cfp-thumb{display:block;width:100%;aspect-ratio:3/4;margin:0;padding:0;border:1px solid var(--dsw-alias-border-l4,#e8eaef);border-radius:9px;overflow:hidden;background:var(--dsw-alias-interactive-bg-hover,#f3f4f8);cursor:zoom-in;color:var(--dsw-alias-label-tertiary,#a0a8b8);font:inherit}
+.cfp .cfp-thumb{display:block;width:100%;aspect-ratio:3/4;margin:0;padding:0;border:1px solid var(--cfp-line);border-radius:9px;overflow:hidden;background:var(--cfp-soft);cursor:zoom-in;color:var(--cfp-ink-3);font:inherit;transition:border-color .15s,box-shadow .15s}
+.cfp .cfp-thumb:hover:not(.cfp-thumb-missing){border-color:color-mix(in srgb,var(--cfp-accent) 45%,var(--cfp-line));box-shadow:0 0 0 3px color-mix(in srgb,var(--cfp-accent) 14%,transparent)}
 .cfp .cfp-thumb[aria-expanded=true]{cursor:zoom-out;aspect-ratio:auto}
 .cfp-thumb img{display:block;width:100%;height:100%;object-fit:cover;max-height:520px}
 .cfp .cfp-thumb-missing{display:grid;place-items:center;aspect-ratio:3/4;cursor:default}
-.cfp-thumb-caption{font-size:10.5px;color:var(--dsw-alias-label-secondary,#7b8497);word-break:break-word}
-.cfp-thumb-desc{font-size:10.5px;color:var(--dsw-alias-label-tertiary,#a0a8b8);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cfp-thumb-caption{font-size:10.5px;line-height:1.5;color:var(--cfp-ink-2);word-break:break-word}
+.cfp-thumb-desc{font-size:10.5px;line-height:1.5;color:var(--cfp-ink-3);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .cfp-scenes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.cfp-scenes li{padding:8px 10px;border-radius:9px;background:var(--dsw-alias-interactive-bg-hover,#f3f4f8);display:flex;flex-direction:column;gap:4px}
-.cfp-scene-head{font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary,#7b8497)}
-.cfp-line{margin:0;padding-left:8px;border-left:2px solid var(--cfp-accent);font-size:12px}
+.cfp-scenes li{padding:8px 10px;border-radius:9px;background:var(--cfp-soft);display:flex;flex-direction:column;gap:4px}
+.cfp-scene-head{font-size:11px;font-weight:600;color:var(--cfp-ink-2)}
+.cfp-line{margin:0;padding-left:8px;border-left:2px solid var(--cfp-accent);font-size:12px;line-height:1.65}
 .cfp-tags{display:flex;gap:4px;flex-wrap:wrap}
-.cfp-tag{padding:1px 6px;border-radius:5px;background:var(--dsw-alias-bg-layer-1,#fff);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l4,#e8eaef);font-size:10px;color:var(--dsw-alias-label-secondary,#7b8497)}
+.cfp-tag{padding:1px 6px;border-radius:5px;background:var(--cfp-card);box-shadow:inset 0 0 0 1px var(--cfp-line);font-size:10px;color:var(--cfp-ink-2)}
 .cfp-prompt{display:flex;flex-direction:column;gap:6px;min-width:0}
-.cfp-prompt-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--dsw-alias-label-tertiary,#a0a8b8)}
+.cfp-prompt-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--cfp-ink-3)}
 .cfp .cfp-link{border:0;background:transparent;margin:0;padding:2px 4px;color:var(--cfp-accent);font:inherit;font-size:11.5px;cursor:pointer;border-radius:6px;align-self:flex-start}
 .cfp .cfp-link:hover{background:color-mix(in srgb,var(--cfp-accent) 10%,transparent)}
-.cfp-pre{margin:0;padding:10px 12px;max-height:360px;overflow:auto;border-radius:9px;background:var(--dsw-alias-interactive-bg-hover,#f3f4f8);font:11.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;user-select:text}
-.cfp-editor summary{cursor:pointer;font-size:11.5px;color:var(--dsw-alias-label-secondary,#7b8497)}
-.cfp-issues{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:#c2410c}
+.cfp-pre{margin:0;padding:10px 12px;max-height:360px;overflow:auto;border-radius:9px;background:var(--cfp-soft);font:11.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;user-select:text}
+.cfp-editor summary{cursor:pointer;font-size:11.5px;color:var(--cfp-ink-2)}
+.cfp-issues{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--cfp-bad-ink)}
 .cfp-issues b{font-size:11.5px}
 .cfp-list{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:3px;word-break:break-word}
 .cfp-title{display:inline-flex;align-items:center;gap:6px}
-.cfp-tool{display:flex;align-items:center;gap:8px;min-width:0;height:calc(24px + var(--dsh-content-font-delta,0px));font-size:var(--dsh-content-font-size-secondary,13px);color:var(--dsw-alias-label-secondary,#7b8497);font-family:inherit}
-.cfp-tool-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.cfp-tool-live{display:inline-flex;flex:none;width:6px;height:6px;border-radius:50%;background:#e8a354;animation:cfp-pulse 1.4s ease-in-out infinite}
-@keyframes cfp-pulse{0%,100%{opacity:1}50%{opacity:.3}}
-.cfp .cfp-tool-link,.cfp-tool-link{flex:none;border:.5px solid var(--dsw-alias-border-l4,#e0e3ea);border-radius:999px;background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-secondary,#7b8497);font:inherit;font-size:11px;line-height:16px;height:auto;padding:2px 8px;cursor:pointer}
-.cfp-tool-link:hover{background:var(--dsw-alias-interactive-bg-hover-solid,#eceef3);color:var(--dsw-alias-label-primary,#1d2433)}
-body[data-ds-dark-theme] .cfp-error,body[data-ds-dark-theme] .cfp-issues,body[data-ds-dark-theme] .cfp-node[data-state=failed] .cfp-node-state{color:#ff8f6b}
-body[data-ds-dark-theme] .cfp-node[data-state=active] .cfp-node-state{color:#e8b56a}
-@media(prefers-reduced-motion:reduce){.cfp-tool-live{animation:none}}
+.cfp-breathe{display:inline-block;width:6px;height:6px;border-radius:1px;background:var(--cfp-live);animation:cfp-blink 1.6s steps(2,end) infinite}
+@keyframes cfp-blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes cfp-rotate{to{transform:rotate(360deg)}}
+@keyframes cfp-shimmer{to{background-position:-200% 0}}
+body[data-ds-dark-theme] .cfp{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;--cfp-bad-ink:#ff8f6b;--cfp-live:#6b86ff;--cfp-live-ink:#93a9ff}
+@media(prefers-reduced-motion:reduce){.cfp *,.cfp-mark .cfp-spin,.cfp-skeleton span,.cfp-pill[data-pulse]:before,.cfp-fresh:before,.cfp-node[data-state=active],.cfp-node[data-state=active]:after,.cfp-halo-ring,.cfp-px,.cfp-breathe{animation:none!important;transition:none!important}}
 `;
     return {
       inject: ['slots', 'configForms'],
@@ -718,17 +896,10 @@ body[data-ds-dark-theme] .cfp-node[data-state=active] .cfp-node-state{color:#e8b
         const scope = ctx.configForms.get('clipforge-commerce');
         // The Host halves of the panel speak over the Harness connection RPC, never a second HTTP server.
         const connection = () => (typeof ctx.get === 'function' ? ctx.get('connection') : undefined) || ctx.connection;
-        const rpc = async (endpoint, payload, signal) => {
-          const handle = connection();
-          if (typeof handle?.rpc?.call !== 'function') throw new Error('当前 Harness 连接不支持读取任务记录');
-          const result = await handle.rpc.call('/api', endpoint, payload, signal ?? new AbortController().signal);
-          if (!result?.ok) throw new Error(result?.error?.message || '读取任务记录失败');
-          return result.value;
-        };
-        const listJobs = signal => rpc('clipforge-commerce/jobs', null, signal);
-        const feed = createFeed(signal => rpc('clipforge-commerce/jobs', null, signal));
+        const rpc = createRpc(connection);
+        const feed = createFeed(() => rpc('clipforge-commerce/jobs', null));
         const loadDetail = (jobId, signal) => rpc('clipforge-commerce/job', { jobId }, signal);
-        const content = () => h('div', { style: { height: '100%', overflow: 'auto' } }, h(Panel, { scope, listJobs }));
+        const content = () => h('div', { style: { height: '100%', overflow: 'auto' } }, h(Panel, { scope, jobFeed: feed }));
         ctx.inject(['layout'], pageCtx => pageCtx.slots.inject('main', () => {
           const stopPage = pageCtx.slots.register({ name: 'main', key: 'clipforge-commerce' }, content);
           const stopSidebar = pageCtx.slots.inject('sidebar.panellist', () => pageCtx.slots.register({
@@ -742,7 +913,7 @@ body[data-ds-dark-theme] .cfp-node[data-state=active] .cfp-node-state{color:#e8b
         ctx.inject(['sidebarRightTabs', 'sidebarRight', 'slots'], tabCtx => {
           reveal = () => { try { tabCtx.sidebarRight.openTab(PROGRESS_KIND, { revealIfOpened: true }); } catch {} };
           tabCtx.effect(() => tabCtx.sidebarRightTabs.register({ id: PROGRESS_TAB, kind: PROGRESS_KIND, title: () => '制作进度', guide: [{ id: 'overview', order: 40, title: () => '电商广告制作进度', description: () => '商品解析到交付的逐节点进度、提示词与质检', icon: ProgressGlyph }] }));
-          tabCtx.effect(() => tabCtx.slots.inject('sidebar.right.pane.tab.title', () => tabCtx.slots.register({ name: 'sidebar.right.pane.tab.title', key: PROGRESS_TAB }, ProgressTitle)));
+          tabCtx.effect(() => tabCtx.slots.inject('sidebar.right.pane.tab.title', () => tabCtx.slots.register({ name: 'sidebar.right.pane.tab.title', key: PROGRESS_TAB }, () => h(ProgressTitle, { feed }))));
           tabCtx.effect(() => tabCtx.slots.inject('sidebar.right.pane.tab', () => tabCtx.slots.register({ name: 'sidebar.right.pane.tab', key: PROGRESS_TAB }, () => h('div', { style: { height: '100%', overflow: 'auto' } }, h(Pipeline, { feed, loadDetail })))));
           return () => { reveal = () => {}; };
         });

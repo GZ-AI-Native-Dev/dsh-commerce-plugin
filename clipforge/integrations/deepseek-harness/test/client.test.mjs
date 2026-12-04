@@ -4,10 +4,10 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { preferenceDefaults } from '../preferences.mjs';
 
-async function panel({ reject = false, writable = true, feed, feedError, detail, noSidebar = false } = {}) {
+async function panel({ reject = false, writable = true, feed, feedError, detail, noSidebar = false, rpcImpl } = {}) {
   let plugin, component, cursor = 0;
   const registeredSlots=[], rpcCalls=[], opened=[], tabTypes=[], hookStates=[], effects=[];
-  const hooks = [], calls = [];
+  const hooks = [], calls = [], timers = [], windowEvents = new Map(), documentEvents = new Map();
   const state = { status: 'ready', value: { ...preferenceDefaults }, writable, revision: 'rev-1' };
   const scope = {
     getSnapshot: () => state, subscribe: () => () => {},
@@ -30,13 +30,20 @@ async function panel({ reject = false, writable = true, feed, feedError, detail,
     useRef(initial) { const index = cursor++; if (!(index in hooks)) hooks[index] = { current: initial }; return hooks[index]; },
   };
   vm.runInNewContext(await readFile(new URL('../client.js', import.meta.url), 'utf8'), {
-    window: { __ModuleLoader__: { load({ id, factory }) { assert.equal(id, 'dsh-clipforge-commerce'); plugin = factory(name => { assert.equal(name, 'react'); return react; }); } } },
+    window: { __ModuleLoader__: { load({ id, factory }) { assert.equal(id, 'dsh-clipforge-commerce'); plugin = factory(name => { assert.equal(name, 'react'); return react; }); } }, addEventListener: (type, fn) => windowEvents.set(type, fn), removeEventListener: (type, fn) => { if (windowEvents.get(type) === fn) windowEvents.delete(type); } },
+    document: { addEventListener: (type, fn) => documentEvents.set(type, fn), removeEventListener: (type, fn) => { if (documentEvents.get(type) === fn) documentEvents.delete(type); } },
     fetch: async () => ({ ok: true, json: async () => ({ templates: [{ id: 't1', title: '项链开箱' }] }) }),
+    AbortController,
+    // Manual timers: a test fires the poll and timeout callbacks itself instead of waiting real seconds.
+    setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
+    clearTimeout: id => { if (timers[id - 1]) timers[id - 1].fn = null; },
   });
   const components = new Map();
-  const rpc = async (channel, endpoint, payload) => {
+  const rpc = async (channel, endpoint, payload, signal) => {
+    assert.ok(signal === undefined || signal instanceof AbortSignal, 'only a real AbortSignal may reach the host rpc (a string there breaks fetch)');
     rpcCalls.push({ channel, endpoint, payload });
     assert.equal(channel, '/api');
+    if (rpcImpl) return rpcImpl({ channel, endpoint, payload, signal, call: rpcCalls.length });
     if (feedError) throw new Error(feedError);
     return { ok: true, value: endpoint === 'clipforge-commerce/job' ? (typeof detail === 'function' ? detail(payload) : detail) : feed };
   };
@@ -66,8 +73,62 @@ async function panel({ reject = false, writable = true, feed, feedError, detail,
     assert.ok(node, name);
     return node;
   };
-  return { render, draw, nodes, control, calls, state, registeredSlots, rpcCalls, opened, tabTypes, components };
+  return { render, draw, nodes, control, calls, state, registeredSlots, rpcCalls, opened, tabTypes, components, timers, windowEvents, documentEvents };
 }
+test('while a job waits for a paid approval the asking step is held, not done; wan3_compile maps to the script node', async () => {
+  const now = Date.now(), fixture = progressFixture(now);
+  const held = { jobId: 'job-3', status: 'awaiting_approval', stage: 'native_ugc_video_submit', adMode: 'commerce', durationSec: 15, title: '法棍包', createdAt: now, updatedAt: now, error: '', usage: {}, pendingApproval: { id: 'k', kind: 'video', model: 'wan3.0-video-prime', purpose: '生成视频', requests: 1, billedSeconds: 15, estimatedCost: null },
+    operations: [{ stage: 'ingest', status: 'completed' }, { stage: 'ugc_plan', status: 'completed' }, { stage: 'wan3_compile', status: 'completed' }, { stage: 'prompt_gate', status: 'completed' }, { stage: 'native_ugc_video_submit', status: 'awaiting_approval', startedAt: new Date(now - 60000).toISOString() }] };
+  const { render, nodes } = await panel({ feed: { ...fixture, jobs: [held] }, detail: { ...progressDetail(), status: 'awaiting_approval' } });
+  const cardPanel = await panel({ feed: { ...fixture, jobs: [held] } });
+  cardPanel.render(PROGRESS_TAB); await settled(); await settled();
+  const drawCard = cardPanel.draw;
+  render(PROGRESS_TAB); await settled(); await settled();
+  const rows = nodes(render(PROGRESS_TAB), 'li').filter(node => node.children[0]?.props.className === 'cfp-node');
+  assert.deepEqual(rows.map(row => row.children[0].props['aria-label']), ['商品解析：已完成', '参考图：未开始', '脚本台词：已完成', '闸门：已完成', '审批：进行中', '视频生成：待确认后执行', '质检：未开始', '交付：未开始']);
+  assert.equal(rows[5].children[0].props['data-state'], 'held');
+  assert.equal(drawCard('tool.call.toolview[clipforge_commerce_status]', { toolName: 'clipforge_commerce_status', callId: 'c1' }).children[2].children[0], '法棍包 · 等待确认费用');
+});
+
+test('a replicate job that only extracted reference frames has no finished video yet', async () => {
+  const now = Date.now(), feed = progressFixture(now);
+  feed.jobs = [{ jobId: 'job-4', status: 'prepared', stage: 'replicate_video', adMode: 'replicate', durationSec: 15, title: '研磨机', createdAt: now, updatedAt: now, error: '', usage: {}, operations: [{ stage: 'ingest', status: 'completed' }, { stage: 'replicate_video', status: 'completed' }] }];
+  const { render, nodes } = await panel({ feed });
+  render(PROGRESS_TAB); await settled(); await settled();
+  const rows = nodes(render(PROGRESS_TAB), 'li').filter(node => node.children[0]?.props.className === 'cfp-node');
+  assert.deepEqual(rows.map(row => row.children[0].props['aria-label']).slice(4), ['审批：未开始', '视频生成：未开始', '质检：未开始', '交付：未开始']);
+});
+
+test('a stalled read is cut off by the timeout and polling goes on; the window returning to the foreground reloads at once', async () => {
+  const fixture = progressFixture(Date.now());
+  const polls = [];
+  const { render, timers, windowEvents, documentEvents } = await panel({ feed: fixture, rpcImpl: async ({ endpoint, call }) => {
+    if (endpoint !== 'clipforge-commerce/jobs') return { ok: true, value: progressDetail() };
+    polls.push(call);
+    // The first poll stalls and ignores the abort, like a queued connection would.
+    if (polls.length === 1) return new Promise(() => {});
+    return { ok: true, value: fixture };
+  } });
+  render(PROGRESS_TAB); await settled();
+  assert.equal(polls.length, 1);
+  const timeout = timers.find(timer => timer.ms === 20000);
+  assert.ok(timeout, 'every read carries a 20 second deadline');
+  timeout.fn(); await settled(); await settled();
+  assert.match(JSON.stringify(render(PROGRESS_TAB)), /读取任务记录超时/);
+  assert.equal(polls.length, 1, 'no second poll overlaps the stalled one');
+  const poll = timers.filter(timer => timer.ms === 10000).at(-1);
+  assert.ok(poll, 'a failed poll schedules the next one instead of stopping the loop');
+  poll.fn(); await settled(); await settled();
+  assert.equal(polls.length, 2);
+  assert.doesNotMatch(JSON.stringify(render(PROGRESS_TAB)), /无法读取|超时/);
+  assert.ok(windowEvents.get('focus') && windowEvents.get('pageshow') && documentEvents.get('visibilitychange'));
+  const before = polls.length;
+  windowEvents.get('focus')(); await settled();
+  assert.equal(polls.length, before + 1, 'focus reloads immediately');
+  documentEvents.get('visibilitychange')(); await settled();
+  assert.equal(polls.length, before + 2);
+});
+
 const PROGRESS_TAB = 'sidebar.right.pane.tab[dsh-clipforge-commerce/progress]';
 const settled = () => new Promise(resolve => setTimeout(resolve, 20));
 const progressFixture = now => ({
@@ -109,8 +170,8 @@ test('commerce tool cards show the live stage and open the progress tab; only cr
   const render = (tool) => { const card = draw(`tool.call.toolview[clipforge_commerce_${tool}]`, { toolName: `clipforge_commerce_${tool}`, callId: 'c1' }); return { text: JSON.stringify(card), button: card.children.at(-1) }; };
   let card = render('create');
   assert.equal(JSON.stringify(opened), '[{"kind":"clipforge-commerce-progress","options":{"revealIfOpened":true}}]');
-  assert.deepEqual(rpcCalls, [{ channel: '/api', endpoint: 'clipforge-commerce/jobs', payload: null }]);
   await settled();
+  assert.deepEqual(rpcCalls, [{ channel: '/api', endpoint: 'clipforge-commerce/jobs', payload: null }]);
   card = render('create');
   assert.match(card.text, /保温杯 · 等待确认费用/);
   card.button.props.onClick();
@@ -170,7 +231,9 @@ test('a finished job marks the path done or skipped and a failed step turns its 
   render(PROGRESS_TAB); await settled(); await settled();
   const tree = render(PROGRESS_TAB);
   const rows = nodes(tree, 'li').filter(node => node.children[0]?.props.className === 'cfp-node');
-  assert.deepEqual(rows.map(row => row.children[0].props['data-state']), ['done', 'waiting', 'failed', 'waiting', 'waiting', 'waiting', 'waiting', 'waiting']);
+  // A failed job will never start the rest of the path: those nodes were skipped, not still waiting.
+  assert.deepEqual(rows.map(row => row.children[0].props['data-state']), ['done', 'skipped', 'failed', 'skipped', 'skipped', 'skipped', 'skipped', 'skipped']);
+  assert.deepEqual(rows.map(row => row.children[0].props['aria-label']), ['商品解析：已完成', '参考图：未执行', '脚本台词：出错', '闸门：未执行', '审批：无需确认', '视频生成：未执行', '质检：未执行', '交付：未执行']);
   assert.equal(rows[2].children[0].props['aria-current'], 'step');
   assert.match(JSON.stringify(tree), /脚本模型超时/);
   assert.equal(nodes(tree, 'section')[0].props['aria-label'], '脚本台词详情');
@@ -402,11 +465,12 @@ test('dashboard renders real job records from the Harness connection instead of 
   assert.equal(value('生成用量'), '6'); assert.equal(note('生成用量'), '视频 1 · 图片 2 · 脚本审核 3 次');
   assert.equal(value('质检表现'), '1/2'); assert.equal(note('质检表现'), '1 个成片带有质检问题');
   const columns = nodes(tree, 'div').filter(node => node.props.className === 'cf-col');
+  const bars = column => nodes(column, 'div').find(node => node.props.className === 'cf-bars').children.length;
   assert.equal(columns.length, 14);
-  assert.equal(columns[13].children[0].children.length, 2);
-  assert.equal(columns[12].children[0].children.length, 1);
-  assert.equal(columns[0].children[0].children.length, 1, 'a task older than the window is not charted');
-  assert.ok(columns.slice(0, 12).every(column => column.children[0].children.length === 1), 'days without tasks draw a baseline only');
+  assert.equal(bars(columns[13]), 2);
+  assert.equal(bars(columns[12]), 1);
+  assert.equal(bars(columns[0]), 1, 'a task older than the window is not charted');
+  assert.ok(columns.slice(0, 12).every(column => bars(column) === 1), 'days without tasks draw a baseline only');
   const jobs = nodes(tree, 'ul').find(node => node.props.className === 'cf-jobs').children;
   assert.deepEqual(jobs.map(job => job.children[1].children[0].children[0]), ['running-job-1', 'done-clean-2', 'failed-job-3', 'done-issues-4']);
   assert.deepEqual(jobs.map(job => job.children[2].children[0]), ['进行中', '已完成', '失败', '已完成']);
@@ -431,4 +495,68 @@ test('dashboard explains an unreadable or empty task feed instead of inventing n
   const tree = render();
   assert.match(text(tree), /暂无任务数据/); assert.match(text(tree), /暂无任务记录/);
   assert.equal(nodes(tree, 'div').filter(node => node.props.className === 'cf-chart').length, 0);
+});
+
+test('the header summarises status, finished steps and the last refresh; finished steps show how long they took', async () => {
+  const now = Date.now();
+  const { render, nodes, control, components } = await panel({ feed: progressFixture(now), detail: progressDetail() });
+  render(PROGRESS_TAB); await settled();
+  const loading = nodes(render(PROGRESS_TAB), 'div').find(node => node.props.className === 'cfp-skeleton');
+  assert.equal(loading?.children.length, 3, 'the detail shows a skeleton instead of a bare loading line');
+  await settled(); await settled();
+  let tree = render(PROGRESS_TAB);
+  const pipelineSheet = () => nodes(tree, 'style').map(node => node.children[0]).find(text => /\.cfp-halo/.test(text));
+  const by = cls => nodes(tree, 'span').filter(node => node.props.className === cls).map(node => [node.props['data-tone'], node.children[0]]);
+  assert.deepEqual(by('cfp-pill'), [['held', '待确认'], ['active', '进行中']], 'the job status and the selected node state read as pills');
+  assert.deepEqual(by('cfp-steps'), [[undefined, '已完成 3/8 步']]);
+  assert.equal(by('cfp-fresh')[0][0], 'live'); assert.match(by('cfp-fresh')[0][1], /^更新于 \d\d:\d\d:\d\d$/);
+  const head = nodes(tree, 'div').find(node => node.props.className === 'cfp-detail-head');
+  assert.equal(head.children[0].children[0], '审批', 'the detail card names the node it belongs to');
+  const rows = nodes(tree, 'li').filter(node => node.children[0]?.props.className === 'cfp-node');
+  assert.ok(rows[0].props['data-reached'], 'a finished step colours the line to the next one');
+  assert.equal(rows[0].children[0].children[2].children[0], '10 秒', 'a finished step shows the time it took');
+  assert.equal(rows[0].children[0].children[2].props.title, '本步用时 10 秒');
+  assert.equal(rows[0].children[0].children[0].props['data-state'], 'done');
+  // The running step carries the breathing light: a halo under its mark, and a breathing sheet rule for the row.
+  assert.deepEqual(rows[4].children[0].children[0].children.map(child => child.tag), ['i', 'svg']);
+  assert.equal(rows[4].children[0].children[0].children[0].props.className, 'cfp-halo');
+  assert.ok(rows[4].props['data-reached'],'the running step is on the walked path');
+  assert.match(pipelineSheet(), /\.cfp \.cfp-node\[data-state=active\]\{[^}]*cfp-breathe/);
+  assert.equal(rows[4].children[0].children[0].children[1].props.className, 'cfp-mark');
+  assert.ok(rows[4].children[0].children[0].children[1].children.every(child => child.tag === 'rect' && child.props.width === 2), 'the mark is drawn from 2px pixels');
+  assert.equal(rows[4].children[0].children[0].children[0].children.length, 2, 'two pixel rings ping around the running mark');
+  assert.match(pipelineSheet(), /\.cfp-halo-far\{animation:cfp-ping-far 1\.6s steps\(3,end\) infinite\}/);
+  assert.match(pipelineSheet(), /--cfp-live:#2f62f3/);
+  assert.match(pipelineSheet(), /\.cfp-breathe\{[^}]*cfp-blink/, 'the tab title dot breathes too');
+  assert.equal(nodes(tree, 'i').filter(node => node.props.className === 'cfp-breathe').length, 0, 'the title dot lives in the title slot, not the body');
+  const title = components.get('sidebar.right.pane.tab.title[dsh-clipforge-commerce/progress]')();
+  assert.deepEqual(nodes(title, 'i').map(node => node.props.className), ['cfp-breathe'], 'a running job lights the tab title');
+  assert.equal(title.props.title, '有任务正在进行');
+  control(tree, 'select', '任务').props.onChange({ target: { value: 'job-2' } });
+  tree = render(PROGRESS_TAB);
+  assert.deepEqual(nodes(tree, 'span').filter(node => node.props.className === 'cfp-pill').map(node => [node.props['data-tone'], node.children[0]]), [['done', '已完成'], ['done', '已完成']]);
+  assert.equal(nodes(tree, 'span').find(node => node.props.className === 'cfp-steps').children[0], '已完成 2/2 步', 'skipped steps leave the count');
+});
+
+test('a failed refresh keeps the last data and says so; the tool card carries its own styles', async () => {
+  const fixture = progressFixture(Date.now());
+  let reads = 0;
+  const { render, draw, nodes, timers } = await panel({ feed: fixture, rpcImpl: async ({ endpoint }) => {
+    if (endpoint !== 'clipforge-commerce/jobs') return { ok: true, value: progressDetail() };
+    if (++reads > 1) throw new Error('连接断开');
+    return { ok: true, value: fixture };
+  } });
+  render(PROGRESS_TAB); await settled(); await settled();
+  // One more poll fails: the last snapshot stays on screen with the state of the connection next to it.
+  // A poll that already ran has a cleared callback; the pending one is the last live timer.
+  const poll = timers.filter(timer => timer.ms === 1000 && timer.fn).at(-1);
+  poll.fn(); await settled(); await settled();
+  const tree = render(PROGRESS_TAB);
+  const fresh = nodes(render(PROGRESS_TAB), 'span').find(node => node.props.className === 'cfp-fresh');
+  assert.equal(fresh.props['data-tone'], 'broken'); assert.equal(fresh.children[0], '连接中断 · 自动重试中');
+  assert.equal(nodes(tree, 'li').filter(node => node.children[0]?.props.className === 'cfp-node').length, 8, 'the last good data stays');
+  const card = draw('tool.call.toolview[clipforge_commerce_status]', { toolName: 'clipforge_commerce_status', callId: 'c1' });
+  assert.equal(card.children[0].tag, 'style', 'the tool card is styled even when the progress tab was never opened');
+  assert.match(card.children[0].children[0], /\.cfp-tool\{/); assert.match(card.children[0].children[0], /\.cfp-tool-link/);
+  assert.equal(card.children.at(-1).children[0], '查看进度');
 });
