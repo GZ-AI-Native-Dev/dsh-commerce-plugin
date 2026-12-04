@@ -1,0 +1,24 @@
+{
+  "dir": "krea2-edit/clone-biodance-mask-v1",
+  "job": "biodance-mask-v1-motion-20261204",
+  "productImage": "product-biodance-mask.jpg",
+  "productName": "Biodance Bio Collagen Real Deep Mask",
+  "productDescription": "Biodance Bio Collagen Real Deep Mask: a dusty-pink rectangular sachet with a tear notch at the top right; the front is printed in white with the Biodance logo at the top centre, BIO COLLAGEN - REAL DEEP MASK in large capitals at the left, FACIAL SHEET MASK in small capitals at the right, three small lines of white text under the title, an illustration of a white sheet mask on the lower right, and Hydrating, Pore Perfecting, Firming above NET WT. 1.19 oz (34 g) along the bottom; its white cardboard box has a pink top band and reads Biodance, BIO COLLAGEN - REAL DEEP MASK, Hydrating, Pore Perfecting, Firming and 4 SHEETS; the mask inside the sachet is a plain soft wet white face-shaped sheet with cut-outs for the eyes, nose and mouth, never the printed illustration.",
+  "productUsageNotes": "撕开袋口取出折叠的面膜，展开后敷在脸上，之后从上缘揭下。",
+  "language": "en-US",
+  "durationSec": 15,
+  "bounds": [
+    0,
+    3.0,
+    5.4,
+    8.0,
+    10.2,
+    12.4,
+    15.0
+  ],
+  "sceneFrame": 1.5,
+  "presenter": "a young East Asian woman in her early twenties with a short black bob with wispy strands falling over her forehead, a slim oval face with soft fair skin, straight dark eyebrows, large dark-brown almond eyes, a straight small nose, soft full natural-pink lips, and a slim build",
+  "outfit": "exactly the outfit worn by the woman in [Image 1]: a pale-pink V-neck camisole with thin straps and small buttons down the front, matching pale-pink straight-leg trousers, and pale-pink ballet flats; no jewellery, no other accessories",
+  "requirements": "she speaks English while looking into the lens. [Image 2] defines only the product: the pink sachet, the white box and the real wet white sheet mask, with its printed text kept exactly as shown and no invented words; [Image 3] is the kitchen set of the reference film, copied only for the environment, ignoring the person, clothing and objects visible in it. Keep the bright natural daylight exposure of the reference kitchen and its handheld medium-shot and close-up camera language.",
+  "sceneDir": "scene-and-script-v3"
+}

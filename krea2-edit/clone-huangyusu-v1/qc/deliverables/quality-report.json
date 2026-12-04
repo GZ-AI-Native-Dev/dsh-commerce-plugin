@@ -1,0 +1,261 @@
+{
+  "status": "delivered_with_issues",
+  "videoPath": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/replicate.mp4",
+  "issues": [
+    {
+      "check": "dialogue",
+      "details": [
+        "Media operation failed (1)"
+      ]
+    },
+    {
+      "check": "dialogue_pronunciation_risk",
+      "details": [
+        "全片完整率0.97、纯净率0.82，存在局部音素差异，须人工听检关键词"
+      ]
+    }
+  ],
+  "dialogue": {
+    "video": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/replicate.mp4",
+    "scriptFile": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/script.json",
+    "bounds": [
+      0,
+      2.1,
+      4.4,
+      6.5,
+      8.5,
+      10.6,
+      12.6,
+      16.020998
+    ],
+    "language": "zh",
+    "videoDuration": 16,
+    "audioDuration": 16.020998,
+    "rows": [
+      {
+        "shot": 1,
+        "t0": 0,
+        "t1": 2.1,
+        "line": "黄鱼酥，看馋了吧？",
+        "heard": 7,
+        "matched": 7,
+        "expected": 7,
+        "recall": 1,
+        "precision": 1,
+        "pass": true
+      },
+      {
+        "shot": 2,
+        "t0": 2.1,
+        "t1": 4.4,
+        "line": "真跳出来了，酥得掉渣！",
+        "heard": 9,
+        "matched": 9,
+        "expected": 9,
+        "recall": 1,
+        "precision": 1,
+        "pass": true
+      },
+      {
+        "shot": 3,
+        "t0": 4.4,
+        "t1": 6.5,
+        "line": "来，尝一条！",
+        "heard": 4,
+        "matched": 4,
+        "expected": 4,
+        "recall": 1,
+        "precision": 1,
+        "pass": true
+      },
+      {
+        "shot": 4,
+        "t0": 6.5,
+        "t1": 8.5,
+        "line": "",
+        "heard": 7,
+        "matched": 0,
+        "expected": 0,
+        "recall": 0,
+        "precision": 0,
+        "pass": false
+      },
+      {
+        "shot": 5,
+        "t0": 8.5,
+        "t1": 10.6,
+        "line": "咬一口，鲜香满口！",
+        "heard": 7,
+        "matched": 7,
+        "expected": 7,
+        "recall": 1,
+        "precision": 1,
+        "pass": true
+      },
+      {
+        "shot": 6,
+        "t0": 10.6,
+        "t1": 12.6,
+        "line": "",
+        "heard": 7,
+        "matched": 0,
+        "expected": 0,
+        "recall": 0,
+        "precision": 0,
+        "pass": false
+      },
+      {
+        "shot": 7,
+        "t0": 12.6,
+        "t1": 16.020998,
+        "line": "馋典贝黄鱼酥，解馋就它！",
+        "heard": 10,
+        "matched": 10,
+        "expected": 10,
+        "recall": 1,
+        "precision": 1,
+        "pass": true
+      }
+    ],
+    "fullFilm": {
+      "heard": 44,
+      "chunks": [
+        [
+          0,
+          1.74,
+          "黄鱼酥看禅了吧"
+        ],
+        [
+          2.06,
+          3.24,
+          "真跳出来了"
+        ],
+        [
+          3.24,
+          4.28,
+          "酥的吊渣"
+        ],
+        [
+          4.48,
+          5.8,
+          "来 尝一条"
+        ],
+        [
+          6.68,
+          8.4,
+          "正鱼塑背尝一条"
+        ],
+        [
+          8.52,
+          10.64,
+          "咬一口鲜香满口"
+        ],
+        [
+          13.24,
+          14.6,
+          "鲜点背黄鱼酥"
+        ],
+        [
+          14.68,
+          15.8,
+          "解禅就它"
+        ]
+      ],
+      "matched": 36,
+      "expected": 37,
+      "recall": 0.972972972972973,
+      "precision": 0.8181818181818182,
+      "pass": false,
+      "pronunciationRisk": true
+    },
+    "windowAttributionIssues": [
+      "S4 完整率0.00 纯净率0.00",
+      "S6 完整率0.00 纯净率0.00"
+    ],
+    "errors": [
+      "全片台词不完整或有额外填词：完整率0.97，纯净率0.82，均须≥0.9"
+    ],
+    "pass": false
+  },
+  "transitionReview": {
+    "expectedCuts": [
+      2.1,
+      4.4,
+      6.5,
+      8.5,
+      10.6,
+      12.6
+    ],
+    "detectedCuts": [
+      2.1,
+      4.4,
+      6.467,
+      8.467,
+      10.567,
+      12.567
+    ],
+    "boundaryFrames": [
+      {
+        "t": 2.033,
+        "frame": 61,
+        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-00.png"
+      },
+      {
+        "t": 2.133,
+        "frame": 64,
+        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-01.png"
+      },
+      {
+        "t": 4.333,
+        "frame": 130,
+        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-02.png"
+      },
+      {
+        "t": 4.433,
+        "frame": 133,
+        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-03.png"
+      },
+      {
+        "t": 6.433,
+        "frame": 193,
+        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-04.png"
+      },
+      {
+        "t": 6.533,
+        "frame": 196,
+        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-05.png"
+      },
+      {
+        "t": 8.433,
+        "frame": 253,
+        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-06.png"
+      },
+      {
+        "t": 8.533,
+        "frame": 256,
+        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-07.png"
+      },
+      {
+        "t": 10.533,
+        "frame": 316,
+        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-08.png"
+      },
+      {
+        "t": 10.633,
+        "frame": 319,
+        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-09.png"
+      },
+      {
+        "t": 12.533,
+        "frame": 376,
+        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-10.png"
+      },
+      {
+        "t": 12.633,
+        "frame": 379,
+        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-11.png"
+      }
+    ],
+    "instruction": "逐对检查上一镜尾帧与下一镜首帧：使用手、道具、视线、身体朝向、商品状态、构图与光线是否连续；机器切点检测不能替代动态目检"
+  }
+}

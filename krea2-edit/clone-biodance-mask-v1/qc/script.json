@@ -1,0 +1,10 @@
+{
+  "language": "en",
+  "sellingPoints": ["Bio Collagen Real Deep Mask", "serum-soaked sheet with probiotics", "hydrating, pore perfecting, firming"],
+  "lines": [
+    { "shot": 1, "text": "Biodance Bio Collagen Real Deep Mask." },
+    { "shot": 2, "text": "Tear it open. One serum-soaked sheet." },
+    { "shot": 3, "text": "Probiotics, straight onto the skin." },
+    { "shot": 4, "text": "Firm, bouncy, hydrated skin." }
+  ]
+}

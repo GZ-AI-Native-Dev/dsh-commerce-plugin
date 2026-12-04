@@ -1,0 +1,35 @@
+{
+  "environment": "A cream-and-gold classic home living room: a mirrored cream cabinet wall with gold trim behind her, a lit warm wall lamp reflected at the left, a white-framed window with cool daylight at centre-right, a tiered ceiling with a warm-lit cove, a light-grey tabletop in the foreground; warm ceiling cove light from above-front mixed with cool window light from behind, medium-high exposure with the face bright but not blown",
+  "identityAnchors": "black hair centre-parted and pulled back tightly into a low bun at the nape with a few fine loose strands at the temples; soft oval face with fair skin; large dark-brown almond eyes with double lids; straight dark eyebrows; full rose-pink lips; a small silver stud earring in each ear",
+  "physics": "The white 黄鱼酥 pouch is open along its top seam and held in her left hand above the table for the whole film, printed front toward the lens, full of whole golden crispy fish at the start; in Shot 2 her right hand takes exactly one fish out of the open pouch; that one fish is bitten once and becomes shorter; the pouch stays open in her left hand with the remaining fish inside; crumbs fall onto the tabletop and stay there",
+  "actions": [
+    "She is already seated at the table, holding the open white 黄鱼酥 pouch up toward the lens in her left hand with its printed front square to the lens, the golden crispy fish visible inside the open top seam; she looks into the lens, then her right hand moves to the pouch opening",
+    "Her right hand lifts one whole golden crispy fish out of the pouch and brings it to her mouth; she takes a firm bite, the fish snaps crisp and a few crumbs fall onto the tabletop; her eyes widen with delight",
+    "She chews slowly and nods, then lifts the pouch beside her face with its printed front square to the lens, the half-eaten fish still in her right hand, smiling into the lens"
+  ],
+  "framings": [
+    "fixed eye-level slightly-above medium close-up, seated at the table from chest to tabletop edge, her face and the pouch centred, single full frame",
+    "fixed eye-level medium close-up, her face and the fish in her right hand centred, the pouch in her left hand at the lower left of frame",
+    "fixed eye-level medium close-up from chest to tabletop edge, her face and the pouch beside it centred"
+  ],
+  "transitions": [
+    {
+      "type": "occlusion cut",
+      "at": 4.5,
+      "outgoing": "her right fingertips reach the open top seam of the pouch held in her left hand",
+      "incoming": "the same right hand lifts one whole fish out of the same open pouch as soon as it is back in full view, slightly tighter framing",
+      "continuity": "same left hand holding the same open pouch, same remaining fish inside, same light and seat",
+      "condition": "cut on the first frame her right fingertips pass out of sight in full cover inside the pouch opening",
+      "dialogue": "the Shot 1 sentence is finished before the cut; no syllable is clipped; the Shot 2 line starts after the cut on a fresh syllable"
+    },
+    {
+      "type": "clean hard cut",
+      "at": 10,
+      "outgoing": "she has bitten the fish once and the crumbs have settled on the tabletop",
+      "incoming": "she chews with her mouth closed and lifts the pouch beside her face",
+      "continuity": "same half-eaten fish in her right hand, same open pouch in her left hand, same seat and light",
+      "condition": "cut on the first frame her mouth closes on the chew after the bite",
+      "dialogue": "the Shot 2 sentence is finished before the cut; no speech is clipped; the Shot 3 line starts after the cut on a fresh syllable"
+    }
+  ]
+}
