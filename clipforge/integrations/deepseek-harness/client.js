@@ -43,13 +43,13 @@ window.__ModuleLoader__.load({
       edit: '<path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z"/>',
     };
     const styles = `
-.cf{--bg:#f5f5f6;--card:#fff;--ink:#1f2025;--muted:#6f727b;--faint:#a3a6ae;--line:#ececef;--accent:#3a64e4;--accent-soft:#e9effc;--tile:#f3f4f6;--tile-ink:#5b6270;--foot:#f7f7f9;--strong:#1b1c21;--cf-hatch:repeating-linear-gradient(135deg,rgba(255,255,255,.82) 0 1.5px,transparent 1.5px 5.5px)}
-.cf [data-kind=done],.cf [data-kind=video]{--c1:#3b5bd9;--c2:#c9d9fb}
-.cf [data-kind=active]{--c1:#e0912e;--c2:#f9dfb4}
-.cf [data-kind=broken]{--c1:#e0505f;--c2:#f8cdd2}
-.cf [data-kind=idle]{--c1:#b3b8c6;--c2:#e9ebf0}
-.cf [data-kind=clean],.cf [data-kind=image]{--c1:#2f9e5b;--c2:#a9e2bb}
-.cf [data-kind=calls]{--c1:#df2a6c;--c2:#f5b3cd}
+.cf{--bg:#f5f5f6;--card:#fff;--ink:#1f2025;--muted:#6f727b;--faint:#a3a6ae;--line:#ececef;--accent:#3a64e4;--accent-soft:#e9effc;--tile:#f3f4f6;--tile-ink:#5b6270;--foot:#f7f7f9;--strong:#1b1c21;--cf-hatch:repeating-linear-gradient(135deg,rgba(255,255,255,.68) 0 1px,transparent 1px 5px)}
+.cf [data-kind=done],.cf [data-kind=video]{--c1:#3564d9;--c2:#91b2f2}
+.cf [data-kind=active]{--c1:#dfa04d;--c2:#f4d6a4}
+.cf [data-kind=broken]{--c1:#dc527e;--c2:#f2adc5}
+.cf [data-kind=idle]{--c1:#aeb6c5;--c2:#e3e7ed}
+.cf [data-kind=clean],.cf [data-kind=image]{--c1:#35a568;--c2:#91dcae}
+.cf [data-kind=calls]{--c1:#dc4d89;--c2:#f2b1ce}
 .cf, .cf *{box-sizing:border-box}
 .cf{min-height:100%;padding:28px 30px 24px;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
 .cf header,.cf-layout{max-width:1800px;margin:0 auto}
@@ -66,6 +66,10 @@ window.__ModuleLoader__.load({
 .cf-meter{display:flex;gap:3px;width:100%;height:10px;margin-top:16px}
 .cf-meter-seg{display:block;height:100%;border-radius:5px;flex-basis:0;min-width:6px;background-image:var(--cf-hatch),linear-gradient(90deg,var(--c1),var(--c2))}
 .cf-meter-seg[data-kind=track]{min-width:0;background:var(--line)}
+.cf-quality-dots{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;width:100%;height:30px;margin-top:12px;align-items:end}
+.cf-quality-day{height:100%;display:flex;flex-direction:column-reverse;justify-content:flex-start;align-items:center;gap:3px}
+.cf-quality-day i{display:block;flex:none;width:6px;height:6px;border-radius:50%;background:linear-gradient(180deg,var(--c2),var(--c1));box-shadow:inset 0 0 0 1px #14203c08}
+.cf-quality-day i[data-kind=track]{background:var(--line);box-shadow:none}
 .cf-stat-note{font-size:11px;color:var(--muted);margin-top:4px}
 .cf-body{--panel-height:clamp(610px,calc(100vh - 340px),850px);display:grid;grid-template-columns:minmax(374px,29fr) minmax(0,71fr);gap:22px;align-items:stretch}
 .cf-card{background:var(--card);border-radius:24px;box-shadow:0 1px 2px #141e3c0a,0 12px 34px #141e3c0d;min-width:0}
@@ -142,7 +146,7 @@ window.__ModuleLoader__.load({
 .cf-tag{padding:2px 8px;border-radius:6px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:10px;font-weight:500;color:var(--muted)}
 .cf-tag-accent{background:var(--accent-soft);color:var(--accent)}
 .cf-monitor{display:grid;grid-template-rows:minmax(0,.9fr) minmax(0,1fr);gap:22px;height:var(--panel-height)}
-.cf-trend{padding:20px 24px;display:flex;flex-direction:column}
+.cf-trend{padding:22px 24px;display:flex;flex-direction:column}
 .cf-trend h3,.cf-recent h3{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .cf-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:36px 20px;text-align:center}
 .cf-empty-icon{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:var(--bg);color:#a9b6d6;margin-bottom:8px}
@@ -153,21 +157,16 @@ window.__ModuleLoader__.load({
 .cf-recent .cf-card-head{flex:none}
 .cf-recent .cf-empty{padding:18px 8px 4px}
 .cf-card-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:10px}
-.cf-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-left:auto;font-size:11px;color:var(--muted)}
-.cf-legend span{display:flex;align-items:center;gap:6px}
-.cf-legend i{width:12px;height:12px;border-radius:3px;background-image:var(--cf-hatch),linear-gradient(180deg,var(--c1),var(--c2))}
-.cf-chart{flex:1;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));align-items:stretch;min-height:190px;padding-top:6px}
-.cf-col{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:0 9px 0 8px;border-left:1px solid var(--line)}
-.cf-col:first-child{border-left:0;padding-left:0}
-.cf-col[data-top=done]{--wall:#a9c3f5}.cf-col[data-top=active]{--wall:#f1cf9f}.cf-col[data-top=broken]{--wall:#f3b9bf}.cf-col[data-top=idle]{--wall:#d8dbe3}
-.cf-plot{position:relative;flex:1;display:flex;flex-direction:column;width:100%;min-height:0}
-.cf-pill{position:absolute;left:calc(50% - 4px);bottom:0;width:26px;height:6px;margin-left:-13px;border-radius:4px;background:linear-gradient(180deg,#7fa0f7,#2f58dc);box-shadow:inset 0 1px 0 #ffffff99,0 1px 2px #2f58dc59}
-.cf-pill[data-off=true]{visibility:hidden}
-.cf-bars{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;width:calc(100% - 8px)}
-.cf-bar{display:block;width:100%;border-radius:2px;background-image:var(--cf-hatch),linear-gradient(180deg,var(--c1),var(--c2))}
-.cf-bar-none{height:3px;background:var(--line)}
-.cf-wall{position:absolute;right:0;bottom:0;width:8px;clip-path:polygon(0 0,100% 45%,100% 100%,0 100%);background:linear-gradient(180deg,var(--wall,#a9c3f5),#ffffff00)}
-.cf-col-label{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cf-duration-note{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+.cf-duration{display:flex;flex-direction:column;flex:1;min-height:0}
+.cf-duration-heads{display:grid;gap:0;margin:18px 0 4px}
+.cf-duration-head{min-width:0;padding:0 10px;text-align:left}
+.cf-duration-head:first-child{padding-left:0}.cf-duration-head:last-child{padding-right:0}
+.cf-duration-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:500;color:var(--muted)}
+.cf-duration-value{display:block;margin-top:5px;font-size:18px;line-height:1.2;font-weight:600;letter-spacing:-.02em;color:var(--strong);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cf-duration-head[data-current=true] .cf-duration-value{color:#527ceb}
+.cf-duration-chart{position:relative;flex:1;min-height:150px;margin:0 -2px -4px}
+.cf-duration-svg{display:block;width:100%;height:100%;min-height:150px;overflow:visible}
 .cf-feed-state{margin-left:auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .cf-refresh{display:inline-grid;place-items:center;width:30px;height:30px;padding:0!important;color:var(--muted)}
 .cf-jobs{list-style:none;margin:0;padding:0 2px 2px 0;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#cfd6e4 transparent;overscroll-behavior:contain}
@@ -232,22 +231,67 @@ window.__ModuleLoader__.load({
     const jobTone = job => job.delivered ? 'done' : ACTIVE_JOBS.has(job.status) ? 'active' : BROKEN_JOBS.has(job.status) ? 'broken' : 'idle';
     const pad = n => String(n).padStart(2, '0');
     const clock = ts => { const d = new Date(ts); return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+    const durationText = seconds => seconds < 60 ? `${seconds} 秒` : seconds < 3600 ? `${Math.floor(seconds / 60)} 分 ${pad(seconds % 60)} 秒` : `${Math.floor(seconds / 3600)} 时 ${pad(Math.floor(seconds % 3600 / 60))} 分`;
     const TREND_DAYS = 14;
-    const TONES = [['done', '已完成'], ['active', '进行中'], ['broken', '未成功'], ['idle', '其他']];
+    const DURATION_JOBS = 6;
     function jobStats(jobs, now) {
       const out = { total: jobs.length, delivered: 0, clean: 0, issues: 0, active: 0, modelCalls: 0, imageSubmissions: 0, videoSubmissions: 0 };
       const first = new Date(now); first.setHours(0, 0, 0, 0); first.setDate(first.getDate() - (TREND_DAYS - 1));
-      out.days = Array.from({ length: TREND_DAYS }, (_, i) => { const day = new Date(first); day.setDate(day.getDate() + i); return { key: day.getTime(), done: 0, active: 0, broken: 0, idle: 0 }; });
+      out.days = Array.from({ length: TREND_DAYS }, (_, i) => { const day = new Date(first); day.setDate(day.getDate() + i); return { key: day.getTime(), done: 0, active: 0, broken: 0, idle: 0, issues: 0 }; });
       for (const job of jobs) {
         if (job.delivered) { out.delivered++; if (job.qualityStage === 'finished_with_issues') out.issues++; else out.clean++; }
         else if (ACTIVE_JOBS.has(job.status)) out.active++;
         out.modelCalls += job.usage?.modelCalls || 0; out.imageSubmissions += job.usage?.imageSubmissions || 0; out.videoSubmissions += job.usage?.videoSubmissions || 0;
         if (!job.createdAt) continue;
         const index = Math.round((new Date(job.createdAt).setHours(0, 0, 0, 0) - first.getTime()) / 86400000);
-        if (index >= 0 && index < TREND_DAYS) out.days[index][jobTone(job)]++;
+        if (index >= 0 && index < TREND_DAYS) {
+          out.days[index][jobTone(job)]++;
+          if (job.delivered && job.qualityStage === 'finished_with_issues') out.days[index].issues++;
+        }
       }
       out.recent = out.days.reduce((sum, day) => sum + day.done + day.active + day.broken + day.idle, 0);
       return out;
+    }
+    function DurationChart({ jobs }) {
+      const shown = jobs.filter(job => Number.isFinite(job.elapsedSec) && job.elapsedSec >= 0).slice(0, DURATION_JOBS).reverse();
+      if (!shown.length) return h('div', { className: 'cf-empty' }, h('strong', null, '暂无耗时数据'), h('p', null, '任务产生时间记录后，会在这里显示每个任务从创建到最近更新的耗时。'));
+      const width = 720, baseline = 136, range = 108, step = width / shown.length, gap = Math.min(18, step * 0.14);
+      const max = Math.max(1, ...shown.map(job => job.elapsedSec));
+      const points = shown.map((job, index) => ({
+        job, index, y: baseline - Math.max(4, job.elapsedSec / max * range),
+        left: index * step + (index ? gap / 2 : 0), right: (index + 1) * step - (index === shown.length - 1 ? 0 : gap / 2),
+      }));
+      const selected = points.length - 1;
+      return h('div', { className: 'cf-duration' },
+        h('div', { className: 'cf-duration-heads', style: { gridTemplateColumns: `repeat(${shown.length},minmax(0,1fr))` } }, points.map(({ job, index }) =>
+          h('div', { key: job.jobId, className: 'cf-duration-head', 'data-current': index === selected, title: `${job.title} · ${JOB_STATUS[job.status] || job.status}` },
+            h('span', { className: 'cf-duration-name' }, job.title),
+            h('strong', { className: 'cf-duration-value' }, durationText(job.elapsedSec))))),
+        h('div', { className: 'cf-chart cf-duration-chart', role: 'img', 'aria-label': `逐任务耗时：${shown.map(job => `${job.title} ${durationText(job.elapsedSec)}`).join('，')}` },
+          h('svg', { className: 'cf-duration-svg', viewBox: `0 0 ${width} 150`, preserveAspectRatio: 'none', 'aria-hidden': true },
+            h('defs', null,
+              h('linearGradient', { id: 'cf-duration-fill', x1: '0', y1: '0', x2: '0', y2: '1' }, h('stop', { offset: '0%', stopColor: '#bdd1fb' }), h('stop', { offset: '100%', stopColor: '#6d97ed' })),
+              h('linearGradient', { id: 'cf-duration-selected', x1: '0', y1: '0', x2: '0', y2: '1' }, h('stop', { offset: '0%', stopColor: '#a7c1fa' }), h('stop', { offset: '100%', stopColor: '#527ceb' })),
+              h('linearGradient', { id: 'cf-duration-join', x1: '0', y1: '0', x2: '0', y2: '1' }, h('stop', { offset: '0%', stopColor: '#c9d9f8' }), h('stop', { offset: '100%', stopColor: '#8daeeb' })),
+              h('linearGradient', { id: 'cf-duration-wash', x1: '0', y1: '0', x2: '0', y2: '1' }, h('stop', { offset: '0%', stopColor: '#6f98ee', stopOpacity: '.14' }), h('stop', { offset: '100%', stopColor: '#6f98ee', stopOpacity: '0' })),
+              h('pattern', { id: 'cf-duration-stripes', width: '6', height: '6', patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, h('path', { d: 'M0 0V6', stroke: '#fff', strokeOpacity: '.42', strokeWidth: '1.2' }))),
+            h('rect', { x: selected * step, y: 0, width: step, height: baseline, fill: 'url(#cf-duration-wash)' }),
+            points.slice(1).map(point => {
+              const previous = points[point.index - 1], d = `M${previous.right} ${previous.y}L${point.left} ${point.y}V${baseline}H${previous.right}Z`, current = point.index === selected;
+              return h('g', { key: `join-${point.job.jobId}`, className: 'cf-duration-join', 'data-current': current },
+                h('path', { d, fill: current ? 'url(#cf-duration-selected)' : 'url(#cf-duration-join)' }),
+                !current && h('path', { d, fill: 'url(#cf-duration-stripes)' }));
+            }),
+            points.map(point => {
+              const d = `M${point.left} ${baseline}V${point.y}H${point.right}V${baseline}Z`, current = point.index === selected;
+              return h('g', { key: point.job.jobId, className: 'cf-duration-segment', 'data-current': current },
+                h('title', null, `${point.job.title}：${durationText(point.job.elapsedSec)}`),
+                h('path', { d, fill: current ? 'url(#cf-duration-selected)' : 'url(#cf-duration-fill)' }),
+                !current && h('path', { d, fill: 'url(#cf-duration-stripes)' }),
+                h('path', { d: `M${point.left} ${point.y}H${point.right}`, fill: 'none', stroke: current ? '#789df0' : '#a3bdef', strokeWidth: '1', vectorEffect: 'non-scaling-stroke' }),
+                h('rect', { className: 'cf-duration-pill', x: (point.left + point.right) / 2 - 12, y: Math.max(2, point.y - 9), width: 24, height: 5, rx: 2.5, fill: current ? '#527ceb' : '#8daeeb' }));
+            }),
+            h('path', { d: `M0 ${baseline}H${width}`, fill: 'none', stroke: 'var(--line)', strokeWidth: '1', vectorEffect: 'non-scaling-stroke' }))));
     }
     function Sprite() {
       return h('svg', { 'aria-hidden': true, style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' } },
@@ -387,7 +431,11 @@ window.__ModuleLoader__.load({
           ? h('div', { className: 'cf-empty', role: 'status' }, h('span', { className: 'cf-empty-icon' }, h(Icon, { name: 'inbox', size: 24 })), h('strong', null, '无法读取任务记录'), h('p', null, '面板通过 Harness 连接读取本机任务目录。', feed.message ? ` ${feed.message}` : '', ' 在对话中发送商品链接或上传商品图创建任务，再在对话中查询进度与成片。'))
           : content || emptyNode;
       const feedState = feed.status === 'error' ? '读取失败' : feed.status === 'loading' && !feed.jobs.length ? '读取中…' : `${feed.total} 个任务${feed.truncated ? `（显示最近 ${feed.jobs.length} 个）` : ''} · 更新于 ${pad(new Date(feed.updatedAt).getHours())}:${pad(new Date(feed.updatedAt).getMinutes())}:${pad(new Date(feed.updatedAt).getSeconds())}`;
-      const trendMax = stats ? Math.max(1, ...stats.days.map(day => day.done + day.active + day.broken + day.idle)) : 1;
+      const qualityDots = stats?.delivered ? h('div', { className: 'cf-quality-dots', role: 'img', 'aria-label': `近 ${TREND_DAYS} 天成片质检点阵` }, stats.days.map(day => {
+        const filled = Math.min(3, day.done);
+        return h('span', { key: day.key, className: 'cf-quality-day', title: `${clock(day.key).slice(0, 5)}：${day.done} 个成片${day.issues ? ` · ${day.issues} 个有问题` : ''}` },
+          [0, 1, 2].map(level => h('i', { key: level, 'data-kind': level < filled ? (day.issues ? 'broken' : 'clean') : 'track' })));
+      })) : null;
       return h('form', { onSubmit: save, className: 'cf' },
         h('style', null, styles), h(Sprite, null),
         templateModal && h(TemplateModal, { openmotionUrl: value.openmotionUrl || 'http://localhost:4173', onClose: () => setTemplateModal(false), onSelect: t => { change('replicateTemplateId', t.id); setTemplateModal(false); } }),
@@ -400,7 +448,7 @@ window.__ModuleLoader__.load({
             h('div', { className: 'cf-stats' }, statCards.map(([icon, label, number, note, bar]) =>
               h('section', { key: label, className: 'cf-card cf-stat', 'aria-label': label },
                 h('div', { className: 'cf-stat-label' }, h(Icon, { name: icon }), label),
-                h('div', { className: 'cf-stat-value' }, number), meter(bar), h('div', { className: 'cf-stat-note' }, note)))),
+                h('div', { className: 'cf-stat-value' }, number), label === '质检表现' && qualityDots ? qualityDots : meter(bar), h('div', { className: 'cf-stat-note' }, note)))),
             h('div', { className: 'cf-body' },
               h('section', { className: 'cf-card cf-config', 'aria-label': 'Config' },
                 h('div', { className: 'cf-config-head' },
@@ -447,22 +495,9 @@ window.__ModuleLoader__.load({
                   h('b', null, '当前预设 · ', language, ' · ', value.durationSec || '—', ' 秒 · ', value.videoResolution || '720P'),
                   h('div', { title: '模型、接口、密钥与运行参数由 Harness 进程环境变量统一注入，不在创作面板中保存。' }, h('span', null, '目标语言：', language, ' · ', value.imageTranslationMode === 'off' ? '保留原图' : '按配置翻译')), h('div', null, '配置栏可滚动 · 所有选项均保留'))),
               h('div', { className: 'cf-monitor' },
-                h('section', { className: 'cf-card cf-trend' }, h('div', { className: 'cf-card-head' }, h('h3', null, '任务趋势'),
-                  h('div', { className: 'cf-legend', 'aria-hidden': true }, TONES.map(([kind, label]) =>
-                    h('span', { key: label }, h('i', { 'data-kind': kind }), label)))),
-                feedEmpty(hasJobs && h('div', { className: 'cf-chart', role: 'img', 'aria-label': `近 ${TREND_DAYS} 天共 ${stats.recent} 个任务` },
-                  stats.days.map(day => {
-                    const height = n => Math.max(4, n / trendMax * 78);
-                    const kinds = TONES.map(([kind]) => kind).filter(kind => day[kind]);
-                    const count = day.done + day.active + day.broken + day.idle;
-                    const top = kinds.reduce((sum, kind) => sum + height(day[kind]), 0) + 2 * (kinds.length - 1);
-                    return h('div', { key: day.key, className: 'cf-col', 'data-top': kinds.at(-1) || '', title: `${clock(day.key)}：${count} 个任务` },
-                      h('div', { className: 'cf-plot' },
-                        h('span', { className: 'cf-pill', 'data-off': !count, style: { bottom: `calc(${top}% + 6px)` } }),
-                        h('div', { className: 'cf-bars' }, kinds.length ? kinds.map(kind => h('span', { key: kind, className: 'cf-bar', 'data-kind': kind, style: { height: `${height(day[kind])}%` } })) : [h('span', { key: 'none', className: 'cf-bar cf-bar-none' })]),
-                        kinds.length ? h('span', { className: 'cf-wall', style: { height: `${top}%` } }) : null),
-                      h('span', { className: 'cf-col-label' }, clock(day.key).slice(0, 5)));
-                  })), hasJobs ? null : h('div', { className: 'cf-empty' }, h('span', { className: 'cf-empty-icon' }, h(Icon, { name: 'inbox', size: 24 })), h('strong', null, '暂无任务数据'),
+                h('section', { className: 'cf-card cf-trend' }, h('div', { className: 'cf-card-head' }, h('h3', null, '任务耗时'),
+                  h('span', { className: 'cf-duration-note' }, `最近 ${Math.min(feed.jobs.length, DURATION_JOBS)} 个任务`)),
+                feedEmpty(hasJobs && h(DurationChart, { jobs: feed.jobs }), hasJobs ? null : h('div', { className: 'cf-empty' }, h('span', { className: 'cf-empty-icon' }, h(Icon, { name: 'inbox', size: 24 })), h('strong', null, '暂无任务数据'),
                     h('p', null, '在对话中发送商品链接或上传商品图创建任务，任务进度与用量会显示在这里。')))),
                 h('div', { className: 'cf-monitor-bottom' },
                   h('section', { className: 'cf-card cf-recent' }, h('div', { className: 'cf-card-head' }, h('h3', null, '最近任务'),
@@ -515,7 +550,7 @@ window.__ModuleLoader__.load({
         return { id, label, state, since, stage: running?.stage || '' };
       });
     }
-    const elapsed = (from, now) => { const s = Math.max(0, Math.round((now - Date.parse(from)) / 1000)); return s < 60 ? `${s} 秒` : s < 3600 ? `${Math.floor(s / 60)} 分钟` : `${Math.floor(s / 3600)} 小时 ${Math.floor(s % 3600 / 60)} 分`; };
+    const elapsed = (from, now) => { const start = typeof from === 'number' ? from : Date.parse(from); if (!Number.isFinite(start)) return ''; const s = Math.max(0, Math.round((now - start) / 1000)); return s < 60 ? `${s} 秒` : s < 3600 ? `${Math.floor(s / 60)} 分钟` : `${Math.floor(s / 3600)} 小时 ${Math.floor(s % 3600 / 60)} 分`; };
     const bytes = n => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
     // Shared job feed for the settings page, the progress tab and the tool cards: one poll loop, polling
     // every second while a job is active and every ten seconds otherwise for as long as something watches it.
@@ -657,25 +692,15 @@ window.__ModuleLoader__.load({
     }
     const stamp = ts => { const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
     const NODE_TONE = { done: 'done', active: 'active', held: 'held', failed: 'broken', skipped: 'idle', waiting: 'idle' };
-    // Marks are drawn on an 8×8 grid of 2px pixels, so every state speaks the same pixel-art language.
-    const px = (cells, extra) => cells.map(([x, y]) => h('rect', { key: x + ',' + y, x, y, width: 2, height: 2, fill: 'currentColor', ...extra }));
-    const PX_RING = [[2, 0], [3, 0], [4, 0], [5, 0], [1, 1], [6, 1], [0, 2], [7, 2], [0, 3], [7, 3], [0, 4], [7, 4], [0, 5], [7, 5], [1, 6], [6, 6], [2, 7], [3, 7], [4, 7], [5, 7]];
-    const PX_DISC = PX_RING.concat([[2, 1], [3, 1], [4, 1], [5, 1], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [1, 3], [2, 3], [4, 3], [5, 3], [6, 3], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [1, 5], [2, 5], [3, 5], [4, 5], [5, 5], [6, 5], [2, 6], [3, 6], [4, 6], [5, 6]]);
-    const PX_SPIN = [[3, 0], [6, 3], [6, 6], [3, 6], [0, 6], [0, 3], [0, 0], [6, 0]];
-    const PX_SKIP = PX_RING.filter((_, index) => index % 2 === 0);
-    const PX_SVG = { className: 'cfp-mark', width: 16, height: 16, viewBox: '0 0 16 16', fill: 'currentColor', shapeRendering: 'crispEdges', 'aria-hidden': true };
     // The mark at the left of a pipeline row stands for the state of that node alone.
     function NodeMark({ state }) {
-      if (state === 'done') return h('svg', PX_SVG, px(PX_DISC), px([[1, 4], [2, 5], [3, 6], [4, 5], [5, 4], [6, 3]], { fill: '#fff' }));
-      if (state === 'active') return h('svg', PX_SVG, px([[3, 3]], { opacity: 0.3 }), PX_SPIN.map(([x, y], index) => h('rect', { key: index, className: 'cfp-px', x, y, width: 2, height: 2, fill: 'currentColor', style: { animationDelay: index * 0.125 + 's' } })));
-      if (state === 'held') return h('svg', PX_SVG, px(PX_RING), px([[3, 2], [3, 3], [4, 4], [5, 4]]));
-      if (state === 'failed') return h('svg', PX_SVG, px(PX_DISC), px([[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6], [6, 1], [5, 2], [4, 3], [3, 4], [2, 5], [1, 6]], { fill: '#fff' }));
-      if (state === 'skipped') return h('svg', PX_SVG, px(PX_SKIP));
-      return h('svg', PX_SVG, px(PX_RING));
-    }
-    // A pixel ping: two pixel rings take turns lighting up in steps around the running mark.
-    function NodeHalo() {
-      return h('i', { className: 'cfp-halo', 'aria-hidden': true }, ['far', 'near'].map(ring => h('svg', { key: ring, className: 'cfp-halo-ring cfp-halo-' + ring, width: ring === 'far' ? 32 : 24, height: ring === 'far' ? 32 : 24, viewBox: '0 0 16 16', fill: 'currentColor', shapeRendering: 'crispEdges' }, px(PX_RING))));
+      const svg = { className: 'cfp-mark', width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
+      if (state === 'done') return h('svg', svg, h('circle', { cx: 8, cy: 8, r: 7, fill: 'currentColor', stroke: 'none' }), h('path', { d: 'm5.2 8.2 1.9 1.9 3.7-4.1', stroke: '#fff', strokeWidth: 1.6 }));
+      if (state === 'active') return h('svg', svg, h('circle', { cx: 8, cy: 8, r: 6.5, opacity: 0.25 }), h('path', { className: 'cfp-spin', d: 'M8 1.5a6.5 6.5 0 0 1 6.5 6.5' }));
+      if (state === 'held') return h('svg', svg, h('circle', { cx: 8, cy: 8, r: 6.5 }), h('path', { d: 'M8 4.5V8l2.4 1.6' }));
+      if (state === 'failed') return h('svg', svg, h('circle', { cx: 8, cy: 8, r: 7, fill: 'currentColor', stroke: 'none' }), h('path', { d: 'm5.6 5.6 4.8 4.8M10.4 5.6l-4.8 4.8', stroke: '#fff', strokeWidth: 1.6 }));
+      if (state === 'skipped') return h('svg', svg, h('circle', { cx: 8, cy: 8, r: 6.5, strokeDasharray: '2.4 2.6' }));
+      return h('svg', svg, h('circle', { cx: 8, cy: 8, r: 6.5 }));
     }
     function Pipeline({ feed, loadDetail }) {
       const snapshot = React.useSyncExternalStore(feed.subscribe, feed.getSnapshot);
@@ -725,12 +750,13 @@ window.__ModuleLoader__.load({
           h('ol', { className: 'cfp-nodes', 'aria-label': '制作流程' }, nodes.map(node => {
             const live = node.state === 'active', run = node.state === 'done' ? lastRun(node) : undefined;
             const taken = !run?.startedAt || !run?.finishedAt ? '' : Date.parse(run.finishedAt) - Date.parse(run.startedAt) < 1000 ? '不足 1 秒' : elapsed(run.startedAt, Date.parse(run.finishedAt));
-            return h('li', { key: node.id, 'data-reached': node.state === 'done' || node.state === 'active' }, h('button', { type: 'button', className: 'cfp-node', 'data-state': node.state, 'aria-current': node.id === nodeId ? 'step' : undefined, 'aria-label': `${node.label}：${stateLabel(node)}`, onClick: () => ui.select(node.id) },
-              h('span', { className: 'cfp-dot', 'data-state': node.state, 'aria-hidden': true }, h(NodeHalo, null), h(NodeMark, { state: node.state })),
+            const runningFor = live && node.since ? elapsed(node.since, now) : '';
+            return h('li', { key: node.id, 'data-state': node.state, 'data-reached': node.state === 'done' || node.state === 'active' }, h('button', { type: 'button', className: 'cfp-node', 'data-state': node.state, 'aria-current': node.id === nodeId ? 'step' : undefined, 'aria-label': `${node.label}：${stateLabel(node)}`, onClick: () => ui.select(node.id) },
+              h('span', { className: 'cfp-dot', 'data-state': node.state, 'aria-hidden': true }, h(NodeMark, { state: node.state })),
               h('span', { className: 'cfp-node-main' }, h('span', { className: 'cfp-node-label' }, node.label),
                 live && node.id !== 'approval' && node.stage ? h('span', { className: 'cfp-node-stage' }, stageText(node.stage)) : null,
                 live && node.id === 'approval' ? h('span', { className: 'cfp-node-stage' }, '等待你确认费用') : null),
-              h('span', { className: 'cfp-node-state', title: taken ? `本步用时 ${taken}` : undefined }, live && node.since ? elapsed(node.since, now) : taken || stateLabel(node))));
+              h('span', { className: 'cfp-node-state', title: taken ? `本步用时 ${taken}` : undefined }, runningFor || taken || stateLabel(node))));
           })),
           h('div', { className: 'cfp-detail-wrap' },
             h('div', { className: 'cfp-detail-head' }, h('h4', null, current.label), h('span', { className: 'cfp-pill', 'data-tone': NODE_TONE[current.state], 'data-pulse': live(current) ? 'true' : undefined }, stateLabel(current))),
@@ -744,8 +770,7 @@ window.__ModuleLoader__.load({
 .cfp-tool *{box-sizing:border-box}
 .cfp-tool{display:flex;align-items:center;gap:8px;min-width:0;height:calc(24px + var(--dsh-content-font-delta,0px));font-size:var(--dsh-content-font-size-secondary,13px);color:var(--cfp-ink-2);font-family:inherit}
 .cfp-tool-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.cfp-tool-live{display:inline-flex;flex:none;width:6px;height:6px;border-radius:1px;background:var(--cfp-live);animation:cfp-blink 1.6s steps(2,end) infinite}
-@keyframes cfp-blink{0%,100%{opacity:1}50%{opacity:.25}}
+.cfp-tool-live{display:inline-flex;flex:none;width:6px;height:6px;border-radius:50%;background:var(--cfp-live);animation:cfp-pulse 2s ease-in-out infinite}
 .cfp .cfp-tool-link,.cfp-tool-link{flex:none;border:.5px solid var(--cfp-line-2);border-radius:999px;background:var(--dsw-alias-bg-base,#fff);color:var(--cfp-ink-2);font:inherit;font-size:11px;line-height:16px;height:auto;padding:2px 8px;cursor:pointer;transition:background .15s,color .15s}
 .cfp-tool-link:hover{background:var(--dsw-alias-interactive-bg-hover-solid,#eceef3);color:var(--cfp-ink)}
 @keyframes cfp-pulse{0%,100%{opacity:1}50%{opacity:.3}}
@@ -778,17 +803,17 @@ body[data-ds-dark-theme] .cfp-tool{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;-
 .cfp-pick select:focus-visible{outline:0;border-color:var(--cfp-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--cfp-accent) 22%,transparent)}
 .cfp-pick:after{content:'';position:absolute;right:13px;top:14px;width:6px;height:6px;border-right:1.5px solid var(--cfp-ink-2);border-bottom:1.5px solid var(--cfp-ink-2);transform:rotate(45deg);pointer-events:none}
 .cfp-pick:focus-within:after{border-color:var(--cfp-accent)}
-.cfp-head{display:flex;flex-direction:column;gap:9px;padding:12px}
+.cfp-head{display:flex;flex-direction:column;gap:9px;padding:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--cfp-accent) 5%,var(--cfp-card)),var(--cfp-card) 62%)}
 .cfp-head-meta{margin:0;font-size:11.5px;color:var(--cfp-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cfp-head-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cfp-pill{--p:var(--cfp-ink-3);display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px 0 7px;border-radius:999px;font-size:11px;font-weight:600;line-height:1;white-space:nowrap;background:color-mix(in srgb,var(--p) 13%,transparent);color:var(--p)}
-.cfp-pill:before{content:'';width:5px;height:5px;border-radius:1px;background:currentColor}
+.cfp-pill:before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
 .cfp-pill[data-tone=done]{--p:var(--cfp-ok-ink)}
 .cfp-pill[data-tone=active]{--p:var(--cfp-warn-ink)}
 .cfp-pill[data-tone=held]{--p:var(--cfp-warn-ink)}
 .cfp-pill[data-tone=broken]{--p:var(--cfp-bad-ink)}
 .cfp-pill[data-tone=active]{--p:var(--cfp-live-ink);--p-fill:var(--cfp-live)}
-.cfp-pill[data-pulse]:before{animation:cfp-blink 1.6s steps(2,end) infinite}
+.cfp-pill[data-pulse]:before{animation:cfp-pulse 2s ease-in-out infinite}
 .cfp-steps{font-size:11.5px;color:var(--cfp-ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .cfp-fresh{--p:var(--cfp-ok);margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:var(--cfp-ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
 .cfp-fresh:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--p)}
@@ -801,26 +826,15 @@ body[data-ds-dark-theme] .cfp-tool{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;-
 .cfp-nodes li{position:relative}
 .cfp-nodes li:not(:last-child):before{content:'';position:absolute;left:19.5px;top:27px;width:1px;height:calc(100% - 17px);background:var(--cfp-line-2);border-radius:1px}
 .cfp-nodes li:not(:last-child)[data-reached=true]:before{background:color-mix(in srgb,var(--cfp-ok) 60%,var(--cfp-line))}
+.cfp-nodes li:not(:last-child)[data-state=active]:before{background:linear-gradient(180deg,var(--cfp-live),color-mix(in srgb,var(--cfp-live) 20%,var(--cfp-line)))}
 .cfp .cfp-node{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:start;gap:10px;width:100%;min-height:40px;margin:0;padding:8px 10px 8px 8px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .15s}
 .cfp .cfp-node:hover{background:var(--cfp-soft)}
 .cfp .cfp-node:focus-visible{outline:2px solid var(--cfp-accent);outline-offset:-2px}
 .cfp .cfp-node[aria-current]:not([data-state=active]){background:color-mix(in srgb,var(--cfp-accent) 9%,transparent)}
-/* Breathing light: the running step glows in live blue, with the striped texture of the reference, in stepped (pixel) beats. */
-.cfp .cfp-node[data-state=active]{position:relative;background:color-mix(in srgb,var(--cfp-live) 7%,transparent);animation:cfp-breathe 1.6s steps(4,end) infinite}
-.cfp .cfp-node[data-state=active]:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--cfp-live) 16%,transparent) 0 2px,transparent 2px 6px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%);animation:cfp-stripes 1.6s steps(4,end) infinite}
-@keyframes cfp-breathe{0%,100%{background:color-mix(in srgb,var(--cfp-live) 5%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cfp-live) 18%,transparent)}50%{background:color-mix(in srgb,var(--cfp-live) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cfp-live) 46%,transparent)}}
-@keyframes cfp-stripes{0%,100%{opacity:.25}50%{opacity:.8}}
-.cfp-halo{display:none}
-.cfp-dot[data-state=active] .cfp-halo{display:block;position:absolute;left:50%;top:50%;width:0;height:0;color:var(--cfp-live);pointer-events:none}
-.cfp-halo-ring{position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
-.cfp-halo-far{animation:cfp-ping-far 1.6s steps(3,end) infinite}
-.cfp-halo-near{animation:cfp-ping-near 1.6s steps(3,end) infinite}
-@keyframes cfp-ping-far{0%{opacity:0}35%,50%{opacity:.9}85%,100%{opacity:0}}
-@keyframes cfp-ping-near{0%,50%{opacity:0}85%,100%{opacity:.9}}
-.cfp-px{animation:cfp-px 1s steps(1,end) infinite}
-@keyframes cfp-px{0%{opacity:1}12.5%,100%{opacity:.25}}
+.cfp .cfp-node[data-state=active]{position:relative;background:linear-gradient(90deg,color-mix(in srgb,var(--cfp-live) 12%,transparent),color-mix(in srgb,var(--cfp-live) 4%,transparent) 72%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cfp-live) 10%,transparent)}
+.cfp .cfp-node[data-state=active]:after{content:'';position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:linear-gradient(180deg,color-mix(in srgb,var(--cfp-live) 55%,white),var(--cfp-live));animation:cfp-breathe 2.4s ease-in-out infinite}
+@keyframes cfp-breathe{0%,100%{opacity:.5}50%{opacity:1}}
 .cfp-dot[data-state=active]{color:var(--cfp-live)}
-.cfp-dot[data-state=active] .cfp-mark{position:relative}
 .cfp-dot[data-state=held]{color:var(--cfp-warn)}
 .cfp-dot{position:relative;display:block;width:16px;height:16px;margin-top:2px;color:var(--cfp-line-2);flex:none}
 .cfp-dot[data-state=done]{color:var(--cfp-ok)}
@@ -883,12 +897,12 @@ body[data-ds-dark-theme] .cfp-tool{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;-
 .cfp-issues b{font-size:11.5px}
 .cfp-list{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:3px;word-break:break-word}
 .cfp-title{display:inline-flex;align-items:center;gap:6px}
-.cfp-breathe{display:inline-block;width:6px;height:6px;border-radius:1px;background:var(--cfp-live);animation:cfp-blink 1.6s steps(2,end) infinite}
-@keyframes cfp-blink{0%,100%{opacity:1}50%{opacity:.25}}
+.cfp-breathe{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--cfp-live);box-shadow:0 0 0 3px color-mix(in srgb,var(--cfp-live) 10%,transparent);animation:cfp-pulse 2s ease-in-out infinite}
+@keyframes cfp-pulse{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes cfp-rotate{to{transform:rotate(360deg)}}
 @keyframes cfp-shimmer{to{background-position:-200% 0}}
 body[data-ds-dark-theme] .cfp{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;--cfp-bad-ink:#ff8f6b;--cfp-live:#6b86ff;--cfp-live-ink:#93a9ff}
-@media(prefers-reduced-motion:reduce){.cfp *,.cfp-mark .cfp-spin,.cfp-skeleton span,.cfp-pill[data-pulse]:before,.cfp-fresh:before,.cfp-node[data-state=active],.cfp-node[data-state=active]:after,.cfp-halo-ring,.cfp-px,.cfp-breathe{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.cfp *,.cfp-mark .cfp-spin,.cfp-skeleton span,.cfp-pill[data-pulse]:before,.cfp-fresh:before,.cfp-node[data-state=active]:after,.cfp-breathe{animation:none!important;transition:none!important}}
 `;
     return {
       inject: ['slots', 'configForms'],

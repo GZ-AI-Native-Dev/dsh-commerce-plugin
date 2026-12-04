@@ -445,10 +445,10 @@ const DAY = 86400000;
 function feedFixture(now) {
   const job = (jobId, extra) => ({ status: 'done', stage: 'finished', adMode: 'commerce', language: 'zh-CN', durationSec: 15, title: jobId, createdAt: now, updatedAt: now, elapsedSec: 60, delivered: true, qualityStage: 'finished', qualityIssues: 0, error: '', videoModel: '', usage: { modelCalls: 0, imageSubmissions: 0, videoSubmissions: 0 }, ...extra });
   return { total: 4, truncated: false, jobs: [
-    job('running-job-1', { status: 'running', stage: 'ugc_plan', adMode: 'replicate', durationSec: 6, delivered: false, qualityStage: '', updatedAt: now - 1000 }),
-    job('done-clean-2', { adMode: 'replicate', durationSec: 6, createdAt: now - DAY, usage: { modelCalls: 2, imageSubmissions: 0, videoSubmissions: 1 } }),
-    job('failed-job-3', { status: 'failed', stage: 'replicate_video', delivered: false, qualityStage: '', createdAt: now - 2000, error: 'replicate_video: upstream HTTP 502', usage: { modelCalls: 1, imageSubmissions: 2, videoSubmissions: 0 } }),
-    job('done-issues-4', { stage: 'finished_with_issues', adMode: 'fashion', qualityStage: 'finished_with_issues', qualityIssues: 2, createdAt: now - 40 * DAY, updatedAt: now - 40 * DAY }),
+    job('running-job-1', { status: 'running', stage: 'ugc_plan', adMode: 'replicate', durationSec: 6, delivered: false, qualityStage: '', updatedAt: now - 1000, elapsedSec: 95 }),
+    job('done-clean-2', { adMode: 'replicate', durationSec: 6, createdAt: now - DAY, elapsedSec: 60, usage: { modelCalls: 2, imageSubmissions: 0, videoSubmissions: 1 } }),
+    job('failed-job-3', { status: 'failed', stage: 'replicate_video', delivered: false, qualityStage: '', createdAt: now - 2000, elapsedSec: 20, error: 'replicate_video: upstream HTTP 502', usage: { modelCalls: 1, imageSubmissions: 2, videoSubmissions: 0 } }),
+    job('done-issues-4', { stage: 'finished_with_issues', adMode: 'fashion', qualityStage: 'finished_with_issues', qualityIssues: 2, createdAt: now - 40 * DAY, updatedAt: now - 40 * DAY, elapsedSec: 180 }),
   ] };
 }
 
@@ -464,13 +464,21 @@ test('dashboard renders real job records from the Harness connection instead of 
   assert.equal(value('成片产出'), '2'); assert.equal(note('成片产出'), '4 个任务 · 成片率 50%');
   assert.equal(value('生成用量'), '6'); assert.equal(note('生成用量'), '视频 1 · 图片 2 · 脚本审核 3 次');
   assert.equal(value('质检表现'), '1/2'); assert.equal(note('质检表现'), '1 个成片带有质检问题');
-  const columns = nodes(tree, 'div').filter(node => node.props.className === 'cf-col');
-  const bars = column => nodes(column, 'div').find(node => node.props.className === 'cf-bars').children.length;
-  assert.equal(columns.length, 14);
-  assert.equal(bars(columns[13]), 2);
-  assert.equal(bars(columns[12]), 1);
-  assert.equal(bars(columns[0]), 1, 'a task older than the window is not charted');
-  assert.ok(columns.slice(0, 12).every(column => bars(column) === 1), 'days without tasks draw a baseline only');
+  const heads = nodes(tree, 'div').filter(node => node.props.className === 'cf-duration-head');
+  assert.deepEqual(heads.map(head => head.children[0].children[0]), ['done-issues-4', 'failed-job-3', 'done-clean-2', 'running-job-1'], 'every task is charted from oldest to newest');
+  assert.deepEqual(heads.map(head => head.children[1].children[0]), ['3 分 00 秒', '20 秒', '1 分 00 秒', '1 分 35 秒']);
+  assert.deepEqual(heads.map(head => head.props['data-current']), [false, false, false, true], 'the newest task is highlighted');
+  const segments = nodes(tree, 'g').filter(node => node.props.className === 'cf-duration-segment');
+  assert.equal(segments.length, 4);
+  assert.equal(nodes(segments.at(-1), 'path').filter(path => path.props.fill === 'url(#cf-duration-stripes)').length, 0, 'the selected segment uses a solid gradient');
+  assert.ok(segments.slice(0, -1).every(segment => nodes(segment, 'path').some(path => path.props.fill === 'url(#cf-duration-stripes)')), 'the other segments use crisp diagonal stripes');
+  assert.equal(nodes(tree, 'g').filter(node => node.props.className === 'cf-duration-join').length, 3, 'adjacent durations are joined by a continuous stepped area');
+  assert.equal(nodes(tree, 'rect').filter(node => node.props.className === 'cf-duration-pill').length, 4);
+  assert.equal(nodes(tree, 'div').filter(node => node.props.className === 'cf-col').length, 0, 'daily columns are replaced by per-task durations');
+  const qualityDays = nodes(stat(tree, '质检表现'), 'span').filter(node => node.props.className === 'cf-quality-day');
+  assert.equal(qualityDays.length, 14);
+  assert.equal(qualityDays[12].children.filter(dot => dot.props['data-kind'] === 'clean').length, 1, 'a clean delivery lights one green dot');
+  assert.ok(qualityDays.every(day => day.children.length === 3), 'the dot matrix stays compact and aligned');
   const jobs = nodes(tree, 'ul').find(node => node.props.className === 'cf-jobs').children;
   assert.deepEqual(jobs.map(job => job.children[1].children[0].children[0]), ['running-job-1', 'done-clean-2', 'failed-job-3', 'done-issues-4']);
   assert.deepEqual(jobs.map(job => job.children[2].children[0]), ['进行中', '已完成', '失败', '已完成']);
@@ -505,7 +513,7 @@ test('the header summarises status, finished steps and the last refresh; finishe
   assert.equal(loading?.children.length, 3, 'the detail shows a skeleton instead of a bare loading line');
   await settled(); await settled();
   let tree = render(PROGRESS_TAB);
-  const pipelineSheet = () => nodes(tree, 'style').map(node => node.children[0]).find(text => /\.cfp-halo/.test(text));
+  const pipelineSheet = () => nodes(tree, 'style').map(node => node.children[0]).find(text => /\.cfp-nodes/.test(text));
   const by = cls => nodes(tree, 'span').filter(node => node.props.className === cls).map(node => [node.props['data-tone'], node.children[0]]);
   assert.deepEqual(by('cfp-pill'), [['held', '待确认'], ['active', '进行中']], 'the job status and the selected node state read as pills');
   assert.deepEqual(by('cfp-steps'), [[undefined, '已完成 3/8 步']]);
@@ -517,17 +525,21 @@ test('the header summarises status, finished steps and the last refresh; finishe
   assert.equal(rows[0].children[0].children[2].children[0], '10 秒', 'a finished step shows the time it took');
   assert.equal(rows[0].children[0].children[2].props.title, '本步用时 10 秒');
   assert.equal(rows[0].children[0].children[0].props['data-state'], 'done');
-  // The running step carries the breathing light: a halo under its mark, and a breathing sheet rule for the row.
-  assert.deepEqual(rows[4].children[0].children[0].children.map(child => child.tag), ['i', 'svg']);
-  assert.equal(rows[4].children[0].children[0].children[0].props.className, 'cfp-halo');
+  // The running step uses crisp vector strokes and a smooth blue gradient, without pixel blocks or halo layers.
+  assert.deepEqual(rows[4].children[0].children[0].children.map(child => child.tag), ['svg']);
   assert.ok(rows[4].props['data-reached'],'the running step is on the walked path');
-  assert.match(pipelineSheet(), /\.cfp \.cfp-node\[data-state=active\]\{[^}]*cfp-breathe/);
-  assert.equal(rows[4].children[0].children[0].children[1].props.className, 'cfp-mark');
-  assert.ok(rows[4].children[0].children[0].children[1].children.every(child => child.tag === 'rect' && child.props.width === 2), 'the mark is drawn from 2px pixels');
-  assert.equal(rows[4].children[0].children[0].children[0].children.length, 2, 'two pixel rings ping around the running mark');
-  assert.match(pipelineSheet(), /\.cfp-halo-far\{animation:cfp-ping-far 1\.6s steps\(3,end\) infinite\}/);
+  assert.match(rows[4].children[0].children[2].children[0], /^(0 秒|\d+ 分钟)$/, 'numeric timestamps never produce NaN durations');
+  assert.doesNotMatch(text(tree), /NaN/);
+  assert.match(pipelineSheet(), /\.cfp \.cfp-node\[data-state=active\]\{[^}]*linear-gradient/);
+  assert.match(pipelineSheet(), /\.cfp \.cfp-node\[data-state=active\]:after\{[^}]*cfp-breathe 2\.4s ease-in-out/);
+  const activeMark = rows[4].children[0].children[0].children[0];
+  assert.equal(activeMark.props.className, 'cfp-mark');
+  assert.deepEqual(activeMark.children.map(child => child.tag), ['circle', 'path']);
+  assert.equal(activeMark.children[1].props.className, 'cfp-spin');
+  assert.ok(nodes(tree, 'rect').every(node => !node.props.className?.startsWith('cfp-')), 'no pixel rectangles remain in the progress view');
+  assert.doesNotMatch(pipelineSheet(), /cfp-halo|cfp-px|steps\(/);
   assert.match(pipelineSheet(), /--cfp-live:#2f62f3/);
-  assert.match(pipelineSheet(), /\.cfp-breathe\{[^}]*cfp-blink/, 'the tab title dot breathes too');
+  assert.match(pipelineSheet(), /\.cfp-breathe\{[^}]*cfp-pulse 2s ease-in-out/, 'the tab title dot breathes smoothly too');
   assert.equal(nodes(tree, 'i').filter(node => node.props.className === 'cfp-breathe').length, 0, 'the title dot lives in the title slot, not the body');
   const title = components.get('sidebar.right.pane.tab.title[dsh-clipforge-commerce/progress]')();
   assert.deepEqual(nodes(title, 'i').map(node => node.props.className), ['cfp-breathe'], 'a running job lights the tab title');
