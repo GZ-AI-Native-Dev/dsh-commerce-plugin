@@ -22,7 +22,7 @@ import { queuedTranslation } from '../../src/lib/image-translation.ts';
 import { HASSELBLAD_STYLE, ACTION_PHYSICS, LIGHT_REALISM, exposureGate, densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, outputWindowSeconds, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt, toneDrift, COLOR_TAGS, referenceTopologyBounds, transitionPlanErrors, transitionPromptPlan, normalizeTransitionPrompt, wan3PromptLengthErrors, referenceVideoBudget, referenceMediaPlan, dialogueSpanPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt, lintReplicateAudioIsolation, speechBudgetPlan, silenceSpansFromDetect, speechBudgetCheck, speechChunksFromTranscript, GENERIC_PHYSICS, SCENE_IMAGE_BINDING, NO_ADDED_OPENING} from './replicate-live.mjs';
 export { densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt, toneDrift, COLOR_TAGS, referenceTopologyBounds, transitionPlanErrors, transitionPromptPlan, normalizeTransitionPrompt, wan3PromptLengthErrors, referenceVideoBudget, referenceMediaPlan, dialogueSpanPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt } from './replicate-live.mjs';
 import { uploadTranslationImage } from '../../src/lib/dashscope-upload.ts';
-import { UGC_DIRECTION, FASHION_DIRECTION, SHOWCASE_DIRECTION, validateUgcPlan, normalizePlanTiming, compileUgcPrompt, classifyProductTone, dialogueToneBrief, TRANSITION_LABEL, compileWan3Prompt } from '../../src/lib/ugc-plan.ts';
+import { UGC_DIRECTION, FASHION_DIRECTION, SHOWCASE_DIRECTION, validateUgcPlan, normalizePlanTiming, compileUgcPrompt, classifyProductTone, dialogueToneBrief, dialogueReviewBrief, TRANSITION_LABEL, compileWan3Prompt } from '../../src/lib/ugc-plan.ts';
 import { refineReference, editReference, requireConnection } from './reference-images.mjs';
 import { prepareImageInputs } from './product-images.mjs';
 const MB=1024*1024;
@@ -87,7 +87,7 @@ export class NativeEngine{
   }
   const requests=Math.max(1,Number(details.requests)||1);
   job.pendingApproval={...details,id:key,requests,estimatedCost:details.estimatedCost||'当前未配置可核实单价，费用未知；须向用户明确说明后逐次确认'};
-  if(job.dialogueReview?.status==='rewritten')job.pendingApproval.dialogueReview={...job.dialogueReview,note:`第 ${job.dialogueReview.rewrittenShots.join('、')} 镜台词未达品类调性，已按「${job.toneProfile?.category||''}」调性重写；付费提交前请把台词给用户过目`};
+  if(job.dialogueReview?.status==='rewritten')job.pendingApproval.dialogueReview={...job.dialogueReview,note:`第 ${job.dialogueReview.rewrittenShots.join('、')} 镜台词未达评审标准（通顺、简约、得体、以商品为中心），已重写；付费提交前请把台词给用户过目`};
   await c.persistUsage?.();
   const error=new Error('本次付费请求等待用户确认');error.code='PAID_APPROVAL_REQUIRED';throw error;
  }
@@ -139,17 +139,16 @@ export class NativeEngine{
  // 用户明确要求的次要被摄对象（如被换尿布的婴儿）允许与主播同框；否则成片每镜只出现主播一人。
  const castRule=p.supportingCast?`成片除主播外只允许出现创作要求指定的次要对象（${p.supportingCast}），该对象不说话、不替代主播、不得复制拼版、白底或三视图布局。`:'成片每镜只出现该人物一人，不能复制拼版、白底或三视图布局。';
  const castRuleProduct=p.supportingCast?'成片不得出现第二位成年主播。':'成片每镜一人。';
- let instruction=`${fashion?(showcase?SHOWCASE_DIRECTION:FASHION_DIRECTION)+'\n'+fashionSkill:UGC_DIRECTION+'\n'+HASSELBLAD_STYLE+'\n'+ACTION_PHYSICS}\n模特参考中 presenter-turnaround 只锁定人物外貌、服装和全身比例，presenter-face 只锁定同一人的脸部身份；它们是同一人的多视角设定图，${castRule}product/product-views/product-detail/product-kit 只锁定商品外观；保留信息图中的尺寸线、广告字和拼版布局不是成片场景。presenter-product 锁定同一模特及自然持商品关系，参考图多视角只表示同一个人，${castRuleProduct}usage-scene 是同一人物正确使用当前商品的场景参考，绑定已验证的功能、环境、接触与操作方向；不得引入与商品不符的用途或夸张功效。\n图片分析：${JSON.stringify(images.map(({path,url,...x})=>x))}\n商品事实：${JSON.stringify(job.product)}\n广告语言：${p.language}。时长：${p.durationSec}秒。主播：${p.presenter}；音色：${p.voice}。${p.presenterReferenceId?`主播身份必须严格匹配图${p.presenterReferenceId}，商品款式匹配图${p.productReferenceId||p.presenterReferenceId}。`:''}\n创作要求：${p.requirements}\n包装锁定：${p.packagingLock}\n只输出JSON {"presenter":"固定人物","voice":"语言音色","environment":"场景","overview":"一句话总述：主题、当前模式叙事视角、整体情绪与节奏变化","referenceBindings":["每张参考图控制什么属性的绑定句，如'Image 2只参考使用场景的光线，不带入其构图'"],"sounds":"本片具体的音效与氛围声设计：写出哪些动作发出什么声音，供模型自动匹配环境声","style":"艺术风格+色调+情绪三段式，符合当前广告模式","negatives":["本片额外要避免的画面元素，只写不希望出现的，不复述正向描述"],"productLocks":["真实商品外观"],"scenes":[{"start":0,"end":3,"framing":"${fashion?'全身、中景或细节特写，说明运镜和转场':'Close-up selfie'}","action":"自然连续动作","transition":{"type":"continuous/action/graphic/eyeline/occlusion/whip/motivated_cut中选一个；第一镜省略本对象","outgoing":"上一镜结束的具体连接状态，最多20英文词","incoming":"本镜接续状态，最多20英文词"},"anchors":["本镜关键商品颜色、款式或人物身份的具体短锚点"],"sounds":"本镜的具体环境/动作声、人声或音乐声源","delivery":"on_camera","aesthetic":"本段的美学控制：焦距景深、光线方向、运镜速度","dialogue":"${fashion?'默认空字符串':'所选语言原文'}","referenceIds":[1],"presenterVisible":true,"mouthVisible":true}]}。${fashion?'2–8段，允许无对白和商品特写，不要求露脸':'4–8段，结尾主播露脸、嘴部可见；首镜按创作要求，可以是纯商品特写配画外音（delivery=voiceover，presenterVisible=false）'}。每段2–5秒，起止秒数必须是整数（如0-3、3-6），连续覆盖${p.durationSec}秒。视觉字段使用简洁英文，dialogue使用${p.language}。用户花括号内对白逐字保留。`;
+ let instruction=`${fashion?(showcase?SHOWCASE_DIRECTION:FASHION_DIRECTION)+'\n'+fashionSkill:UGC_DIRECTION+'\n'+HASSELBLAD_STYLE+'\n'+ACTION_PHYSICS}\n模特参考中 presenter-turnaround 只锁定人物外貌、服装和全身比例，presenter-face 只锁定同一人的脸部身份；它们是同一人的多视角设定图，${castRule}product/product-views/product-detail/product-kit 只锁定商品外观；保留信息图中的尺寸线、广告字和拼版布局不是成片场景。presenter-product 锁定同一模特及自然持商品关系，参考图多视角只表示同一个人，${castRuleProduct}usage-scene 是同一人物正确使用当前商品的场景参考，绑定已验证的功能、环境、接触与操作方向；不得引入与商品不符的用途或夸张功效。\n图片分析：${JSON.stringify(images.map(({path,url,...x})=>x))}\n商品事实：${JSON.stringify(job.product)}\n广告语言：${p.language}。时长：${p.durationSec}秒。主播：${p.presenter}；音色：${p.voice}。${p.presenterReferenceId?`主播身份必须严格匹配图${p.presenterReferenceId}，商品款式匹配图${p.productReferenceId||p.presenterReferenceId}。`:''}\n创作要求：${p.requirements}\n包装锁定：${p.packagingLock}\n只输出JSON {"presenter":"固定人物","voice":"语言音色","environment":"场景","overview":"一句话总述：主题、当前模式叙事视角、整体情绪与节奏变化","scriptIdea":"${fashion?'无对白时留空':'全片台词的主线（一句话）：给谁、什么场合、为什么值得带回家；全部台词连起来要讲清这件事'}","referenceBindings":["每张参考图控制什么属性的绑定句，如'Image 2只参考使用场景的光线，不带入其构图'"],"sounds":"本片具体的音效与氛围声设计：写出哪些动作发出什么声音，供模型自动匹配环境声","style":"艺术风格+色调+情绪三段式，符合当前广告模式","negatives":["本片额外要避免的画面元素，只写不希望出现的，不复述正向描述"],"productLocks":["真实商品外观"],"scenes":[{"start":0,"end":3,"framing":"${fashion?'全身、中景或细节特写，说明运镜和转场':'Close-up selfie'}","action":"自然连续动作","transition":{"type":"continuous/action/graphic/eyeline/occlusion/whip/motivated_cut中选一个；第一镜省略本对象","outgoing":"上一镜结束的具体连接状态，最多20英文词","incoming":"本镜接续状态，最多20英文词"},"anchors":["本镜关键商品颜色、款式或人物身份的具体短锚点"],"sounds":"本镜的具体环境/动作声、人声或音乐声源","delivery":"on_camera","aesthetic":"本段的美学控制：焦距景深、光线方向、运镜速度","dialogue":"${fashion?'默认空字符串':'所选语言原文'}","referenceIds":[1],"presenterVisible":true,"mouthVisible":true}]}。${fashion?'2–8段，允许无对白和商品特写，不要求露脸':'4–8段，结尾主播露脸、嘴部可见；首镜按创作要求，可以是纯商品特写配画外音（delivery=voiceover，presenterVisible=false）'}。每段2–5秒，起止秒数必须是整数（如0-3、3-6），连续覆盖${p.durationSec}秒。视觉字段使用简洁英文，dialogue使用${p.language}。用户花括号内对白逐字保留。`;
  if(c.planning){instruction=instruction.replace(/4–8段/g,'按内容安排分段').replace(/2–8段/g,'按内容安排分段').replace(/每段2–5秒/g,'每段按动作所需时间').replace(/每段 2–5秒/g,'每段按动作所需时间').replace(/首段不超过3秒/g,'首段自然开场').replace(/开头不超过3秒/g,'开头自然开场').replace(/不超过8镜/g,'不按固定镜数凑段');instruction+=`\n分镜数和时间限制仅以此配置为准，0表示不限：${JSON.stringify(c.planning)}。时间覆盖总时长，转场描述是质量建议；requireTransitions=false时缺少转场字段不阻断。`;}
- if(!fashion)instruction+=`\n${dialogueToneBrief(tone)}`;const lessons=selectLessons([await readSeed(),await readLocal(c.jobsDir)],`${p.requirements} ${p.packagingLock} ${JSON.stringify(job.product||{})} ${p.adMode}`,);if(lessons.length){instruction+=renderLessons(lessons);job.lessonsApplied=lessons.map(x=>x.id);}const draft=await this.ask(c,[{type:'text',text:instruction}],signal);let reviewed;try{reviewed=await this.ask({...c,llm:c.review||c.llm},[{type:'text',text:`${instruction}\n审核并修正草稿：逐对检查相邻镜头transition的具体连接依据、姿态阶段、方向、构图、光照及可读落点；禁止无动机跳切与用叠化掩盖不匹配，修正时同步调整两镜action和framing；再逐项执行五条优化原则，确认正向可渲染锚点、无非刻意逻辑冲突、每镜必要商品/声源锁定、VO/内心OS无说话动作、负向简短且针对风险；再逐句检查台词是否符合品类调性与台词写法：套话、用法说明式台词、相邻镜头句式雷同须改写；逐镜核对道具状态链（被按下/打开的部件从首镜首帧起可操作、取下的部件位置写明、切点两侧状态一致、productLocks/anchors 把可取下部件写成状态而非部件名）；不写一镜到底或无缝衔接这类与硬切矛盾的表述；参考图真实、主播固定、语言正确、自然动作、时长匹配、不虚构功效价格。输出修正后完整JSON：${JSON.stringify(draft)}`}],signal);}catch(error){if(signal?.aborted||c.referenceFailurePolicy!=='fallback')throw error;recordDegradation(c,job,'script_review',error);reviewed=draft;}
+ if(!fashion)instruction+=`\n${dialogueToneBrief(tone)}`;const lessons=selectLessons([await readSeed(),await readLocal(c.jobsDir)],`${p.requirements} ${p.packagingLock} ${JSON.stringify(job.product||{})} ${p.adMode}`,);if(lessons.length){instruction+=renderLessons(lessons);job.lessonsApplied=lessons.map(x=>x.id);}const draft=await this.ask(c,[{type:'text',text:instruction}],signal);let reviewed;try{reviewed=await this.ask({...c,llm:c.review||c.llm},[{type:'text',text:`${instruction}\n审核并修正草稿：逐对检查相邻镜头transition的具体连接依据、姿态阶段、方向、构图、光照及可读落点；禁止无动机跳切与用叠化掩盖不匹配，修正时同步调整两镜action和framing；再逐项执行五条优化原则，确认正向可渲染锚点、无非刻意逻辑冲突、每镜必要商品/声源锁定、VO/内心OS无说话动作、负向简短且针对风险；再把全部台词按顺序连读，检查是否是一条连贯、有承接、有落点的口语，每句是否与本镜画面一致，名词短语式的报画面改成完整的口语句子；再逐句检查台词是否符合品类调性与台词写法：套话、用法说明式台词、相邻镜头句式雷同须改写；逐镜核对道具状态链（被按下/打开的部件从首镜首帧起可操作、取下的部件位置写明、切点两侧状态一致、productLocks/anchors 把可取下部件写成状态而非部件名）；不写一镜到底或无缝衔接这类与硬切矛盾的表述；参考图真实、主播固定、语言正确、自然动作、时长匹配、不虚构功效价格。输出修正后完整JSON：${JSON.stringify(draft)}`}],signal);}catch(error){if(signal?.aborted||c.referenceFailurePolicy!=='fallback')throw error;recordDegradation(c,job,'script_review',error);reviewed=draft;}
  const literals=[...p.requirements.matchAll(/\{([^{}]+)\}/g)].map(x=>x[1].trim()).filter(Boolean);// 纯商品/道具特写镜头规划器偶发留空 referenceIds；按商品参考图补默认值，避免整单因校验停报。
  const fillReferenceIds=value=>{if(Array.isArray(value?.scenes)&&images.length)for(const s of value.scenes)if(!Array.isArray(s.referenceIds)||!s.referenceIds.length)s.referenceIds=[images.find(x=>x.id===p.productReferenceId)?.id??images.at(-1).id];return value;};const validate=(value,literalLines=literals)=>validateUgcPlan(c.planning?normalizePlanTiming(fillReferenceIds(value),p.durationSec):fillReferenceIds(value),images,p.durationSec,p.language,literalLines,p.adMode||'commerce',c.planning?.requireTransitions??true,c.planning);let plan;try{plan=validate(reviewed);}catch(error){
  // 一次定向修复（对齐复刻路径）：把具体校验错误回喂审核模型，仅修正所报问题（台词密度/时间轴等），修复失败才走原降级策略。
  if(!signal?.aborted){try{const repaired=await this.ask({...c,llm:c.review||c.llm},[{type:'text',text:`${instruction}\n上次方案校验未通过：${String(error.message).slice(0,600)}。只修正报告的问题：台词密度超限的镜头须缩短台词或加长该镜头（时间轴保持连续、总时长仍为 ${p.durationSec}s、动作与转场结构不变）；用户花括号内的对白逐字保留不得改写。输出修正后的完整JSON：${JSON.stringify(reviewed)}`}],signal);plan=validate(repaired);recordDegradation(c,job,'plan_validation_repair',error);}catch{}}
  if(!plan){if(signal?.aborted||c.referenceFailurePolicy!=='fallback')throw error;recordDegradation(c,job,'reviewed_plan_validation',error);plan=validate(draft);}}
  if(c.planning&&JSON.stringify(plan.scenes.map(x=>[x.start,x.end]))!==JSON.stringify(reviewed.scenes?.map(x=>[x.start,x.end])))recordDegradation(c,job,'timeline_normalized',new Error('已按原镜头顺序和相对时长对齐总时长；未改写动作或台词'));
- // 0.8.48 台词质量闸：按品类调性逐句评审。非用户逐字给的台词只重写被判不合格的句子（动作/转场/时间不动）；
- // 台词质量闸：花括号内外的台词一视同仁，未达品类调性即重写一次（只改台词），随 pendingApproval 露给调用方。
+ // 台词质量闸：口播与复刻走同一套评审标准（通顺、简约、得体、以商品为中心），时尚/展示暂不引入台词闸；花括号内外一视同仁，未达标准的句子重写一次（只改台词，动作/转场/时间不动），随 pendingApproval 露给调用方。
  if(!fashion&&plan.scenes.some(s=>String(s.dialogue||'').trim())&&!signal?.aborted){
   const review=await this.reviewDialogue(c,job,plan,tone,signal);
   if(review?.status==='rewritten'){try{const shots=review.plan.scenes;// 被重写的花括号台词按新稿放行逐字校验，其余台词仍须与花括号一致
@@ -170,22 +169,65 @@ plan=validate(review.plan,literals.length===shots.length?literals.map((l,i)=>rev
   const light=LIGHT_REALISM.replace('matching the reference film measured level','').replace('walls/bedding','walls and fabrics');
   return compileWan3Prompt(plan,job.images||job.imageReferences||[],p.language||'en-US',p.packagingLock||'',p.voice||'',p.presenterReferenceId,p.productReferenceId,p.adMode||'commerce',{realism:HASSELBLAD_STYLE,light,physics:GENERIC_PHYSICS,extraNegatives:EXTRA_NEGATIVES});
  }
- // 台词质量闸：审核模型按品类调性逐句打分（1–5），低于 4 分视为不合格。
- // 返回 {status:'pass'|'rewritten', plan?, rewrittenShots?}；评审基础设施不可用返回 null（记 warning，不污损任务）。
- async reviewDialogue(c,job,plan,tone,signal){
+ // 台词质量闸：口播与复刻共用。逐句评（通顺、画面一致、得体、以商品为中心），另评全片整体的逻辑与美感；任一低于 4 分视为不合格。
+ // 画面一致只在调用方给出本镜画面时评（口播传分镜动作；复刻的台词对应原片镜头，不传画面）。
+ // 返回 {weak, overall}；评审基础设施不可用返回 null（记 warning，不污损任务）。
+ async judgeDialogue(c,job,tone,lines,signal){
   const product=JSON.stringify({title:job.product?.title,description:job.product?.description});
-  const lines=plan.scenes.map((s,i)=>({shot:i+1,seconds:Number((s.end-s.start).toFixed(2)),dialogue:String(s.dialogue||'').trim()})).filter(x=>x.dialogue);
   const limit=/^zh/i.test(job.input?.language||'')?'中文每秒不超过5个字':'每秒不超过2.8个词（含1.15容差）';
-  const judge=`${dialogueToneBrief(tone)}\n商品事实：${product}\n逐镜台词：${JSON.stringify(lines)}\n请按品类调性与台词写法逐句评审：每句 1–5 分，低于 4 分须给出具体原因和一句更好的替代表达（替代表达只表达已证实的商品事实、与该镜动作可互证、${limit}）。只输出 JSON：{"scores":[{"shot":1,"score":4,"issue":"","suggestion":""}],"summary":"一句话总评"}`;
+  const pictured=lines.some(l=>l.picture);
+  const judge=`${dialogueReviewBrief(tone)}\n商品事实：${product}\n逐句台词${pictured?'（含各镜画面）':''}：${JSON.stringify(lines)}\n请逐句评审：每句 1–5 分，四项全过记 4–5 分；低于 4 分须指出具体问题（不通顺、与画面不符、不像人话、不得体或偏离商品）并给一句更好的替代表达（${limit}）。再给全片整体分：逻辑与美感任一不过即低于 4 分并说明问题。只输出 JSON：{"scores":[{"shot":1,"score":4,"issue":"","suggestion":""}],"overall":{"score":4,"issue":"","suggestion":""},"summary":"一句话总评"}`;
   let verdict;try{verdict=await this.ask({...c,llm:c.review||c.llm},[{type:'text',text:judge}],signal);}catch(error){if(signal?.aborted)throw error;recordDegradation(c,job,'dialogue_review',error);return null;}
   const scores=Array.isArray(verdict?.scores)?verdict.scores.filter(x=>Number.isInteger(x?.shot)&&lines.some(l=>l.shot===x.shot)&&Number.isFinite(Number(x.score))):[];
   if(!scores.length){recordDegradation(c,job,'dialogue_review',new Error('台词评审未返回逐句评分；沿用已审核分镜'));return null;}
   const weak=scores.filter(x=>Number(x.score)<4);
-  job.dialogueReview={category:tone.category,register:tone.register,status:weak.length?'weak':'pass',summary:String(verdict.summary||'').slice(0,200),scores:scores.map(x=>({shot:Number(x.shot),score:Number(x.score),issue:String(x.issue||'').slice(0,200),suggestion:String(x.suggestion||'').slice(0,200)}))};
-  if(!weak.length)return job.dialogueReview;
-  const rewrite=`${dialogueToneBrief(tone)}\n商品事实：${product}\n当前分镜：${JSON.stringify(plan)}\n评审意见：${JSON.stringify(weak)}\n只重写评审点名的镜头的 dialogue（${weak.map(x=>'镜头'+x.shot).join('、')}），其余字段逐字不变：动作、景别、转场、时间轴、其他台词都不动。新台词只表达已证实的商品事实，与该镜动作可互证，${limit}。只输出完整 JSON。`;
+  const rawOverall=verdict?.overall?.score,overallScore=rawOverall==null||rawOverall===''?NaN:Number(rawOverall);
+  const overall=Number.isFinite(overallScore)&&overallScore<4?{score:overallScore,issue:String(verdict.overall.issue||'').slice(0,200),suggestion:String(verdict.overall.suggestion||'').slice(0,200)}:null;
+  job.dialogueReview={category:tone.category,register:tone.register,status:weak.length||overall?'weak':'pass',summary:String(verdict.summary||'').slice(0,200),scores:scores.map(x=>({shot:Number(x.shot),score:Number(x.score),issue:String(x.issue||'').slice(0,200),suggestion:String(x.suggestion||'').slice(0,200)})),overall:{score:Number.isFinite(overallScore)?overallScore:null,issue:String(verdict?.overall?.issue||'').slice(0,200)}};
+  return {weak,overall};
+ }
+ // 口播台词质量闸：逐句不过只重写被点名的句子；全片整体（逻辑/美感）不过则整段连着重写。动作/景别/转场/时间轴不动。
+ async reviewDialogue(c,job,plan,tone,signal){
+  const lines=plan.scenes.map((s,i)=>({shot:i+1,seconds:Number((s.end-s.start).toFixed(2)),picture:[s.framing,s.action].filter(Boolean).join(' / '),dialogue:String(s.dialogue||'').trim()})).filter(x=>x.dialogue);
+  const judged=await this.judgeDialogue(c,job,tone,lines,signal);
+  if(!judged||(!judged.weak.length&&!judged.overall))return job.dialogueReview;
+  const weak=judged.weak;
+  const scope=judged.overall?lines:weak.map(x=>lines.find(l=>l.shot===Number(x.shot))).filter(Boolean);
+  if(!scope.length)return job.dialogueReview;
+  const product=JSON.stringify({title:job.product?.title,description:job.product?.description});
+  const limit=/^zh/i.test(job.input?.language||'')?'中文每秒不超过5个字':'每秒不超过2.8个词（含1.15容差）';
+  const rewrite=`${dialogueReviewBrief(tone)}\n商品事实：${product}\n各镜画面与台词：${JSON.stringify(lines)}\n逐句评审意见：${JSON.stringify(weak)}\n全片评审意见：${JSON.stringify(judged.overall||{})}\n只改镜头 ${scope.map(x=>x.shot).join('、')} 的 dialogue，其余镜头的 dialogue 与所有其他字段逐字不变：动作、景别、转场、时间轴都不动。把全部台词按顺序连起来当一段话重写：先保证全片读起来是一条连贯的口语——开场抓人、相邻句有承接或递进、结尾有落点；再让每句讲本镜画面里看得见的部位、动作或使用状态，并说出它好在哪；每句是完整的口语句子，不是报画面的名词短语。只表达已证实的商品事实，${limit}。只输出完整 JSON。`;
   let next;try{next=await this.ask(c,[{type:'text',text:rewrite}],signal);if(!next?.scenes)throw new Error('台词重写未返回分镜');}catch(error){if(signal?.aborted)throw error;recordDegradation(c,job,'dialogue_rewrite',error);return job.dialogueReview;}
-  return {status:'rewritten',plan:next,rewrittenShots:weak.map(x=>Number(x.shot))};
+  return {status:'rewritten',plan:next,rewrittenShots:scope.map(x=>Number(x.shot))};
+ }
+ // 复刻台词质量闸：与口播同一套逐句标准（不传原片画面，画面一致一项不评）；编剧模型写的与手写 replicateScript 一视同仁。
+ // 只替换被点名的句子；重写缺句或超出该句说话窗口的密度上限时整段沿用原台词并记 warning。
+ // 只替换被点名的句子；重写缺句或超出该句说话窗口的密度上限时整段沿用原台词并记 warning。
+ async reviewReplicateDialogue(c,job,lines,speechBudget,bounds,signal){
+  const tone=classifyProductTone(String(job.product?.title||job.input?.productName||''),String(job.product?.description||''));
+  const language=job.input?.language||'en-US';
+  // 完整句（跨镜连读）用说话窗口预算；逐镜独立句没有预算条目，用该镜自身时长，与手写台词闸一致。
+  const speechWindow=shot=>speechBudget.find(x=>Number(x.startShot)===shot)?.window||Math.max(0,(bounds[shot]??0)-(bounds[shot-1]??0));
+  const items=lines.filter(x=>x.text).map(x=>({shot:x.shot,seconds:Number(speechWindow(x.shot).toFixed(2)),dialogue:x.text}));
+  if(!items.length)return null;
+  const judged=await this.judgeDialogue(c,job,tone,items,signal);
+  if(!judged||!judged.weak.length)return null;
+  const weak=judged.weak;const weakShots=weak.map(x=>Number(x.shot));
+  const limit=/^zh/i.test(language)?'中文每秒不超过5个字':'每秒不超过2.8个词（含1.15容差）';
+  const budgetText=weak.map(x=>`镜头${x.shot}：${speechWindow(x.shot).toFixed(1)} 秒的说话窗口，上限 ${Math.floor(speechWindow(x.shot)*(/^zh/i.test(language)?5:2.8)*1.15)} ${/^zh/i.test(language)?'字':'词'}`).join('；');
+  const rewrite=`${dialogueReviewBrief(tone)}\n商品事实：${JSON.stringify({title:job.product?.title,description:job.product?.description})}\n全部台词（按镜头）：${JSON.stringify(items)}\n评审意见：${JSON.stringify(weak)}\n只重写评审点名的句子（镜头${weakShots.join('、')}），输出 JSON {"lines":[${weakShots.map(x=>`{"shot":${x},"text":"…"}`).join(',')}]}。新台词只表达已证实的商品事实，通顺、简约、得体、以商品为中心，${limit}（${budgetText}）；不要求贴合原片或本镜画面动作。只输出 JSON。`;
+  let next;try{next=await this.ask(c,[{type:'text',text:rewrite}],signal);}catch(error){if(signal?.aborted)throw error;recordDegradation(c,job,'dialogue_rewrite',error);return null;}
+  const got=Array.isArray(next?.lines)?next.lines:[];
+  const replaced=lines.map(x=>{const hit=got.find(g=>Number(g?.shot)===x.shot);return hit?{...x,text:String(hit.text||'').trim()}:x;});
+  const errs=[];
+  for(const shot of weakShots){
+   const t=replaced.find(x=>x.shot===shot)?.text;
+   if(!t){errs.push(`镜头${shot}未返回新台词`);continue;}
+   const d=densityCheck(t,speechWindow(shot),language);if(d)errs.push(`镜头${shot}: ${d}`);
+  }
+  if(errs.length){recordDegradation(c,job,'dialogue_rewrite',new Error('复刻台词重写未通过校验，沿用原台词：'+errs.join('; ')));return null;}
+  job.dialogueReview={...job.dialogueReview,status:'rewritten',rewrittenShots:weakShots};
+  return replaced;
  }
  // wan3-pe 提示词优化：把已编译的自由格式 prompt 按 wan3-pe 技能重排为五段式
  // [Core Task]/[Plot Summary]/[Audio Style]/[Camera & Core Constraints]/[Negative Prompts]。
@@ -286,7 +328,7 @@ const shotTable=bounds.slice(0,-1).map((st,i)=>`镜头${i+1}: ${st.toFixed(2)}�
    const speechBudget=dialogueSpanPlan(bounds,p.language);
    job.speechBudget=speechBudget;
    const budgetText=speechBudget.map(x=>`完整句${x.utterance} 跨镜头S${x.startShot}–S${x.endShot}，目标${x.targetChars}${x.unit}（${x.window}s；上限${x.ceilingChars}${x.unit}）`).join('、');
-   const scriptAsk=`你是带货口播编剧。把商品卖点转化为用户可感知的利益点（不说参数说体验、口语化）。语言 ${p.language}。不要每镜一句短词；写成 ${speechBudget.length} 句完整自然口语，每句跨越指定的多个画面切点，切点处不得重新起音。中文≈3字/秒、英文≈2词/秒；硬上限中文5字/秒、英文2.8词/秒。完整句预算（不含标点）：${budgetText}。逐句落在目标±15%且不超上限，绝不参考原片嘴部、台词或原声节奏。镜头表：\n${shotTable}\n商品：${JSON.stringify(job.product||{})}\n【商品逐字事实】${JSON.stringify(productFacts||{})}\n【正确用法】${usageNotes||'未提供'}。只输出 JSON {"sellingPoints":["..."],"utterances":[{"startShot":1,"endShot":3,"text":"完整句"}]}；startShot/endShot 必须逐项严格等于给定跨镜范围。`;
+   const scriptAsk=`你是带货口播编剧。把商品卖点转化为用户可感知的利益点（不说参数说体验、口语化）。语言 ${p.language}。\n${dialogueReviewBrief(classifyProductTone(String(job.product?.title||p.productName||''),String(job.product?.description||'')))}\n不要每镜一句短词；写成 ${speechBudget.length} 句完整自然口语，每句跨越指定的多个画面切点，切点处不得重新起音。中文≈3字/秒、英文≈2词/秒；硬上限中文5字/秒、英文2.8词/秒。完整句预算（不含标点）：${budgetText}。逐句落在目标±15%且不超上限，绝不参考原片嘴部、台词或原声节奏。镜头表：\n${shotTable}\n商品：${JSON.stringify(job.product||{})}\n【商品逐字事实】${JSON.stringify(productFacts||{})}\n【正确用法】${usageNotes||'未提供'}。只输出 JSON {"sellingPoints":["..."],"utterances":[{"startShot":1,"endShot":3,"text":"完整句"}]}；startShot/endShot 必须逐项严格等于给定跨镜范围。`;
        const scriptPromise=(async()=>{
 let writtenLines=null,writtenScript=null;
     if(writtenScene&&p.replicateScript!=null&&String(p.replicateScript).trim()!==''){
@@ -310,8 +352,10 @@ let linesResp,utterances;
    if(spanErrs().length)throw new Error('口播完整句闸门 FAIL：'+spanErrs().join('; '));
        }
 
-const lines=writtenLines?writtenLines:bounds.slice(0,-1).map((_,i)=>{const shot=i+1,u=utterances.find(x=>Number(x.startShot)===shot),owner=utterances.find(x=>Number(x.startShot)<shot&&Number(x.endShot)>=shot),budget=speechBudget.find(x=>Number(x.startShot)===shot);return u?{shot,text:u.text,spanEndShot:Number(u.endShot),speechStart:budget?.speechStart,speechEnd:budget?.speechEnd}:{shot,text:'',continuationOf:Number(owner?.startShot),spanEndShot:Number(owner?.endShot)};});
-   job.replicateSellingPoints=writtenLines?(writtenScript?.sellingPoints||[]):linesResp?.sellingPoints||[];job.replicateUtterances=writtenLines?writtenLines.filter(x=>x.text).map(x=>({startShot:x.shot,endShot:x.spanEndShot,text:x.text})):utterances;job.replicateLines=lines;job.replicateScriptSource=writtenLines?'written':'model';
+let lines=writtenLines?writtenLines:bounds.slice(0,-1).map((_,i)=>{const shot=i+1,u=utterances.find(x=>Number(x.startShot)===shot),owner=utterances.find(x=>Number(x.startShot)<shot&&Number(x.endShot)>=shot),budget=speechBudget.find(x=>Number(x.startShot)===shot);return u?{shot,text:u.text,spanEndShot:Number(u.endShot),speechStart:budget?.speechStart,speechEnd:budget?.speechEnd}:{shot,text:'',continuationOf:Number(owner?.startShot),spanEndShot:Number(owner?.endShot)};});
+   // 复刻台词质量闸：编剧模型写的与手写 replicateScript 都按口播同一套标准评审（通顺、简约、得体、以商品为中心），不合格的句子重写一次。
+   if(lines.some(x=>x.text)&&!signal?.aborted){const reviewed=await this.reviewReplicateDialogue(c,job,lines,speechBudget,bounds,signal);if(reviewed)lines=reviewed;}
+   job.replicateSellingPoints=writtenLines?(writtenScript?.sellingPoints||[]):linesResp?.sellingPoints||[];job.replicateUtterances=lines.filter(x=>x.text).map(x=>({startShot:x.shot,endShot:x.spanEndShot,text:x.text}));job.replicateLines=lines;job.replicateScriptSource=writtenLines?'written':'model';
 
       return {lines,utterances,linesResp,writtenLines,writtenScript};
     })();

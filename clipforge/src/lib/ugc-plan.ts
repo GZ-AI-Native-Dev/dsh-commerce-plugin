@@ -25,6 +25,8 @@ export interface UgcPlan {
   productLocks: string[]; scenes: UgcScene[];
   /** 总述: one sentence stating theme, perspective, narrative style and overall mood. */
   overview?: string;
+  /** 全片文案主线：全部台词连起来要讲清的一件事；写手先定它再逐镜落句。不进入视频提示词。 */
+  scriptIdea?: string;
   /** 参考素材引用: declarative bindings of what each Image N controls (identity / appearance / motion / scene). */
   referenceBindings?: string[];
   /** 音效/BGM: concrete ambient-sound design for this film. */
@@ -57,8 +59,8 @@ const TONE_PROFILES: Array<{ category: string; register: ToneRegister; pattern: 
   { category: '香水/香氛', register: 'sensory', pattern: /香水|香氛|淡香精|香精|香薰|perfume|fragrance|eau de (parfum|toilette)|cologne|\bedp\b|\bedt\b/i,
     guide: '感官型：写气息带来的情绪、气质与场景记忆，句子短、克制、有留白；不写用法步骤、用量、"好闻/好用"这类工具评价；全片只留一个记忆点，不堆卖点',
     visual: '画面走感官广告语汇：暗一档的暖调侧光或逆光、玻璃与液体的高光和折射、缓起缓停的手部动作、细节特写（喷头、瓶颈、手腕、锁骨）、浅景深与轻微颗粒；场景取有质感的真实空间（傍晚卧室、酒店梳妆台、丝绒窗帘），不用白墙棚拍或明亮客厅那种电商布光；转场以动作匹配和细节接力为主，节奏留白' },
-  { category: '美妆/珠宝/服饰/腕表/包袋', register: 'sensory', pattern: /美妆|彩妆|口红|唇釉|粉底|眼影|精华|面霜|珠宝|首饰|项链|耳环|戒指|腕表|手表|包袋|手袋|服饰|连衣裙|lipstick|serum|foundation|jewel(l)?ry|necklace|earring|watch|handbag|makeup/i,
-    guide: '审美型：写质感、光泽、上身气场与场合感，每句只落在一个具体细节（质地、切工、光泽、佩戴感）；不堆成分、不喊"超值好用"',
+  { category: '美妆/珠宝/服饰/腕表/包袋', register: 'sensory', pattern: /美妆|彩妆|口红|唇釉|粉底|眼影|精华|面霜|珠宝|首饰|项链|耳环|戒指|腕表|手表|包袋|手袋|单肩包|手提包|斜挎包|双肩包|腋下包|法棍包|腰包|胸包|钱包|托特包|水桶包|链条包|邮差包|贝壳包|帆布包|皮革?包|书包|背包(?!装)|服饰|连衣裙|lipstick|serum|foundation|jewel(l)?ry|necklace|earring|watch|handbag|makeup|\bbag\b|tote|crossbody|purse|backpack/i,
+    guide: '审美型：写质感、光泽、上身气场与场合感，从一个细节讲出它带来的感受或适合的场合；不堆成分、不喊"超值好用"',
     visual: '画面走 editorial 美妆语汇：皮肤质感与光泽的真实微距、柔和定向光、布料与金属的材质特写、上身效果的从容中景；转场用视线与动作匹配，节奏克制不催促，不用促销式快切' },
   { category: '母婴/洗护/健康', register: 'care', pattern: /婴儿|宝宝|尿不湿|尿布|湿巾|洗发|护发|沐浴|牙膏|牙刷|卫生巾|维生素|保健品|baby|diaper|wipe|shampoo|conditioner|toothpaste|supplement|skincare/i,
     guide: '关怀型：讲使用后的真实体感与安心感，像有经验的朋友叮嘱；语气温柔笃定，不制造焦虑，不用医学承诺',
@@ -82,17 +84,35 @@ export function classifyProductTone(title = '', description = '', inventory = ''
 }
 
 /** 台词写法硬规则，与品类调性一起注入写手 brief 并作为评审标准。 */
-export const DIALOGUE_CRAFT_RULES = `台词写法（commerce 有对白时逐句执行）：
-1. 先定品类调性再动笔：功能型商品才用"痛点→演示→收束"；感官型/审美型商品用"场景或情绪进入→感官体验→情绪落点"，禁止把香水、美妆、珠宝写成用法说明或用量描述。
-2. 每句只给一个具体意象或一个真实动作，不堆形容词、不列卖点；长度是一句话的呼吸。
-3. 禁用套话与空洞评价：刚刚好、超好用、绝了、爱了、yyds、闭眼入、家人们、宝子们、谁懂啊、不允许你还不知道、不踩雷、心情都不一样。
-4. 不重复：同一卖点全片只说一次；相邻镜头句式不雷同，不用同义词凑句。
-5. 台词与画面互证：句中的质感、气味、动作须在本镜可见或可感，不脱离画面空谈。
-6. 念出来检验：口语、自然停顿、无书面语与翻译腔；非中文语言用当地口语短句，不逐字翻译中文。
+const DIALOGUE_CLICHES = '刚刚好、超好用、绝了、爱了、yyds、闭眼入、家人们、宝子们、谁懂啊、不允许你还不知道、不踩雷、心情都不一样';
+export const DIALOGUE_CRAFT_RULES = `台词写法（commerce 有对白时执行）：
+1. 先定全片主线再分句：把全部台词按顺序连起来，必须是一段完整连贯的话——开场让人停下，中段按一个顺序推进（由外到内、由看到用、由物到人），结尾有落点。先写出 scriptIdea（这条主线的一句话），再逐镜落句；相邻句之间要有承接或递进，禁止写成互不相干的并列短句。
+2. 每句是人在说话，不是报画面：写完整的口语句子，带主语、语气或感受；禁止名词短语式的看图说话（如"提手打结""缝线是奶白色""挂在胸前"）。
+3. 台词与画面一致：每句讲本镜画面里看得见的部位、动作或使用状态，句中的细节必须出现在这一镜；要讲的是它好在哪，而不是把画面念一遍。
+4. 美感：长短句交错，有自然停顿和节奏；全片留一个让人记住的表达，结尾一句收得稳；不堆形容词、不列卖点。
+5. 调性随品类：功能型商品才用"痛点→演示→收束"；感官型/审美型商品用"场景或情绪进入→感官体验→情绪落点"，禁止把香水、美妆、珠宝写成用法说明或用量描述。
+6. 禁用套话与空洞评价：${DIALOGUE_CLICHES}。同一卖点全片只说一次，相邻镜头句式不雷同，不用同义词凑句。
+7. 只写已证实的商品事实：外观、材质、用法、使用场景与使用感受可以写；不编造价格、优惠、功效或经历。
+8. 念出来检验：口语、自然停顿、无书面语与翻译腔；非中文语言用当地口语短句，不逐字翻译中文。
 整份提示词与商品调性一致：场景、光线、镜头语言、节奏与转场都按下方「画面调性」写，不得套用与品类无关的电商模板画面；台词里的感受必须由画面承接。`;
 
 export function dialogueToneBrief(tone: ToneProfile): string {
   return `商品品类调性：${tone.category}（${tone.register}）。台词调性：${tone.guide}。画面调性：${tone.visual}\n${DIALOGUE_CRAFT_RULES}`;
+}
+
+/** 台词闸评审标准：口播/时尚/展示三种模式统一。逐句评（含与本镜画面一致），另评全片整体的逻辑与美感。 */
+export const DIALOGUE_REVIEW_RULES = `台词评审标准：逐句评审，另评全片整体。每句按四项打 1–5 分，任一项不过即低于 4 分：
+1. 通顺：念出来别扭、语序混乱、句子残缺、书面语或翻译腔，或为凑时长填字。
+2. 画面一致：句中讲的部位、动作或使用状态须在本镜画面里出现（未提供画面时不评）；只把画面念一遍（名词短语式的报画面，如"提手打结"）同样不合格，台词要讲它好在哪。
+3. 得体：符合品类调性与当地口语习惯，无套话与空洞评价（${DIALOGUE_CLICHES}），不夸张、不油腻，不编造价格、功效或经历。
+4. 以商品为中心：每句都在介绍这件商品（外观、材质、用法、体感、使用场景）；离题寒暄、与商品无关的抒情不合格。
+全片整体分（overall.score）任一不过即低于 4 分：
+a. 逻辑：全部台词按顺序连读是一条主线，相邻句有承接或递进，不是互不相干的并列短句；结尾有落点。
+b. 美感：长短句交错、有节奏，全片有一个记得住的表达。
+台词可以讲画面之外的商品信息与使用感受。替代表达保持原语言；改写时同时照顾全片连读与画面一致，不为了贴合画面把句子改成报画面。`;
+
+export function dialogueReviewBrief(tone: ToneProfile): string {
+  return `商品品类调性：${tone.category}（${tone.register}）。台词调性：${tone.guide}\n${DIALOGUE_REVIEW_RULES}`;
 }
 
 export const UGC_DIRECTION = `根据当前商品创作真人第一人称带货口播，主播面对手机亲口说话并自然演示实物。只使用已证实的外观与用途，不编造经历、价格、优惠或功效。
