@@ -242,6 +242,8 @@ test('paid video submission pauses for explicit approval and resumes with the ma
  await jobs.start(args);await wait(jobs);
  let status=await jobs.status({jobId:args.requestId});
  assert.equal(status.status,'awaiting_approval');assert.equal(status.pendingApproval.kind,'video');assert.equal(status.pendingApproval.requests,1);assert.ok(status.pendingApproval.id);
+ // 等待付费确认的那一步没有执行：记为 awaiting_approval，不得记成失败或完成（侧边栏据此显示「待确认后执行」）。
+ assert.equal(status.operations.at(-1).stage,'native_ugc_video_submit');assert.equal(status.operations.at(-1).status,'awaiting_approval');
  assert.equal(submitted,1);
  await assert.rejects(jobs.resume({jobId:args.requestId}),/approvalId/);
  await jobs.resume({jobId:args.requestId,approvalId:status.pendingApproval.id});await wait(jobs);
@@ -353,9 +355,9 @@ test('the job detail route answers the Harness rpc envelope and rejects foreign 
 
 test('the task feed carries per-stage operations and the pending fee card, never the approval key',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'commerce-summary-'));const stamp=new Date().toISOString();
- await writeFile(join(dir,'job-appr.json'),JSON.stringify({jobId:'job-appr',status:'awaiting_approval',stage:'refine_reference_2_of_3',createdAt:stamp,updatedAt:stamp,input:{adMode:'commerce',productName:'保温杯'},operations:[{stage:'ingest',status:'completed',startedAt:stamp,finishedAt:stamp},{stage:'refine_reference_2_of_3',status:'failed_or_unknown',startedAt:stamp}],pendingApproval:{id:'approval-77',key:'image-edit:secret',kind:'image_edit',model:'editor-x',purpose:'精修参考图',requests:2,billedSeconds:null,estimatedCost:0.4},approvalState:{remaining:1}}),{mode:0o600});
+ await writeFile(join(dir,'job-appr.json'),JSON.stringify({jobId:'job-appr',status:'awaiting_approval',stage:'refine_reference_2_of_3',createdAt:stamp,updatedAt:stamp,input:{adMode:'commerce',productName:'保温杯'},operations:[{stage:'ingest',status:'completed',startedAt:stamp,finishedAt:stamp},{stage:'refine_reference_2_of_3',status:'awaiting_approval',startedAt:stamp}],pendingApproval:{id:'approval-77',key:'image-edit:secret',kind:'image_edit',model:'editor-x',purpose:'精修参考图',requests:2,billedSeconds:null,estimatedCost:0.4},approvalState:{remaining:1}}),{mode:0o600});
  const [job]= (await new CommerceJobs(async()=>({jobsDir:dir})).list()).jobs;
  assert.equal(job.title,'保温杯');assert.equal(job.pendingApproval.id,'approval-77');assert.equal(job.pendingApproval.model,'editor-x');assert.equal(job.pendingApproval.requests,2);assert.equal(job.pendingApproval.estimatedCost,0.4);assert.equal(job.pendingApproval.billedSeconds,null);
- assert.equal(job.approvalRemaining,1);assert.deepEqual(job.operations.map(o=>o.stage),['ingest','refine_reference_2_of_3']);assert.equal(job.operations[1].status,'failed_or_unknown');
+ assert.equal(job.approvalRemaining,1);assert.deepEqual(job.operations.map(o=>o.stage),['ingest','refine_reference_2_of_3']);assert.equal(job.operations[1].status,'awaiting_approval');
  assert.ok(!JSON.stringify(job).includes('image-edit:secret'));assert.equal(job.pendingApproval.key,undefined);
 });
