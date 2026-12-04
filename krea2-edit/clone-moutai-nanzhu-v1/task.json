@@ -1,0 +1,23 @@
+{
+  "dir": "krea2-edit/clone-moutai-nanzhu-v1",
+  "job": "moutai-nanzhu-v1-motion-20261203",
+  "productImage": "product-moutai.jpg",
+  "productName": "贵州茅台酒 500ml（Kweichow Moutai）",
+  "productDescription": "Kweichow Moutai 500ml baijiu bottle: a milky-white frosted cylindrical glass bottle with a rounded shoulder, a red plastic screw cap, and a red ribbon tied at the neck hanging down the left side; the front label has a white upper band with a round red-and-white emblem at the top-left and '500ml' at the top-right, a diagonal white band with large red Chinese characters 贵州茅台酒 above black 'KWEICHOW MOUTAI', and a red lower band with small white text; no other text invented.",
+  "extra": "The red screw cap twists off counter-clockwise in one continuous rotation and is placed on the counter beside the cup; the pour is a thin continuous stream into the small glass cup that fills only two-thirds and stops; the bottle never leaves her right hand and its label faces the lens; she raises the cup in a toast and does not drink on camera.",
+  "bounds": [
+    0,
+    2.85,
+    5.7,
+    8.55,
+    11.4,
+    14.25,
+    17.1,
+    19.95,
+    22.78
+  ],
+  "sceneFrame": 1.95,
+  "presenter": "a young East Asian woman in her early twenties with a short black layered bob with side-swept bangs tucked behind the ears, a slim oval face with a defined jawline and fair warm skin, straight slim dark eyebrows, narrow dark-brown almond eyes, a straight small nose, soft full natural-pink lips, and a slim athletic build",
+  "outfit": "exactly the outfit worn by the woman in [Image 1]: a black square-neck cropped tank top, black fitted shorts, and black strappy high-heeled sandals; no jewellery, no other accessories",
+  "requirements": "Fast-cut handheld montage in the style of the reference film: eight short shots of about 2.85 seconds each, hard cuts only, alternating three-quarter medium shots with tight insert shots of the bottle, hands, glass cup and face; no shot longer than three seconds, no slow-motion, no dissolves. Exactly one target woman on screen, single full-frame, no split-screen, no panels, no second person, no bartender, no mascot; no subtitles, no captions, no BGM, no watermark, no added text. She speaks a few short complete Chinese sentences that run across the cuts; mouth at rest between sentences. [Image 1] defines only her identity, hairstyle and complete outfit; [Image 2] defines only the product; [Image 3] is the bar set of the reference film, copied only for the environment (light-wood wall, wood pillar, mascot mural wall, orange side wall, moss block, counter with glass cups), ignoring the man, his clothing, the metal shaker and anything he holds; the mural stays painted wall art. Never copy clothing, hair, styling, product or speech from the reference film. The bottle stays in her right hand in every shot with its label to the lens; the red cap twists off counter-clockwise in one continuous rotation and is set on the counter beside the cup; the pour is a thin continuous stream that fills the cup only two-thirds and stops; she raises the cup in a toast and does not drink. REALISM CLAUSES (keep verbatim): SKIN MUST NOT BE OVER-SMOOTH OR OVER-BRIGHT — visible pores and micro-texture, natural skin sheen. ENVIRONMENT LIGHT MUST NOT BE OVER-BRIGHT: natural indoor exposure, directional light with physical falloff, no flood-filled bright ambient, no HDR over-lit look, no blown highlights."
+}

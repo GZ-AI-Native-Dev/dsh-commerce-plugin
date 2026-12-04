@@ -1,0 +1,38 @@
+{
+  "taskId": "cd8f2abc-a338-47c4-9205-bcbd0d0abf1c",
+  "model": "wan3.0-video-prime",
+  "parameters": {
+    "resolution": "720P",
+    "duration": 15,
+    "ratio": "9:16",
+    "audio": true,
+    "prompt_extend": false
+  },
+  "promptSha256": "62e2aeac1e858649e244989e1016b09dc50f727495031e5cc3d9eb7d9fde156b",
+  "promptChars": 12397,
+  "assets": [
+    {
+      "path": "/root/video-make/krea2-edit/clone-moutai-nanzhu-v1/inputs/character-nanzhu.jpg",
+      "sha256": "4f4236eb41eedeb33fcc136fc6e2c0ddfa6e1ebd840a21a27e67b77d5492a5a6"
+    },
+    {
+      "path": "/root/video-make/krea2-edit/clone-moutai-nanzhu-v1/inputs/product-moutai.jpg",
+      "sha256": "24d6721b7555089e88aa406b00724de56c3d8e20a33ab02943d953cecc98881c"
+    },
+    {
+      "path": "/root/video-make/krea2-edit/clone-moutai-nanzhu-v1/scene-and-script/scene-frame-street-21.3s.png",
+      "sha256": "c203a759f69cfaa5492124e0618890f35211ca46c5f2b4a18fc9df96d6b1ed17"
+    }
+  ],
+  "referenceVideo": {
+    "path": "/root/video-make/krea2-edit/clone-moutai-nanzhu-v1/inputs/reference-video.mp4",
+    "sha256": "da0808f32e3dbf153d51a1019109da57a2d1afe67a6cb85a75502b10b4f3ca8f",
+    "role": "scene inspection only, not submitted"
+  },
+  "submittedAt": "2026-12-03T08:16:44.150Z",
+  "seed": null,
+  "videoUrl": "https://dashscope-463f.oss-accelerate.aliyuncs.com/1d/75/20261203/086a3335/5cd71a954ddd4111b61e1a89051f5135-metadata_d2OmKsHV_2a85de9466bb.mp4?Expires=1796372377&OSSAccessKeyId=LTAI5t7xkDxYoFdeAc4nqUeU&Signature=662OuhguuhWurFvleCwPhlu0TiQ%3D",
+  "videoSha256": "e9cd34ebacbd2ea7ed1701c27f9adb55a7407b3f26d204b0efb06702f44c4027",
+  "bytes": 19655605,
+  "fetchedAt": "2026-12-03T08:20:33.092Z"
+}
