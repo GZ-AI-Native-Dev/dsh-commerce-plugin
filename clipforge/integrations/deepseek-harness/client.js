@@ -43,13 +43,13 @@ window.__ModuleLoader__.load({
       edit: '<path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z"/>',
     };
     const styles = `
-.cf{--bg:#f5f5f6;--card:#fff;--ink:#1f2025;--muted:#6f727b;--faint:#a3a6ae;--line:#ececef;--accent:#3a64e4;--accent-soft:#e9effc;--tile:#f3f4f6;--tile-ink:#5b6270;--foot:#f7f7f9;--strong:#1b1c21;--cf-hatch:repeating-linear-gradient(135deg,rgba(255,255,255,.68) 0 1px,transparent 1px 5px)}
-.cf [data-kind=done],.cf [data-kind=video]{--c1:#3564d9;--c2:#91b2f2}
-.cf [data-kind=active]{--c1:#dfa04d;--c2:#f4d6a4}
-.cf [data-kind=broken]{--c1:#dc527e;--c2:#f2adc5}
-.cf [data-kind=idle]{--c1:#aeb6c5;--c2:#e3e7ed}
-.cf [data-kind=clean],.cf [data-kind=image]{--c1:#35a568;--c2:#91dcae}
-.cf [data-kind=calls]{--c1:#dc4d89;--c2:#f2b1ce}
+.cf{--bg:#f5f5f6;--card:#fff;--ink:#1f2025;--muted:#6f727b;--faint:#a3a6ae;--line:#ececef;--accent:#3a64e4;--accent-soft:#e9effc;--tile:#f3f4f6;--tile-ink:#5b6270;--foot:#f7f7f9;--strong:#1b1c21}
+.cf [data-kind=done],.cf [data-kind=video]{--c1:#3b82f6}
+.cf [data-kind=active]{--c1:#e39a3b}
+.cf [data-kind=broken]{--c1:#e2558a}
+.cf [data-kind=idle]{--c1:#aeb6c5}
+.cf [data-kind=clean],.cf [data-kind=image]{--c1:#1aa574}
+.cf [data-kind=calls],.cf [data-kind=usage]{--c1:#8b5cf6}
 .cf, .cf *{box-sizing:border-box}
 .cf{min-height:100%;padding:28px 30px 24px;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
 .cf header,.cf-layout{max-width:1800px;margin:0 auto}
@@ -61,15 +61,17 @@ window.__ModuleLoader__.load({
 .cf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .cf-stat{padding:22px 26px;min-height:168px;display:flex;flex-direction:column;align-items:flex-start}
 .cf-stat .cf-stat-note{margin-top:auto;padding-top:12px}
-.cf-stat-label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.cf-stat-label{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.cf-stat-icon{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,var(--c1) var(--stat-tint,13%),transparent);color:var(--c1)}
+:where(.dark,[data-theme="dark"]) .cf-stat-icon{--stat-tint:24%}
 .cf-stat-value{font-size:38px;line-height:1.15;letter-spacing:-.03em;font-weight:600;color:var(--strong);font-variant-numeric:tabular-nums;margin-top:10px}
-.cf-meter{display:flex;gap:3px;width:100%;height:10px;margin-top:16px}
-.cf-meter-seg{display:block;height:100%;border-radius:5px;flex-basis:0;min-width:6px;background-image:var(--cf-hatch),linear-gradient(90deg,var(--c1),var(--c2))}
+.cf-meter{display:flex;gap:3px;width:100%;height:6px;margin-top:16px}
+.cf-meter-seg{display:block;height:100%;border-radius:3px;flex-basis:0;min-width:6px;background:var(--c1)}
 .cf-meter-seg[data-kind=track]{min-width:0;background:var(--line)}
 .cf-quality-dots{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;width:100%;height:30px;margin-top:12px;align-items:end}
 .cf-quality-day{height:100%;display:flex;flex-direction:column-reverse;justify-content:flex-start;align-items:center;gap:3px}
-.cf-quality-day i{display:block;flex:none;width:6px;height:6px;border-radius:50%;background:linear-gradient(180deg,var(--c2),var(--c1));box-shadow:inset 0 0 0 1px #14203c08}
-.cf-quality-day i[data-kind=track]{background:var(--line);box-shadow:none}
+.cf-quality-day i{display:block;flex:none;width:6px;height:6px;border-radius:50%;background:var(--c1)}
+.cf-quality-day i[data-kind=track]{background:var(--line)}
 .cf-stat-note{font-size:11px;color:var(--muted);margin-top:4px}
 .cf-body{--panel-height:clamp(610px,calc(100vh - 340px),850px);display:grid;grid-template-columns:minmax(374px,29fr) minmax(0,71fr);gap:22px;align-items:stretch}
 .cf-card{background:var(--card);border-radius:24px;box-shadow:0 1px 2px #141e3c0a,0 12px 34px #141e3c0d;min-width:0}
@@ -159,14 +161,19 @@ window.__ModuleLoader__.load({
 .cf-card-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:10px}
 .cf-duration-note{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
 .cf-duration{display:flex;flex-direction:column;flex:1;min-height:0}
-.cf-duration-heads{display:grid;gap:0;margin:18px 0 4px}
-.cf-duration-head{min-width:0;padding:0 10px;text-align:left}
-.cf-duration-head:first-child{padding-left:0}.cf-duration-head:last-child{padding-right:0}
-.cf-duration-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:500;color:var(--muted)}
-.cf-duration-value{display:block;margin-top:5px;font-size:18px;line-height:1.2;font-weight:600;letter-spacing:-.02em;color:var(--strong);font-variant-numeric:tabular-nums;white-space:nowrap}
-.cf-duration-head[data-current=true] .cf-duration-value{color:#527ceb}
-.cf-duration-chart{position:relative;flex:1;min-height:150px;margin:0 -2px -4px}
+.cf-duration-chart{position:relative;flex:1;min-height:150px;margin:6px -2px -4px}
 .cf-duration-svg{display:block;width:100%;height:100%;min-height:150px;overflow:visible}
+.cf-duration-hit{position:absolute;top:0;bottom:0;z-index:2;margin:0;padding:0;border:0;border-radius:0;background:transparent;outline:none;cursor:crosshair;-webkit-tap-highlight-color:transparent}
+.cf button.cf-duration-hit{height:auto;background:transparent;box-shadow:none;transition:none;white-space:normal}
+.cf button.cf-duration-hit:hover:not(:disabled){background:transparent}
+.cf button.cf-duration-hit:active:not(:disabled){transform:none}
+.cf-duration-dot{position:absolute;z-index:1;display:block;width:10px;height:10px;border-radius:50%;background:#3b82f6;border:2px solid #fff;box-shadow:0 0 0 1px #3b82f640;transform:translate(-50%,-50%);pointer-events:none;transition:left .15s,top .15s}
+.cf-duration-tip{position:absolute;z-index:3;display:block;left:clamp(141px,var(--tip-left),calc(100% - 141px));top:var(--tip-top);max-width:280px;overflow:hidden;text-overflow:ellipsis;padding:5px 11px;border-radius:999px;background:#fffffff2;box-shadow:0 6px 20px #274b8a26,0 1px 3px #274b8a14;color:#1f3b66;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,calc(-100% - 14px));transition:opacity .15s,transform .15s}
+.cf-duration-hit[data-peak=true]+.cf-duration-tip{opacity:1}
+.cf-duration-chart:hover .cf-duration-hit[data-peak=true]:not(:hover)+.cf-duration-tip,.cf-duration-chart:focus-within .cf-duration-hit[data-peak=true]:not(:focus-visible)+.cf-duration-tip{opacity:0}
+.cf-duration-hit:hover+.cf-duration-tip,.cf-duration-hit:focus-visible+.cf-duration-tip{opacity:1;transform:translate(-50%,calc(-100% - 18px))}
+.cf-duration-hit:focus-visible{box-shadow:inset 0 0 0 1px #527ceb40}
+.dark .cf-duration-tip{border-color:#ffffff24;background:#f3f6ffff;color:#29466e;box-shadow:0 6px 22px #0005}
 .cf-feed-state{margin-left:auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .cf-refresh{display:inline-grid;place-items:center;width:30px;height:30px;padding:0!important;color:var(--muted)}
 .cf-jobs{list-style:none;margin:0;padding:0 2px 2px 0;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#cfd6e4 transparent;overscroll-behavior:contain}
@@ -212,9 +219,9 @@ window.__ModuleLoader__.load({
 .cf-modal-empty{grid-column:1/-1;padding:30px 10px;text-align:center;color:var(--muted);font-size:12px}
 .cf-modal-foot{padding:12px 18px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
 @media(max-width:1050px){.cf{padding:22px 20px}.cf-body{grid-template-columns:1fr}.cf-config{height:auto;max-height:780px}.cf-monitor{height:720px}}
-@media(max-width:560px){.cf{padding:18px 12px}.cf h2{font-size:24px}.cf-stats{gap:10px}.cf-stat{padding:14px 12px;min-height:126px}.cf-stat-label{font-size:10px;gap:4px}.cf-stat-value{font-size:30px}.cf-stat-note{font-size:10px}.cf-monitor-bottom{grid-template-columns:1fr;gap:12px}.cf-monitor{grid-template-rows:minmax(0,.7fr) minmax(0,1.3fr);height:820px}.cf-config{--control-width:120px}.cf-config-head{padding:20px 16px 12px;gap:8px}.cf-config-list{padding:0 16px 8px}.cf-row{gap:10px;grid-template-columns:32px minmax(0,1fr) var(--control-width)}.cf-tile{width:32px;height:34px}.cf-card{border-radius:20px}.cf-config-foot{margin:8px 10px 10px}.cf-preset-title{font-size:24px}}
-@media(prefers-color-scheme:dark){.cf{--bg:#171a22;--card:#202530;--ink:#e7eaf3;--muted:#9da7bb;--faint:#6f7a90;--line:#323949;--accent:#7582f4;--accent-soft:#2a3252;--tile:#2a2f3a;--tile-ink:#a9b1c2;--foot:#1b1f28;--strong:#f2f3f7;--cf-hatch:repeating-linear-gradient(135deg,rgba(255,255,255,.5) 0 1.5px,transparent 1.5px 5.5px);background:var(--bg)}.cf-switch{background:#454d5e}.cf button.cf-primary{color:#fff}.cf-preset{background:linear-gradient(196deg,#8a5535 0%,#6d5a55 15%,#3c434f 40%,#27406a 68%,#16305a 100%);color:#f1e9e2}.cf-preset-label{color:#c9bfd1}.cf-preset-meta,.cf-preset-row span{color:#c3c8da}.cf-preset-row strong{color:#f2f3f7}.cf-preset-row{background:#ffffff14}}
-:where(.dark,[data-theme="dark"]) .cf{--bg:#171a22;--card:#202530;--ink:#e7eaf3;--muted:#9da7bb;--faint:#6f7a90;--line:#323949;--accent:#7582f4;--accent-soft:#2a3252;--tile:#2a2f3a;--tile-ink:#a9b1c2;--foot:#1b1f28;--strong:#f2f3f7;--cf-hatch:repeating-linear-gradient(135deg,rgba(255,255,255,.5) 0 1.5px,transparent 1.5px 5.5px);background:var(--bg)}
+@media(max-width:560px){.cf{padding:18px 12px}.cf h2{font-size:24px}.cf-stats{gap:10px}.cf-stat{padding:14px 12px;min-height:126px}.cf-stat-label{font-size:10px;gap:6px}.cf-stat-icon{width:24px;height:24px;border-radius:8px}.cf-stat-value{font-size:30px}.cf-stat-note{font-size:10px}.cf-monitor-bottom{grid-template-columns:1fr;gap:12px}.cf-monitor{grid-template-rows:minmax(0,.7fr) minmax(0,1.3fr);height:820px}.cf-config{--control-width:120px}.cf-config-head{padding:20px 16px 12px;gap:8px}.cf-config-list{padding:0 16px 8px}.cf-row{gap:10px;grid-template-columns:32px minmax(0,1fr) var(--control-width)}.cf-tile{width:32px;height:34px}.cf-card{border-radius:20px}.cf-config-foot{margin:8px 10px 10px}.cf-preset-title{font-size:24px}}
+@media(prefers-color-scheme:dark){.cf{--bg:#171a22;--card:#202530;--ink:#e7eaf3;--muted:#9da7bb;--faint:#6f7a90;--line:#323949;--accent:#7582f4;--accent-soft:#2a3252;--tile:#2a2f3a;--tile-ink:#a9b1c2;--foot:#1b1f28;--strong:#f2f3f7;background:var(--bg)}.cf-switch{background:#454d5e}.cf button.cf-primary{color:#fff}.cf-preset{background:linear-gradient(196deg,#8a5535 0%,#6d5a55 15%,#3c434f 40%,#27406a 68%,#16305a 100%);color:#f1e9e2}.cf-preset-label{color:#c9bfd1}.cf-preset-meta,.cf-preset-row span{color:#c3c8da}.cf-preset-row strong{color:#f2f3f7}.cf-preset-row{background:#ffffff14}}
+:where(.dark,[data-theme="dark"]) .cf{--bg:#171a22;--card:#202530;--ink:#e7eaf3;--muted:#9da7bb;--faint:#6f7a90;--line:#323949;--accent:#7582f4;--accent-soft:#2a3252;--tile:#2a2f3a;--tile-ink:#a9b1c2;--foot:#1b1f28;--strong:#f2f3f7;background:var(--bg)}
 :where(.dark,[data-theme="dark"]) .cf-switch{background:#454d5e}
 :where(.dark,[data-theme="dark"]) .cf-preset{background:linear-gradient(196deg,#8a5535 0%,#6d5a55 15%,#3c434f 40%,#27406a 68%,#16305a 100%);color:#f1e9e2}
 :where(.dark,[data-theme="dark"]) .cf-preset-label{color:#c9bfd1}
@@ -233,7 +240,7 @@ window.__ModuleLoader__.load({
     const clock = ts => { const d = new Date(ts); return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
     const durationText = seconds => seconds < 60 ? `${seconds} 秒` : seconds < 3600 ? `${Math.floor(seconds / 60)} 分 ${pad(seconds % 60)} 秒` : `${Math.floor(seconds / 3600)} 时 ${pad(Math.floor(seconds % 3600 / 60))} 分`;
     const TREND_DAYS = 14;
-    const DURATION_JOBS = 6;
+    const DURATION_JOBS = 12;
     function jobStats(jobs, now) {
       const out = { total: jobs.length, delivered: 0, clean: 0, issues: 0, active: 0, modelCalls: 0, imageSubmissions: 0, videoSubmissions: 0 };
       const first = new Date(now); first.setHours(0, 0, 0, 0); first.setDate(first.getDate() - (TREND_DAYS - 1));
@@ -254,44 +261,42 @@ window.__ModuleLoader__.load({
     }
     function DurationChart({ jobs }) {
       const shown = jobs.filter(job => Number.isFinite(job.elapsedSec) && job.elapsedSec >= 0).slice(0, DURATION_JOBS).reverse();
+      const [hovered, setHovered] = React.useState(null);
       if (!shown.length) return h('div', { className: 'cf-empty' }, h('strong', null, '暂无耗时数据'), h('p', null, '任务产生时间记录后，会在这里显示每个任务从创建到最近更新的耗时。'));
-      const width = 720, baseline = 136, range = 108, step = width / shown.length, gap = Math.min(18, step * 0.14);
+      const width = 720, baseline = 136, range = 88, step = width / shown.length;
       const max = Math.max(1, ...shown.map(job => job.elapsedSec));
       const points = shown.map((job, index) => ({
-        job, index, y: baseline - Math.max(4, job.elapsedSec / max * range),
-        left: index * step + (index ? gap / 2 : 0), right: (index + 1) * step - (index === shown.length - 1 ? 0 : gap / 2),
+        job, index, x: step * (index + .5), y: baseline - Math.max(4, job.elapsedSec / max * range),
       }));
-      const selected = points.length - 1;
+      const line = points.map((point, index) => `${index ? `V${point.y}` : `M0 ${point.y}`}H${index === points.length - 1 ? width : point.x + step / 2}`).join('');
+      const peak = shown.reduce((best, job, index) => job.elapsedSec > shown[best].elapsedSec ? index : best, 0);
+      const emphasized = Number.isInteger(hovered) && hovered >= 0 && hovered < points.length ? hovered : peak;
+      const active = points[emphasized];
+      const tipText = point => hovered == null && point.index === peak
+        ? durationText(point.job.elapsedSec)
+        : `${point.job.title} · ${durationText(point.job.elapsedSec)}`;
       return h('div', { className: 'cf-duration' },
-        h('div', { className: 'cf-duration-heads', style: { gridTemplateColumns: `repeat(${shown.length},minmax(0,1fr))` } }, points.map(({ job, index }) =>
-          h('div', { key: job.jobId, className: 'cf-duration-head', 'data-current': index === selected, title: `${job.title} · ${JOB_STATUS[job.status] || job.status}` },
-            h('span', { className: 'cf-duration-name' }, job.title),
-            h('strong', { className: 'cf-duration-value' }, durationText(job.elapsedSec))))),
-        h('div', { className: 'cf-chart cf-duration-chart', role: 'img', 'aria-label': `逐任务耗时：${shown.map(job => `${job.title} ${durationText(job.elapsedSec)}`).join('，')}` },
+        h('div', { className: 'cf-chart cf-duration-chart', role: 'group', 'aria-label': '最近任务耗时，悬停或聚焦查看具体时间' },
           h('svg', { className: 'cf-duration-svg', viewBox: `0 0 ${width} 150`, preserveAspectRatio: 'none', 'aria-hidden': true },
             h('defs', null,
-              h('linearGradient', { id: 'cf-duration-fill', x1: '0', y1: '0', x2: '0', y2: '1' }, h('stop', { offset: '0%', stopColor: '#bdd1fb' }), h('stop', { offset: '100%', stopColor: '#6d97ed' })),
-              h('linearGradient', { id: 'cf-duration-selected', x1: '0', y1: '0', x2: '0', y2: '1' }, h('stop', { offset: '0%', stopColor: '#a7c1fa' }), h('stop', { offset: '100%', stopColor: '#527ceb' })),
-              h('linearGradient', { id: 'cf-duration-join', x1: '0', y1: '0', x2: '0', y2: '1' }, h('stop', { offset: '0%', stopColor: '#c9d9f8' }), h('stop', { offset: '100%', stopColor: '#8daeeb' })),
-              h('linearGradient', { id: 'cf-duration-wash', x1: '0', y1: '0', x2: '0', y2: '1' }, h('stop', { offset: '0%', stopColor: '#6f98ee', stopOpacity: '.14' }), h('stop', { offset: '100%', stopColor: '#6f98ee', stopOpacity: '0' })),
-              h('pattern', { id: 'cf-duration-stripes', width: '6', height: '6', patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, h('path', { d: 'M0 0V6', stroke: '#fff', strokeOpacity: '.42', strokeWidth: '1.2' }))),
-            h('rect', { x: selected * step, y: 0, width: step, height: baseline, fill: 'url(#cf-duration-wash)' }),
-            points.slice(1).map(point => {
-              const previous = points[point.index - 1], d = `M${previous.right} ${previous.y}L${point.left} ${point.y}V${baseline}H${previous.right}Z`, current = point.index === selected;
-              return h('g', { key: `join-${point.job.jobId}`, className: 'cf-duration-join', 'data-current': current },
-                h('path', { d, fill: current ? 'url(#cf-duration-selected)' : 'url(#cf-duration-join)' }),
-                !current && h('path', { d, fill: 'url(#cf-duration-stripes)' }));
+              h('pattern', { id: 'cf-duration-stripes', width: '7', height: '7', patternUnits: 'userSpaceOnUse' }, h('path', { d: 'M1 0V7', stroke: '#5b8cf0', strokeOpacity: '.26', strokeWidth: '2.4' }))),
+            h('path', { className: 'cf-duration-area', d: `${line}V${baseline}H0Z`, fill: 'url(#cf-duration-stripes)' }),
+            h('path', { className: 'cf-duration-line', d: line, fill: 'none', stroke: '#3b82f6', strokeWidth: '3', strokeLinejoin: 'miter', vectorEffect: 'non-scaling-stroke' }),
+            h('path', { d: `M0 ${baseline}H${width}`, fill: 'none', stroke: 'var(--line)', strokeWidth: '1', vectorEffect: 'non-scaling-stroke' })),
+          h('span', { className: 'cf-duration-dot', 'data-index': emphasized, style: { left: `${(emphasized + .5) * 100 / shown.length}%`, top: `${active.y / 150 * 100}%` }, 'aria-hidden': true }),
+          points.flatMap(point => [
+            h('button', {
+              key: `hit-${point.job.jobId}`, type: 'button', className: 'cf-duration-hit', 'data-peak': point.index === peak, title: `${point.job.title} · ${JOB_STATUS[point.job.status] || point.job.status}`,
+              style: { left: `${point.index * 100 / shown.length}%`, width: `${100 / shown.length}%` },
+              tabIndex: 0, 'aria-label': `${point.job.title}，耗时 ${durationText(point.job.elapsedSec)}`,
+              onMouseEnter: () => setHovered(point.index), onMouseLeave: () => setHovered(null),
+              onFocus: () => setHovered(point.index), onBlur: () => setHovered(null),
             }),
-            points.map(point => {
-              const d = `M${point.left} ${baseline}V${point.y}H${point.right}V${baseline}Z`, current = point.index === selected;
-              return h('g', { key: point.job.jobId, className: 'cf-duration-segment', 'data-current': current },
-                h('title', null, `${point.job.title}：${durationText(point.job.elapsedSec)}`),
-                h('path', { d, fill: current ? 'url(#cf-duration-selected)' : 'url(#cf-duration-fill)' }),
-                !current && h('path', { d, fill: 'url(#cf-duration-stripes)' }),
-                h('path', { d: `M${point.left} ${point.y}H${point.right}`, fill: 'none', stroke: current ? '#789df0' : '#a3bdef', strokeWidth: '1', vectorEffect: 'non-scaling-stroke' }),
-                h('rect', { className: 'cf-duration-pill', x: (point.left + point.right) / 2 - 12, y: Math.max(2, point.y - 9), width: 24, height: 5, rx: 2.5, fill: current ? '#527ceb' : '#8daeeb' }));
-            }),
-            h('path', { d: `M0 ${baseline}H${width}`, fill: 'none', stroke: 'var(--line)', strokeWidth: '1', vectorEffect: 'non-scaling-stroke' }))));
+            h('span', {
+              key: `tip-${point.job.jobId}`, className: 'cf-duration-tip', 'aria-hidden': true,
+              style: { '--tip-left': `${(point.index + .5) * 100 / shown.length}%`, '--tip-top': `${point.y / 150 * 100}%` },
+            }, tipText(point)),
+          ])));
     }
     function Sprite() {
       return h('svg', { 'aria-hidden': true, style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' } },
@@ -418,9 +423,9 @@ window.__ModuleLoader__.load({
       const share = (part, whole) => whole ? part / whole : 0;
       const calls = stats ? stats.modelCalls + stats.imageSubmissions + stats.videoSubmissions : 0;
       const statCards = [
-        ['film', '成片产出', hasJobs ? String(stats.delivered) : pendingValue, hasJobs ? `${stats.total} 个任务 · 成片率 ${Math.round(stats.delivered / stats.total * 100)}%` : pendingNote, hasJobs ? [['done', share(stats.delivered, stats.total)]] : null],
-        ['clock', '生成用量', hasJobs ? String(calls) : pendingValue, hasJobs ? `视频 ${stats.videoSubmissions} · 图片 ${stats.imageSubmissions} · 脚本审核 ${stats.modelCalls} 次` : pendingNote, hasJobs && calls ? [['video', share(stats.videoSubmissions, calls)], ['image', share(stats.imageSubmissions, calls)], ['calls', share(stats.modelCalls, calls)]] : null],
-        ['shield', '质检表现', stats?.delivered ? `${stats.clean}/${stats.delivered}` : pendingValue, stats?.delivered ? (stats.issues ? `${stats.issues} 个成片带有质检问题` : '已完成成片质检全部通过') : hasJobs ? '尚无已完成成片' : pendingNote, stats?.delivered ? [['clean', share(stats.clean, stats.delivered)]] : null],
+        ['film', 'done', '成片产出', hasJobs ? String(stats.delivered) : pendingValue, hasJobs ? `${stats.total} 个任务 · 成片率 ${Math.round(stats.delivered / stats.total * 100)}%` : pendingNote, hasJobs ? [['done', share(stats.delivered, stats.total)]] : null],
+        ['spark', 'usage', '生成用量', hasJobs ? String(calls) : pendingValue, hasJobs ? `视频 ${stats.videoSubmissions} · 图片 ${stats.imageSubmissions} · 脚本审核 ${stats.modelCalls} 次` : pendingNote, hasJobs && calls ? [['video', share(stats.videoSubmissions, calls)], ['image', share(stats.imageSubmissions, calls)], ['calls', share(stats.modelCalls, calls)]] : null],
+        ['shield', 'clean', '质检表现', stats?.delivered ? `${stats.clean}/${stats.delivered}` : pendingValue, stats?.delivered ? (stats.issues ? `${stats.issues} 个成片带有质检问题` : '已完成成片质检全部通过') : hasJobs ? '尚无已完成成片' : pendingNote, stats?.delivered ? [['clean', share(stats.clean, stats.delivered)]] : null],
       ];
       const meter = bar => bar && h('div', { className: 'cf-meter', 'aria-hidden': true },
         bar.filter(([, part]) => part > 0).map(([kind, part]) => h('span', { key: kind, className: 'cf-meter-seg', 'data-kind': kind, style: { flexGrow: Math.max(part, 0.06) } })),
@@ -445,9 +450,9 @@ window.__ModuleLoader__.load({
         ready && !state.writable && h('p', { role: 'status', className: 'cf-banner' }, '当前连接仅可查看设置，请在本机 Harness 中修改。'),
         h('fieldset', { disabled: !ready || !state.writable || saving },
           h('div', { className: 'cf-layout' },
-            h('div', { className: 'cf-stats' }, statCards.map(([icon, label, number, note, bar]) =>
+            h('div', { className: 'cf-stats' }, statCards.map(([icon, tone, label, number, note, bar]) =>
               h('section', { key: label, className: 'cf-card cf-stat', 'aria-label': label },
-                h('div', { className: 'cf-stat-label' }, h(Icon, { name: icon }), label),
+                h('div', { className: 'cf-stat-label' }, h('span', { className: 'cf-stat-icon', 'data-kind': tone }, h(Icon, { name: icon })), label),
                 h('div', { className: 'cf-stat-value' }, number), label === '质检表现' && qualityDots ? qualityDots : meter(bar), h('div', { className: 'cf-stat-note' }, note)))),
             h('div', { className: 'cf-body' },
               h('section', { className: 'cf-card cf-config', 'aria-label': 'Config' },
