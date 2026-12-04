@@ -1,0 +1,16 @@
+{
+  "reference": "mmexport1796177844677.mp4 (544x960, 24fps, 15.07s, aac)",
+  "look": { "luma": 134.6, "contrast": 48.9, "saturation": 0.197, "warmth": 25.3, "note": "hyperframes measure look on the whole reference video; warm (>15)" },
+  "inspectedFrames": [
+    { "t": 1.5, "ratio": 0.1, "content": "bright white kitchen: woman in sage T-shirt behind a white marble-look counter holding a white sheet over a rice cooker; glass bowl of shrimp and vegetables in the foreground; white cabinets with dark knobs, window with pale linen shade at back left, small plant, steel range at right" },
+    { "t": 7.5, "ratio": 0.5, "content": "man in a blue shirt tipping diced tomatoes from a glass lid into the rice cooker pot; close product framing" },
+    { "t": 13.5, "ratio": 0.9, "content": "top-down close-up of a blueberry cake inside the cooker pot" },
+    { "t": 7.85, "content": "close-up of the cooker front, a finger pressing Start; room blurred behind" },
+    { "t": 10, "content": "second kitchen set with wooden open shelves and a butcher-block counter; woman in lavender sweater holding a cake card" }
+  ],
+  "overview": "rice-cooker montage: fast handheld hard cuts between presenter shots at the counter and overhead or close product inserts; original product and speech are about the rice cooker and are not used",
+  "sceneDecision": "single interior scene = the first white kitchen seen at 1.5s (most of the room visible); scene frame at 1.5s; the second kitchen set (10s) and close-up product frames (7.5s, 7.85s, 13.5s) rejected: different set or almost no room",
+  "inherited": "white kitchen set, bright warm daylight exposure, handheld medium shots with close inserts, hard cuts, total duration about 15s",
+  "notInherited": "rice-cooker action chain, bowl, lid, cake card, on-camera speech, cut times and shot count",
+  "images": { "1": "character.png (identity, hair, outfit)", "2": "product-biodance-mask.jpg (box and sachet)", "3": "reference frame at 1.5s (environment only)" }
+}

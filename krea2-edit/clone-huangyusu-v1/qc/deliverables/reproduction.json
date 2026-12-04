@@ -1,0 +1,504 @@
+{
+  "model": "wan3.0-video-prime",
+  "mode": "motion",
+  "parameters": {
+    "resolution": "720P",
+    "ratio": "9:16",
+    "audio": true,
+    "prompt_extend": false,
+    "duration": 16
+  },
+  "reference": {
+    "sha256": "92c465600d6fe74045e73fe4aee0591332eeee0cffd5f6e0bee33d6ede990c5f",
+    "uploadedAsMotionReference": false,
+    "audioStripped": null
+  },
+  "images": [
+    {
+      "id": 1,
+      "sha256": "d7fe037696ff703d9ddef7985ac79b7eed1d2ae5efdd88463ae67fb2414850a5"
+    },
+    {
+      "id": 2,
+      "sha256": "40a69b364a8ac0e93c31a28529834faa22aeb3b49185a0826469ba467673d2e4"
+    }
+  ],
+  "map": null,
+  "sceneFrame": {
+    "image": 3,
+    "at": 7.85,
+    "source": "ffmpeg",
+    "usage": "environment only",
+    "sha256": "f4203b8ad33a2b1381d0a5bcb3dd0baf086c72644c3f0c8bd1e3cf699e6dd7b4"
+  },
+  "bounds": [
+    0,
+    2.1,
+    4.4,
+    6.5,
+    8.5,
+    10.6,
+    12.6,
+    15.07
+  ],
+  "topology": {
+    "bounds": [
+      0,
+      2.1,
+      4.4,
+      6.5,
+      8.5,
+      10.6,
+      12.6,
+      15.07
+    ],
+    "sourceBounds": [
+      0,
+      1.917,
+      3.333,
+      4.417,
+      5.458,
+      6.75,
+      6.917,
+      7.583,
+      8.417,
+      9.583,
+      9.875,
+      10.417,
+      10.583,
+      10.75,
+      11.083,
+      11.708,
+      12.417,
+      12.75,
+      12.917,
+      13.083,
+      13.542,
+      15.072
+    ],
+    "keptCuts": [],
+    "mergedCuts": [],
+    "decisions": [
+      {
+        "at": 1.917,
+        "change": 47.6,
+        "before": 1.917,
+        "after": 1.416,
+        "decision": "keep",
+        "reason": "strong visual change 47.6"
+      },
+      {
+        "at": 3.333,
+        "change": 56.6,
+        "before": 1.416,
+        "after": 1.084,
+        "decision": "keep",
+        "reason": "strong visual change 56.6"
+      },
+      {
+        "at": 4.417,
+        "change": 60.8,
+        "before": 1.084,
+        "after": 1.041,
+        "decision": "keep",
+        "reason": "strong visual change 60.8"
+      },
+      {
+        "at": 5.458,
+        "change": 45.8,
+        "before": 1.041,
+        "after": 1.292,
+        "decision": "keep",
+        "reason": "strong visual change 45.8"
+      },
+      {
+        "at": 6.75,
+        "change": 14.8,
+        "before": 1.292,
+        "after": 0.167,
+        "decision": "merge",
+        "reason": "weak micro-cut creates 0.167s action window"
+      },
+      {
+        "at": 6.917,
+        "change": 41.5,
+        "before": 0.167,
+        "after": 0.666,
+        "decision": "keep",
+        "reason": "strong visual change 41.5"
+      },
+      {
+        "at": 7.583,
+        "change": 51.4,
+        "before": 0.666,
+        "after": 0.834,
+        "decision": "keep",
+        "reason": "strong visual change 51.4"
+      },
+      {
+        "at": 8.417,
+        "change": 56.2,
+        "before": 0.834,
+        "after": 1.166,
+        "decision": "keep",
+        "reason": "strong visual change 56.2"
+      },
+      {
+        "at": 9.583,
+        "change": 62.8,
+        "before": 1.166,
+        "after": 0.292,
+        "decision": "keep",
+        "reason": "strong visual change 62.8"
+      },
+      {
+        "at": 9.875,
+        "change": 48.1,
+        "before": 0.292,
+        "after": 0.542,
+        "decision": "keep",
+        "reason": "strong visual change 48.1"
+      },
+      {
+        "at": 10.417,
+        "change": 18.7,
+        "before": 0.542,
+        "after": 0.166,
+        "decision": "merge",
+        "reason": "weak micro-cut creates 0.166s action window"
+      },
+      {
+        "at": 10.583,
+        "change": 15.8,
+        "before": 0.166,
+        "after": 0.167,
+        "decision": "merge",
+        "reason": "weak micro-cut creates 0.166s action window"
+      },
+      {
+        "at": 10.75,
+        "change": 32.1,
+        "before": 0.167,
+        "after": 0.333,
+        "decision": "keep",
+        "reason": "strong visual change 32.1"
+      },
+      {
+        "at": 11.083,
+        "change": 53.8,
+        "before": 0.333,
+        "after": 0.625,
+        "decision": "keep",
+        "reason": "strong visual change 53.8"
+      },
+      {
+        "at": 11.708,
+        "change": 59.4,
+        "before": 0.625,
+        "after": 0.709,
+        "decision": "keep",
+        "reason": "strong visual change 59.4"
+      },
+      {
+        "at": 12.417,
+        "change": 15.6,
+        "before": 0.709,
+        "after": 0.333,
+        "decision": "merge",
+        "reason": "weak micro-cut creates 0.333s action window"
+      },
+      {
+        "at": 12.75,
+        "change": 71.9,
+        "before": 0.333,
+        "after": 0.167,
+        "decision": "keep",
+        "reason": "strong visual change 71.9"
+      },
+      {
+        "at": 12.917,
+        "change": 56.7,
+        "before": 0.167,
+        "after": 0.166,
+        "decision": "keep",
+        "reason": "strong visual change 56.7"
+      },
+      {
+        "at": 13.083,
+        "change": 27.8,
+        "before": 0.166,
+        "after": 0.459,
+        "decision": "merge",
+        "reason": "weak micro-cut creates 0.166s action window"
+      },
+      {
+        "at": 13.542,
+        "change": 63.8,
+        "before": 0.459,
+        "after": 1.53,
+        "decision": "keep",
+        "reason": "strong visual change 63.8"
+      }
+    ],
+    "errs": []
+  },
+  "writtenScene": {
+    "environment": "A bright white home kitchen: white shaker-style cabinets along the back wall, a large window on the left with soft warm daylight coming through and greenery outside, a light-grey range hood at the back right, a smooth white quartz counter in the foreground with a small potted plant at its left end; bright airy high-key daylight, naturally exposed with retained detail and no harsh shadows.",
+    "camera": "Fixed phone-style camera at her eye level for presenter shots and directly overhead for inserts; each shot holds one framing; the camera does not push, pull back or pan within a shot; clean hard cuts between shots.",
+    "identityAnchors": "short black bob with wispy strands over the forehead; slim oval face with soft fair skin; large dark-brown almond eyes; straight dark eyebrows; soft full natural-pink lips",
+    "outfit": "exactly the outfit worn by the woman in [Image 1]: a pale-pink V-neck camisole with thin straps and small buttons down the front, matching pale-pink straight-leg trousers, and pale-pink ballet flats; no jewellery, no other accessories",
+    "physics": "The white card is a stiff flat sheet held in her right hand; the printed fish leave it one after another in one continuous visible motion, gaining real thickness and texture as they fall, and land in the clear glass bowl, where they stay; the card picture empties as each fish leaves until the card is plain white; the white product pouch stands upright on the counter with its printed front to the lens and never changes; the glass bowl stays in place on the counter; the fish are whole golden crispy fish, rigid and dry.",
+    "actions": [
+      "She is already standing behind the white counter, holding the stiff white card up beside her face in her right hand with its printed photo of golden crispy fish square to the lens; the closed white 黄鱼酥 pouch stands on the counter behind and the empty clear glass bowl sits in front; she looks into the lens",
+      "She tilts the card forward over the glass bowl; the printed fish lift off the card one after another, become real crispy fish in the air and drop into the glass bowl with small bounces; the card picture empties until the card is plain white; her eyes widen with delight",
+      "She turns the blank white card toward the lens with a surprised laugh, then lays it flat on the counter at her left, where it stays",
+      "Top-down view of the clear glass bowl filled with golden crispy fish; her right hand enters from the top, picks up one fish and lifts it up out of frame",
+      "She brings the fish in her right hand to her mouth, takes a crisp bite at the end of her line and begins to chew, nodding with delight",
+      "Close insert of the white 黄鱼酥 pouch standing upright on the counter with its printed front square to the lens, the glass bowl of golden fish beside it",
+      "She lifts the pouch with her right hand and holds it up beside her face with the printed front square to the lens, the glass bowl of fish in front of her, smiling into the lens"
+    ],
+    "framings": [
+      "fixed eye-level medium shot from across the counter, her face and the card centred, the pouch and the glass bowl on the counter in front",
+      "fixed medium close-up, the card and the glass bowl centred below her face at the top of frame",
+      "fixed eye-level medium close-up from the chest up, the card and her face centred",
+      "fixed overhead top-down close-up of the glass bowl, hands entering from the top of frame",
+      "fixed eye-level close-up of her face and the fish in her right hand, the glass bowl lower in frame",
+      "fixed eye-level tight insert of the pouch front filling the frame centre",
+      "fixed eye-level medium shot from across the counter, her face and the pouch centred, the glass bowl in front"
+    ],
+    "transitions": [
+      {
+        "type": "action match cut",
+        "at": 2.1,
+        "outgoing": "the printed card stands upright beside her face, photo square to the lens",
+        "incoming": "the same card in her right hand starts tilting forward over the glass bowl, tighter framing",
+        "continuity": "same right hand, same card with the fish photo, same bowl position and light",
+        "condition": "cut on the first frame the card begins to tilt",
+        "dialogue": "the Shot 1 sentence is finished before the cut; the Shot 2 line starts after the cut on a fresh syllable"
+      },
+      {
+        "type": "clean hard cut",
+        "at": 4.4,
+        "outgoing": "the last fish lands in the bowl and the card picture is blank",
+        "incoming": "she raises the blank card beside her face in a closer framing",
+        "continuity": "blank white card, glass bowl filled with fish, same right hand and light",
+        "condition": "cut when the card stands still and blank at the top of the frame",
+        "dialogue": "the Shot 2 sentence ends before the cut; no syllable is clipped; the Shot 3 line starts after the cut"
+      },
+      {
+        "type": "eyeline match cut",
+        "at": 6.5,
+        "outgoing": "her eyes drop from the blank card to the bowl as she lays the card flat",
+        "incoming": "top-down view of the glass bowl filled with golden fish",
+        "continuity": "same bowl, same fish, same counter and light direction",
+        "condition": "cut on the frame her gaze reaches the bowl",
+        "dialogue": "the Shot 3 sentence continues across the cut without pause or restart, her lips off-screen"
+      },
+      {
+        "type": "action match cut",
+        "at": 8.5,
+        "outgoing": "her right hand lifts one fish up out of the top of frame",
+        "incoming": "the same fish in her right hand arrives at her lips",
+        "continuity": "one fish, same right hand, same bowl in the background",
+        "condition": "cut while the fish is rising, before it reaches her mouth",
+        "dialogue": "the Shot 3 sentence is finished before the cut; the Shot 5 line starts after the cut"
+      },
+      {
+        "type": "clean hard cut",
+        "at": 10.6,
+        "outgoing": "she has just bitten the fish and begins to chew",
+        "incoming": "close insert of the white pouch standing on the counter, front to the lens",
+        "continuity": "same pouch, same counter, same light",
+        "condition": "cut on the first chew with her mouth closed",
+        "dialogue": "the Shot 5 sentence is finished before the bite; no speech in Shot 6"
+      },
+      {
+        "type": "graphic match cut",
+        "at": 12.6,
+        "outgoing": "the pouch front centred and square to the lens",
+        "incoming": "the same pouch at the same frame position, now lifted in her right hand beside her face",
+        "continuity": "same pouch, same printed front, same right hand",
+        "condition": "cut on the frame the pouch starts to rise",
+        "dialogue": "the Shot 7 line starts after the cut on a fresh syllable"
+      }
+    ]
+  },
+  "scriptSource": "written",
+  "lines": [
+    {
+      "shot": 1,
+      "text": "黄鱼酥，看馋了吧？",
+      "spanEndShot": 1,
+      "source": "written"
+    },
+    {
+      "shot": 2,
+      "text": "真跳出来了，酥得掉渣！",
+      "spanEndShot": 2,
+      "source": "written"
+    },
+    {
+      "shot": 3,
+      "text": "来，尝一条！",
+      "spanEndShot": 4,
+      "source": "written"
+    },
+    {
+      "shot": 4,
+      "text": "",
+      "continuationOf": 3,
+      "spanEndShot": 4
+    },
+    {
+      "shot": 5,
+      "text": "咬一口，鲜香满口！",
+      "spanEndShot": 6,
+      "source": "written"
+    },
+    {
+      "shot": 6,
+      "text": "",
+      "continuationOf": 5,
+      "spanEndShot": 6
+    },
+    {
+      "shot": 7,
+      "text": "馋典贝黄鱼酥，解馋就它！",
+      "spanEndShot": 7,
+      "source": "written"
+    }
+  ],
+  "scene": {
+    "environment": "A bright white home kitchen: white shaker-style cabinets along the back wall, a large window on the left with soft warm daylight coming through and greenery outside, a light-grey range hood at the back right, a smooth white quartz counter in the foreground with a small potted plant at its left end; bright airy high-key daylight, naturally exposed with retained detail and no harsh shadows.",
+    "camera": "Fixed phone-style camera at her eye level for presenter shots and directly overhead for inserts; each shot holds one framing; the camera does not push, pull back or pan within a shot; clean hard cuts between shots.",
+    "gestures": "",
+    "keep": "",
+    "actions": [
+      "She is already standing behind the white counter, holding the stiff white card up beside her face in her right hand with its printed photo of golden crispy fish square to the lens; the closed white 黄鱼酥 pouch stands on the counter behind and the empty clear glass bowl sits in front; she looks into the lens",
+      "She tilts the card forward over the glass bowl; the printed fish lift off the card one after another, become real crispy fish in the air and drop into the glass bowl with small bounces; the card picture empties until the card is plain white; her eyes widen with delight",
+      "She turns the blank white card toward the lens with a surprised laugh, then lays it flat on the counter at her left, where it stays",
+      "Top-down view of the clear glass bowl filled with golden crispy fish; her right hand enters from the top, picks up one fish and lifts it up out of frame",
+      "She brings the fish in her right hand to her mouth, takes a crisp bite at the end of her line and begins to chew, nodding with delight",
+      "Close insert of the white 黄鱼酥 pouch standing upright on the counter with its printed front square to the lens, the glass bowl of golden fish beside it",
+      "She lifts the pouch with her right hand and holds it up beside her face with the printed front square to the lens, the glass bowl of fish in front of her, smiling into the lens"
+    ],
+    "framings": [
+      "fixed eye-level medium shot from across the counter, her face and the card centred, the pouch and the glass bowl on the counter in front",
+      "fixed medium close-up, the card and the glass bowl centred below her face at the top of frame",
+      "fixed eye-level medium close-up from the chest up, the card and her face centred",
+      "fixed overhead top-down close-up of the glass bowl, hands entering from the top of frame",
+      "fixed eye-level close-up of her face and the fish in her right hand, the glass bowl lower in frame",
+      "fixed eye-level tight insert of the pouch front filling the frame centre",
+      "fixed eye-level medium shot from across the counter, her face and the pouch centred, the glass bowl in front"
+    ],
+    "transitions": [
+      {
+        "type": "action match cut",
+        "at": 2.1,
+        "outgoing": "the printed card stands upright beside her face, photo square to the lens",
+        "incoming": "the same card in her right hand starts tilting forward over the glass bowl, tighter framing",
+        "continuity": "same right hand, same card with the fish photo, same bowl position and light",
+        "condition": "OUT the printed card stands upright beside her face, photo square to the lens; IN the same card in her right hand starts tilting forward over the glass bowl, tighter framing; LOCK same right hand, same card with the fish photo, same bowl position and light; CUT cut on the first frame the card begins to tilt; SPEECH the Shot 1 sentence is finished before the cut; the Shot 2 line starts after the cut on a fresh syllable",
+        "dialogue": "the Shot 1 sentence is finished before the cut; the Shot 2 line starts after the cut on a fresh syllable"
+      },
+      {
+        "type": "clean hard cut",
+        "at": 4.4,
+        "outgoing": "the last fish lands in the bowl and the card picture is blank",
+        "incoming": "she raises the blank card beside her face in a closer framing",
+        "continuity": "blank white card, glass bowl filled with fish, same right hand and light",
+        "condition": "OUT the last fish lands in the bowl and the card picture is blank; IN she raises the blank card beside her face in a closer framing; LOCK blank white card, glass bowl filled with fish, same right hand and light; CUT cut when the card stands still and blank at the top of the frame; SPEECH the Shot 2 sentence ends before the cut; no syllable is clipped; the Shot 3 line starts after the cut",
+        "dialogue": "the Shot 2 sentence ends before the cut; no syllable is clipped; the Shot 3 line starts after the cut"
+      },
+      {
+        "type": "eyeline match cut",
+        "at": 6.5,
+        "outgoing": "her eyes drop from the blank card to the bowl as she lays the card flat",
+        "incoming": "top-down view of the glass bowl filled with golden fish",
+        "continuity": "same bowl, same fish, same counter and light direction",
+        "condition": "OUT her eyes drop from the blank card to the bowl as she lays the card flat; IN top-down view of the glass bowl filled with golden fish; LOCK same bowl, same fish, same counter and light direction; CUT cut on the frame her gaze reaches the bowl; SPEECH the Shot 3 sentence continues across the cut without pause or restart, her lips off-screen",
+        "dialogue": "the Shot 3 sentence continues across the cut without pause or restart, her lips off-screen"
+      },
+      {
+        "type": "action match cut",
+        "at": 8.5,
+        "outgoing": "her right hand lifts one fish up out of the top of frame",
+        "incoming": "the same fish in her right hand arrives at her lips",
+        "continuity": "one fish, same right hand, same bowl in the background",
+        "condition": "OUT her right hand lifts one fish up out of the top of frame; IN the same fish in her right hand arrives at her lips; LOCK one fish, same right hand, same bowl in the background; CUT cut while the fish is rising, before it reaches her mouth; SPEECH the Shot 3 sentence is finished before the cut; the Shot 5 line starts after the cut",
+        "dialogue": "the Shot 3 sentence is finished before the cut; the Shot 5 line starts after the cut"
+      },
+      {
+        "type": "clean hard cut",
+        "at": 10.6,
+        "outgoing": "she has just bitten the fish and begins to chew",
+        "incoming": "close insert of the white pouch standing on the counter, front to the lens",
+        "continuity": "same pouch, same counter, same light",
+        "condition": "OUT she has just bitten the fish and begins to chew; IN close insert of the white pouch standing on the counter, front to the lens; LOCK same pouch, same counter, same light; CUT cut on the first chew with her mouth closed; SPEECH the Shot 5 sentence is finished before the bite; no speech in Shot 6",
+        "dialogue": "the Shot 5 sentence is finished before the bite; no speech in Shot 6"
+      },
+      {
+        "type": "graphic match cut",
+        "at": 12.6,
+        "outgoing": "the pouch front centred and square to the lens",
+        "incoming": "the same pouch at the same frame position, now lifted in her right hand beside her face",
+        "continuity": "same pouch, same printed front, same right hand",
+        "condition": "OUT the pouch front centred and square to the lens; IN the same pouch at the same frame position, now lifted in her right hand beside her face; LOCK same pouch, same printed front, same right hand; CUT cut on the frame the pouch starts to rise; SPEECH the Shot 7 line starts after the cut on a fresh syllable",
+        "dialogue": "the Shot 7 line starts after the cut on a fresh syllable"
+      }
+    ]
+  },
+  "speechBudget": [
+    {
+      "utterance": 1,
+      "shot": 1,
+      "startShot": 1,
+      "endShot": 2,
+      "t0": 0,
+      "t1": 4.4,
+      "window": 4.4,
+      "refSpeechSpan": 3.08,
+      "speechStart": 0.15,
+      "speechEnd": 3.23,
+      "targetChars": 9,
+      "ceilingChars": 22,
+      "timingSource": "natural_cross_cut_span",
+      "unit": "字"
+    },
+    {
+      "utterance": 2,
+      "shot": 3,
+      "startShot": 3,
+      "endShot": 5,
+      "t0": 4.4,
+      "t1": 10.6,
+      "window": 6.2,
+      "refSpeechSpan": 4.34,
+      "speechStart": 4.55,
+      "speechEnd": 8.89,
+      "targetChars": 13,
+      "ceilingChars": 30,
+      "timingSource": "natural_cross_cut_span",
+      "unit": "字"
+    },
+    {
+      "utterance": 3,
+      "shot": 6,
+      "startShot": 6,
+      "endShot": 7,
+      "t0": 10.6,
+      "t1": 15.07,
+      "window": 4.47,
+      "refSpeechSpan": 3.129,
+      "speechStart": 10.75,
+      "speechEnd": 13.879,
+      "targetChars": 9,
+      "ceilingChars": 22,
+      "timingSource": "natural_cross_cut_span",
+      "unit": "字"
+    }
+  ],
+  "promptSha256": "7edb9ec69e8583f2196784c4142197dc85676e7c43a159a3e01bdcee3362386c",
+  "visualPolicy": "rule24: target-product demo flow (no reference action chain, mouth rhythm or cut times); reference scene/light/camera language only; target character and clothing; one person full frame",
+  "validation": "Not a guarantee of stochastic output; compare the candidate and run dialogue gates before delivery"
+}

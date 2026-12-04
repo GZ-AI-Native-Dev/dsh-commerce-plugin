@@ -1,0 +1,35 @@
+{
+  "environment": "A home bathroom seen in a chest-up front-facing phone selfie framing: a walk-in shower on the left with a chrome round rain shower head on a wall arm and the edge of a glass panel; large-format greige-beige wall tiles with fine grout lines; a white paneled door with dark hinges on the right; a round recessed ceiling downlight at the top; warm indoor downlight from above and slightly in front, medium exposure with the face bright and natural, nothing else added",
+  "identityAnchors": "long black hair centre-parted and gathered in one thick braid over her left shoulder with loose strands at the cheeks; soft round-oval face with fair skin and natural rosy blush; large dark-brown almond eyes; straight dark eyebrows; full soft rose-pink lips",
+  "physics": "The LV tote keeps its flat structured shape and both rolled leather handles stay attached and upright in every shot; the plain open canvas top has no lock, padlock or clasp; the bag is held in her hands in every shot and never touches the floor; the canvas pattern never changes and gains no invented text; nothing else on her body changes",
+  "actions": [
+    "She is already standing in the bathroom doorway with the LV tote held up beside her right shoulder in her right hand by one rolled handle, the Giant Monogram front square to the lens, her left hand resting at her side; she looks into the lens",
+    "She brings her left hand to the side panel of the bag and turns the bag with both hands so the wide open canvas top faces the lens, showing the roomy interior, then turns the front back toward the lens",
+    "She hooks both rolled handles over her right forearm so the bag hangs upright beside her hip, the printed front still toward the lens, and smiles into the lens"
+  ],
+  "framings": [
+    "fixed chest-up selfie framing from slightly above at a close phone distance, her face and the bag beside her shoulder filling the frame, single person full-frame",
+    "fixed tighter chest-up close-up from the same slightly higher selfie angle, the open top of the bag and her face at the top of frame",
+    "fixed chest-up selfie framing as in the first shot, her face and the bag hanging at her forearm centred"
+  ],
+  "transitions": [
+    {
+      "type": "action match cut",
+      "at": 5,
+      "outgoing": "her left hand reaches the side panel of the bag held beside her right shoulder",
+      "incoming": "the same left hand on the same side panel as the turn begins, a tighter framing",
+      "continuity": "same right hand on the same rolled handle, same printed front toward the lens, same light and doorway",
+      "condition": "cut on the first frame her left fingertips touch the canvas side panel",
+      "dialogue": "the Shot 1 sentence is finished before the cut; no syllable is clipped; the Shot 2 line starts after the cut on a fresh syllable"
+    },
+    {
+      "type": "clean hard cut",
+      "at": 10,
+      "outgoing": "the bag front is square to the lens again and held still in both hands, the handles upright",
+      "incoming": "both rolled handles lifted in her right hand just above her right forearm, framing as in the first shot",
+      "continuity": "same bag with the same printed front, same right hand, same doorway and light",
+      "condition": "cut on the first frame the bag is square to the lens and still in both hands",
+      "dialogue": "the Shot 2 sentence is finished before the cut; no syllable is clipped; the Shot 3 line starts after the cut on a fresh syllable"
+    }
+  ]
+}

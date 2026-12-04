@@ -1,0 +1,15 @@
+{
+  "dir": "krea2-edit/clone-huangyusu-v1",
+  "job": "huangyusu-v1-motion-20261204",
+  "productImage": "product.webp",
+  "productName": "馋典贝 黄鱼酥（Crispy Fish）",
+  "productDescription": "A white matte stand-up pouch of 馋典贝 黄鱼酥 crispy yellow croaker snack; the printed front shows the brand 馋典贝 at top-left, a blue banner reading SO DELICIOUS and Crispy Fish, large blue characters 黄鱼酥, two round orange badges reading 鲜香酥脆 and 品质甄选, and three golden-brown whole crispy fish; inside are small whole deep-fried yellow croaker, golden-brown, crisp and dry; render only this white pouch and its fish, never the cardboard box or the opened bags in the product photo.",
+  "productUsageNotes": "开袋即食：整条小黄鱼直接拿着咬着吃，不用烹饪，不倒入锅内。",
+  "language": "zh-CN",
+  "durationSec": 15,
+  "bounds": [0, 2.1, 4.4, 6.5, 8.5, 10.6, 12.6, 15.07],
+  "sceneFrame": 7.85,
+  "presenter": "a young East Asian woman in her early twenties with a short black bob with wispy strands falling over her forehead, a slim oval face with soft fair skin, straight dark eyebrows, large dark-brown almond eyes, a straight small nose, soft full natural-pink lips, and a slim build",
+  "outfit": "exactly the outfit worn by the woman in [Image 1]: a pale-pink V-neck camisole with thin straps and small buttons down the front, matching pale-pink straight-leg trousers, and pale-pink ballet flats; no jewellery, no other accessories",
+  "requirements": "Keep the reference film's rhythm, total length and camera language: short hard-cut shots alternating presenter shots at the counter with overhead inserts. Packaging lock: the target product is only the white stand-up pouch shown in [Image 2]; copy its printed front exactly — 馋典贝, SO DELICIOUS, Crispy Fish, 黄鱼酥, 鲜香酥脆, 品质甄选 — and no other invented text; never render the cardboard box or the opened bags from the product photo. The fish leaving the card photo is the one playful moment: it happens as one smooth continuous visible motion inside Shot 2, never as a pop, a blink or a cut. Exposure: the reference kitchen is bright and airy; keep the same bright natural daylight exposure and do not darken the room. No subtitles, no captions, no BGM, no watermark."
+}

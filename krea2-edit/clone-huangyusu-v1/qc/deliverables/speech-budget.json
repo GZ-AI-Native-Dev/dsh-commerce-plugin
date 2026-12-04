@@ -1,0 +1,50 @@
+[
+  {
+    "utterance": 1,
+    "shot": 1,
+    "startShot": 1,
+    "endShot": 2,
+    "t0": 0,
+    "t1": 4.4,
+    "window": 4.4,
+    "refSpeechSpan": 3.08,
+    "speechStart": 0.15,
+    "speechEnd": 3.23,
+    "targetChars": 9,
+    "ceilingChars": 22,
+    "timingSource": "natural_cross_cut_span",
+    "unit": "字"
+  },
+  {
+    "utterance": 2,
+    "shot": 3,
+    "startShot": 3,
+    "endShot": 5,
+    "t0": 4.4,
+    "t1": 10.6,
+    "window": 6.2,
+    "refSpeechSpan": 4.34,
+    "speechStart": 4.55,
+    "speechEnd": 8.89,
+    "targetChars": 13,
+    "ceilingChars": 30,
+    "timingSource": "natural_cross_cut_span",
+    "unit": "字"
+  },
+  {
+    "utterance": 3,
+    "shot": 6,
+    "startShot": 6,
+    "endShot": 7,
+    "t0": 10.6,
+    "t1": 15.07,
+    "window": 4.47,
+    "refSpeechSpan": 3.129,
+    "speechStart": 10.75,
+    "speechEnd": 13.879,
+    "targetChars": 9,
+    "ceilingChars": 22,
+    "timingSource": "natural_cross_cut_span",
+    "unit": "字"
+  }
+]

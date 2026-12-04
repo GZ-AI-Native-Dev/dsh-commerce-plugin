@@ -1,0 +1,68 @@
+{
+  "environment": "A bright home kitchen: white shaker-style cabinets with small dark round knobs along the back wall, a white-framed window with a pale linen shade at the back left, a small potted green plant at the left end of the counter, a white marble-look counter with faint grey veining in front of her, a steel range at the right edge; bright high-key daylight from the window with a slightly warm tone and soft shadows, bright airy exposure with the face natural and not blown out",
+  "identityAnchors": "short black bob with wispy strands falling over the forehead; slim oval face with soft fair skin and a straight small nose; large dark-brown almond eyes with straight slim dark eyebrows; soft full natural-pink lips; a small dark mole on the left side of her chin",
+  "physics": "The pink sachet is sealed in Shots 1 and 2 until its top edge is torn open during Shot 2, stays open at the top in Shot 3 and lies flat on the counter beside the box from the end of Shot 3 on; exactly one wet white sheet mask stays folded inside the sachet until Shot 3, is drawn out and stands folded in her left hand at the end of Shot 3, is fully unfolded in front of her chest during Shot 4, is pressed onto her face during Shot 5, fully covers her face on both sides of the last cut and comes off in one continuous peel in Shot 6, ending gathered in her right hand; the white box stands on the same spot on the counter throughout; nothing duplicates, spills or vanishes",
+  "actions": [
+    "She is already standing behind the light counter with the sealed pink Biodance sachet held upright in her right hand beside her cheek, its printed front square to the lens, the white Biodance box standing on the counter in front of her and her left hand resting flat on the box lid; she tilts the sachet a few degrees toward the lens with a warm smile into the lens",
+    "The sealed pink sachet is already upright in her right hand at chest height, its printed front to the lens; her left thumb and index finger pinch the top right tear notch and pull it up and away from the sachet in one slow continuous tear, the tear line running straight across the top edge from right to left, the thin strip curling up and lifting away as it separates, until the top edge of the sachet is fully open with the small torn flap still attached at its left corner and folded back against the front of the sachet, the sachet still upright in her right hand",
+    "The sachet is already open at the top in her right hand, the small torn flap folded back against its front; her left thumb and index finger dip into the open top, pinch the folded wet white sheet mask at its folded top edge and draw it straight up and out of the sachet in one slow lift, the folded sheet sliding free with a few serum drops falling back inside, and her right hand lays the empty sachet flat on the counter beside the box, leaving the folded wet white sheet standing upright in her left hand",
+    "The empty sachet is already lying flat on the counter beside the box and the folded wet white sheet is already standing upright in her left hand above it; her right thumb and index finger take hold of the bottom folded edge and draw it straight down in one slow motion, the fold opening into a wider and taller shape, the eye, nose and mouth cut-outs appearing as the fabric stretches, a few serum drops running down its lower edge, until it is a full face-shaped wet white sheet mask held open by its top edge in both hands in front of her chest",
+    "The full face-shaped wet white sheet mask is already held open by its top edge in both hands in front of her chest; she raises it to her face, lines its eye cut-outs up with her eyes and presses it on from the centre of her forehead outward over her cheeks and chin with the fingertips of both hands, the thin wet sheet flattening against her skin with no air bubbles, until it fully covers her face; her eyes are on the lens as it closes over her",
+    "The wet white sheet mask is already fully covering her face, snug and smooth; her right thumb and index finger take hold of the top edge at the centre of her forehead and peel it downward off her face in one slow continuous motion, the wet sheet lifting away from her forehead, cheeks and chin and gathering into a loose fold in her right hand, until it has left her face completely and hangs from her fingertips at chest height; her bare face turns to the lens with a satisfied smile"
+  ],
+  "framings": [
+    "fixed handheld three-quarter medium shot from the waist up at chest level with only a gentle handheld sway, her face and the sachet centred, a warm smile into the lens",
+    "fixed handheld close shot of her hands and the sachet at chest level with her chin and eyes at the top of frame, the box at the lower edge, her eyes on the tear notch",
+    "fixed handheld close-up of her hands at chest level from slightly above, the open sachet and the folded sheet centred, her eyes following the sheet",
+    "fixed handheld three-quarter medium shot from the waist up, her hands, the opening sheet and her face centred, her eyes on the sheet with brows slightly lifted",
+    "fixed handheld medium close-up from the chest up, her face and hands centred, a calm look into the lens",
+    "fixed handheld close shot of her face and shoulders, the sheet mask centred over her face, a satisfied smile into the lens"
+  ],
+  "transitions": [
+    {
+      "type": "action match cut",
+      "at": 3.0,
+      "outgoing": "the sealed pink sachet upright in her right hand beside her cheek, its printed front square to the lens",
+      "incoming": "the same sealed pink sachet upright in the same right hand at chest height in the close framing",
+      "continuity": "same sealed sachet in the same right hand, same printed front to the lens, same box standing on the counter, same light",
+      "condition": "cut on the first frame her left thumb and index finger pinch the top right tear notch",
+      "dialogue": "the Shot 1 sentence is finished before the cut; the Shot 2 line starts after the cut on a fresh syllable"
+    },
+    {
+      "type": "clean hard cut",
+      "at": 5.4,
+      "outgoing": "the top edge of the sachet fully open with the small torn flap folded back against the front of the sachet, the sachet still upright in her right hand",
+      "incoming": "the same sachet open at the top in her right hand, the small torn flap folded back against its front",
+      "continuity": "same open sachet in the same right hand, same torn flap, same box on the counter, same light",
+      "condition": "cut when the torn flap comes to rest against the front of the sachet",
+      "dialogue": "the Shot 2 sentence is finished before the cut; the Shot 3 line starts after the cut on a fresh syllable"
+    },
+    {
+      "type": "clean hard cut",
+      "at": 8.0,
+      "outgoing": "the empty sachet lying flat on the counter beside the box and the folded wet white sheet standing upright in her left hand",
+      "incoming": "the same empty sachet flat on the counter beside the box, the same folded wet white sheet standing upright in her left hand above it",
+      "continuity": "same empty sachet flat on the counter, same folded wet white sheet in the same left hand, same box, same light",
+      "condition": "cut on the first frame the empty sachet lies flat on the counter and the folded sheet stands still in her left hand",
+      "dialogue": "the Shot 3 sentence is finished before the cut; the Shot 4 line starts after the cut on a fresh syllable"
+    },
+    {
+      "type": "clean hard cut",
+      "at": 10.2,
+      "outgoing": "the full face-shaped wet white sheet mask held open by its top edge in both hands in front of her chest",
+      "incoming": "the same full face-shaped wet white sheet mask held open by its top edge in both hands in front of her chest",
+      "continuity": "same fully unfolded wet white sheet mask in the same both hands, same sachet flat on the counter, same light",
+      "condition": "cut when the sheet is fully unfolded and taut between her hands",
+      "dialogue": "the Shot 4 sentence is finished before the cut; the Shot 5 line starts after the cut on a fresh syllable"
+    },
+    {
+      "type": "clean hard cut",
+      "at": 12.4,
+      "outgoing": "the wet white sheet mask fully covering her face, snug and smooth, both hands just leaving its lower edge",
+      "incoming": "the same wet white sheet mask fully covering her face, snug and smooth, in the close framing",
+      "continuity": "same wet white sheet mask fully covering her face, same sachet flat on the counter, same box, same light",
+      "condition": "cut on the first frame after both hands have pressed the mask down and it fully covers her face",
+      "dialogue": "the Shot 5 sentence is finished before the mask reaches her lips; the Shot 6 line starts as the mask comes away from her face"
+    }
+  ]
+}
