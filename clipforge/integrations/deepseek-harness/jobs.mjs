@@ -148,13 +148,13 @@ export class CommerceJobs{
  }
  }
  const generated=await step('ugc_plan',()=>this.engine.plan(c,job,signal));Object.assign(job,{plan:generated.plan,nativePrompt:generated.prompt,imageReferences:generated.images,planPath:generated.planPath,promptPath:generated.promptPath});await this.save(c,job);
-  if(/wan3/i.test(c.video.model||'')&&c.preferences.wan3PromptEnhance!==false){try{job.wan3Prompt=await step('wan3_pe_optimize',()=>this.engine.optimizeWan3Prompt(c,job,signal));await this.save(c,job);}catch(error){if(signal.aborted)throw error;// 优化是增强步骤：失败回退已过闸门的原始编译稿并记录降级，不再让增强层失败杀死任务
-  recordDegradation(c,job,'wan3_pe_optimize',error);delete job.wan3Prompt;}}
+  if(/wan3/i.test(c.video.model||'')&&c.preferences.wan3PromptEnhance!==false){try{job.wan3Prompt=await step('wan3_compile',()=>this.engine.compileWan3Prompt(c,job));await this.save(c,job);}catch(error){if(signal.aborted)throw error;// 五段式编译是增强步骤：失败回退原始编译稿并记录降级，不让增强层失败杀死任务
+  recordDegradation(c,job,'wan3_compile',error);delete job.wan3Prompt;}}
  if(job.input.dryRun||!c.video.apiKey||!c.video.model){job.status=job.input.dryRun?'prepared':'awaiting_video_config';job.stage='ready_for_video';job.next='脚本已保存，确认后启用视频调用并使用 resume 生成';await this.save(c,job);return;}}
  if(!job.nativeVideoPath){if(!c.videoGenerationEnabled)throw new Error('视频模型调用未开启');if((c.video.protocol||'dashscope-video')!=='dashscope-video')throw new Error('视频接口协议尚未适配，请配置兼容的 dashscope-video 协议');requireConnection(c.video,'视频模型');
  if(!job.videoTaskId){if(c.referenceSetMode==='on')assertReferenceSetReady(job.images,{requireEdited:true,model:c.imageRefinement.model});if(c.imageRefinement?.enabled&&c.referenceFailurePolicy!=='fallback'&&!job.images.every(image=>image.qualityVerified===true))throw new Error('旧任务参考图尚未精修审核，请创建新任务后生成视频');job.videoConnection={provider:c.video.provider,model:c.video.model,baseUrl:c.video.baseUrl,protocol:c.video.protocol,endpoint:c.video.endpoint,pollEndpoint:c.video.pollEndpoint,options:c.video.options};await this.save(c,job);
   // 规则2 对齐：任何付费视频提交前必须过 gate-video-prompt.mjs；FAIL 禁止提交，唯一修复方式是改提示词。
-  // wan3 优化稿退化时 promptGate 内部回退原始编译稿并记录降级；原始稿闸门 FAIL 仍然硬停。
+  // 五段式编译稿未过严格闸门时 promptGate 内部回退原始编译稿并记录降级；原始稿闸门 FAIL 仍然硬停。
   await step('prompt_gate',()=>this.engine.promptGate(c,job,signal));job.promptGate={status:'passed',source:job.wan3Prompt?'wan3-pe':'native',at:new Date().toISOString()};await this.save(c,job);
   try{job.videoTaskId=await step('native_ugc_video_submit',()=>this.engine.submit(c,job,signal));}catch(error){if(!['PAID_APPROVAL_REQUIRED','REPLICATE_APPROVAL_REQUIRED'].includes(error?.code))job.submissionStarted=true;throw error;}await this.save(c,job);}
  const pinned={...c,video:{...c.video,...job.videoConnection}};const url=await step('native_ugc_video_poll',()=>this.engine.poll(pinned,job.videoTaskId,signal));job.nativeVideoPath=await step('save_video',()=>this.engine.saveVideo(c,job,url,signal));await this.save(c,job);}

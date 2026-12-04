@@ -22,7 +22,7 @@ import { queuedTranslation } from '../../src/lib/image-translation.ts';
 import { HASSELBLAD_STYLE, ACTION_PHYSICS, LIGHT_REALISM, exposureGate, densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, outputWindowSeconds, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt, toneDrift, COLOR_TAGS, referenceTopologyBounds, transitionPlanErrors, transitionPromptPlan, normalizeTransitionPrompt, wan3PromptLengthErrors, referenceVideoBudget, referenceMediaPlan, dialogueSpanPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt, lintReplicateAudioIsolation, speechBudgetPlan, silenceSpansFromDetect, speechBudgetCheck, speechChunksFromTranscript, GENERIC_PHYSICS, SCENE_IMAGE_BINDING, NO_ADDED_OPENING} from './replicate-live.mjs';
 export { densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt, toneDrift, COLOR_TAGS, referenceTopologyBounds, transitionPlanErrors, transitionPromptPlan, normalizeTransitionPrompt, wan3PromptLengthErrors, referenceVideoBudget, referenceMediaPlan, dialogueSpanPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt } from './replicate-live.mjs';
 import { uploadTranslationImage } from '../../src/lib/dashscope-upload.ts';
-import { UGC_DIRECTION, FASHION_DIRECTION, SHOWCASE_DIRECTION, validateUgcPlan, normalizePlanTiming, compileUgcPrompt, classifyProductTone, dialogueToneBrief, TRANSITION_LABEL } from '../../src/lib/ugc-plan.ts';
+import { UGC_DIRECTION, FASHION_DIRECTION, SHOWCASE_DIRECTION, validateUgcPlan, normalizePlanTiming, compileUgcPrompt, classifyProductTone, dialogueToneBrief, TRANSITION_LABEL, compileWan3Prompt } from '../../src/lib/ugc-plan.ts';
 import { refineReference, editReference, requireConnection } from './reference-images.mjs';
 import { prepareImageInputs } from './product-images.mjs';
 const MB=1024*1024;
@@ -36,6 +36,9 @@ export async function runMedia(executable,args,{signal,cwd,timeoutMs=0,maxBytes=
  child.stdout.on('data',x=>{size+=x.length;if(size>maxBytes){failed=new Error('Media output too large');child.kill('SIGTERM');}else chunks.push(x);});child.stderr.on('data',x=>{if(captureStderr&&size+x.length<=maxBytes){size+=x.length;chunks.push(x);}});
  const cleanup=()=>{clearTimeout(timer);signal?.removeEventListener('abort',stop);};child.on('error',e=>{cleanup();reject(e);});child.on('close',code=>{cleanup();if(failed)reject(failed);else if(code!==0)reject(new Error(`Media operation failed (${code})`));else resolve(Buffer.concat(chunks));});});
 }
+// 固定追加负面词：与哈苏写实/光线/物理条款配套，所有 commerce/fashion 提示词一致携带。
+const EXTRA_NEGATIVES='plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, finger clipping, extra fingers, missing fingers, morphing, identity drift, product distortion, no split-screen, no diptych, no two panels';
+
 export class NativeEngine{
  constructor({fetchImpl=fetch,downloadImpl=safeFetch,runtime=prepareNativeRuntime,pollMs,scrapeBrowser=scrapeProductViaAgentBrowser}={}){this.fetch=fetchImpl;this.download=downloadImpl;this.runtime=runtime;this.pollMs=pollMs;this.scrapeBrowser=scrapeBrowser;
   // 前置流程提速（不改变模型调用语义）：visionImage 按 path+mtime 记忆化；纯测量（look/cuts/events）
@@ -154,9 +157,18 @@ plan=validate(review.plan,literals.length===shots.length?literals.map((l,i)=>rev
  }
  // 规则14 对齐：commerce/fashion 编译稿此前不含写实/物理条款（仅注入规划指令），非 wan3 模型完全裸奔。
  // 确定性追加（不依赖 LLM 承诺），所有模型一致生效；wan3-pe 优化器的补丁逻辑与此互补。
- const realismBlock=`\n\nPhotographic realism and physics: ${HASSELBLAD_STYLE} ${LIGHT_REALISM} ${GENERIC_PHYSICS}\n\nAdditional negative prompts: plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, finger clipping, extra fingers, missing fingers, morphing, identity drift, product distortion, no split-screen, no diptych, no two panels.`;
+ const realismBlock=`\n\nPhotographic realism and physics: ${HASSELBLAD_STYLE} ${LIGHT_REALISM} ${GENERIC_PHYSICS}\n\nAdditional negative prompts: ${EXTRA_NEGATIVES}.`;
  const prompt=compileUgcPrompt(plan,images,p.durationSec,p.language,p.packagingLock,p.voice,p.presenterReferenceId,p.productReferenceId,p.adMode||'commerce')+realismBlock;
  const dir=this.directory(c,job);const planPath=join(dir,'plan.json'),promptPath=join(dir,'prompt.txt');await this.json(planPath,{plan,images,prompt});await writeFile(promptPath,prompt);return {plan,images,prompt,planPath,promptPath};
+ }
+ // wan3 五段式提示词：已审核分镜表 → 确定性落位（[Core Task]/[Plot Summary]/[Transitions & Cuts]/[Audio Style]/[Camera & Core Constraints]/[Negative Prompts]）。
+ // 写手已在规划阶段按 wan3 结构规则与转场规则一次成型，这里不再让第二个模型重排（曾压掉转场段、混入臆造包装字、重复描述）；由严格闸门校验结果。
+ async compileWan3Prompt(c,job){
+  const plan=job.plan;if(!plan)throw new Error('缺少已审核的分镜表，无法编译 wan3 五段式提示词');
+  const p={...job.input,...job.preparedReferenceBindings};
+  // 本路径没有参考片：光线条款去掉「匹配参考片实测曝光」的措辞，其余写实与物理条款原样。
+  const light=LIGHT_REALISM.replace('matching the reference film measured level','').replace('walls/bedding','walls and fabrics');
+  return compileWan3Prompt(plan,job.images||job.imageReferences||[],p.language||'en-US',p.packagingLock||'',p.voice||'',p.presenterReferenceId,p.productReferenceId,p.adMode||'commerce',{realism:HASSELBLAD_STYLE,light,physics:GENERIC_PHYSICS,extraNegatives:EXTRA_NEGATIVES});
  }
  // 台词质量闸：审核模型按品类调性逐句打分（1–5），低于 4 分视为不合格。
  // 返回 {status:'pass'|'rewritten', plan?, rewrittenShots?}；评审基础设施不可用返回 null（记 warning，不污损任务）。

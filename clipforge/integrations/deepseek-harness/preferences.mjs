@@ -20,7 +20,7 @@ export const Preferences = s.object({
   presenterSheet: choice(['single', 'turnaround']).default('single').description('主播参考图布局：single 单张白底高清（默认）；turnaround 脸部特写+正侧背三视图。创作要求明确写三视图/多视角/turnaround 时自动按三视图'),
   imageTranslationRegion: choice(['intl', 'cn']).default('intl').description('图片翻译服务地域'),
   imageTranslationEnvFile: s.string().default('').description('图片翻译密钥文件路径（本机）'),
-  wan3PromptEnhance: s.boolean().default(true).description('Wan3 提示词优化（wan3-pe 五段式重排，仅组织结构、不改广告形式）'),
+  wan3PromptEnhance: s.boolean().default(true).description('Wan3 五段式提示词（由已审核分镜表确定性编译，不调用模型）'),
   openmotionUrl: s.string().default('http://localhost:4173').description('OpenMotion 服务地址（模板库弹窗读取用）'),
   openmotionDir: s.string().default('').description('OpenMotion 仓库路径（复制爆款视频模式的运行基础）'),
   replicateTemplateId: s.string().default('').description('复制爆款视频：模板库选中的模板 ID'),

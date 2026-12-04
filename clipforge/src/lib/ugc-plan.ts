@@ -40,7 +40,7 @@ export const WAN_OPTIMIZATION_RULES = `五条优化原则（生成与审核都�
 3. 抽象词转具体：高级感落实为材质、定向光与构图，速度落实为运动方向、惯性、镜头跟随与物理反馈；商品/服饰用颜色、版型、材质逐一绑定。确认的包装字描述为物体表面的印刷纹理、正对镜头、平整低反光；不把字幕当包装字。方言按明确要求给出短声韵/词汇锚点，不臆造语言规则。
 4. 每镜重申必要约束：每镜anchors含1–2个当前可见商品或人物的具体短锚点，每项不超过12词，重复关键颜色/款式/身份而非整段全局规则；sounds不超过25词，写本镜环境/动作声、人声及音乐的实际声源。无配乐逐镜限定为环境/动作声与人声；需要音乐则逐镜指定节奏或乐器。无对白镜头用表情动作保持情绪；有对白镜头锚定声音归属与音色，VO/内心OS保持嘴唇自然闭合。
 5. 负向只兜底：negatives最多3项场景最高风险（如手部穿模、商品变形或VO说话口型），不堆砌无关禁令，不代替正向描述，不复制全局清单到每镜。
-保持官方总述→真实参考引用→连续时间码分镜→声音/风格情绪→简短负向的结构。每镜一个动作，关键约束短句重复，其他信息只写一次。`;
+保持官方总述→真实参考引用→连续时间码分镜→声音/风格情绪→简短负向的结构。每镜一个动作，关键约束短句重复，其他信息只写一次。画幅、分辨率与总时长是 API 参数，不得写进 overview/style/environment 等任何字段；机位固定与硬切由编译器统一写入，style 只写影调、色彩与情绪。`;
 
 export const TRANSITION_RULES = `相邻镜头连续性（按当前商品和素材规划，不能只写smooth/cinematic）：
 先确定每个边界的具体连接依据，再写两镜动作。除第一镜外，每镜transition记录type、outgoing（上一镜结束时可见的连接状态）、incoming（本镜开头接续的状态），两句各不超过20个英文词；不重复整段动作或规则。时间段只是叙事节拍，不强制切镜，电商连续自拍优先continuous。
@@ -218,29 +218,47 @@ export const TRANSITION_LABEL: Record<ShotTransition['type'], string> = {
   eyeline: 'eyeline gaze match', occlusion: 'occlusion', whip: 'whip', motivated_cut: 'motivated cut',
 };
 
+const sentence = (text: string) => text.trim().replace(/[。.!;；]+$/, '') + '.';
+const unique = (items: string[]) => [...new Set(items.map(x => x.trim()).filter(Boolean))];
+const clock = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${(seconds % 60).toFixed(Number.isInteger(seconds)?0:3).padStart(Number.isInteger(seconds)?2:6, '0')}`;
+const CAMERA_RULE = {
+  commerce: "Selfie framing in every shot; the camera does not move within a shot; shots are joined by clean hard cuts",
+  fashion: "Rhythmic editorial shots",
+};
+const SPOKEN_LANGUAGE: Record<string, string> = { en: 'English', zh: 'Mandarin', th: 'Thai', ja: '日本語', ko: '한국어', vi: 'Vietnamese', id: 'Indonesian', ms: 'Malay' };
+const IMAGE_SCOPE = { presenter: 'face, hair and outfit only', product: 'structure, material, color and print only' };
+const imageBindings = (plan: UgcPlan, images: UgcImage[], presenterReferenceId?: number, productReferenceId?: number, scoped = false): string[] => [
+  presenterReferenceId ? `Presenter appearance references Image ${presenterReferenceId}${scoped ? ` (${IMAGE_SCOPE.presenter})` : ''}` : '',
+  productReferenceId ? `Product appearance references Image ${productReferenceId}${scoped ? ` (${IMAGE_SCOPE.product})` : ''}` : '',
+  ...(plan.referenceBindings ?? []).filter(binding => {
+    const refs = [...binding.matchAll(/Image\s+(\d+)/gi)].map(m => Number(m[1]));
+    return refs.length > 0 && refs.every(id => images.some(image => image.id === id))
+      && !/\b(?:Audio|Video)\s+\d+/i.test(binding)
+      && !refs.some(id => id === presenterReferenceId || id === productReferenceId);
+  }),
+];
+const planNegatives = (plan: UgcPlan): string[] => unique([
+  'No subtitles or advertising overlays', 'no watermarks',
+  // 多人形负面词统一由下方固定否定句承载（写法可被闸门识别为否定表述）；
+  // 过滤 plan 自带的同类词，避免「避免分屏」等非规范否定写法误触单人闸门。
+  ...(plan.negatives ?? []).filter(x => !/分屏|双\s*panel|split[- ]screen|diptych|two panels|both panels/i.test(x)),
+]);
+const productPackaging = (plan: UgcPlan, images: UgcImage[], packagingLock: string, productReferenceId?: number): string =>
+  packagingLock || unique(images.filter(image => image.id === productReferenceId).flatMap(image => image.packagingText || [])).join(', ');
+// 画幅/分辨率是 API 参数：写手偶发写进 style/overview 时在五段式编译稿里剔除，避免严格闸门 FAIL 后回退原始稿。
+const noApiParams = (text: string) => text.replace(/\b(?:9:16|16:9|21:9|4:3|3:4|1:1)\b\s*[-–—,:]?\s*/gi, ' ').replace(/\s{2,}/g, ' ').trim();
+const defaultStyle = (fashion: boolean) => fashion ? 'Editorial fashion photography, natural light, restrained color, playful confidence' : 'Authentic smartphone UGC, warm natural light, relaxed and engaging';
+
 /** Compile only film direction, keeping the analysis inventory in the downloadable plan. */
 export function compileUgcPrompt(plan: UgcPlan, images: UgcImage[], duration: number, language: string, packagingLock = '', userVoice = '', presenterReferenceId?: number, productReferenceId?: number, adMode: AdMode = "commerce"): string {
   const fashion = adMode === "fashion" || adMode === "showcase";
   const hasDialogue = plan.scenes.some(scene => scene.dialogue.trim());
-  const sentence = (text: string) => text.trim().replace(/[。.!;；]+$/, '') + '.';
-  const unique = (items: string[]) => [...new Set(items.map(x => x.trim()).filter(Boolean))];
-  const time = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${(seconds % 60).toFixed(Number.isInteger(seconds)?0:3).padStart(Number.isInteger(seconds)?2:6, '0')}`;
-  const bindings = [
-    presenterReferenceId ? `Presenter appearance references Image ${presenterReferenceId}` : '',
-    productReferenceId ? `Product appearance references Image ${productReferenceId}` : '',
-    ...(plan.referenceBindings ?? []).filter(binding => {
-      const refs = [...binding.matchAll(/Image\s+(\d+)/gi)].map(m => Number(m[1]));
-      return refs.length > 0 && refs.every(id => images.some(image => image.id === id))
-        && !/\b(?:Audio|Video)\s+\d+/i.test(binding)
-        && !refs.some(id => id === presenterReferenceId || id === productReferenceId);
-    }),
-  ];
-  const packaging = packagingLock || unique(images
-    .filter(image => image.id === productReferenceId)
-    .flatMap(image => image.packagingText)).join(', ');
+  const time = clock;
+  const bindings = imageBindings(plan, images, presenterReferenceId, productReferenceId);
+  const packaging = productPackaging(plan, images, packagingLock, productReferenceId);
   const intro = [
     plan.overview || (fashion ? 'Playful editorial fashion film, a poised reveal, a visual surprise, and a clean product finish' : 'First-person product demonstration, from an engaging opening to a confident call to action'),
-    `${duration} seconds, 9:16. ${fashion ? "Rhythmic editorial shots" : "Selfie framing in every shot; the camera does not move within a shot; shots are joined by clean hard cuts"}`,
+    `${duration} seconds, 9:16. ${fashion ? CAMERA_RULE.fashion : CAMERA_RULE.commerce}`,
     `Presenter: ${plan.presenter}. Setting: ${plan.environment}`,
     ...bindings,
     `Product: ${unique(plan.productLocks).join('; ')}`,
@@ -248,12 +266,6 @@ export function compileUgcPrompt(plan: UgcPlan, images: UgcImage[], duration: nu
     hasDialogue ? `Dialogue language: ${language}. Voice: ${userVoice || plan.voice}` : "No dialogue or voiceover",
     fashion ? '' : `Audio: only the per-shot physical sounds${hasDialogue ? ' and the specified voice' : ''}`,
   ].filter(Boolean).map(sentence).join(' ');
-  const negatives = unique([
-    'No subtitles or advertising overlays', 'no watermarks',
-    // 多人形负面词统一由下方固定否定句承载（写法可被闸门识别为否定表述）；
-    // 过滤 plan 自带的同类词，避免「避免分屏」等非规范否定写法误触单人闸门。
-    ...(plan.negatives ?? []).filter(x => !/分屏|双\s*panel|split[- ]screen|diptych|two panels|both panels/i.test(x)),
-  ]);
   // 音色、音频范围、主播身份与场景只在总述写一次；逐镜只写本镜特有的内容。
   return [
     intro,
@@ -265,18 +277,74 @@ export function compileUgcPrompt(plan: UgcPlan, images: UgcImage[], duration: nu
         : 'Opening (continuous match): the same presenter, product and setting continue';
       const next = plan.scenes[i + 1]?.transition;
       const outgoing = next ? `End cue: ${next.outgoing}` : '';
-      const spoken = Boolean(scene.dialogue.trim());
-      const offscreen = scene.delivery === 'voiceover' || scene.delivery === 'inner_monologue';
-      const anchors = scene.anchors?.length ? scene.anchors : plan.productLocks.slice(0, 1);
+      // 原始编译稿保留自由格式口播标记（回退路径，不改变既有闸门行为）。
+      const dialogue = spokenLine(scene) ? (scene.delivery === 'inner_monologue' ? `Inner thought: "${scene.dialogue}"` : scene.delivery === 'voiceover' ? `Voiceover: "${scene.dialogue}"` : `The presenter says: "${scene.dialogue}" (lip sync)`) : '';
       const audio = scene.sounds || (fashion ? plan.sounds || 'Footsteps and fabric rustle' : 'Physical location sound: soft room tone and product handling');
-      const performance = offscreen && scene.presenterVisible ? 'Lips gently closed; emotion through gaze and breathing' : '';
-      const sound = `Sound: ${audio}`;
-      const dialogue = spoken ? (offscreen
-        ? ` ${scene.delivery === 'inner_monologue' ? 'Inner thought' : 'Voiceover'}: "${scene.dialogue}"`
-        : ` The presenter says: "${scene.dialogue}" (lip sync).`) : '';
-      return `${i + 1}. Shot ${i + 1} (${time(scene.start)}-${time(scene.end)}): ${[scene.framing, incoming, scene.action, scene.aesthetic, ...anchors, performance, sound, outgoing].filter((x): x is string => Boolean(x)).map(sentence).join(' ')}${dialogue}`;
+      const performance = scene.delivery !== 'on_camera' && (scene.delivery === 'voiceover' || scene.delivery === 'inner_monologue') && scene.presenterVisible ? 'Lips gently closed; emotion through gaze and breathing' : '';
+      return `${i + 1}. Shot ${i + 1} (${time(scene.start)}-${time(scene.end)}): ${[scene.framing, incoming, scene.action, scene.aesthetic, ...(scene.anchors?.length ? scene.anchors : plan.productLocks.slice(0, 1)), performance, `Sound: ${audio}`, outgoing].filter((x): x is string => Boolean(x)).map(sentence).join(' ')}${dialogue ? ' ' + dialogue : ''}`;
     }),
-    `Style and mood: ${sentence(plan.style || (fashion ? 'Editorial fashion photography, natural light, restrained color, playful confidence' : 'Authentic smartphone UGC, warm natural light, relaxed and engaging'))} ${sentence(plan.sounds || 'Soft ambient and handling sounds')}`,
-    `Negative prompt list: ${sentence(negatives.join(', '))}`,
+    `Style and mood: ${sentence(plan.style || defaultStyle(fashion))} ${sentence(plan.sounds || 'Soft ambient and handling sounds')}`,
+    `Negative prompt list: ${sentence(planNegatives(plan).join(', '))}`,
+  ].join('\n\n');
+}
+
+const spokenLine = (scene: UgcScene) => Boolean(scene.dialogue.trim());
+const dialogueLine = (scene: UgcScene, languageName?: string): string => {
+  const line = scene.dialogue.trim();
+  if (!line) return '';
+  if (scene.delivery === 'voiceover') return `The presenter says (voiceover${languageName ? ', ' + languageName : ''}): "${line}"`;
+  if (scene.delivery === 'inner_monologue') return `The presenter thinks (inner monologue): "${line}"`;
+  return `The presenter says: "${line}" (lip sync)`;
+};
+
+export interface Wan3Clauses { realism: string; light: string; physics: string; extraNegatives?: string }
+
+/**
+ * wan3-pe five-section prompt rendered deterministically from the approved plan: the planning model
+ * writes every shot and transition once under the injected rules, and this only places each field —
+ * nothing is re-written, summed up or dropped by a second model pass. The strict gate then checks it.
+ */
+export function compileWan3Prompt(plan: UgcPlan, images: UgcImage[], language: string, packagingLock = '', userVoice = '', presenterReferenceId?: number, productReferenceId?: number, adMode: AdMode = "commerce", clauses: Wan3Clauses): string {
+  const fashion = adMode === "fashion" || adMode === "showcase";
+  const hasDialogue = plan.scenes.some(scene => scene.dialogue.trim());
+  const languageName = SPOKEN_LANGUAGE[String(language).split(/[-_]/)[0].toLowerCase()] || language;
+  const packaging = productPackaging(plan, images, packagingLock, productReferenceId);
+  const core = [
+    noApiParams(plan.overview || (fashion ? 'Playful editorial fashion film, a poised reveal, a visual surprise, and a clean product finish' : 'First-person product demonstration, from an engaging opening to a confident call to action')),
+    fashion ? CAMERA_RULE.fashion : CAMERA_RULE.commerce,
+    `Style and mood: ${noApiParams(plan.style || defaultStyle(fashion))}`,
+    `Presenter: ${plan.presenter}`,
+    ...imageBindings(plan, images, presenterReferenceId, productReferenceId, true),
+    `Setting: ${noApiParams(plan.environment)}`,
+    `Product: ${unique(plan.productLocks).join('; ')}`,
+    packaging ? `Exact product lettering: ${packaging}` : '',
+  ].filter(Boolean).map(sentence).join(' ');
+  const plot = [
+    ...(hasDialogue ? [`Spoken language: ${languageName} (${language}).`] : []),
+    ...plan.scenes.map((scene, i) => {
+      const performance = (scene.delivery === 'voiceover' || scene.delivery === 'inner_monologue') && scene.presenterVisible ? 'Lips gently closed; emotion through gaze and breathing' : '';
+      const audio = scene.sounds || (fashion ? plan.sounds || 'Footsteps and fabric rustle' : 'Physical location sound: soft room tone and product handling');
+      const line = dialogueLine(scene, languageName);
+      return `${i + 1}. Shot ${i + 1} (${clock(scene.start)}-${clock(scene.end)}): FRAMING/CAMERA: ${sentence(scene.framing)} ${[scene.action, scene.aesthetic, ...(scene.anchors?.length ? scene.anchors : plan.productLocks.slice(0, 1)), performance, `Sound: ${audio}`].filter((x): x is string => Boolean(x)).map(sentence).join(' ')}${line ? ' ' + sentence(line) : ''}`;
+    }),
+  ].join('\n');
+  const transitions = plan.scenes.slice(1).map((scene, i) => {
+    const previous = plan.scenes[i];
+    const type = scene.transition ? TRANSITION_LABEL[scene.transition.type] ?? scene.transition.type : 'continuous match';
+    const cut = `Cut ${i + 1} at ${Number(previous.end).toFixed(2)}s (Shot ${i + 1} to Shot ${i + 2}): ${type}. OUT (last frame of Shot ${i + 1}): ${sentence(scene.transition?.outgoing || previous.action)} IN (first frame of Shot ${i + 2}): ${sentence(scene.transition?.incoming || scene.action)}`;
+    return previous.dialogue.trim() && previous.delivery !== 'voiceover' ? `${cut} Cut when the spoken line of Shot ${i + 1} is finished.` : cut;
+  });
+  const audioStyle = [
+    hasDialogue ? `Voice: ${userVoice || plan.voice}` : 'No dialogue or voiceover',
+    plan.sounds || 'Soft ambient and handling sounds',
+    fashion ? '' : `Only the per-shot physical sounds${hasDialogue ? ' and the specified voice' : ''}`,
+  ].filter(Boolean).map(sentence).join(' ');
+  return [
+    `[Core Task]\n${core}`,
+    `[Plot Summary]\n${plot}`,
+    ...(transitions.length ? [`[Transitions & Cuts]\n${transitions.join('\n')}`] : []),
+    `[Audio Style]\n${audioStyle}`,
+    `[Camera & Core Constraints]\n${[fashion ? CAMERA_RULE.fashion : CAMERA_RULE.commerce, clauses.realism, clauses.light, clauses.physics].filter(Boolean).map(sentence).join(' ')}`,
+    `[Negative Prompts]\n${sentence([...planNegatives(plan), clauses.extraNegatives || ''].filter(Boolean).join(', '))}`,
   ].join('\n\n');
 }

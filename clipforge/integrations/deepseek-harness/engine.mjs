@@ -19,7 +19,6 @@ import { join as join4 } from "node:path";
 var sleep, OpenMotionClient;
 var init_openmotion = __esm({
   "openmotion.mjs"() {
-    "use strict";
     sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     OpenMotionClient = class {
       #dir;
@@ -1945,7 +1944,7 @@ var WAN_OPTIMIZATION_RULES = `\u4E94\u6761\u4F18\u5316\u539F\u5219\uFF08\u751F\u
 3. \u62BD\u8C61\u8BCD\u8F6C\u5177\u4F53\uFF1A\u9AD8\u7EA7\u611F\u843D\u5B9E\u4E3A\u6750\u8D28\u3001\u5B9A\u5411\u5149\u4E0E\u6784\u56FE\uFF0C\u901F\u5EA6\u843D\u5B9E\u4E3A\u8FD0\u52A8\u65B9\u5411\u3001\u60EF\u6027\u3001\u955C\u5934\u8DDF\u968F\u4E0E\u7269\u7406\u53CD\u9988\uFF1B\u5546\u54C1/\u670D\u9970\u7528\u989C\u8272\u3001\u7248\u578B\u3001\u6750\u8D28\u9010\u4E00\u7ED1\u5B9A\u3002\u786E\u8BA4\u7684\u5305\u88C5\u5B57\u63CF\u8FF0\u4E3A\u7269\u4F53\u8868\u9762\u7684\u5370\u5237\u7EB9\u7406\u3001\u6B63\u5BF9\u955C\u5934\u3001\u5E73\u6574\u4F4E\u53CD\u5149\uFF1B\u4E0D\u628A\u5B57\u5E55\u5F53\u5305\u88C5\u5B57\u3002\u65B9\u8A00\u6309\u660E\u786E\u8981\u6C42\u7ED9\u51FA\u77ED\u58F0\u97F5/\u8BCD\u6C47\u951A\u70B9\uFF0C\u4E0D\u81C6\u9020\u8BED\u8A00\u89C4\u5219\u3002
 4. \u6BCF\u955C\u91CD\u7533\u5FC5\u8981\u7EA6\u675F\uFF1A\u6BCF\u955Canchors\u542B1\u20132\u4E2A\u5F53\u524D\u53EF\u89C1\u5546\u54C1\u6216\u4EBA\u7269\u7684\u5177\u4F53\u77ED\u951A\u70B9\uFF0C\u6BCF\u9879\u4E0D\u8D85\u8FC712\u8BCD\uFF0C\u91CD\u590D\u5173\u952E\u989C\u8272/\u6B3E\u5F0F/\u8EAB\u4EFD\u800C\u975E\u6574\u6BB5\u5168\u5C40\u89C4\u5219\uFF1Bsounds\u4E0D\u8D85\u8FC725\u8BCD\uFF0C\u5199\u672C\u955C\u73AF\u5883/\u52A8\u4F5C\u58F0\u3001\u4EBA\u58F0\u53CA\u97F3\u4E50\u7684\u5B9E\u9645\u58F0\u6E90\u3002\u65E0\u914D\u4E50\u9010\u955C\u9650\u5B9A\u4E3A\u73AF\u5883/\u52A8\u4F5C\u58F0\u4E0E\u4EBA\u58F0\uFF1B\u9700\u8981\u97F3\u4E50\u5219\u9010\u955C\u6307\u5B9A\u8282\u594F\u6216\u4E50\u5668\u3002\u65E0\u5BF9\u767D\u955C\u5934\u7528\u8868\u60C5\u52A8\u4F5C\u4FDD\u6301\u60C5\u7EEA\uFF1B\u6709\u5BF9\u767D\u955C\u5934\u951A\u5B9A\u58F0\u97F3\u5F52\u5C5E\u4E0E\u97F3\u8272\uFF0CVO/\u5185\u5FC3OS\u4FDD\u6301\u5634\u5507\u81EA\u7136\u95ED\u5408\u3002
 5. \u8D1F\u5411\u53EA\u515C\u5E95\uFF1Anegatives\u6700\u591A3\u9879\u573A\u666F\u6700\u9AD8\u98CE\u9669\uFF08\u5982\u624B\u90E8\u7A7F\u6A21\u3001\u5546\u54C1\u53D8\u5F62\u6216VO\u8BF4\u8BDD\u53E3\u578B\uFF09\uFF0C\u4E0D\u5806\u780C\u65E0\u5173\u7981\u4EE4\uFF0C\u4E0D\u4EE3\u66FF\u6B63\u5411\u63CF\u8FF0\uFF0C\u4E0D\u590D\u5236\u5168\u5C40\u6E05\u5355\u5230\u6BCF\u955C\u3002
-\u4FDD\u6301\u5B98\u65B9\u603B\u8FF0\u2192\u771F\u5B9E\u53C2\u8003\u5F15\u7528\u2192\u8FDE\u7EED\u65F6\u95F4\u7801\u5206\u955C\u2192\u58F0\u97F3/\u98CE\u683C\u60C5\u7EEA\u2192\u7B80\u77ED\u8D1F\u5411\u7684\u7ED3\u6784\u3002\u6BCF\u955C\u4E00\u4E2A\u52A8\u4F5C\uFF0C\u5173\u952E\u7EA6\u675F\u77ED\u53E5\u91CD\u590D\uFF0C\u5176\u4ED6\u4FE1\u606F\u53EA\u5199\u4E00\u6B21\u3002`;
+\u4FDD\u6301\u5B98\u65B9\u603B\u8FF0\u2192\u771F\u5B9E\u53C2\u8003\u5F15\u7528\u2192\u8FDE\u7EED\u65F6\u95F4\u7801\u5206\u955C\u2192\u58F0\u97F3/\u98CE\u683C\u60C5\u7EEA\u2192\u7B80\u77ED\u8D1F\u5411\u7684\u7ED3\u6784\u3002\u6BCF\u955C\u4E00\u4E2A\u52A8\u4F5C\uFF0C\u5173\u952E\u7EA6\u675F\u77ED\u53E5\u91CD\u590D\uFF0C\u5176\u4ED6\u4FE1\u606F\u53EA\u5199\u4E00\u6B21\u3002\u753B\u5E45\u3001\u5206\u8FA8\u7387\u4E0E\u603B\u65F6\u957F\u662F API \u53C2\u6570\uFF0C\u4E0D\u5F97\u5199\u8FDB overview/style/environment \u7B49\u4EFB\u4F55\u5B57\u6BB5\uFF1B\u673A\u4F4D\u56FA\u5B9A\u4E0E\u786C\u5207\u7531\u7F16\u8BD1\u5668\u7EDF\u4E00\u5199\u5165\uFF0Cstyle \u53EA\u5199\u5F71\u8C03\u3001\u8272\u5F69\u4E0E\u60C5\u7EEA\u3002`;
 var TRANSITION_RULES = `\u76F8\u90BB\u955C\u5934\u8FDE\u7EED\u6027\uFF08\u6309\u5F53\u524D\u5546\u54C1\u548C\u7D20\u6750\u89C4\u5212\uFF0C\u4E0D\u80FD\u53EA\u5199smooth/cinematic\uFF09\uFF1A
 \u5148\u786E\u5B9A\u6BCF\u4E2A\u8FB9\u754C\u7684\u5177\u4F53\u8FDE\u63A5\u4F9D\u636E\uFF0C\u518D\u5199\u4E24\u955C\u52A8\u4F5C\u3002\u9664\u7B2C\u4E00\u955C\u5916\uFF0C\u6BCF\u955Ctransition\u8BB0\u5F55type\u3001outgoing\uFF08\u4E0A\u4E00\u955C\u7ED3\u675F\u65F6\u53EF\u89C1\u7684\u8FDE\u63A5\u72B6\u6001\uFF09\u3001incoming\uFF08\u672C\u955C\u5F00\u5934\u63A5\u7EED\u7684\u72B6\u6001\uFF09\uFF0C\u4E24\u53E5\u5404\u4E0D\u8D85\u8FC720\u4E2A\u82F1\u6587\u8BCD\uFF1B\u4E0D\u91CD\u590D\u6574\u6BB5\u52A8\u4F5C\u6216\u89C4\u5219\u3002\u65F6\u95F4\u6BB5\u53EA\u662F\u53D9\u4E8B\u8282\u62CD\uFF0C\u4E0D\u5F3A\u5236\u5207\u955C\uFF0C\u7535\u5546\u8FDE\u7EED\u81EA\u62CD\u4F18\u5148continuous\u3002
 \u7C7B\u578B\u9009\u62E9\uFF1Acontinuous\u5EF6\u7EED\u540C\u4E00\u673A\u4F4D\u4E0E\u52A8\u4F5C\uFF1Baction\u4FDD\u6301\u540C\u4E00\u53EA\u624B\u3001\u8F68\u8FF9\u3001\u65B9\u5411\u548C\u52A8\u4F5C\u9636\u6BB5\uFF0CB\u4ECEA\u5DF2\u5B8C\u6210\u7684\u9636\u6BB5\u7EE7\u7EED\uFF0C\u4E0D\u91CD\u65B0\u8D77\u624B\uFF1Bgraphic\u5BF9\u5E94\u660E\u786E\u8F6E\u5ED3\u7684\u4F4D\u7F6E\u3001\u5360\u6BD4\u3001\u89C6\u89D2\uFF0C\u4FDD\u7559\u5404\u81EA\u6750\u8D28\uFF1Beyeline\u5148\u4EA4\u4EE3\u89C2\u770B\u76EE\u6807\u7684\u65B9\u5411\u9AD8\u5EA6\uFF0C\u4E0B\u4E00\u955C\u89C6\u89D2\u7B26\u5408\u7A7A\u95F4\u8F74\u7EBF\uFF1Bmotivated_cut\u5728\u89C2\u4F17\u8BA4\u51FA\u52A8\u4F5C\u6216\u7EC6\u8282\u540E\u6E05\u6670\u5207\u6362\uFF0C\u7ED9\u65B0\u753B\u9762\u53EF\u8BFB\u7684\u843D\u70B9\u3002
@@ -2119,24 +2118,42 @@ var TRANSITION_LABEL = {
   whip: "whip",
   motivated_cut: "motivated cut"
 };
+var sentence = (text) => text.trim().replace(/[。.!;；]+$/, "") + ".";
+var unique = (items) => [...new Set(items.map((x) => x.trim()).filter(Boolean))];
+var clock = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${(seconds % 60).toFixed(Number.isInteger(seconds) ? 0 : 3).padStart(Number.isInteger(seconds) ? 2 : 6, "0")}`;
+var CAMERA_RULE = {
+  commerce: "Selfie framing in every shot; the camera does not move within a shot; shots are joined by clean hard cuts",
+  fashion: "Rhythmic editorial shots"
+};
+var SPOKEN_LANGUAGE = { en: "English", zh: "Mandarin", th: "Thai", ja: "\u65E5\u672C\u8A9E", ko: "\uD55C\uAD6D\uC5B4", vi: "Vietnamese", id: "Indonesian", ms: "Malay" };
+var IMAGE_SCOPE = { presenter: "face, hair and outfit only", product: "structure, material, color and print only" };
+var imageBindings = (plan, images, presenterReferenceId, productReferenceId, scoped = false) => [
+  presenterReferenceId ? `Presenter appearance references Image ${presenterReferenceId}${scoped ? ` (${IMAGE_SCOPE.presenter})` : ""}` : "",
+  productReferenceId ? `Product appearance references Image ${productReferenceId}${scoped ? ` (${IMAGE_SCOPE.product})` : ""}` : "",
+  ...(plan.referenceBindings ?? []).filter((binding) => {
+    const refs = [...binding.matchAll(/Image\s+(\d+)/gi)].map((m) => Number(m[1]));
+    return refs.length > 0 && refs.every((id) => images.some((image) => image.id === id)) && !/\b(?:Audio|Video)\s+\d+/i.test(binding) && !refs.some((id) => id === presenterReferenceId || id === productReferenceId);
+  })
+];
+var planNegatives = (plan) => unique([
+  "No subtitles or advertising overlays",
+  "no watermarks",
+  // 多人形负面词统一由下方固定否定句承载（写法可被闸门识别为否定表述）；
+  // 过滤 plan 自带的同类词，避免「避免分屏」等非规范否定写法误触单人闸门。
+  ...(plan.negatives ?? []).filter((x) => !/分屏|双\s*panel|split[- ]screen|diptych|two panels|both panels/i.test(x))
+]);
+var productPackaging = (plan, images, packagingLock, productReferenceId) => packagingLock || unique(images.filter((image) => image.id === productReferenceId).flatMap((image) => image.packagingText || [])).join(", ");
+var noApiParams = (text) => text.replace(/\b(?:9:16|16:9|21:9|4:3|3:4|1:1)\b\s*[-–—,:]?\s*/gi, " ").replace(/\s{2,}/g, " ").trim();
+var defaultStyle = (fashion) => fashion ? "Editorial fashion photography, natural light, restrained color, playful confidence" : "Authentic smartphone UGC, warm natural light, relaxed and engaging";
 function compileUgcPrompt(plan, images, duration, language, packagingLock = "", userVoice = "", presenterReferenceId, productReferenceId, adMode = "commerce") {
   const fashion = adMode === "fashion" || adMode === "showcase";
   const hasDialogue = plan.scenes.some((scene) => scene.dialogue.trim());
-  const sentence = (text) => text.trim().replace(/[。.!;；]+$/, "") + ".";
-  const unique = (items) => [...new Set(items.map((x) => x.trim()).filter(Boolean))];
-  const time = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${(seconds % 60).toFixed(Number.isInteger(seconds) ? 0 : 3).padStart(Number.isInteger(seconds) ? 2 : 6, "0")}`;
-  const bindings = [
-    presenterReferenceId ? `Presenter appearance references Image ${presenterReferenceId}` : "",
-    productReferenceId ? `Product appearance references Image ${productReferenceId}` : "",
-    ...(plan.referenceBindings ?? []).filter((binding) => {
-      const refs = [...binding.matchAll(/Image\s+(\d+)/gi)].map((m) => Number(m[1]));
-      return refs.length > 0 && refs.every((id) => images.some((image) => image.id === id)) && !/\b(?:Audio|Video)\s+\d+/i.test(binding) && !refs.some((id) => id === presenterReferenceId || id === productReferenceId);
-    })
-  ];
-  const packaging = packagingLock || unique(images.filter((image) => image.id === productReferenceId).flatMap((image) => image.packagingText)).join(", ");
+  const time = clock;
+  const bindings = imageBindings(plan, images, presenterReferenceId, productReferenceId);
+  const packaging = productPackaging(plan, images, packagingLock, productReferenceId);
   const intro = [
     plan.overview || (fashion ? "Playful editorial fashion film, a poised reveal, a visual surprise, and a clean product finish" : "First-person product demonstration, from an engaging opening to a confident call to action"),
-    `${duration} seconds, 9:16. ${fashion ? "Rhythmic editorial shots" : "Selfie framing in every shot; the camera does not move within a shot; shots are joined by clean hard cuts"}`,
+    `${duration} seconds, 9:16. ${fashion ? CAMERA_RULE.fashion : CAMERA_RULE.commerce}`,
     `Presenter: ${plan.presenter}. Setting: ${plan.environment}`,
     ...bindings,
     `Product: ${unique(plan.productLocks).join("; ")}`,
@@ -2144,30 +2161,77 @@ function compileUgcPrompt(plan, images, duration, language, packagingLock = "", 
     hasDialogue ? `Dialogue language: ${language}. Voice: ${userVoice || plan.voice}` : "No dialogue or voiceover",
     fashion ? "" : `Audio: only the per-shot physical sounds${hasDialogue ? " and the specified voice" : ""}`
   ].filter(Boolean).map(sentence).join(" ");
-  const negatives = unique([
-    "No subtitles or advertising overlays",
-    "no watermarks",
-    // 多人形负面词统一由下方固定否定句承载（写法可被闸门识别为否定表述）；
-    // 过滤 plan 自带的同类词，避免「避免分屏」等非规范否定写法误触单人闸门。
-    ...(plan.negatives ?? []).filter((x) => !/分屏|双\s*panel|split[- ]screen|diptych|two panels|both panels/i.test(x))
-  ]);
   return [
     intro,
     ...plan.scenes.map((scene, i) => {
       const incoming = i === 0 ? "" : scene.transition ? `Opening (${TRANSITION_LABEL[scene.transition.type] ?? scene.transition.type}): ${scene.transition.incoming}` : "Opening (continuous match): the same presenter, product and setting continue";
       const next = plan.scenes[i + 1]?.transition;
       const outgoing = next ? `End cue: ${next.outgoing}` : "";
-      const spoken = Boolean(scene.dialogue.trim());
-      const offscreen = scene.delivery === "voiceover" || scene.delivery === "inner_monologue";
-      const anchors = scene.anchors?.length ? scene.anchors : plan.productLocks.slice(0, 1);
+      const dialogue = spokenLine(scene) ? scene.delivery === "inner_monologue" ? `Inner thought: "${scene.dialogue}"` : scene.delivery === "voiceover" ? `Voiceover: "${scene.dialogue}"` : `The presenter says: "${scene.dialogue}" (lip sync)` : "";
       const audio = scene.sounds || (fashion ? plan.sounds || "Footsteps and fabric rustle" : "Physical location sound: soft room tone and product handling");
-      const performance = offscreen && scene.presenterVisible ? "Lips gently closed; emotion through gaze and breathing" : "";
-      const sound = `Sound: ${audio}`;
-      const dialogue = spoken ? offscreen ? ` ${scene.delivery === "inner_monologue" ? "Inner thought" : "Voiceover"}: "${scene.dialogue}"` : ` The presenter says: "${scene.dialogue}" (lip sync).` : "";
-      return `${i + 1}. Shot ${i + 1} (${time(scene.start)}-${time(scene.end)}): ${[scene.framing, incoming, scene.action, scene.aesthetic, ...anchors, performance, sound, outgoing].filter((x) => Boolean(x)).map(sentence).join(" ")}${dialogue}`;
+      const performance = scene.delivery !== "on_camera" && (scene.delivery === "voiceover" || scene.delivery === "inner_monologue") && scene.presenterVisible ? "Lips gently closed; emotion through gaze and breathing" : "";
+      return `${i + 1}. Shot ${i + 1} (${time(scene.start)}-${time(scene.end)}): ${[scene.framing, incoming, scene.action, scene.aesthetic, ...scene.anchors?.length ? scene.anchors : plan.productLocks.slice(0, 1), performance, `Sound: ${audio}`, outgoing].filter((x) => Boolean(x)).map(sentence).join(" ")}${dialogue ? " " + dialogue : ""}`;
     }),
-    `Style and mood: ${sentence(plan.style || (fashion ? "Editorial fashion photography, natural light, restrained color, playful confidence" : "Authentic smartphone UGC, warm natural light, relaxed and engaging"))} ${sentence(plan.sounds || "Soft ambient and handling sounds")}`,
-    `Negative prompt list: ${sentence(negatives.join(", "))}`
+    `Style and mood: ${sentence(plan.style || defaultStyle(fashion))} ${sentence(plan.sounds || "Soft ambient and handling sounds")}`,
+    `Negative prompt list: ${sentence(planNegatives(plan).join(", "))}`
+  ].join("\n\n");
+}
+var spokenLine = (scene) => Boolean(scene.dialogue.trim());
+var dialogueLine = (scene, languageName) => {
+  const line = scene.dialogue.trim();
+  if (!line) return "";
+  if (scene.delivery === "voiceover") return `The presenter says (voiceover${languageName ? ", " + languageName : ""}): "${line}"`;
+  if (scene.delivery === "inner_monologue") return `The presenter thinks (inner monologue): "${line}"`;
+  return `The presenter says: "${line}" (lip sync)`;
+};
+function compileWan3Prompt(plan, images, language, packagingLock = "", userVoice = "", presenterReferenceId, productReferenceId, adMode = "commerce", clauses) {
+  const fashion = adMode === "fashion" || adMode === "showcase";
+  const hasDialogue = plan.scenes.some((scene) => scene.dialogue.trim());
+  const languageName = SPOKEN_LANGUAGE[String(language).split(/[-_]/)[0].toLowerCase()] || language;
+  const packaging = productPackaging(plan, images, packagingLock, productReferenceId);
+  const core = [
+    noApiParams(plan.overview || (fashion ? "Playful editorial fashion film, a poised reveal, a visual surprise, and a clean product finish" : "First-person product demonstration, from an engaging opening to a confident call to action")),
+    fashion ? CAMERA_RULE.fashion : CAMERA_RULE.commerce,
+    `Style and mood: ${noApiParams(plan.style || defaultStyle(fashion))}`,
+    `Presenter: ${plan.presenter}`,
+    ...imageBindings(plan, images, presenterReferenceId, productReferenceId, true),
+    `Setting: ${noApiParams(plan.environment)}`,
+    `Product: ${unique(plan.productLocks).join("; ")}`,
+    packaging ? `Exact product lettering: ${packaging}` : ""
+  ].filter(Boolean).map(sentence).join(" ");
+  const plot = [
+    ...hasDialogue ? [`Spoken language: ${languageName} (${language}).`] : [],
+    ...plan.scenes.map((scene, i) => {
+      const performance = (scene.delivery === "voiceover" || scene.delivery === "inner_monologue") && scene.presenterVisible ? "Lips gently closed; emotion through gaze and breathing" : "";
+      const audio = scene.sounds || (fashion ? plan.sounds || "Footsteps and fabric rustle" : "Physical location sound: soft room tone and product handling");
+      const line = dialogueLine(scene, languageName);
+      return `${i + 1}. Shot ${i + 1} (${clock(scene.start)}-${clock(scene.end)}): FRAMING/CAMERA: ${sentence(scene.framing)} ${[scene.action, scene.aesthetic, ...scene.anchors?.length ? scene.anchors : plan.productLocks.slice(0, 1), performance, `Sound: ${audio}`].filter((x) => Boolean(x)).map(sentence).join(" ")}${line ? " " + sentence(line) : ""}`;
+    })
+  ].join("\n");
+  const transitions = plan.scenes.slice(1).map((scene, i) => {
+    const previous = plan.scenes[i];
+    const type = scene.transition ? TRANSITION_LABEL[scene.transition.type] ?? scene.transition.type : "continuous match";
+    const cut = `Cut ${i + 1} at ${Number(previous.end).toFixed(2)}s (Shot ${i + 1} to Shot ${i + 2}): ${type}. OUT (last frame of Shot ${i + 1}): ${sentence(scene.transition?.outgoing || previous.action)} IN (first frame of Shot ${i + 2}): ${sentence(scene.transition?.incoming || scene.action)}`;
+    return previous.dialogue.trim() && previous.delivery !== "voiceover" ? `${cut} Cut when the spoken line of Shot ${i + 1} is finished.` : cut;
+  });
+  const audioStyle = [
+    hasDialogue ? `Voice: ${userVoice || plan.voice}` : "No dialogue or voiceover",
+    plan.sounds || "Soft ambient and handling sounds",
+    fashion ? "" : `Only the per-shot physical sounds${hasDialogue ? " and the specified voice" : ""}`
+  ].filter(Boolean).map(sentence).join(" ");
+  return [
+    `[Core Task]
+${core}`,
+    `[Plot Summary]
+${plot}`,
+    ...transitions.length ? [`[Transitions & Cuts]
+${transitions.join("\n")}`] : [],
+    `[Audio Style]
+${audioStyle}`,
+    `[Camera & Core Constraints]
+${[fashion ? CAMERA_RULE.fashion : CAMERA_RULE.commerce, clauses.realism, clauses.light, clauses.physics].filter(Boolean).map(sentence).join(" ")}`,
+    `[Negative Prompts]
+${sentence([...planNegatives(plan), clauses.extraNegatives || ""].filter(Boolean).join(", "))}`
   ].join("\n\n");
 }
 
@@ -2319,6 +2383,7 @@ async function runMedia(executable, args, { signal, cwd, timeoutMs = 0, maxBytes
     });
   });
 }
+var EXTRA_NEGATIVES = "plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, finger clipping, extra fingers, missing fingers, morphing, identity drift, product distortion, no split-screen, no diptych, no two panels";
 var NativeEngine = class {
   constructor({ fetchImpl = fetch, downloadImpl = safeFetch, runtime = prepareNativeRuntime, pollMs, scrapeBrowser = scrapeProductViaAgentBrowser } = {}) {
     this.fetch = fetchImpl;
@@ -2657,13 +2722,22 @@ ${dialogueToneBrief(tone)}`;
 
 Photographic realism and physics: ${HASSELBLAD_STYLE} ${LIGHT_REALISM} ${GENERIC_PHYSICS}
 
-Additional negative prompts: plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, finger clipping, extra fingers, missing fingers, morphing, identity drift, product distortion, no split-screen, no diptych, no two panels.`;
+Additional negative prompts: ${EXTRA_NEGATIVES}.`;
     const prompt = compileUgcPrompt(plan, images, p.durationSec, p.language, p.packagingLock, p.voice, p.presenterReferenceId, p.productReferenceId, p.adMode || "commerce") + realismBlock;
     const dir = this.directory(c, job);
     const planPath = join5(dir, "plan.json"), promptPath = join5(dir, "prompt.txt");
     await this.json(planPath, { plan, images, prompt });
     await writeFile4(promptPath, prompt);
     return { plan, images, prompt, planPath, promptPath };
+  }
+  // wan3 五段式提示词：已审核分镜表 → 确定性落位（[Core Task]/[Plot Summary]/[Transitions & Cuts]/[Audio Style]/[Camera & Core Constraints]/[Negative Prompts]）。
+  // 写手已在规划阶段按 wan3 结构规则与转场规则一次成型，这里不再让第二个模型重排（曾压掉转场段、混入臆造包装字、重复描述）；由严格闸门校验结果。
+  async compileWan3Prompt(c, job) {
+    const plan = job.plan;
+    if (!plan) throw new Error("\u7F3A\u5C11\u5DF2\u5BA1\u6838\u7684\u5206\u955C\u8868\uFF0C\u65E0\u6CD5\u7F16\u8BD1 wan3 \u4E94\u6BB5\u5F0F\u63D0\u793A\u8BCD");
+    const p = { ...job.input, ...job.preparedReferenceBindings };
+    const light = LIGHT_REALISM.replace("matching the reference film measured level", "").replace("walls/bedding", "walls and fabrics");
+    return compileWan3Prompt(plan, job.images || job.imageReferences || [], p.language || "en-US", p.packagingLock || "", p.voice || "", p.presenterReferenceId, p.productReferenceId, p.adMode || "commerce", { realism: HASSELBLAD_STYLE, light, physics: GENERIC_PHYSICS, extraNegatives: EXTRA_NEGATIVES });
   }
   // 台词质量闸：审核模型按品类调性逐句打分（1–5），低于 4 分视为不合格。
   // 返回 {status:'pass'|'rewritten', plan?, rewrittenShots?}；评审基础设施不可用返回 null（记 warning，不污损任务）。
