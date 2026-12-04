@@ -58,3 +58,14 @@ test('collapsed [Transitions & Cuts] in wan3-pe draft is rebuilt per boundary an
  assert.match(job.wan3Prompt,/- Cut 1 at 4\.00s \(Shot 1 to Shot 2\): action match\. OUT \(last frame of Shot 1\): Bottle upright, label to lens\. IN \(first frame of Shot 2\): Same right hand tilts the bottle\./);
  assert.match(job.wan3Prompt,/- Cut 2 at 8\.00s \(Shot 2 to Shot 3\)/);assert.match(job.wan3Prompt,/\[Negative Prompts\]\nplastic waxy skin/);assert.doesNotMatch(job.wan3Prompt,/Clean hard cuts\. Shot 1→/);
 });
+test('five-section prompt is compiled from the plan in one pass and passes the strict gate without rebuild',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'transition-compile-'));const engine=new NativeEngine();engine.directory=()=>dir;
+ const plan={presenter:'Adult woman',voice:'Soft female voice',environment:'Studio',productLocks:['White bottle'],sounds:'Room tone',style:'Warm UGC',negatives:['hand clipping'],scenes:[0,4,8].map((start,i)=>({start,end:start+4,framing:'Close-up selfie',action:['Hold the bottle','Tilt the bottle','Set the bottle down'][i],dialogue:['第一句台词','第二句台词','第三句台词'][i],delivery:i===1?'voiceover':'on_camera',anchors:['White bottle'],sounds:'Bottle click',referenceIds:[1],presenterVisible:true,mouthVisible:i!==1,...(i?{transition:{type:'action',outgoing:'Bottle upright',incoming:'Same right hand tilts the bottle'}}:{})}))};
+ const job={input:{adMode:'commerce',language:'zh-CN',presenterReferenceId:1,productReferenceId:2,packagingLock:'Serum'},imageReferences:[{id:1},{id:2}],plan};
+ const prompt=await engine.compileWan3Prompt({},job);
+ for(const h of ['[Core Task]','[Plot Summary]','[Transitions & Cuts]','[Audio Style]','[Camera & Core Constraints]','[Negative Prompts]'])assert.ok(prompt.includes(h),h);
+ assert.equal((prompt.match(/Voice: /g)||[]).length,1);assert.match(prompt,/\(voiceover, Mandarin\): "第二句台词"/);assert.match(prompt,/\(face, hair and outfit only\)/);
+ assert.equal(prompt.split('[Transitions & Cuts]\n')[1].split('\n\n')[0].split('\n').filter(l=>l.trim()).length,2);assert.doesNotMatch(prompt,/reference film/);
+ const before=prompt;job.wan3Prompt=prompt;job.nativePrompt='raw fallback';const result=await engine.promptGate({video:{model:'wan3.0-video-prime'}},job,new AbortController().signal);
+ assert.equal(result.mode,'strict_wan3pe');assert.equal(job.wan3Prompt,before);
+});

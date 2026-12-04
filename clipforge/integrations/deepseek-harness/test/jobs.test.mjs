@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,readFile,writeFile} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {CommerceJobs,toolDefinitions} from '../jobs.mjs';import {resolveConfig} from '../config.mjs';import {NativeEngine} from '../engine.mjs';
 async function fixture({translate=false,failure}={}){const dir=await mkdtemp(join(tmpdir(),'native-commerce-test-'));const calls=[];const c={jobsDir:dir,llm:{model:'Xcoder1.0',baseUrl:'https://api.xcodex.vip/v1',apiKey:'test-key'},videoGenerationEnabled:true,video:{provider:'alibaba',model:'wan3.0-video-prime',baseUrl:'https://video.example/api/v1',apiKey:'video-key',options:{}},imageTranslation:{enabled:translate,apiKey:'image-key',region:'intl'},preferences:{language:'ja-JP',generationMode:'generate'}};let fail=failure;
- const engine={directory:()=>dir};const steps={ingest:{product:{title:'商品'},images:[{id:1,path:'/product.png'}]},translate:{id:1,path:'/translated.png'},plan:{plan:{scenes:[]},images:[{id:1}],prompt:'native voice prompt',planPath:'/plan.json',promptPath:'/prompt.txt'},optimizeWan3Prompt:'[Core Task]\noptimized five-section request',promptGate:{mode:'basic'},dialogueGate:{skipped:'fixture'},submit:'wan-task-123',poll:'https://cdn.example/video.mp4',saveVideo:join(dir,'native.mp4'),gate:{status:'pass'},review:{verdict:'accept',issues:[]},compose:join(dir,'final.mp4'),doctor:{hosting:'harness',standaloneBackendRequired:false,listeningPort:null}};
+ const engine={directory:()=>dir};const steps={ingest:{product:{title:'商品'},images:[{id:1,path:'/product.png'}]},translate:{id:1,path:'/translated.png'},plan:{plan:{scenes:[]},images:[{id:1}],prompt:'native voice prompt',planPath:'/plan.json',promptPath:'/prompt.txt'},compileWan3Prompt:'[Core Task]\noptimized five-section request',promptGate:{mode:'basic'},dialogueGate:{skipped:'fixture'},submit:'wan-task-123',poll:'https://cdn.example/video.mp4',saveVideo:join(dir,'native.mp4'),gate:{status:'pass'},review:{verdict:'accept',issues:[]},compose:join(dir,'final.mp4'),doctor:{hosting:'harness',standaloneBackendRequired:false,listeningPort:null}};
  for(const [name,result]of Object.entries(steps))engine[name]=async(...args)=>{calls.push({name,args});if(fail===name)throw new Error('fixture error');return result;};
  const jobs=new CommerceJobs(async()=>c,{engine,publishFile:async()=>({attachmentId:'sha256:'+'a'.repeat(64),name:'ad.mp4',bytes:100})});return {jobs,c,calls,engine,clearFailure:()=>{fail=undefined}};
 }
@@ -147,7 +147,7 @@ test('replicate pipeline builds and delivers without any video model call',async
  await jobs.start(args);await wait(jobs);const result=await jobs.status({jobId:args.requestId});
  assert.equal(result.status,'done');assert.ok(result.artifact);
  assert.ok(calls.some(x=>x.name==='replicate'));
- assert.ok(!calls.some(x=>['plan','submit','poll','saveVideo','gate','optimizeWan3Prompt'].includes(x.name)));
+ assert.ok(!calls.some(x=>['plan','submit','poll','saveVideo','gate','compileWan3Prompt'].includes(x.name)));
  assert.equal(result.openmotionExport.sha256,'abc');
  assert.equal(result.stage,'finished_with_issues');assert.equal(result.qualityReport.issues[0].check,'dialogue');assert.match(result.next,/已交付/);
  const job=calls.find(x=>x.name==='replicate').args[1];assert.equal(job.input.replicateTemplateId,'motion-tpl-1');
