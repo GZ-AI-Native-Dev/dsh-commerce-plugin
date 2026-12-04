@@ -1458,6 +1458,9 @@ function lintReplicatePrompt(prompt, { language, dur }) {
   if (!/OVER-BRIGHT/.test(prompt) || !/flood-filled/.test(prompt)) errs.push("\u7F3A\u73AF\u5883\u5149\u4E0D\u8FC7\u4EAE\u6761\u6B3E");
   return errs;
 }
+function missingRealismClauses(prompt) {
+  return [[HASSELBLAD_STYLE, /Hasselblad medium-format/.test(prompt) && /pores/.test(prompt) && /OVER-SMOOTH OR OVER-BRIGHT/.test(prompt)], [LIGHT_REALISM, /OVER-BRIGHT/.test(prompt) && /flood-filled/.test(prompt)], [ACTION_PHYSICS, /hinge pivot/.test(prompt)]].filter((x) => !x[1]).map((x) => x[0]);
+}
 function pickStableStartFromEvents(events, need, clipDur) {
   const ch = (events || []).filter((e) => e.type === "change" && typeof e.magnitude === "number");
   if (!ch.length) return 0;
@@ -1548,6 +1551,36 @@ function sceneImageBindingErrors(prompt, n) {
   if (!new RegExp(`(ignore|never copy|not (a )?(person|product)|\u5FFD\u7565|\u4E0D\u5F97\u590D\u5236)[^.\\n]{0,100}(person|people|model|object|product|\u4EBA\u7269|\u7269\u54C1)`, "i").test(body)) errs.push(`\u573A\u666F\u53C2\u8003\u56FE\u7ED1\u5B9A\u987B\u5199\u660E\u5FFD\u7565\u5176\u4E2D\u7684\u4EBA\u7269\u4E0E\u7269\u54C1\uFF08ignore the person and objects in [Image ${n}]\uFF09`);
   return errs;
 }
+var WAN3_PROMPT_LEAN_LIMIT = 1e4;
+var LINK_STOP = new Set("the a an and of in on with her his their its to from at into onto out up down over under beside so that this those these she he they it is are was were as while then until there where what when which for by about still just being been has have one two same front lens light framing medium close shot view frame screen".split(" "));
+var CJK_STOP = "\u7684\u4E86\u5728\u548C\u662F\u628A\u88AB\u5979\u4ED6\u5B83\u4EEC\u4E2A\u53EA\u8FD9\u90A3\u4E5F\u5728\u6709\u53C8\u5C31\u90FD\u8FD8";
+function contentWords(text) {
+  const set = new Set((String(text).toLowerCase().match(/[a-z]{3,}/g) || []).filter((w) => !LINK_STOP.has(w)).map((w) => w.replace(/(ing|ed|es|s)$/, "").replace(/(ing|ed)$/, "")));
+  for (const ch of String(text)) {
+    if (/[\u4e00-\u9fff]/.test(ch) && !CJK_STOP.includes(ch)) set.add(ch);
+  }
+  return set;
+}
+var FACE_IN_FRAME = /face|head|\beyes?\b|selfie|chest|waist|shoulder|profile|portrait|脸|胸|腰|肩/i;
+var EXPRESSION = /smil|grin|laugh|\beyes?\b(?!-level)|\bbrows?\b|forehead|wrinkle|gaz|glanc|expression|emotion|nods?\b|blink|delight|excit|surpris|focus|relax|proud|confident|playful|satisf|looking|looks|look(s|ed)? (at|up|down|into|to)|pout|frown|smirk|笑|眼|眉|表情|情绪|视线|目光|点头/i;
+function actionLinkErrors({ actions, framings, transitions }) {
+  const errors = [], notes = [], written = Array.isArray(transitions);
+  (actions || []).forEach((action, i) => {
+    const text = String(action || ""), own = contentWords(text);
+    if (written && transitions[i - 1]) {
+      const all = [...contentWords(transitions[i - 1].incoming)], need = all.filter((w) => !own.has(w));
+      if (need.length && need.length * 2 > all.length) errors.push(`\u955C\u5934${i + 1} \u7684\u52A8\u4F5C\u91CC\u6CA1\u5199\u5B83\u7684\u8D77\u624B\u72B6\u6001\uFF08\u5207\u70B9${i} \u5165\u753B\uFF1A${transitions[i - 1].incoming}\uFF09\uFF1B\u52A8\u4F5C\u5F00\u5934\u5148\u5199\u8FD9\u4E2A\u72B6\u6001\uFF0C\u518D\u5F00\u59CB\u52A8\u4F5C\u3002\u7F3A\uFF1A${need.join(", ")}`);
+    }
+    if (written && transitions[i]) {
+      const all = [...contentWords(transitions[i].outgoing)], need = all.filter((w) => !own.has(w));
+      if (need.length && need.length * 2 > all.length) errors.push(`\u955C\u5934${i + 1} \u7684\u52A8\u4F5C\u91CC\u6CA1\u5199\u5B83\u7684\u6536\u5C3E\u72B6\u6001\uFF08\u5207\u70B9${i + 1} \u51FA\u753B\uFF1A${transitions[i].outgoing}\uFF09\uFF1B\u52A8\u4F5C\u7ED3\u5C3E\u5199\u660E\u7ED3\u675F\u65F6\u624B\u548C\u9053\u5177\u5728\u54EA\u3001\u4EC0\u4E48\u72B6\u6001\u3002\u7F3A\uFF1A${need.join(", ")}`);
+    }
+    const framing = String(framings?.[i] ?? "");
+    if (FACE_IN_FRAME.test(framing) && !EXPRESSION.test(`${text} ${framing}`)) errors.push(`\u955C\u5934${i + 1} \u753B\u9762\u91CC\u6709\u8138\uFF0C\u4F46\u52A8\u4F5C\u548C framings \u90FD\u6CA1\u5199\u8868\u60C5\u3001\u60C5\u7EEA\u6216\u89C6\u7EBF`);
+    if (framing.length > text.length) notes.push(`\u955C\u5934${i + 1} \u753B\u9762\u63CF\u8FF0\uFF08framings\uFF09\u6BD4\u52A8\u4F5C\u63CF\u8FF0\u8FD8\u957F\uFF1A\u9884\u7B97\u5927\u5934\u5E94\u7ED9\u52A8\u4F5C\u7EC6\u8282`);
+  });
+  return { errors, notes };
+}
 function buildSingleGenPrompt({ shots, language, product, presenter, requirements, transitions, environment, outfit, physics, identityAnchors, map, sceneImage }) {
   const langName = /^zh/i.test(language || "zh") ? "Chinese" : /^en/i.test(language || "en") ? "English" : language;
   const MM = map || {}, ID = `[Image ${MM.personFace || MM.person || 1}]`, PS = MM.personFace && MM.person ? `[Image ${MM.person}]` : "", PRD = MM.product ? `[Image ${MM.product}]` : "Image 2";
@@ -1574,21 +1607,57 @@ ${tr}
 second person, split-screen, diptych, two panels, subtitles, captions, watermark, flicker, morphing transition, camera shake, fast motion, identity drift, plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, detached floating lid, teleporting objects, vanishing tissue, disappearing objects, finger clipping, extra fingers, missing fingers, reused original soundtrack, speech restart at cut, long static hold, re-graded color
 `;
 }
-function lintSingleGenPrompt(prompt, { shots, language, environment, outfit, sceneImage }) {
+function writtenPromptRows(prompt, shots) {
+  const plot = (String(prompt || "").match(/\[Plot Summary\]([\s\S]*?)(?=\n\[[^\]\n]+\]|$)/) || [])[1] || "";
+  const heads = [...plot.matchAll(/^(\d+)\.\s+Shot\s+(\d+)\s+(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\s*sec\s*:/gm)];
+  return shots.map((s) => {
+    const k = heads.findIndex((x) => Number(x[2]) === s.i);
+    if (k < 0) return { i: s.i, missing: true };
+    const h = heads[k], body = plot.slice(h.index + h[0].length, k + 1 < heads.length ? heads[k + 1].index : plot.length), [act, frame] = body.split(/FRAMING\/CAMERA:/i);
+    return { i: s.i, t0: Number(h[3]), t1: Number(h[4]), action: (act || "").trim().replace(/;\s*$/, ""), framing: (frame || "").split(/\n|The presenter (says|continues|stays)|Continuation:/i)[0].trim(), speech: frame || "" };
+  });
+}
+function writtenPromptErrors(prompt, shots) {
+  const errs = [], n = String(prompt || "").length;
+  if (n > WAN3_PROMPT_LEAN_LIMIT) errs.push(`\u624B\u5199\u63D0\u793A\u8BCD ${n} \u5B57\u7B26\u8D85\u8FC7\u4E0A\u9650 ${WAN3_PROMPT_LEAN_LIMIT}\uFF1A\u538B\u7F29\u573A\u666F/\u6750\u8D28/\u6392\u9664\u6E05\u5355\u7684\u91CD\u590D\u63CF\u8FF0\uFF0C\u4FDD\u7559\u9010\u955C\u52A8\u4F5C\u3001\u7269\u7406\u3001\u53F0\u8BCD\u3001\u673A\u4F4D`);
+  for (const r of writtenPromptRows(prompt, shots)) {
+    if (r.missing) {
+      errs.push(`\u955C\u5934${r.i} \u7F3A\u9010\u955C\u884C\uFF08\u5E94\u4E3A ${r.i}. Shot ${r.i} ${shots.find((s2) => s2.i === r.i)?.t0.toFixed(2)}-${shots.find((s2) => s2.i === r.i)?.t1.toFixed(2)} sec: \u52A8\u4F5C; FRAMING/CAMERA: \u673A\u4F4D. \u53F0\u8BCD\uFF09`);
+      continue;
+    }
+    const s = shots.find((x) => x.i === r.i);
+    if (Math.abs(r.t0 - s.t0) > 0.011 || Math.abs(r.t1 - s.t1) > 0.011) errs.push(`\u955C\u5934${r.i} \u9010\u955C\u884C\u8D77\u6B62\u65F6\u95F4 ${r.t0}-${r.t1} \u4E0E\u5206\u955C\u8FB9\u754C ${s.t0.toFixed(2)}-${s.t1.toFixed(2)} \u4E0D\u4E00\u81F4`);
+    if (r.action.length < 60) errs.push(`\u955C\u5934${r.i} \u52A8\u4F5C\u63CF\u8FF0\u4EC5 ${r.action.length} \u5B57\u7B26\uFF08\u81F3\u5C11 60\uFF09\uFF1A\u5199\u6E05\u8D77\u624B\u72B6\u6001\u2192\u8FC7\u7A0B\u2192\u6536\u5C3E\u72B6\u6001\uFF0C\u624B\u4E0E\u9053\u5177\u7684\u63A5\u89E6\u70B9`);
+    if (r.framing.length < 10) errs.push(`\u955C\u5934${r.i} \u7F3A FRAMING/CAMERA \u673A\u4F4D\u63CF\u8FF0\uFF08\u81F3\u5C11 10 \u5B57\u7B26\uFF09`);
+  }
+  return errs;
+}
+function lintSingleGenPrompt(prompt, { shots, language, environment, outfit, sceneImage, written }) {
   const errs = [];
-  if (!environment || environment.length < 10) errs.push("\u7F3A\u663E\u5F0F\u73AF\u5883\u63CF\u8FF0\uFF08\u6A21\u578B\u770B\u4E0D\u5230\u53C2\u8003\u89C6\u9891\uFF09");
-  for (const s of shots) {
-    if (!s.action || s.action.length < 10) errs.push(`Shot ${s.i} \u7F3A\u663E\u5F0F\u52A8\u4F5C\u63CF\u8FF0`);
-    if (!s.framing || s.framing.length < 6) errs.push(`Shot ${s.i} \u7F3A\u955C\u5934\u8FDC\u8FD1/\u673A\u4F4D\u63CF\u8FF0`);
+  if (written) errs.push(...writtenPromptErrors(prompt, shots));
+  else {
+    if (!environment || environment.length < 10) errs.push("\u7F3A\u663E\u5F0F\u73AF\u5883\u63CF\u8FF0\uFF08\u6A21\u578B\u770B\u4E0D\u5230\u53C2\u8003\u89C6\u9891\uFF09");
+    for (const s of shots) {
+      if (!s.action || s.action.length < 10) errs.push(`Shot ${s.i} \u7F3A\u663E\u5F0F\u52A8\u4F5C\u63CF\u8FF0`);
+      if (!s.framing || s.framing.length < 6) errs.push(`Shot ${s.i} \u7F3A\u955C\u5934\u8FDC\u8FD1/\u673A\u4F4D\u63CF\u8FF0`);
+    }
   }
   const body = prompt.split(/\[Negative Prompts\]/i)[0].replace(/no\s+(split[- ]screen|diptych|two panels)/gi, "");
   if (/split[- ]screen|diptych|two panels|both panels|分屏|双\s*panel/i.test(body)) errs.push("\u5355\u4EBA\u4EFB\u52A1\u7981\u6B62\u5206\u5C4F/\u53CCpanel");
   if (/生成静音|generate silent|model stays silent|后期混.*口播|TTS/i.test(prompt)) errs.push("\u51FA\u955C\u53E3\u64AD\u5FC5\u987B\u539F\u751F\u5BF9\u53E3\u578B");
   const plot = (prompt.match(/\[Plot Summary\]([\s\S]*?)\[Audio Style\]/) || [])[1] || "";
   for (const s of shots) {
-    const node = (plot.match(new RegExp(`Shot ${s.i} [\\s\\S]*?says[^"]*?"([^"]+)"`)) || [])[1];
+    let node, cont;
+    if (written) {
+      const r = writtenPromptRows(prompt, shots).find((x) => x.i === s.i);
+      node = r.missing ? "" : (r.speech.match(/says[^\n]*?"([^"]+)"/) || [])[1];
+      cont = /Continue the same utterance/.test(r.speech);
+    } else {
+      node = (plot.match(new RegExp(`Shot ${s.i} [\\s\\S]*?says[^\\"]*?\\"([^\\"]+)\\"`)) || [])[1];
+      cont = new RegExp(`Shot ${s.i} [\\s\\S]*?Continue the same utterance`).test(plot);
+    }
     if (!node) {
-      if (!new RegExp(`Shot ${s.i} [\\s\\S]*?Continue the same utterance`).test(plot)) {
+      if (!cont) {
         errs.push(`Shot ${s.i} \u7F3A\u9010\u5B57\u53F0\u8BCD`);
         continue;
       }
@@ -2003,7 +2072,7 @@ var DIALOGUE_CRAFT_RULES = `\u53F0\u8BCD\u5199\u6CD5\uFF08commerce \u6709\u5BF9\
 1. \u5148\u5B9A\u5168\u7247\u4E3B\u7EBF\u518D\u5206\u53E5\uFF1A\u628A\u5168\u90E8\u53F0\u8BCD\u6309\u987A\u5E8F\u8FDE\u8D77\u6765\uFF0C\u5FC5\u987B\u662F\u4E00\u6BB5\u5B8C\u6574\u8FDE\u8D2F\u7684\u8BDD\u2014\u2014\u5F00\u573A\u8BA9\u4EBA\u505C\u4E0B\uFF0C\u4E2D\u6BB5\u6309\u4E00\u4E2A\u987A\u5E8F\u63A8\u8FDB\uFF08\u7531\u5916\u5230\u5185\u3001\u7531\u770B\u5230\u7528\u3001\u7531\u7269\u5230\u4EBA\uFF09\uFF0C\u7ED3\u5C3E\u6709\u843D\u70B9\u3002\u5148\u5199\u51FA scriptIdea\uFF08\u8FD9\u6761\u4E3B\u7EBF\u7684\u4E00\u53E5\u8BDD\uFF09\uFF0C\u518D\u9010\u955C\u843D\u53E5\uFF1B\u76F8\u90BB\u53E5\u4E4B\u95F4\u8981\u6709\u627F\u63A5\u6216\u9012\u8FDB\uFF0C\u7981\u6B62\u5199\u6210\u4E92\u4E0D\u76F8\u5E72\u7684\u5E76\u5217\u77ED\u53E5\u3002
 2. \u6BCF\u53E5\u662F\u4EBA\u5728\u8BF4\u8BDD\uFF0C\u4E0D\u662F\u62A5\u753B\u9762\uFF1A\u5199\u5B8C\u6574\u7684\u53E3\u8BED\u53E5\u5B50\uFF0C\u5E26\u4E3B\u8BED\u3001\u8BED\u6C14\u6216\u611F\u53D7\uFF1B\u7981\u6B62\u540D\u8BCD\u77ED\u8BED\u5F0F\u7684\u770B\u56FE\u8BF4\u8BDD\uFF08\u5982"\u63D0\u624B\u6253\u7ED3""\u7F1D\u7EBF\u662F\u5976\u767D\u8272""\u6302\u5728\u80F8\u524D"\uFF09\u3002
 3. \u53F0\u8BCD\u4E0E\u753B\u9762\u4E00\u81F4\uFF1A\u6BCF\u53E5\u8BB2\u672C\u955C\u753B\u9762\u91CC\u770B\u5F97\u89C1\u7684\u90E8\u4F4D\u3001\u52A8\u4F5C\u6216\u4F7F\u7528\u72B6\u6001\uFF0C\u53E5\u4E2D\u7684\u7EC6\u8282\u5FC5\u987B\u51FA\u73B0\u5728\u8FD9\u4E00\u955C\uFF1B\u8981\u8BB2\u7684\u662F\u5B83\u597D\u5728\u54EA\uFF0C\u800C\u4E0D\u662F\u628A\u753B\u9762\u5FF5\u4E00\u904D\u3002
-4. \u7F8E\u611F\uFF1A\u957F\u77ED\u53E5\u4EA4\u9519\uFF0C\u6709\u81EA\u7136\u505C\u987F\u548C\u8282\u594F\uFF1B\u5168\u7247\u7559\u4E00\u4E2A\u8BA9\u4EBA\u8BB0\u4F4F\u7684\u8868\u8FBE\uFF0C\u7ED3\u5C3E\u4E00\u53E5\u6536\u5F97\u7A33\uFF1B\u4E0D\u5806\u5F62\u5BB9\u8BCD\u3001\u4E0D\u5217\u5356\u70B9\u3002
+4. \u7F8E\u611F\uFF1A\u957F\u77ED\u53E5\u4EA4\u9519\uFF0C\u6709\u81EA\u7136\u505C\u987F\u548C\u8282\u594F\uFF1B\u5168\u7247\u7559\u4E00\u4E2A\u8BA9\u4EBA\u8BB0\u4F4F\u7684\u8868\u8FBE\uFF0C\u7ED3\u5C3E\u4E00\u53E5\u6536\u5F97\u7A33\uFF1B\u4E0D\u5806\u5F62\u5BB9\u8BCD\u3001\u4E0D\u5217\u5356\u70B9\u3002\u4E2A\u522B\u53E5\u5B50\u53EF\u4EE5\u662F\u627F\u63A5\u3001\u60C5\u7EEA\u53CD\u5E94\u6216\u4E0E\u89C2\u4F17\u7684\u4E92\u52A8\uFF0C\u4E0D\u5FC5\u53E5\u53E5\u8BB2\u5356\u70B9\uFF0C\u4F46\u5168\u7247\u8FDE\u8BFB\u987B\u56F4\u7ED5\u8FD9\u4EF6\u5546\u54C1\u3002
 5. \u8C03\u6027\u968F\u54C1\u7C7B\uFF1A\u529F\u80FD\u578B\u5546\u54C1\u624D\u7528"\u75DB\u70B9\u2192\u6F14\u793A\u2192\u6536\u675F"\uFF1B\u611F\u5B98\u578B/\u5BA1\u7F8E\u578B\u5546\u54C1\u7528"\u573A\u666F\u6216\u60C5\u7EEA\u8FDB\u5165\u2192\u611F\u5B98\u4F53\u9A8C\u2192\u60C5\u7EEA\u843D\u70B9"\uFF0C\u7981\u6B62\u628A\u9999\u6C34\u3001\u7F8E\u5986\u3001\u73E0\u5B9D\u5199\u6210\u7528\u6CD5\u8BF4\u660E\u6216\u7528\u91CF\u63CF\u8FF0\u3002
 6. \u7981\u7528\u5957\u8BDD\u4E0E\u7A7A\u6D1E\u8BC4\u4EF7\uFF1A${DIALOGUE_CLICHES}\u3002\u540C\u4E00\u5356\u70B9\u5168\u7247\u53EA\u8BF4\u4E00\u6B21\uFF0C\u76F8\u90BB\u955C\u5934\u53E5\u5F0F\u4E0D\u96F7\u540C\uFF0C\u4E0D\u7528\u540C\u4E49\u8BCD\u51D1\u53E5\u3002
 7. \u53EA\u5199\u5DF2\u8BC1\u5B9E\u7684\u5546\u54C1\u4E8B\u5B9E\uFF1A\u5916\u89C2\u3001\u6750\u8D28\u3001\u7528\u6CD5\u3001\u4F7F\u7528\u573A\u666F\u4E0E\u4F7F\u7528\u611F\u53D7\u53EF\u4EE5\u5199\uFF1B\u4E0D\u7F16\u9020\u4EF7\u683C\u3001\u4F18\u60E0\u3001\u529F\u6548\u6216\u7ECF\u5386\u3002
@@ -2013,14 +2082,15 @@ function dialogueToneBrief(tone) {
   return `\u5546\u54C1\u54C1\u7C7B\u8C03\u6027\uFF1A${tone.category}\uFF08${tone.register}\uFF09\u3002\u53F0\u8BCD\u8C03\u6027\uFF1A${tone.guide}\u3002\u753B\u9762\u8C03\u6027\uFF1A${tone.visual}
 ${DIALOGUE_CRAFT_RULES}`;
 }
-var DIALOGUE_REVIEW_RULES = `\u53F0\u8BCD\u8BC4\u5BA1\u6807\u51C6\uFF1A\u9010\u53E5\u8BC4\u5BA1\uFF0C\u53E6\u8BC4\u5168\u7247\u6574\u4F53\u3002\u6BCF\u53E5\u6309\u56DB\u9879\u6253 1\u20135 \u5206\uFF0C\u4EFB\u4E00\u9879\u4E0D\u8FC7\u5373\u4F4E\u4E8E 4 \u5206\uFF1A
+var DIALOGUE_REVIEW_RULES = `\u53F0\u8BCD\u8BC4\u5BA1\u6807\u51C6\uFF1A\u9010\u53E5\u8BC4\u5BA1\uFF0C\u53E6\u8BC4\u5168\u7247\u6574\u4F53\u3002\u6BCF\u53E5\u6309\u4E09\u9879\u6253 1\u20135 \u5206\uFF0C\u4EFB\u4E00\u9879\u4E0D\u8FC7\u5373\u4F4E\u4E8E 4 \u5206\uFF1A
 1. \u901A\u987A\uFF1A\u5FF5\u51FA\u6765\u522B\u626D\u3001\u8BED\u5E8F\u6DF7\u4E71\u3001\u53E5\u5B50\u6B8B\u7F3A\u3001\u4E66\u9762\u8BED\u6216\u7FFB\u8BD1\u8154\uFF0C\u6216\u4E3A\u51D1\u65F6\u957F\u586B\u5B57\u3002
 2. \u753B\u9762\u4E00\u81F4\uFF1A\u53E5\u4E2D\u8BB2\u7684\u90E8\u4F4D\u3001\u52A8\u4F5C\u6216\u4F7F\u7528\u72B6\u6001\u987B\u5728\u672C\u955C\u753B\u9762\u91CC\u51FA\u73B0\uFF08\u672A\u63D0\u4F9B\u753B\u9762\u65F6\u4E0D\u8BC4\uFF09\uFF1B\u53EA\u628A\u753B\u9762\u5FF5\u4E00\u904D\uFF08\u540D\u8BCD\u77ED\u8BED\u5F0F\u7684\u62A5\u753B\u9762\uFF0C\u5982"\u63D0\u624B\u6253\u7ED3"\uFF09\u540C\u6837\u4E0D\u5408\u683C\uFF0C\u53F0\u8BCD\u8981\u8BB2\u5B83\u597D\u5728\u54EA\u3002
 3. \u5F97\u4F53\uFF1A\u7B26\u5408\u54C1\u7C7B\u8C03\u6027\u4E0E\u5F53\u5730\u53E3\u8BED\u4E60\u60EF\uFF0C\u65E0\u5957\u8BDD\u4E0E\u7A7A\u6D1E\u8BC4\u4EF7\uFF08${DIALOGUE_CLICHES}\uFF09\uFF0C\u4E0D\u5938\u5F20\u3001\u4E0D\u6CB9\u817B\uFF0C\u4E0D\u7F16\u9020\u4EF7\u683C\u3001\u529F\u6548\u6216\u7ECF\u5386\u3002
-4. \u4EE5\u5546\u54C1\u4E3A\u4E2D\u5FC3\uFF1A\u6BCF\u53E5\u90FD\u5728\u4ECB\u7ECD\u8FD9\u4EF6\u5546\u54C1\uFF08\u5916\u89C2\u3001\u6750\u8D28\u3001\u7528\u6CD5\u3001\u4F53\u611F\u3001\u4F7F\u7528\u573A\u666F\uFF09\uFF1B\u79BB\u9898\u5BD2\u6684\u3001\u4E0E\u5546\u54C1\u65E0\u5173\u7684\u6292\u60C5\u4E0D\u5408\u683C\u3002
+\u9010\u53E5\u53EA\u8BC4\u4EE5\u4E0A\u4E09\u9879\u3002
 \u5168\u7247\u6574\u4F53\u5206\uFF08overall.score\uFF09\u4EFB\u4E00\u4E0D\u8FC7\u5373\u4F4E\u4E8E 4 \u5206\uFF1A
 a. \u903B\u8F91\uFF1A\u5168\u90E8\u53F0\u8BCD\u6309\u987A\u5E8F\u8FDE\u8BFB\u662F\u4E00\u6761\u4E3B\u7EBF\uFF0C\u76F8\u90BB\u53E5\u6709\u627F\u63A5\u6216\u9012\u8FDB\uFF0C\u4E0D\u662F\u4E92\u4E0D\u76F8\u5E72\u7684\u5E76\u5217\u77ED\u53E5\uFF1B\u7ED3\u5C3E\u6709\u843D\u70B9\u3002
 b. \u7F8E\u611F\uFF1A\u957F\u77ED\u53E5\u4EA4\u9519\u3001\u6709\u8282\u594F\uFF0C\u5168\u7247\u6709\u4E00\u4E2A\u8BB0\u5F97\u4F4F\u7684\u8868\u8FBE\u3002
+c. \u56F4\u7ED5\u5546\u54C1\uFF1A\u5168\u7247\u6574\u4F53\u56F4\u7ED5\u8FD9\u4EF6\u5546\u54C1\uFF08\u5916\u89C2\u3001\u6750\u8D28\u3001\u7528\u6CD5\u3001\u4F53\u611F\u3001\u4F7F\u7528\u573A\u666F\uFF09\uFF0C\u843D\u70B9\u5728\u5546\u54C1\u4E0A\u3002\u5355\u53E5\u53EF\u4EE5\u670D\u52A1\u4E8E\u6574\u4F53\u6548\u679C\u2014\u2014\u627F\u63A5\u8FC7\u6E21\u3001\u60C5\u7EEA\u53CD\u5E94\u3001\u8282\u594F\u7559\u767D\u3001\u4E0E\u89C2\u4F17\u4E92\u52A8\uFF08\u5982"\u770B\u998B\u4E86\u5427\uFF1F""\u6765\uFF0C\u5C1D\u4E00\u6761\uFF01"\uFF09\u90FD\u5408\u683C\uFF0C\u4E0D\u8981\u6C42\u53E5\u53E5\u4ECB\u7ECD\u5546\u54C1\uFF1B\u6574\u6BB5\u4E0E\u5546\u54C1\u65E0\u5173\u7684\u5BD2\u6684\u6216\u6292\u60C5\u624D\u4E0D\u5408\u683C\u3002
 \u53F0\u8BCD\u53EF\u4EE5\u8BB2\u753B\u9762\u4E4B\u5916\u7684\u5546\u54C1\u4FE1\u606F\u4E0E\u4F7F\u7528\u611F\u53D7\u3002\u66FF\u4EE3\u8868\u8FBE\u4FDD\u6301\u539F\u8BED\u8A00\uFF1B\u6539\u5199\u65F6\u540C\u65F6\u7167\u987E\u5168\u7247\u8FDE\u8BFB\u4E0E\u753B\u9762\u4E00\u81F4\uFF0C\u4E0D\u4E3A\u4E86\u8D34\u5408\u753B\u9762\u628A\u53E5\u5B50\u6539\u6210\u62A5\u753B\u9762\u3002`;
 function dialogueReviewBrief(tone) {
   return `\u5546\u54C1\u54C1\u7C7B\u8C03\u6027\uFF1A${tone.category}\uFF08${tone.register}\uFF09\u3002\u53F0\u8BCD\u8C03\u6027\uFF1A${tone.guide}
@@ -2527,7 +2597,8 @@ var NativeEngine = class {
     }
     const requests = Math.max(1, Number(details.requests) || 1);
     job.pendingApproval = { ...details, id: key, requests, estimatedCost: details.estimatedCost || "\u5F53\u524D\u672A\u914D\u7F6E\u53EF\u6838\u5B9E\u5355\u4EF7\uFF0C\u8D39\u7528\u672A\u77E5\uFF1B\u987B\u5411\u7528\u6237\u660E\u786E\u8BF4\u660E\u540E\u9010\u6B21\u786E\u8BA4" };
-    if (job.dialogueReview?.status === "rewritten") job.pendingApproval.dialogueReview = { ...job.dialogueReview, note: `\u7B2C ${job.dialogueReview.rewrittenShots.join("\u3001")} \u955C\u53F0\u8BCD\u672A\u8FBE\u8BC4\u5BA1\u6807\u51C6\uFF08\u901A\u987A\u3001\u7B80\u7EA6\u3001\u5F97\u4F53\u3001\u4EE5\u5546\u54C1\u4E3A\u4E2D\u5FC3\uFF09\uFF0C\u5DF2\u91CD\u5199\uFF1B\u4ED8\u8D39\u63D0\u4EA4\u524D\u8BF7\u628A\u53F0\u8BCD\u7ED9\u7528\u6237\u8FC7\u76EE` };
+    if (job.dialogueReview?.status === "rewritten") job.pendingApproval.dialogueReview = { ...job.dialogueReview, note: `\u7B2C ${job.dialogueReview.rewrittenShots.join("\u3001")} \u955C\u53F0\u8BCD\u672A\u8FBE\u8BC4\u5BA1\u6807\u51C6\uFF08\u901A\u987A\u3001\u7B80\u7EA6\u3001\u5F97\u4F53\u3001\u56F4\u7ED5\u5546\u54C1\uFF09\uFF0C\u5DF2\u91CD\u5199\uFF1B\u4ED8\u8D39\u63D0\u4EA4\u524D\u8BF7\u628A\u53F0\u8BCD\u7ED9\u7528\u6237\u8FC7\u76EE` };
+    if (job.dialogueReview?.keptOriginal) job.pendingApproval.dialogueReview = { ...job.dialogueReview, note: `\u7B2C ${job.dialogueReview.flaggedShots.join("\u3001")} \u955C\u53F0\u8BCD\u672A\u8FBE\u8BC4\u5BA1\u6807\u51C6\uFF08\u901A\u987A\u3001\u7B80\u7EA6\u3001\u5F97\u4F53\u3001\u56F4\u7ED5\u5546\u54C1\uFF09\uFF0C\u6309 replicateScriptReview=flag \u4FDD\u7559\u539F\u53F0\u8BCD\u672A\u6539\u5199\uFF1B\u4ED8\u8D39\u63D0\u4EA4\u524D\u628A\u8BC4\u5BA1\u610F\u89C1\u8FDE\u540C\u53F0\u8BCD\u7ED9\u7528\u6237\u8FC7\u76EE\uFF0C\u7531\u7528\u6237\u51B3\u5B9A\u662F\u5426\u4FEE\u6539` };
     await c.persistUsage?.();
     const error = new Error("\u672C\u6B21\u4ED8\u8D39\u8BF7\u6C42\u7B49\u5F85\u7528\u6237\u786E\u8BA4");
     error.code = "PAID_APPROVAL_REQUIRED";
@@ -2770,8 +2841,8 @@ Additional negative prompts: ${EXTRA_NEGATIVES}.`;
     const light = LIGHT_REALISM.replace("exposure matching the reference film measured level", "exposure").replace("walls/bedding", "walls and fabrics").replace(", no flood-filled bright ambient, no HDR over-lit look, no blown highlights", "");
     return compileWan3Prompt(plan, job.images || job.imageReferences || [], p.language || "en-US", p.packagingLock || "", p.voice || "", p.presenterReferenceId, p.productReferenceId, p.adMode || "commerce", { realism, light, physics: `${GENERIC_PHYSICS} ${BODY_MECHANICS}.`, extraNegatives: EXTRA_NEGATIVES });
   }
-  // 台词质量闸：口播与复刻共用。逐句评（通顺、画面一致、得体、以商品为中心），另评全片整体的逻辑与美感；任一低于 4 分视为不合格。
-  // 画面一致只在调用方给出本镜画面时评（口播传分镜动作；复刻的台词对应原片镜头，不传画面）。
+  // 台词质量闸：口播与复刻共用。逐句评（通顺、画面一致、得体、围绕商品），另评全片整体的逻辑与美感；任一低于 4 分视为不合格。
+  // 画面一致只在调用方给出本镜画面时评（口播传分镜动作；复刻传手写分镜的 actions）。
   // 返回 {weak, overall}；评审基础设施不可用返回 null（记 warning，不污损任务）。
   async judgeDialogue(c, job, tone, lines, signal) {
     const product = JSON.stringify({ title: job.product?.title, description: job.product?.description });
@@ -2780,7 +2851,7 @@ Additional negative prompts: ${EXTRA_NEGATIVES}.`;
     const judge = `${dialogueReviewBrief(tone)}
 \u5546\u54C1\u4E8B\u5B9E\uFF1A${product}
 \u9010\u53E5\u53F0\u8BCD${pictured ? "\uFF08\u542B\u5404\u955C\u753B\u9762\uFF09" : ""}\uFF1A${JSON.stringify(lines)}
-\u8BF7\u9010\u53E5\u8BC4\u5BA1\uFF1A\u6BCF\u53E5 1\u20135 \u5206\uFF0C\u56DB\u9879\u5168\u8FC7\u8BB0 4\u20135 \u5206\uFF1B\u4F4E\u4E8E 4 \u5206\u987B\u6307\u51FA\u5177\u4F53\u95EE\u9898\uFF08\u4E0D\u901A\u987A\u3001\u4E0E\u753B\u9762\u4E0D\u7B26\u3001\u4E0D\u50CF\u4EBA\u8BDD\u3001\u4E0D\u5F97\u4F53\u6216\u504F\u79BB\u5546\u54C1\uFF09\u5E76\u7ED9\u4E00\u53E5\u66F4\u597D\u7684\u66FF\u4EE3\u8868\u8FBE\uFF08${limit}\uFF09\u3002\u518D\u7ED9\u5168\u7247\u6574\u4F53\u5206\uFF1A\u903B\u8F91\u4E0E\u7F8E\u611F\u4EFB\u4E00\u4E0D\u8FC7\u5373\u4F4E\u4E8E 4 \u5206\u5E76\u8BF4\u660E\u95EE\u9898\u3002\u53EA\u8F93\u51FA JSON\uFF1A{"scores":[{"shot":1,"score":4,"issue":"","suggestion":""}],"overall":{"score":4,"issue":"","suggestion":""},"summary":"\u4E00\u53E5\u8BDD\u603B\u8BC4"}`;
+\u8BF7\u9010\u53E5\u8BC4\u5BA1\uFF1A\u6BCF\u53E5 1\u20135 \u5206\uFF0C\u4E09\u9879\u5168\u8FC7\u8BB0 4\u20135 \u5206\uFF1B\u4F4E\u4E8E 4 \u5206\u987B\u6307\u51FA\u5177\u4F53\u95EE\u9898\uFF08\u4E0D\u901A\u987A\u3001\u4E0E\u753B\u9762\u4E0D\u7B26\u3001\u4E0D\u50CF\u4EBA\u8BDD\u6216\u4E0D\u5F97\u4F53\uFF09\u5E76\u7ED9\u4E00\u53E5\u66F4\u597D\u7684\u66FF\u4EE3\u8868\u8FBE\uFF08${limit}\uFF09\u3002\u518D\u7ED9\u5168\u7247\u6574\u4F53\u5206\uFF1A\u903B\u8F91\u3001\u7F8E\u611F\u4E0E\u56F4\u7ED5\u5546\u54C1\u4EFB\u4E00\u4E0D\u8FC7\u5373\u4F4E\u4E8E 4 \u5206\u5E76\u8BF4\u660E\u95EE\u9898\u3002\u53EA\u8F93\u51FA JSON\uFF1A{"scores":[{"shot":1,"score":4,"issue":"","suggestion":""}],"overall":{"score":4,"issue":"","suggestion":""},"summary":"\u4E00\u53E5\u8BDD\u603B\u8BC4"}`;
     let verdict;
     try {
       verdict = await this.ask({ ...c, llm: c.review || c.llm }, [{ type: "text", text: judge }], signal);
@@ -2827,26 +2898,39 @@ Additional negative prompts: ${EXTRA_NEGATIVES}.`;
     }
     return { status: "rewritten", plan: next, rewrittenShots: scope.map((x) => Number(x.shot)) };
   }
-  // 复刻台词质量闸：与口播同一套逐句标准（不传原片画面，画面一致一项不评）；编剧模型写的与手写 replicateScript 一视同仁。
-  // 只替换被点名的句子；重写缺句或超出该句说话窗口的密度上限时整段沿用原台词并记 warning。
-  // 只替换被点名的句子；重写缺句或超出该句说话窗口的密度上限时整段沿用原台词并记 warning。
+  // 复刻台词质量闸：与口播同一套逐句标准，评审带上本镜画面（手写分镜的 actions），画面一致一项照评；
+  // 编剧模型写的与手写 replicateScript 一视同仁。
+  // 默认只替换被点名的句子；重写缺句或超出密度上限时整段沿用原台词并记 warning。
+  // replicateScriptReview:'flag' 只记评审结论，不改动任何台词。
   async reviewReplicateDialogue(c, job, lines, speechBudget, bounds, signal) {
     const tone = classifyProductTone(String(job.product?.title || job.input?.productName || ""), String(job.product?.description || ""));
     const language = job.input?.language || "en-US";
     const speechWindow = (shot) => speechBudget.find((x) => Number(x.startShot) === shot)?.window || Math.max(0, (bounds[shot] ?? 0) - (bounds[shot - 1] ?? 0));
-    const items = lines.filter((x) => x.text).map((x) => ({ shot: x.shot, seconds: Number(speechWindow(x.shot).toFixed(2)), dialogue: x.text }));
+    const windowOf = (item) => item.source === "written" ? Math.max(0, (bounds[item.shot] ?? 0) - (bounds[item.shot - 1] ?? 0)) : speechWindow(item.shot);
+    const items = lines.filter((x) => x.text).map((x) => {
+      const action = job.writtenScene?.actions?.[x.shot - 1];
+      return { shot: x.shot, seconds: Number(windowOf(x).toFixed(2)), ...action ? { picture: String(action) } : {}, dialogue: x.text };
+    });
     if (!items.length) return null;
     const judged = await this.judgeDialogue(c, job, tone, items, signal);
     if (!judged || !judged.weak.length) return null;
     const weak = judged.weak;
     const weakShots = weak.map((x) => Number(x.shot));
+    if (job.input?.replicateScriptReview === "flag") {
+      job.dialogueReview = { ...job.dialogueReview, keptOriginal: true, flaggedShots: weakShots };
+      return null;
+    }
     const limit = /^zh/i.test(language) ? "\u4E2D\u6587\u6BCF\u79D2\u4E0D\u8D85\u8FC75\u4E2A\u5B57" : "\u6BCF\u79D2\u4E0D\u8D85\u8FC72.8\u4E2A\u8BCD\uFF08\u542B1.15\u5BB9\u5DEE\uFF09";
-    const budgetText = weak.map((x) => `\u955C\u5934${x.shot}\uFF1A${speechWindow(x.shot).toFixed(1)} \u79D2\u7684\u8BF4\u8BDD\u7A97\u53E3\uFF0C\u4E0A\u9650 ${Math.floor(speechWindow(x.shot) * (/^zh/i.test(language) ? 5 : 2.8) * 1.15)} ${/^zh/i.test(language) ? "\u5B57" : "\u8BCD"}`).join("\uFF1B");
+    const zh = /^zh/i.test(language);
+    const budgetText = weak.map((x) => {
+      const w = windowOf(lines.find((l) => l.shot === Number(x.shot)));
+      return `\u955C\u5934${x.shot}\uFF1A${w.toFixed(1)} \u79D2\u7684\u8BF4\u8BDD\u7A97\u53E3\uFF0C\u4E0A\u9650 ${Math.floor(w * (zh ? 5 : 2.8) * 1.15)} ${zh ? "\u5B57" : "\u8BCD"}`;
+    }).join("\uFF1B");
     const rewrite = `${dialogueReviewBrief(tone)}
 \u5546\u54C1\u4E8B\u5B9E\uFF1A${JSON.stringify({ title: job.product?.title, description: job.product?.description })}
-\u5168\u90E8\u53F0\u8BCD\uFF08\u6309\u955C\u5934\uFF09\uFF1A${JSON.stringify(items)}
+\u5168\u90E8\u53F0\u8BCD\uFF08\u6309\u955C\u5934\uFF0Cpicture \u4E3A\u672C\u955C\u753B\u9762\uFF09\uFF1A${JSON.stringify(items)}
 \u8BC4\u5BA1\u610F\u89C1\uFF1A${JSON.stringify(weak)}
-\u53EA\u91CD\u5199\u8BC4\u5BA1\u70B9\u540D\u7684\u53E5\u5B50\uFF08\u955C\u5934${weakShots.join("\u3001")}\uFF09\uFF0C\u8F93\u51FA JSON {"lines":[${weakShots.map((x) => `{"shot":${x},"text":"\u2026"}`).join(",")}]}\u3002\u65B0\u53F0\u8BCD\u53EA\u8868\u8FBE\u5DF2\u8BC1\u5B9E\u7684\u5546\u54C1\u4E8B\u5B9E\uFF0C\u901A\u987A\u3001\u7B80\u7EA6\u3001\u5F97\u4F53\u3001\u4EE5\u5546\u54C1\u4E3A\u4E2D\u5FC3\uFF0C${limit}\uFF08${budgetText}\uFF09\uFF1B\u4E0D\u8981\u6C42\u8D34\u5408\u539F\u7247\u6216\u672C\u955C\u753B\u9762\u52A8\u4F5C\u3002\u53EA\u8F93\u51FA JSON\u3002`;
+\u53EA\u91CD\u5199\u8BC4\u5BA1\u70B9\u540D\u7684\u53E5\u5B50\uFF08\u955C\u5934${weakShots.join("\u3001")}\uFF09\uFF0C\u8F93\u51FA JSON {"lines":[${weakShots.map((x) => `{"shot":${x},"text":"\u2026"}`).join(",")}]}\u3002\u65B0\u53F0\u8BCD\u53EA\u8868\u8FBE\u5DF2\u8BC1\u5B9E\u7684\u5546\u54C1\u4E8B\u5B9E\uFF0C\u901A\u987A\u3001\u7B80\u7EA6\u3001\u5F97\u4F53\u3001\u56F4\u7ED5\u5546\u54C1\uFF0C${limit}\uFF08${budgetText}\uFF09\uFF1B${items.some((x) => x.picture) ? "\u65B0\u53F0\u8BCD\u987B\u4E0E\u672C\u955C\u753B\u9762\u4E00\u81F4\uFF1A\u8BB2\u753B\u9762\u91CC\u6B63\u5728\u53D1\u751F\u7684\u52A8\u4F5C\u6216\u4F7F\u7528\u72B6\u6001\u597D\u5728\u54EA\uFF0C\u4E0D\u5199\u753B\u9762\u4E4B\u5916\u7684\u52A8\u4F5C\uFF0C\u4E5F\u4E0D\u9010\u5B57\u590D\u8FF0\u753B\u9762\uFF1B\u4E0D\u8981\u6C42\u8D34\u5408\u539F\u7247\u3002" : "\u4E0D\u8981\u6C42\u8D34\u5408\u539F\u7247\u6216\u672C\u955C\u753B\u9762\u52A8\u4F5C\u3002"}\u53EA\u8F93\u51FA JSON\u3002`;
     let next;
     try {
       next = await this.ask(c, [{ type: "text", text: rewrite }], signal);
@@ -2862,12 +2946,12 @@ Additional negative prompts: ${EXTRA_NEGATIVES}.`;
     });
     const errs = [];
     for (const shot of weakShots) {
-      const t = replaced.find((x) => x.shot === shot)?.text;
-      if (!t) {
+      const item = replaced.find((x) => x.shot === shot);
+      if (!item?.text) {
         errs.push(`\u955C\u5934${shot}\u672A\u8FD4\u56DE\u65B0\u53F0\u8BCD`);
         continue;
       }
-      const d = densityCheck(t, speechWindow(shot), language);
+      const d = densityCheck(item.text, windowOf(item), language);
       if (d) errs.push(`\u955C\u5934${shot}: ${d}`);
     }
     if (errs.length) {
@@ -2911,8 +2995,8 @@ ${prompt}` }];
 
 [Negative Prompts]`);
     }
-    if (!/Hasselblad medium-format/.test(checked)) checked = checked.replace("[Plot Summary]", HASSELBLAD_STYLE + "\n\n[Plot Summary]");
-    if (!/OVER-BRIGHT/.test(checked)) checked = checked.replace("[Plot Summary]", "ENVIRONMENT LIGHT MUST NOT BE OVER-BRIGHT: natural indoor exposure (medium-low key), directional window light with physical falloff, retained shadow detail and texture in walls and fabrics, gentle highlight rolloff, no flood-filled bright ambient, no HDR over-lit look, no blown highlights; exposure stays consistent across shots.\n\n[Plot Summary]");
+    if (!/Hasselblad medium-format/.test(checked) || !/pores/.test(checked) || !/OVER-SMOOTH OR OVER-BRIGHT/.test(checked)) checked = checked.replace("[Plot Summary]", HASSELBLAD_STYLE + "\n\n[Plot Summary]");
+    if (!/OVER-BRIGHT/.test(checked) || !/flood-filled/.test(checked)) checked = checked.replace("[Plot Summary]", "ENVIRONMENT LIGHT MUST NOT BE OVER-BRIGHT: natural indoor exposure (medium-low key), directional window light with physical falloff, retained shadow detail and texture in walls and fabrics, gentle highlight rolloff, no flood-filled bright ambient, no HDR over-lit look, no blown highlights; exposure stays consistent across shots.\n\n[Plot Summary]");
     if (!/hinge pivot/.test(checked)) checked = checked.replace("[Plot Summary]", GENERIC_PHYSICS + "\n\n[Plot Summary]");
     if (!/airbrushed skin/.test(checked)) checked = checked.replace("[Negative Prompts]", "[Negative Prompts]\nplastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, finger clipping, extra fingers, missing fingers");
     return checked;
@@ -2990,6 +3074,16 @@ ${prompt}` }];
     if (/^[\[{]/.test(text)) return JSON.parse(text);
     return JSON.parse(await readFile3(text, "utf8"));
   }
+  async readTextArg(value) {
+    const t = String(value).trim();
+    if (!/^[\[{]/.test(t) && !/[\r\n]/.test(t) && t.length < 1024) {
+      try {
+        if ((await stat(t)).isFile()) return await readFile3(t, "utf8");
+      } catch {
+      }
+    }
+    return String(value);
+  }
   writtenSceneErrors(scene, bounds, seconds) {
     const errs = [], n = (bounds?.length || 0) - 1;
     if (!Array.isArray(bounds) || bounds.length < 3 || bounds[0] !== 0 || bounds.some((x, i) => !Number.isFinite(x) || i > 0 && x <= bounds[i - 1])) return ["replicateBounds \u987B\u4EE5 0 \u5F00\u59CB\u3001\u4E25\u683C\u9012\u589E\uFF0C\u81F3\u5C11 2 \u955C"];
@@ -3062,26 +3156,36 @@ ${prompt}` }];
       const refVideoMode = p.replicateMode === "reference_video";
       const topology = referenceTopologyBounds(cuts, seconds, asked);
       if (refVideoMode && topology.errs.length) throw new Error("\u53C2\u8003\u8BED\u4E49\u955C\u5934\u62D3\u6251\u95F8\u95E8 FAIL\uFF1A" + topology.errs.join("; "));
-      let writtenScene = null, writtenTransitions = null;
+      let writtenScene = null, writtenTransitions = null, writtenPrompt = null;
       if (!refVideoMode) {
-        if (!p.replicateScene) {
+        if (p.replicatePrompt) writtenPrompt = await this.readTextArg(p.replicatePrompt);
+        if (writtenPrompt != null && !writtenPrompt.trim()) throw new Error("replicatePrompt \u4E3A\u7A7A");
+        if (writtenPrompt != null && !p.replicateScript) throw new Error("replicatePrompt \u6A21\u5F0F\u987B\u540C\u65F6\u63D0\u4F9B replicateScript\uFF1A\u63D0\u793A\u8BCD\u91CC\u7684\u53F0\u8BCD\u5FC5\u987B\u4E0E\u5B83\u9010\u5B57\u4E00\u81F4");
+        if (!p.replicateScene && writtenPrompt == null) {
           const frames = await this.refCheckFrames(c, job, refPath, seconds, signal);
           job.replicateRefCheck = { frames, seconds, width: refW, height: refH, ratio, productFacts, usageNotes };
           job.openmotionPrepared = { revision: null, versionId: null };
-          return { videoPath: null, prepared: true, needsScene: true, refCheckFrames: frames, seconds, width: refW, height: refH, ratio, productFacts, usageNotes, next: "\u5DF2\u62BD\u51FA\u53C2\u8003\u7247\u76EE\u68C0\u5E27\uFF08refCheckFrames\uFF09\u3002\u8BF7\u9010\u5F20\u76EE\u68C0\u573A\u666F/\u9648\u8BBE/\u5149\u7EBF\u51B7\u6696\u4E0E\u66DD\u5149/\u666F\u522B\u673A\u4F4D\uFF08\u4E0D\u8981\u8BB0\u5F55\u539F\u7247\u52A8\u4F5C\u6B65\u9AA4\u4E0E\u53E3\u578B\uFF09\uFF0C\u518D\u6309\u76EE\u6807\u5546\u54C1\u7684\u771F\u5B9E\u7528\u6CD5\u624B\u5199\u6F14\u793A\u6D41\u7A0B\uFF0C\u7528 replicateScene\uFF08environment/actions/framings/physics/transitions \u7684 JSON \u6216\u6587\u4EF6\u8DEF\u5F84\uFF09+ replicateBounds\uFF08\u81EA\u5B9A\u5206\u955C\u8FB9\u754C\uFF0C\u672B\u503C\u2248\u53C2\u8003\u7247\u65F6\u957F\uFF09\u91CD\u65B0\u521B\u5EFA\u4EFB\u52A1\uFF1B\u9010\u955C\u53F0\u8BCD\u7528 replicateScript\uFF1B\u573A\u666F\u53C2\u8003\u5E27\u7F3A\u7701\u7531 ffmpeg \u62BD\u53C2\u8003\u7247 50% \u5904\u4F5C\u300C\u4EC5\u73AF\u5883\u300D\u53C2\u8003\u56FE\uFF0C\u53EF\u7528 replicateSceneFrame \u6307\u5B9A\uFF080\u20131 \u6BD4\u4F8B\u6216\u79D2\uFF0Cfalse \u5173\u95ED\uFF09\u3002" };
+          return { videoPath: null, prepared: true, needsScene: true, refCheckFrames: frames, seconds, width: refW, height: refH, ratio, productFacts, usageNotes, next: "\u5DF2\u62BD\u51FA\u53C2\u8003\u7247\u76EE\u68C0\u5E27\uFF08refCheckFrames\uFF09\u3002\u8BF7\u9010\u5F20\u76EE\u68C0\u573A\u666F/\u9648\u8BBE/\u5149\u7EBF\u51B7\u6696\u4E0E\u66DD\u5149/\u666F\u522B\u673A\u4F4D\uFF08\u4E0D\u8981\u8BB0\u5F55\u539F\u7247\u52A8\u4F5C\u6B65\u9AA4\u4E0E\u53E3\u578B\uFF09\uFF0C\u518D\u6309\u76EE\u6807\u5546\u54C1\u7684\u771F\u5B9E\u7528\u6CD5\u624B\u5199\u6F14\u793A\u6D41\u7A0B\uFF1A\u5148\u52A0\u8F7D skill wan3-gate-rules\uFF0C\u6309\u5176\u4E94\u6BB5\u5F0F\u6A21\u677F\u76F4\u63A5\u5199\u5B8C\u6574\u63D0\u793A\u8BCD\u5168\u6587\uFF08\u226410000 \u5B57\u7B26\uFF09\uFF0C\u7528 replicatePrompt\uFF08\u5168\u6587\u6216 .txt \u6587\u4EF6\u8DEF\u5F84\uFF09+ replicateBounds\uFF08\u81EA\u5B9A\u5206\u955C\u8FB9\u754C\uFF0C\u672B\u503C\u2248\u53C2\u8003\u7247\u65F6\u957F\uFF09\u91CD\u65B0\u521B\u5EFA\u4EFB\u52A1\uFF1B\u9010\u955C\u53F0\u8BCD\u7528 replicateScript\uFF08\u63D0\u793A\u8BCD\u91CC\u7684\u53F0\u8BCD\u987B\u4E0E\u5B83\u9010\u5B57\u4E00\u81F4\uFF09\uFF1B\u63D0\u4EA4\u524D\u8DD1\u8BE5 skill \u7684 preflight.mjs --prompt\uFF1B\u573A\u666F\u53C2\u8003\u5E27\u7F3A\u7701\u7531 ffmpeg \u62BD\u53C2\u8003\u7247 50% \u5904\u4F5C\u300C\u4EC5\u73AF\u5883\u300D\u53C2\u8003\u56FE\uFF0C\u53EF\u7528 replicateSceneFrame \u6307\u5B9A\uFF080\u20131 \u6BD4\u4F8B\u6216\u79D2\uFF0Cfalse \u5173\u95ED\uFF09\u3002" };
         }
-        writtenScene = await this.readJsonArg(p.replicateScene);
-        const serrs = this.writtenSceneErrors(writtenScene, asked, seconds);
-        if (serrs.length) throw new Error("\u624B\u5199\u573A\u666F\u95F8\u95E8 FAIL\uFF08\u89C4\u521924\uFF09\uFF1A" + serrs.join("; "));
         topology.bounds = asked.slice();
         topology.keptCuts = [];
         topology.mergedCuts = [];
         topology.errs = [];
-        job.writtenScene = writtenScene;
-        writtenTransitions = Array.isArray(writtenScene.transitions) ? writtenScene.transitions : null;
-        if (writtenTransitions) {
-          const terrs = transitionPlanErrors(writtenTransitions, topology.bounds);
-          if (terrs.length) throw new Error("\u624B\u5199\u8F6C\u573A\u65B9\u6848\u95F8\u95E8 FAIL\uFF1A" + terrs.join("; "));
+        if (p.replicateScene) {
+          writtenScene = await this.readJsonArg(p.replicateScene);
+          const serrs = this.writtenSceneErrors(writtenScene, asked, seconds);
+          if (serrs.length) throw new Error("\u624B\u5199\u573A\u666F\u95F8\u95E8 FAIL\uFF08\u89C4\u521924\uFF09\uFF1A" + serrs.join("; "));
+          job.writtenScene = writtenScene;
+          writtenTransitions = Array.isArray(writtenScene.transitions) ? writtenScene.transitions : null;
+          if (writtenTransitions) {
+            const terrs = transitionPlanErrors(writtenTransitions, topology.bounds);
+            if (terrs.length) throw new Error("\u624B\u5199\u8F6C\u573A\u65B9\u6848\u95F8\u95E8 FAIL\uFF1A" + terrs.join("; "));
+          }
+          if (writtenPrompt != null) {
+            const link = actionLinkErrors({ actions: writtenScene.actions, framings: writtenScene.framings, transitions: writtenTransitions || void 0 });
+            if (link.errors.length) throw new Error("\u624B\u5199\u8854\u63A5\u95F8\u95E8 FAIL\uFF1A" + link.errors.join("; "));
+            for (const n of link.notes) console.log("[replicate] \u6CE8\u610F:", n);
+          }
         }
         if (p.replicateSceneFrame !== false) {
           const a = p.replicateSceneFrame == null ? 0.5 : Number(p.replicateSceneFrame);
@@ -3115,7 +3219,7 @@ ${shotTable}
 \u3010\u6B63\u786E\u7528\u6CD5\u3011${usageNotes || "\u672A\u63D0\u4F9B"}\u3002\u53EA\u8F93\u51FA JSON {"sellingPoints":["..."],"utterances":[{"startShot":1,"endShot":3,"text":"\u5B8C\u6574\u53E5"}]}\uFF1BstartShot/endShot \u5FC5\u987B\u9010\u9879\u4E25\u683C\u7B49\u4E8E\u7ED9\u5B9A\u8DE8\u955C\u8303\u56F4\u3002`;
       const scriptPromise = (async () => {
         let writtenLines2 = null, writtenScript2 = null;
-        if (writtenScene && p.replicateScript != null && String(p.replicateScript).trim() !== "") {
+        if ((writtenScene || writtenPrompt != null) && p.replicateScript != null && String(p.replicateScript).trim() !== "") {
           writtenScript2 = await this.readJsonArg(p.replicateScript);
           const texts = Array.isArray(writtenScript2) ? writtenScript2.map((x) => String(x ?? "").trim()) : Array.isArray(writtenScript2?.lines) ? bounds.slice(0, -1).map((_, i) => String(writtenScript2.lines.find((x) => Number(x.shot) === i + 1)?.text ?? "").trim()) : null;
           const werrs = [];
@@ -3166,7 +3270,7 @@ ${shotTable}
           const shot = i + 1, u = utterances2.find((x) => Number(x.startShot) === shot), owner = utterances2.find((x) => Number(x.startShot) < shot && Number(x.endShot) >= shot), budget = speechBudget.find((x) => Number(x.startShot) === shot);
           return u ? { shot, text: u.text, spanEndShot: Number(u.endShot), speechStart: budget?.speechStart, speechEnd: budget?.speechEnd } : { shot, text: "", continuationOf: Number(owner?.startShot), spanEndShot: Number(owner?.endShot) };
         });
-        if (lines2.some((x) => x.text) && !signal?.aborted) {
+        if (lines2.some((x) => x.text) && !signal?.aborted && writtenPrompt == null) {
           const reviewed = await this.reviewReplicateDialogue(c, job, lines2, speechBudget, bounds, signal);
           if (reviewed) lines2 = reviewed;
         }
@@ -3204,7 +3308,7 @@ ${shotTable}
       framesAndVisPromise.catch(() => {
       });
       const transitionsPromise = (async () => {
-        if (!singleGen) return null;
+        if (!singleGen || writtenPrompt != null) return null;
         let actions = refVideoMode ? [] : writtenScene?.actions || [];
         let framesDir = join5(dir, "rep-frames");
         if (refVideoMode) {
@@ -3274,53 +3378,55 @@ ${transitionSkill}` }];
         }
         const refLook = await refLookPromise;
         const shots = bounds.slice(0, -1).map((t, i) => ({ i: i + 1, t0: t, t1: bounds[i + 1], line: lines[i].text, dialogueEndShot: lines[i].spanEndShot, continuationOf: lines[i].continuationOf, speechStart: lines[i].speechStart, speechEnd: lines[i].speechEnd, action: actions[i] || "", framing: framings[i] || "" }));
-        let prompt = refVideoMode ? (() => {
+        let prompt = writtenPrompt != null ? writtenPrompt : refVideoMode ? (() => {
           refBudget = referenceVideoBudget(seconds, Math.round(seconds));
           if (refBudget.errs.length) throw new Error("reference_video \u9884\u7B97\u95F8\u95E8 FAIL: " + refBudget.errs.join("; "));
           refMap = { person: p.presenterReferenceId || 1, product: p.productReferenceId || (p.outfitReferenceId ? 3 : 2), video: 1 };
           if (p.outfitReferenceId) refMap.outfit = p.outfitReferenceId;
           return buildReferenceVideoPrompt({ shots, language: p.language, product: job.product, presenter: p.presenter || job.presenter, outfit: p.outfitReferenceId ? p.outfitDescription || "" : "", outfitText: p.outfitReferenceId ? "" : p.outfitDescription || "", personOutfit, identityAnchors, keep, environment, camera, gestures, requirements: p.requirements, transitions, map: refMap, topology, actionTopology, interactionProps });
         })() : buildSingleGenPrompt({ shots, language: p.language, product: job.product, presenter: p.presenter || job.presenter, requirements: p.requirements, transitions, environment, outfit, physics: (String(writtenScene?.physics || "").trim() + " " + GENERIC_PHYSICS).trim(), identityAnchors: writtenScene?.identityAnchors || identityAnchors, map: { person: p.presenterReferenceId || 1, product: p.productReferenceId || (p.outfitReferenceId ? 3 : 2), ...job.sceneFrame ? { scene: job.sceneFrame.imageIndex } : {} }, sceneImage: job.sceneFrame?.imageIndex });
-        prompt = normalizeTransitionPrompt(prompt);
-        const lengthErrs = wan3PromptLengthErrors(prompt);
-        if (lengthErrs.length) throw new Error("\u63D0\u793A\u8BCD\u957F\u5EA6\u95F8\u95E8 FAIL\uFF1A" + lengthErrs.join("; "));
-        const promptOrig = prompt;
-        prompt = await this.optimizeWan3Prompt(c, { ...job, nativePrompt: prompt }, signal);
-        {
-          const negAt = prompt.indexOf("[Negative Prompts]"), trAt = prompt.indexOf("[Transitions & Cuts]");
-          if (negAt >= 0 && trAt > negAt) {
-            const head = "[Transitions & Cuts]", rest = prompt.slice(trAt + head.length), nextHeading = rest.search(/\n\[[^\]]+\]/), blockEnd = nextHeading < 0 ? prompt.length : trAt + head.length + nextHeading, block = prompt.slice(trAt, blockEnd).trim();
-            let remaining = (prompt.slice(0, trAt) + prompt.slice(blockEnd)).replace(/\n{3,}/g, "\n\n");
-            const at = remaining.indexOf("[Negative Prompts]");
-            remaining = remaining.slice(0, at) + block + "\n\n" + remaining.slice(at);
-            prompt = remaining;
+        if (writtenPrompt != null) {
+          const le = wan3PromptLengthErrors(prompt, WAN3_PROMPT_LEAN_LIMIT);
+          if (le.length) throw new Error("\u624B\u5199\u63D0\u793A\u8BCD\u957F\u5EA6\u95F8\u95E8 FAIL\uFF1A" + le.join("; "));
+        } else {
+          prompt = normalizeTransitionPrompt(prompt);
+          const lengthErrs = wan3PromptLengthErrors(prompt);
+          if (lengthErrs.length) throw new Error("\u63D0\u793A\u8BCD\u957F\u5EA6\u95F8\u95E8 FAIL\uFF1A" + lengthErrs.join("; "));
+          const promptOrig = prompt;
+          prompt = await this.optimizeWan3Prompt(c, { ...job, nativePrompt: prompt }, signal);
+          {
+            const negAt = prompt.indexOf("[Negative Prompts]"), trAt = prompt.indexOf("[Transitions & Cuts]");
+            if (negAt >= 0 && trAt > negAt) {
+              const head = "[Transitions & Cuts]", rest = prompt.slice(trAt + head.length), nextHeading = rest.search(/\n\[[^\]]+\]/), blockEnd = nextHeading < 0 ? prompt.length : trAt + head.length + nextHeading, block = prompt.slice(trAt, blockEnd).trim();
+              let remaining = (prompt.slice(0, trAt) + prompt.slice(blockEnd)).replace(/\n{3,}/g, "\n\n");
+              const at = remaining.indexOf("[Negative Prompts]");
+              remaining = remaining.slice(0, at) + block + "\n\n" + remaining.slice(at);
+              prompt = remaining;
+            }
           }
+          const miss = missingRealismClauses(prompt);
+          if (miss.length) prompt = prompt.replace("[Plot Summary]", miss.join(" ") + "\n\n[Plot Summary]");
+          if (!/\[Transitions & Cuts\]/.test(prompt)) {
+            const trOrig = (promptOrig.match(/\[Transitions & Cuts\][\s\S]*?(?=\[Negative Prompts\])/) || [""])[0];
+            prompt = prompt.replace("[Negative Prompts]", trOrig + "\n[Negative Prompts]");
+          }
+          const plotOrig = (promptOrig.match(/\[Plot Summary\][\s\S]*?(?=\[Audio Style\])/) || [""])[0];
+          const plotNew = (prompt.match(/\[Plot Summary\][\s\S]*?(?=\[Audio Style\])/) || [""])[0];
+          if ((plotNew.match(/FRAMING\/CAMERA:/g) || []).length < shots.length) prompt = prompt.replace(plotNew, plotOrig);
+          const constraintsOrig = (promptOrig.match(/\[Camera & Core Constraints\][\s\S]*?(?=\n\[[^\]]+\]|$)/) || [""])[0];
+          const constraintsNew = (prompt.match(/\[Camera & Core Constraints\][\s\S]*?(?=\n\[[^\]]+\]|$)/) || [""])[0];
+          if (!/VISUAL MOTION FLUENCY AND NATURAL CLEAR DIALOGUE ARE THE HIGHEST PRIORITIES/.test(constraintsNew) || !/ACTION COMPLETENESS AND DIALOGUE CONTINUITY OUTRANK EXACT CUT TIMING AND RAW SHOT COUNT/.test(constraintsNew)) prompt = constraintsNew ? prompt.replace(constraintsNew, constraintsOrig) : prompt.replace("[Transitions & Cuts]", constraintsOrig + "\n[Transitions & Cuts]");
+          {
+            const physicsClause = (String(writtenScene?.physics || "").trim() + " " + GENERIC_PHYSICS).trim();
+            if (!/hinge pivot/.test(prompt) || !/remains visible in every/.test(prompt)) prompt = prompt.replace("[Plot Summary]", physicsClause + "\n\n[Plot Summary]");
+          }
+          if (job.sceneFrame && !prompt.includes(`[Image ${job.sceneFrame.imageIndex}] is the room set`)) prompt = prompt.replace("[Plot Summary]", SCENE_IMAGE_BINDING(job.sceneFrame.imageIndex) + "\n\n[Plot Summary]");
+          if (!prompt.includes("NO ADDED OPENING")) prompt = prompt.replace("[Plot Summary]", NO_ADDED_OPENING + "\n\n[Plot Summary]");
+          prompt = normalizeTransitionPrompt(prompt);
+          const finalLengthErrs = wan3PromptLengthErrors(prompt);
+          if (finalLengthErrs.length) throw new Error("\u4F18\u5316\u540E\u63D0\u793A\u8BCD\u957F\u5EA6\u95F8\u95E8 FAIL\uFF1A" + finalLengthErrs.join("; "));
         }
-        const miss = [];
-        if (!/Hasselblad medium-format/.test(prompt)) miss.push(HASSELBLAD_STYLE);
-        if (!/OVER-BRIGHT/.test(prompt)) miss.push(LIGHT_REALISM);
-        if (!/hinge pivot/.test(prompt)) miss.push(ACTION_PHYSICS);
-        if (miss.length) prompt = prompt.replace("[Plot Summary]", miss.join(" ") + "\n\n[Plot Summary]");
-        if (!/\[Transitions & Cuts\]/.test(prompt)) {
-          const trOrig = (promptOrig.match(/\[Transitions & Cuts\][\s\S]*?(?=\[Negative Prompts\])/) || [""])[0];
-          prompt = prompt.replace("[Negative Prompts]", trOrig + "\n[Negative Prompts]");
-        }
-        const plotOrig = (promptOrig.match(/\[Plot Summary\][\s\S]*?(?=\[Audio Style\])/) || [""])[0];
-        const plotNew = (prompt.match(/\[Plot Summary\][\s\S]*?(?=\[Audio Style\])/) || [""])[0];
-        if ((plotNew.match(/FRAMING\/CAMERA:/g) || []).length < shots.length) prompt = prompt.replace(plotNew, plotOrig);
-        const constraintsOrig = (promptOrig.match(/\[Camera & Core Constraints\][\s\S]*?(?=\n\[[^\]]+\]|$)/) || [""])[0];
-        const constraintsNew = (prompt.match(/\[Camera & Core Constraints\][\s\S]*?(?=\n\[[^\]]+\]|$)/) || [""])[0];
-        if (!/VISUAL MOTION FLUENCY AND NATURAL CLEAR DIALOGUE ARE THE HIGHEST PRIORITIES/.test(constraintsNew) || !/ACTION COMPLETENESS AND DIALOGUE CONTINUITY OUTRANK EXACT CUT TIMING AND RAW SHOT COUNT/.test(constraintsNew)) prompt = constraintsNew ? prompt.replace(constraintsNew, constraintsOrig) : prompt.replace("[Transitions & Cuts]", constraintsOrig + "\n[Transitions & Cuts]");
-        {
-          const physicsClause = (String(writtenScene?.physics || "").trim() + " " + GENERIC_PHYSICS).trim();
-          if (!/hinge pivot/.test(prompt) || !/remains visible in every/.test(prompt)) prompt = prompt.replace("[Plot Summary]", physicsClause + "\n\n[Plot Summary]");
-        }
-        if (job.sceneFrame && !prompt.includes(`[Image ${job.sceneFrame.imageIndex}] is the room set`)) prompt = prompt.replace("[Plot Summary]", SCENE_IMAGE_BINDING(job.sceneFrame.imageIndex) + "\n\n[Plot Summary]");
-        if (!prompt.includes("NO ADDED OPENING")) prompt = prompt.replace("[Plot Summary]", NO_ADDED_OPENING + "\n\n[Plot Summary]");
-        prompt = normalizeTransitionPrompt(prompt);
-        const finalLengthErrs = wan3PromptLengthErrors(prompt);
-        if (finalLengthErrs.length) throw new Error("\u4F18\u5316\u540E\u63D0\u793A\u8BCD\u957F\u5EA6\u95F8\u95E8 FAIL\uFF1A" + finalLengthErrs.join("; "));
-        const lint = refVideoMode ? lintReferenceVideoPrompt(prompt, { shots, language: p.language, environment, camera, map: refMap, outfit: p.outfitReferenceId ? p.outfitDescription || "" : "" }) : lintSingleGenPrompt(prompt, { shots, language: p.language, environment, outfit, sceneImage: job.sceneFrame?.imageIndex });
+        const lint = refVideoMode ? lintReferenceVideoPrompt(prompt, { shots, language: p.language, environment, camera, map: refMap, outfit: p.outfitReferenceId ? p.outfitDescription || "" : "" }) : lintSingleGenPrompt(prompt, { shots, language: p.language, environment, outfit, sceneImage: job.sceneFrame?.imageIndex, written: writtenPrompt != null });
         if (lint.length) throw new Error((refVideoMode ? "reference_video" : "\u6574\u7247") + "\u63D0\u793A\u8BCD\u95F8\u95E8 FAIL: " + lint.join("; "));
         const isoMedia = [...job.images.map(() => ({ type: "reference_image" })), ...job.sceneFrame ? [{ type: "reference_image" }] : [], ...refVideoMode ? [{ type: "reference_video" }] : []];
         const iso = lintReplicateAudioIsolation({ prompt, lines, media: isoMedia, refHasAudio: refVideoMode ? p.replicateRefKeepAudio ? true : false : false, bgmPath: p.bgmPath && existsSync3(p.bgmPath) ? p.bgmPath : "" });
@@ -4214,7 +4320,7 @@ ${issues.join("\n")}` : "";
     const final = job.wan3Prompt || job.nativePrompt;
     if (!final) throw new Error("\u7F3A\u5C11\u6700\u7EC8\u63D0\u793A\u8BCD\uFF0C\u65E0\u6CD5\u6267\u884C\u63D0\u4EA4\u524D\u95F8\u95E8");
     if (isWan3) {
-      const lengthErrs = wan3PromptLengthErrors(final);
+      const lengthErrs = wan3PromptLengthErrors(final, job.input?.replicatePrompt ? WAN3_PROMPT_LEAN_LIMIT : void 0);
       if (lengthErrs.length) throw new Error("\u63D0\u793A\u8BCD\u957F\u5EA6\u95F8\u95E8 FAIL\uFF1A" + lengthErrs.join("\uFF1B"));
     }
     const path = join5(dir, "prompt-final.txt");
