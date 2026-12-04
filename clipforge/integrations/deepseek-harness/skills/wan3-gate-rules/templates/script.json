@@ -1,0 +1,10 @@
+{
+  "language": "zh",
+  "sellingPoints": ["<selling point 1>", "<selling point 2>"],
+  "lines": [
+    { "shot": 1, "text": "<hook, about the product>" },
+    { "shot": 2, "text": "<what the picture shows and why it is good>" },
+    { "shot": 3, "text": "<interaction or reaction line>" },
+    { "shot": 4, "text": "<closing line that lands on the product>" }
+  ]
+}
