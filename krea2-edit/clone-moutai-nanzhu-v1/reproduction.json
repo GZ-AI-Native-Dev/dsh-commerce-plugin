@@ -1,0 +1,194 @@
+{
+  "task": "clone-moutai-nanzhu-v1",
+  "createdAt": "2026-12-03T08:08:02.425Z",
+  "mode": "no-speech fast-cut montage, direct wan3 submit (user explicitly left the plugin talking-head mode; prompt gated with --strict --wan3pe --single-person --scene-image 3, without --lipsync)",
+  "model": "wan3.0-video-prime",
+  "taskId": "9df41fbc-a1af-4534-acc5-341fda843b70",
+  "parameters": {
+    "resolution": "720P",
+    "duration": 25,
+    "ratio": "adaptive",
+    "audio": true,
+    "prompt_extend": false
+  },
+  "seed": null,
+  "reproducible": false,
+  "seedNote": "wan3 returned no seed; exact reproduction not claimed",
+  "referenceVideo": "VID_20261203_152603.mp4 (448x960, 30fps, 22.78s, aac)",
+  "inspectedFrames": [
+    {
+      "t": 2.28,
+      "ratio": 0.1,
+      "content": "bar interior: bartender in black leather jacket pouring a long stream from a metal shaker, light-wood wall and pillar, mascot mural wall, moss block, glass cups at lower right",
+      "look": {
+        "luma": 49.9,
+        "contrast": 55.6,
+        "saturation": 0.239,
+        "warmth": 25.9
+      }
+    },
+    {
+      "t": 11.39,
+      "ratio": 0.5,
+      "content": "street: two red heart signs held in front of a green/blue bus with printed ads, daytime",
+      "look": {
+        "luma": 64.9,
+        "contrast": 69.5,
+        "saturation": 0.295,
+        "warmth": 35.9
+      }
+    },
+    {
+      "t": 20.5,
+      "ratio": 0.9,
+      "content": "old-town street by day: person holding a large red heart sign with handwritten calligraphy, brick wall and wooden gate",
+      "look": {
+        "luma": 55.5,
+        "contrast": 59.7,
+        "saturation": 0.197,
+        "warmth": 19.3
+      }
+    }
+  ],
+  "sceneDecision": "single interior scene = the bar shot (1.87-3.05s); scene frame at 1.95s; outdoor frames (1.0s storefront sign, 3.5s mascot crowd, 17.6s toy cars, 19.5s street crowd, 20.5s heart sign) rejected: people, cars, other-brand signs",
+  "styleDecision": "user: not talking-head mode, align to the reference montage style (handheld fast cuts, insert shots) without plugin changes; 8 shots x 2.75s hard cuts; plugin motion lint requires verbatim lines per shot or cross-cut continuation, so 4 short sentences run across cuts; no subtitles",
+  "shots": 9,
+  "bounds": [
+    0,
+    2.78,
+    5.56,
+    8.33,
+    11.11,
+    13.89,
+    16.67,
+    19.44,
+    22.22,
+    25
+  ],
+  "measuredCuts": [
+    2.767,
+    5.567,
+    8.3,
+    11.1,
+    13.867,
+    16.633,
+    19.4,
+    22.2
+  ],
+  "mediaMap": {
+    "[Image 1]": "Nanzhu character sheet (face/hair identity + outfit only)",
+    "[Image 2]": "Kweichow Moutai 500ml bottle (product only)",
+    "[Image 3]": "reference frame at 1.95s (room set only)"
+  },
+  "submittedAssets": [
+    {
+      "path": "/root/video-make/krea2-edit/clone-moutai-nanzhu-v1/inputs/character-nanzhu.jpg",
+      "sha256": "4f4236eb41eedeb33fcc136fc6e2c0ddfa6e1ebd840a21a27e67b77d5492a5a6"
+    },
+    {
+      "path": "/root/video-make/krea2-edit/clone-moutai-nanzhu-v1/inputs/product-moutai.jpg",
+      "sha256": "24d6721b7555089e88aa406b00724de56c3d8e20a33ab02943d953cecc98881c"
+    },
+    {
+      "path": "/root/video-make/krea2-edit/clone-moutai-nanzhu-v1/scene-and-script/scene-frame-1.95s.png",
+      "sha256": "14aa973b3009a8ac9546185a55000be19cee82ece1646303285ddf2f486e1105"
+    }
+  ],
+  "referenceVideoNotSubmitted": {
+    "path": "/root/video-make/krea2-edit/clone-moutai-nanzhu-v1/inputs/reference-video.mp4",
+    "sha256": "da0808f32e3dbf153d51a1019109da57a2d1afe67a6cb85a75502b10b4f3ca8f",
+    "role": "scene inspection only, not submitted"
+  },
+  "promptFile": "scene-and-script/prompt-montage.txt",
+  "promptChars": 13406,
+  "promptSha256": "7155ed50a6d51175b43d71144f7f05701ae24cb5862e68f54167386ac857b879",
+  "gate": "PASS strict/wan3pe/single-person/scene-image 3",
+  "status": "delivered",
+  "generations": [
+    {
+      "label": "v1 25s bar montage, hard cuts",
+      "file": "outputs/final.mp4",
+      "bytes": 23237027,
+      "sha256": "1405c9b637b2c3d97d1cd99b800e2e2c39c5fd38da9db4ef32097eb8f586b223",
+      "durationSec": 25.03,
+      "width": 720,
+      "height": 1280,
+      "fps": 30,
+      "video": "h264",
+      "audio": "aac",
+      "ossUrl": "https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/clone-moutai-nanzhu-v1/final.mp4",
+      "acl": "public-read, HEAD 200",
+      "qc": {
+        "visual": "9 shots at planned cut points; identity, outfit and bottle consistent; cap twist, pour and toast present",
+        "audio": "no dialogue written; whisper-tiny produced a looping hallucination typical for non-speech; spectral stats (tonal, periodic onsets ~0.7s, mean -10dB from 5s) suggest generated music despite no-music instruction; needs human listening",
+        "dialogueGate": "not applicable (no script)",
+        "asr": "scripts/transcribe-local.mjs run on final.wav"
+      },
+      "status": "delivered"
+    },
+    {
+      "label": "v2 15s street montage with stylised transitions (user option B: 15s, 720P, 9:16 full frame, no letterbox, original-style transitions)",
+      "taskId": "cd8f2abc-a338-47c4-9205-bcbd0d0abf1c",
+      "parameters": {
+        "resolution": "720P",
+        "duration": 15,
+        "ratio": "9:16",
+        "audio": true,
+        "prompt_extend": false
+      },
+      "seed": null,
+      "reproducible": false,
+      "promptFile": "scene-and-script/prompt-street-v2-15s.txt",
+      "promptChars": 12397,
+      "promptSha256": "62e2aeac1e858649e244989e1016b09dc50f727495031e5cc3d9eb7d9fde156b",
+      "gate": "PASS strict/wan3pe/single-person/scene-image 3 (no --lipsync, no dialogue)",
+      "mediaMap": {
+        "[Image 1]": "Nanzhu sheet (identity + outfit)",
+        "[Image 2]": "Moutai bottle",
+        "[Image 3]": "reference frame at 21.3s, old-town street corner, letterbox cropped, environment only"
+      },
+      "submittedAssets": [
+        {
+          "path": "/root/video-make/krea2-edit/clone-moutai-nanzhu-v1/inputs/character-nanzhu.jpg",
+          "sha256": "4f4236eb41eedeb33fcc136fc6e2c0ddfa6e1ebd840a21a27e67b77d5492a5a6"
+        },
+        {
+          "path": "/root/video-make/krea2-edit/clone-moutai-nanzhu-v1/inputs/product-moutai.jpg",
+          "sha256": "24d6721b7555089e88aa406b00724de56c3d8e20a33ab02943d953cecc98881c"
+        },
+        {
+          "path": "/root/video-make/krea2-edit/clone-moutai-nanzhu-v1/scene-and-script/scene-frame-street-21.3s.png",
+          "sha256": "c203a759f69cfaa5492124e0618890f35211ca46c5f2b4a18fc9df96d6b1ed17"
+        }
+      ],
+      "submittedAt": "2026-12-03T08:16:44.150Z",
+      "output": {
+        "file": "outputs/final-street-v2-15s.mp4",
+        "bytes": 19655605,
+        "sha256": "e9cd34ebacbd2ea7ed1701c27f9adb55a7407b3f26d204b0efb06702f44c4027",
+        "durationSec": 15.02,
+        "width": 720,
+        "height": 1280,
+        "fps": 30,
+        "video": "h264",
+        "audio": "aac",
+        "ossUrl": "https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/clone-moutai-nanzhu-v1/final-street-v2-15s.mp4",
+        "acl": "public-read, HEAD 200"
+      },
+      "qc": {
+        "visual": "single person, black tank/shorts/heels, Moutai label legible; no black bars (edge rows non-black); planned cuts 2/4/6/8/10/12 -> measured 2.00/3.97/5.97/~8.0/9.8-10.0/11.87",
+        "transitions": {
+          "cut1 2.00 whip right": "executed, horizontal motion blur frames at 1.93-2.03",
+          "cut2 3.97 flash-white dissolve": "NOT executed: plain hard cut, no brightness spike (max frame luma at 2.03)",
+          "cut3 5.97 graphic match cap->bottle mouth": "NOT executed: sniff shot not generated, cap held up longer instead",
+          "cut4 8.00 whip left": "executed, blur frames 7.95-7.99 then low-angle settle",
+          "cut5 ~9.9 action match on spin": "spin rendered with motion blur, no visible cut, continuous into Shot 6",
+          "cut6 11.87 whip right": "executed, blur frames 11.77-11.93 then close-up settle"
+        },
+        "audio": "no dialogue written; whisper-tiny zh = hallucination loop, en = one short phrase at 0-2s; cannot confirm or rule out a brief vocalisation, needs human listening at 0-2s",
+        "dialogueGate": "not applicable (no script)"
+      },
+      "status": "delivered_with_issues"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "taskId": "9df41fbc-a1af-4534-acc5-341fda843b70",
+  "model": "wan3.0-video-prime",
+  "parameters": {
+    "resolution": "720P",
+    "duration": 25,
+    "ratio": "adaptive",
+    "audio": true,
+    "prompt_extend": false
+  },
+  "promptSha256": "7155ed50a6d51175b43d71144f7f05701ae24cb5862e68f54167386ac857b879",
+  "promptChars": 13406,
+  "assets": [
+    {
+      "path": "/root/video-make/krea2-edit/clone-moutai-nanzhu-v1/inputs/character-nanzhu.jpg",
+      "sha256": "4f4236eb41eedeb33fcc136fc6e2c0ddfa6e1ebd840a21a27e67b77d5492a5a6"
+    },
+    {
+      "path": "/root/video-make/krea2-edit/clone-moutai-nanzhu-v1/inputs/product-moutai.jpg",
+      "sha256": "24d6721b7555089e88aa406b00724de56c3d8e20a33ab02943d953cecc98881c"
+    },
+    {
+      "path": "/root/video-make/krea2-edit/clone-moutai-nanzhu-v1/scene-and-script/scene-frame-1.95s.png",
+      "sha256": "14aa973b3009a8ac9546185a55000be19cee82ece1646303285ddf2f486e1105"
+    }
+  ],
+  "referenceVideo": {
+    "path": "/root/video-make/krea2-edit/clone-moutai-nanzhu-v1/inputs/reference-video.mp4",
+    "sha256": "da0808f32e3dbf153d51a1019109da57a2d1afe67a6cb85a75502b10b4f3ca8f",
+    "role": "scene inspection only, not submitted"
+  },
+  "submittedAt": "2026-12-03T08:01:20.593Z",
+  "seed": null,
+  "videoUrl": "https://dashscope-463f.oss-accelerate.aliyuncs.com/1d/1e/20261203/086a3335/a5ee92f0206b45a4bb8ad2b20c2d1b12-metadata_tpBS4KYv_732261c2245c.mp4?Expires=1796371508&OSSAccessKeyId=LTAI5t7xkDxYoFdeAc4nqUeU&Signature=ksQwzoHvBJ51QNnWf%2BpjVrTmbVA%3D",
+  "videoSha256": "1405c9b637b2c3d97d1cd99b800e2e2c39c5fd38da9db4ef32097eb8f586b223",
+  "bytes": 23237027,
+  "fetchedAt": "2026-12-03T08:05:52.853Z"
+}
