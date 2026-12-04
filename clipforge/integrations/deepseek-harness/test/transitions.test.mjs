@@ -65,7 +65,42 @@ test('five-section prompt is compiled from the plan in one pass and passes the s
  const prompt=await engine.compileWan3Prompt({},job);
  for(const h of ['[Core Task]','[Plot Summary]','[Transitions & Cuts]','[Audio Style]','[Camera & Core Constraints]','[Negative Prompts]'])assert.ok(prompt.includes(h),h);
  assert.equal((prompt.match(/Voice: /g)||[]).length,1);assert.match(prompt,/\(voiceover, Mandarin\): "第二句台词"/);assert.match(prompt,/\(face, hair and outfit only\)/);
- assert.equal(prompt.split('[Transitions & Cuts]\n')[1].split('\n\n')[0].split('\n').filter(l=>l.trim()).length,2);assert.doesNotMatch(prompt,/reference film/);
+ assert.equal(prompt.split('[Transitions & Cuts]\n')[1].split('\n\n')[0].split('\n').filter(l=>/^Cut \d+ at /.test(l)).length,2);assert.match(prompt,/\nCut 1 lands after the outgoing shot's spoken line is finished\./);assert.doesNotMatch(prompt,/reference film/);
  const before=prompt;job.wan3Prompt=prompt;job.nativePrompt='raw fallback';const result=await engine.promptGate({video:{model:'wan3.0-video-prime'}},job,new AbortController().signal);
  assert.equal(result.mode,'strict_wan3pe');assert.equal(job.wan3Prompt,before);
+});
+
+test('wan3 prompt states each film-wide fact once and keeps shot-specific anchors',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'transition-dedupe-'));const engine=new NativeEngine();engine.directory=()=>dir;
+ const plan={presenter:'Adult woman, short black hair, pale-pink camisole',voice:'Soft voice',environment:'Studio',productLocks:['Burgundy lacquer baguette body'],scenes:[0,3,6,9,12].map((start,i)=>({start,end:start+3,framing:'Close selfie, bag front in frame',action:['Tilt the bag','Run the thumb along the stitching','Lift the handle','Step in place','Set the handles on her shoulder'][i],dialogue:'台词'+i,delivery:i===0?'voiceover':'on_camera',anchors:['Black short hair, pale-pink camisole','Burgundy bag front, cream stitching'],sounds:'Room tone',referenceIds:[1],presenterVisible:true,mouthVisible:i>0,...(i?{transition:{type:'motivated_cut',outgoing:'Lacquer centered',incoming:'Bag held chest-high'}}:{})}))};
+ const job={input:{adMode:'commerce',language:'zh-CN',presenterReferenceId:1,productReferenceId:2},imageReferences:[{id:1},{id:2}],plan};
+ const prompt=await engine.compileWan3Prompt({},job);
+ // 相机规则只在约束段写一次
+ assert.match(prompt,/\[Camera & Core Constraints\]\nSelfie framing in every shot/);assert.equal((prompt.match(/Selfie framing in every shot/g)||[]).length,1);
+ // 与主播描述用词重合的锚点不逐镜重复；本镜商品锚点保留
+ assert.equal((prompt.match(/Black short hair/g)||[]).length,0);assert.equal((prompt.match(/Burgundy bag front, cream stitching/g)||[]).length,5);
+ const tr=prompt.split('[Transitions & Cuts]\n')[1].split('\n\n')[0];
+ assert.match(tr,/Cut 1 at 3\.00s \(Shot 1 to Shot 2\), motivated cut: OUT: Lacquer centered\. IN: Bag held chest-high\./);
+ assert.doesNotMatch(tr,/OUT \(last frame|Cut when the spoken line/);
+ // 画外音镜头之后的切点不等台词，其余切点合并成一句
+ assert.ok(tr.endsWith("\nCut 2, 3, 4 land after the outgoing shot's spoken line is finished."));assert.ok(tr.startsWith('Across every cut: same presenter, outfit and product in the same hand, same light direction; the next shot continues the same posture and action phase and does not restart the gesture.'));assert.equal(tr.split('\n').filter(l=>l.trim()).length,6);
+ // 写实与光照条款保留正向要求，与负面清单重复的否定短语只留在负面清单
+ const constraints=prompt.split('[Camera & Core Constraints]\n')[1].split('\n\n')[0];
+ assert.match(constraints,/natural face exposure matching scene light; real 80mm/);assert.match(constraints,/moving hands and objects; not over-sharpened\./);
+ assert.match(constraints,/gentle highlight rolloff; exposure stays consistent across shots\./);
+ // 人物肢体动作物理：重心、头肩带动、关节弧线、姿态不跳变
+ assert.match(constraints,/Body motion follows real physics: each gesture begins with a small weight shift, the head leads a turn and the shoulders follow, elbows and wrists move on continuous arcs with relaxed hands, and no pose snaps or resets\./);
+ assert.doesNotMatch(constraints,/NOT plastic|airbrushed|beauty-filtered|flood-filled|HDR|blown highlights/);
+ assert.match(prompt,/\[Negative Prompts\]\n[^\n]*airbrushed skin, [^\n]*flood lighting, [^\n]*CG render look/);
+ // 复刻路径共用的原常量不变
+ const live=await import('../replicate-live.mjs');
+ assert.match(live.HASSELBLAD_STYLE,/NOT plastic\/waxy\/porcelain skin/);assert.match(live.LIGHT_REALISM,/no flood-filled bright ambient/);
+ const before=prompt;job.wan3Prompt=prompt;const result=await engine.promptGate({video:{model:'wan3.0-video-prime'}},job,new AbortController().signal);
+ assert.equal(result.mode,'strict_wan3pe');assert.equal(job.wan3Prompt,before);
+ // 全部镜头出镜口播时写成 Each cut
+ plan.scenes[0].delivery='on_camera';
+ const all=await engine.compileWan3Prompt({},job);assert.ok(all.split('[Transitions & Cuts]\n')[1].split('\n\n')[0].endsWith("\nEach cut lands after the outgoing shot's spoken line is finished."));
+ // 多模特轮换的每镜身份锚点不按单一主播去重
+ job.input.adMode='showcase';job.imageReferences.push({id:3});plan.scenes.forEach(s=>{s.referenceIds=[1,3];});
+ const showcase=await engine.compileWan3Prompt({},job);assert.equal((showcase.match(/Black short hair/g)||[]).length,5);
 });
