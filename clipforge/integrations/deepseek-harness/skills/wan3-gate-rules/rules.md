@@ -1,9 +1,11 @@
 # wan3 闸门规则清单
 
-适用范围：ClipForge 复刻 `motion` 路径的手写稿。两条路径：
+适用范围：ClipForge 复刻 `motion` 路径的手写稿，以及口播模式（`adMode:'commerce'`，无参考视频）的手写全文。两条路径：
 
 - **手写全文（推荐，P 节）**：你直接按 wan3-pe 五段式写出完整提示词，用 `replicatePrompt` 提交，插件原样提交给 wan3，不编译、不优化、不补任何内容。
 - **场景表（旧路径，第 3–5 节）**：手写 `replicateScene`，由插件编译成提示词。编译稿会超过 10000 字符，不再推荐，只为旧任务保留。
+
+口播模式（无参考视频）同样走手写全文：没有原片就没有场景参考帧，`[Image 1]` 人物、`[Image 2]` 商品，场景由你设计后写进 `Scene/lighting EXACTLY:`；第 1、3、4、7 节里凡是「参考片/原片」的规则（抽帧、参考时长、`--reference`、`replicateSceneFrame`）对它不适用。
 
 每条规则写明要求、违反时的报错原文和出处。**出处索引**在文末：改动闸门代码后，如果清单里引用的字面量在源码中找不到了，`test/gate-rules-skill.test.mjs` 会失败，此时更新本清单。
 
@@ -22,10 +24,10 @@
 | 段 | 预算 | 写什么 |
 |---|---|---|
 | [Core Task] | ≤ 2300 | 人物与服装绑定、商品绑定、场景参考帧绑定、场景与光线、写实/环境光/物理三条固定条款、商品专属物理与道具状态链 |
-| [Plot Summary] | 每镜 500–750，且必须是篇幅最大的一段 | 逐镜行：动作细节、机位、台词 |
+| [Plot Summary] | 每镜 500–750，且必须是篇幅最大的一段 | 逐镜行：动作细节、机位、台词；FRAMING/CAMERA 以景别开头，并写明什么占满画面 |
 | [Audio Style] | ≤ 600 | 原生对口型、语种与语气、不复用原声、只念台词 |
-| [Camera & Core Constraints] | ≤ 900 | 开场不新增、机位固定、切点状态锁 |
-| [Transitions & Cuts] | 每个切点一行，约 150 | 转场类型、切点条件、台词是否已读完 |
+| [Camera & Core Constraints] | ≤ 900 | 开场不新增、镜内机位固定、切点状态锁（只锁物体状态，不锁景别） |
+| [Transitions & Cuts] | 每个切点一行，约 150 | 转场类型、切点条件（动作进行中）、台词是否已读完 |
 | [Negative Prompts] | ≤ 600 | 排除清单 |
 
 - **P2** [Plot Summary] 必须是篇幅最大的一段，否则 FAIL：`逐镜行（[Plot Summary] N 字符）不是篇幅最大的一段`。镜头少时（4 镜）每行要写到 600 字符左右才压得过固定条款。预算花在动作上，不花在场景、材质形容词和排除清单上；切点两侧的状态已经写在相邻两镜的逐镜行里，切点行不再重复。
@@ -40,7 +42,15 @@ N. Shot N <t0>-<t1> sec: <动作，至少 60 字符>; FRAMING/CAMERA: <景别、
 - **P5** 逐镜行沿用旧路径的四条写法规则：C4 三段式（起手状态 → 过程 → 收尾状态）、C12 一镜一个主动作、C13 第 k+1 镜的开头用与第 k 镜结尾相同的词写手和道具在哪、C14 画面里有脸就写表情或视线。预检对全文的检查：`个连续动作`（提示）、`逐镜行的开头与上一镜的结尾没有共同的手或道具`（提示）、`画面里有脸，但逐镜行的动作和 FRAMING/CAMERA 都没写表情`（FAIL）。
 - **P6** 固定条款的必带清单与第 5 节表格相同（哈苏写实、皮肤、环境光、物理与恒存、开场不新增、机位固定、状态锁、场景参考帧绑定、素材绑定、原生对口型、音频隔离），由你写进全文。第 6 节的运行时闸门扫描整份全文，[Core Task] 和 [Negative Prompts] 里的文字同样受约束。
 - **P7** `replicatePrompt` 模式下 `requirements`、`presenter`、`outfitDescription`、`productName`、`productUsageNotes` 都不进提示词，要进画面的内容全部写进全文。`replicateScene` 可以不给；给了只用来做镜头表和衔接核验，不进提示词。台词评审只记录意见，不改词。必须同时给 `replicateScript`，违反：`replicatePrompt 模式须同时提供 replicateScript`。
+- **P9** 口播模式的入参：`adMode:'commerce'` + `replicatePrompt` + `replicateScript` + `replicateBounds`，并且必须给 `presenterReferenceId` / `productReferenceId`，否则人物与商品绑不上；`subtitles:true` 按镜头表台词烧中文字幕（生成稿里不写字幕）。成片时长 15–30 秒，分镜末值须等于 `durationSec`，违反：`分镜末值 … 须等于成片时长 …`；手写稿过不了闸直接停报 `手写提示词闸门 FAIL`，不回退。人物图是多视角 turnaround 时写明它是同一个人的多个角度、不得渲染拼版；商品图上的印刷文字逐字抄进全文。样例见 `test/fixtures/written-commerce/`。
 - **P8** [Plot Summary] 以外不要出现以数字编号开头的行（`1. `），它会被计为镜头节点，报 `[转场与切点] 只有 N 行有效内容`。
+- **P10** 景别节奏：决定成片像不像「一组分镜」的是景别，不是动作写得多细。模型会照 FRAMING/CAMERA 写的景别拍，写得平就拍得平。
+  - 相邻两镜的景别必须不同（一近一远），违反：`镜头N 与镜头N-1 景别相同（close-up）：相邻两镜的景别必须一近一远`。景别词写在 FRAMING/CAMERA 开头：`extreme close-up` / `close-up` / `medium close-up` / `medium shot` / `wide`；没写景别词时提示 `的 FRAMING/CAMERA 没写景别`。例如 `脸部大特写 → 手部特写 → 中近景 → 发际特写 → 中近景`，而不是 `中景 → 手部近景 → 手部近景 → 中近景 → 中景`。
+  - 全片至少一个特写（`close-up` 或更近），给脸或商品，否则提示 `全片没有特写`。卖点所在的那个动作（效果镜头）要拿到特写；撕、倒、挤这类开包步骤不占两镜。
+  - FRAMING/CAMERA 写清「什么占满画面」（脸、发际线、手和包、举到镜头前的包装），只写 `medium shot, centred` 等于没写。
+  - 切点写在动作进行中（动作匹配剪辑）或景别明显跳变处，不写在静止姿态上；切点行写出两侧景别。
+  - `CUT STATE LOCK` 只锁物体状态。手写全文不要照抄旧编译路径的 `framing and light must not change at a cut`，那句会让模型在切点保持同一景别；也不要写 `each shot ends settled for its cut`，改成 `each shot ends with the hands still moving or on a clear change of shot size`。
+  - 逐镜行开头的起手状态句只写手和道具在哪，一两句写完，不要每镜用同一句话开头。
 
 ---
 
@@ -195,7 +205,7 @@ N. Shot N <t0>-<t1> sec: <动作，至少 60 字符>; FRAMING/CAMERA: <景别、
 
 ## 7. 任务入参
 
-- **G0** 两条路径二选一：`replicatePrompt`（全文，P 节，≤ 10000 字符）或 `replicateScene`（场景表 JSON，旧路径）。都不给时任务只抽出参考片目检帧并返回 `needsScene`。
+- **G0** 两条路径二选一：`replicatePrompt`（全文，P 节，≤ 10000 字符）或 `replicateScene`（场景表 JSON，旧路径）。复刻模式下都不给时任务只抽出参考片目检帧并返回 `needsScene`；口播模式下给了 `replicatePrompt` 就不调规划模型、不编译、不精修参考图（P9）。
 - **G1** 参考图编号：图 1 角色、图 2 商品；可选服装图编号不得与它们重复。场景参考帧排在全部参考图之后，默认是图 3。
 - **G2** 场景参考帧的时间点 `replicateSceneFrame`：0–1 的比例，或大于 1 时视为秒数，缺省 0.5；`false` 关闭。违反：`replicateSceneFrame 须为 0–1 比例或参考片内秒数`。选露出房间最多、人物最少的一帧。
 - **G3** 旧编译路径的绑定句由编译器固定写入；手写全文要自己写这两句（`[Image N] is the room set of the reference film`，只复制房间，忽略其中人物与物品），只保留这一到两句。
@@ -264,24 +274,24 @@ N. Shot N <t0>-<t1> sec: <动作，至少 60 字符>; FRAMING/CAMERA: <景别、
 ```text
 [Core Task]
 Generate a real-photography UGC product-promotion film in ONE continuous generation, single person full-frame. The presenter is the young woman in [Image 1]: lock her face and hair identity ONLY from [Image 1] - short black bob with wispy strands over the forehead, slim oval face, large dark-brown eyes, soft full lips; do not restyle her hair or invent moles. She wears exactly the pale-blue cotton shirt seen in [Image 1], identical in every frame. The product is the snack pouch from [Image 2]: a standing foil pouch with a top notch, its front print copied exactly as shown; lock structure, material, colour and label ONLY from [Image 2]. Do not copy the background of the images. [Image 3] is the room set of the reference film, copied ONLY for the environment; ignore the person, clothing and objects visible in [Image 3]. Scene/lighting EXACTLY: a bright home kitchen with white cabinets along the back wall, a light wooden counter, a window on the left with soft daylight and greenery outside, a small potted plant at the left end of the counter, bright airy exposure with no harsh shadows.
-Hasselblad medium-format photographic realism: SKIN MUST NOT BE OVER-SMOOTH OR OVER-BRIGHT - visible pores and micro-texture, natural face exposure matching scene light; organic depth-of-field falloff, fine film grain, natural colour with gentle highlight rolloff, real fabric weave and wrinkles, natural motion blur on moving hands and objects. ENVIRONMENT LIGHT MUST NOT BE OVER-BRIGHT: exposure consistent across shots, directional light with physical falloff, retained shadow detail, no flood-filled bright ambient, no blown highlights. PHYSICS: any hinged part rotates continuously on its visible hinge pivot (never detached or floating); held objects travel with the same hand, fingers never intersect solid edges, grip and contact points stay continuous, slow eased start and stop, one main action per beat; once an object is revealed it remains visible in every subsequent frame until explicitly placed down. The pouch is sealed in Shot 1, torn open during Shot 2 and empty from Shot 3 on; the clear glass bowl stays in place on the counter; the snacks are rigid and dry.The pouch is sealed in Shot 1, torn open during Shot 2 and empty from Shot 3 on; the clear glass bowl stays in place on the counter; the snacks are rigid and dry.
+Hasselblad medium-format photographic realism: SKIN MUST NOT BE OVER-SMOOTH OR OVER-BRIGHT - visible pores and micro-texture, natural face exposure matching scene light; organic depth-of-field falloff, fine film grain, natural colour with gentle highlight rolloff, real fabric weave and wrinkles, natural motion blur on moving hands and objects. ENVIRONMENT LIGHT MUST NOT BE OVER-BRIGHT: exposure consistent across shots, directional light with physical falloff, retained shadow detail, no flood-filled bright ambient, no blown highlights. PHYSICS: any hinged part rotates continuously on its visible hinge pivot (never detached or floating); held objects travel with the same hand, fingers never intersect solid edges, grip and contact points stay continuous, slow eased start and stop, one main action per beat; once an object is revealed it remains visible in every subsequent frame until explicitly placed down. The pouch is sealed in Shot 1, torn open during Shot 2 and empty from Shot 3 on; the clear glass bowl stays in place on the counter; the snacks are rigid and dry.
 
 [Plot Summary]
 1. Shot 1 0.00-3.00 sec: She is already standing behind the counter with the sealed snack pouch held upright in her right hand at chest height, its printed front square to the lens, the empty clear glass bowl on the counter in front of her and her left hand resting beside the bowl; toward the end of the shot her left fingertips reach the top notch of the pouch and close around it, so the shot ends with her left fingertips gripping the top notch; FRAMING/CAMERA: fixed eye-level medium shot from across the counter, her face and the pouch centred, a friendly smile into the lens. The presenter says at a natural pace: "馋了？先看这包。"
 2. Shot 2 3.00-6.00 sec: Her left fingertips are already gripping the top notch of the sealed pouch, which still stands upright in her right hand with its printed front to the lens; she pulls the notch down and across in one slow continuous tear, the tear line opening corner by corner along the top seam, the small foil edge curling up as it separates, until the top edge is fully open and hangs loose in her right hand; FRAMING/CAMERA: fixed medium close-up of her hands and the top of the pouch at chest level, her chin and eyes at the top of frame, brows slightly raised in concentration. The presenter says at a natural pace: "轻轻一撕，香味就出来了。"
-3. Shot 3 6.00-9.00 sec: The torn pouch is already held open in her right hand, upright, above the clear glass bowl, her left fingertips steadying its base; she tilts it forward over the bowl and the snacks slide out in a loose stream, dropping into the bowl with small bounces as the pouch empties gradually, until it is tilted fully upside down and the last snacks land in the glass bowl; FRAMING/CAMERA: fixed medium close-up from slightly above, her hands, the pouch and the glass bowl centred below her face, her eyes following the falling snacks. The presenter says at a natural pace: "酥脆掉渣，看着就馋。"
+3. Shot 3 6.00-9.00 sec: The torn pouch is already held open in her right hand, upright, above the clear glass bowl, her left fingertips steadying its base; she tilts it forward over the bowl and the snacks slide out in a loose stream, dropping into the bowl with small bounces as the pouch empties gradually, until it is tilted fully upside down and the last snacks land in the glass bowl; FRAMING/CAMERA: fixed high-angle close-up of her hands, the top of the pouch and the glass bowl filling the frame, her eyes following the falling snacks. The presenter says at a natural pace: "酥脆掉渣，看着就馋。"
 4. Shot 4 9.00-12.00 sec: The empty torn pouch is already upright in her right hand beside her face, the filled clear glass bowl on the counter in front of her; she lifts the pouch a little higher beside her face, its printed front square to the lens, and holds it there with a small satisfied nod; FRAMING/CAMERA: fixed eye-level medium shot from across the counter, her face and the pouch centred, a satisfied smile into the lens. The presenter says at a natural pace: "解馋就选它！"
 
 [Audio Style]
 Native lip-synced Chinese dialogue generated by the model (audio:true) across the whole film, continuous over cuts, spoken straight to the lens in a warm conversational tone; natural room tone; no music in generation; voice and room tone only; never reuse the original soundtrack or the original speech of any reference film. SPEAK ONLY THE WRITTEN LINE, VERBATIM, ONCE: no ad-lib, extra words or mumbling to fill the shot; calm unhurried pace, finish each line cleanly, then keep the mouth at rest and stay silent while the hands keep moving.
 
 [Camera & Core Constraints]
-Fixed camera per shot, framing follows each FRAMING/CAMERA note; only one person on screen; product stable and undistorted; slow fluid continuous motion with eased starts and stops, each shot ends settled for its cut; dialogue continuity outranks exact cut timing. NO ADDED OPENING: the film opens directly on the framing and position of Shot 1; the presenter is already in frame holding the pouch. No walk-in, step-in, establishing shot, push-in or pull-back; within every shot the camera does not move (fixed distance, fixed height). CUT STATE LOCK: the state of every object is identical on both sides of every cut - hand placement, pouch and bowl state, framing and light must not change at a cut; any change of state happens as a continuous action inside a shot, never across a cut. Props that will be used later must already be visible in their resting position from the first frame.
+Fixed camera per shot, framing follows each FRAMING/CAMERA note; only one person on screen; product stable and undistorted; slow fluid continuous motion with eased starts and stops; each shot ends with the hands still moving or on a clear change of shot size, never on a settled pose; shot size and framing change only at cuts, never inside a shot; dialogue continuity outranks exact cut timing. NO ADDED OPENING: the film opens directly on the framing and position of Shot 1; the presenter is already in frame holding the pouch. No walk-in, step-in, establishing shot, push-in or pull-back; within every shot the camera does not move (fixed distance, fixed height). CUT STATE LOCK: the state of every object is identical on both sides of every cut - hand placement, pouch and bowl state and light must not change at a cut; any change of state happens as a continuous action inside a shot, never across a cut. Props that will be used later must already be visible in their resting position from the first frame.
 
 [Transitions & Cuts]
-- Cut 1 at 3.00s (Shot 1→Shot 2): action match cut; cut on the first frame her left fingertips grip the top notch; the Shot 1 line finishes before the cut.
-- Cut 2 at 6.00s (Shot 2→Shot 3): clean hard cut; cut when the torn top edge comes to rest; the Shot 2 line finishes before the cut.
-- Cut 3 at 9.00s (Shot 3→Shot 4): clean hard cut; cut when the last snacks have settled in the bowl; the Shot 3 line finishes before the cut.
+- Cut 1 at 3.00s (Shot 1→Shot 2): action match cut; cut as her left fingertips close around the top notch, the framing jumping from medium shot to medium close-up; the Shot 1 line finishes before the cut.
+- Cut 2 at 6.00s (Shot 2→Shot 3): clean hard cut; cut as the torn top edge falls open, the framing jumping from medium close-up to close-up; the Shot 2 line finishes before the cut.
+- Cut 3 at 9.00s (Shot 3→Shot 4): clean hard cut; cut as the last snacks land in the bowl, the framing jumping from close-up to medium shot; the Shot 3 line finishes before the cut.
 
 [Negative Prompts]
 second person, split-screen, diptych, two panels, subtitles, watermark, morphing transition, camera shake, fast motion, robotic stiff motion, identity drift, plastic waxy skin, airbrushed skin, beauty filter, overexposed face, overlit environment, flood lighting, blown highlights, CG render look, teleporting objects, disappearing objects, finger clipping, extra fingers, missing fingers, invented packaging text, reused original soundtrack, speech restart at cut, ad-lib, long static hold, frozen waiting pose, re-graded color
@@ -381,4 +391,7 @@ second person, split-screen, diptych, two panels, subtitles, watermark, morphing
 | F8 | gate | `复刻整片须写明开场直接按镜头表/参考片开拍、无新增开场`、`复刻整片须写明机位固定`、`场景参考图须显式绑定为环境` |
 | E | gate | `[转场与切点] 只有`、`必须有转场设计：输出 [转场与切点] 段或逐镜内联转场标记`、`素材绑定不足`、`人物绑定缺采用范围` |
 | G1 | engine | `复刻需要独立的目标角色图与商品图` |
+| P9 | engine | `手写提示词闸门 FAIL：`、`须等于成片时长`、`replicatePrompt 模式须同时提供 replicateBounds` |
+| P10 | skill | `景别相同`、`相邻两镜的景别必须一近一远`、`全片没有特写`、`没写景别` |
+| P10 | live | `framing and light must not change at a cut` |
 | G2 | engine | `replicateSceneFrame 须为 0–1 比例或参考片内秒数` |

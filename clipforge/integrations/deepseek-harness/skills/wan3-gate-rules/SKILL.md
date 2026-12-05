@@ -20,6 +20,7 @@ metadata:
 
 - 要手写 wan3 提示词全文（`replicatePrompt`）或复刻稿（`replicateScene` / `replicateScript` / `replicateBounds`）之前。
 - 要手写任何 wan3 提示词或口播台词之前。
+- 口播模式（`adMode:'commerce'`，无参考视频）同样用 `replicatePrompt` 手写全文：场景由你设计并写进 `Scene/lighting EXACTLY:`，不绑场景参考帧；入参见 `rules.md` 的 P9。
 - **修改任何闸门规则之后**：同步更新本目录的 `rules.md`。
 
 ## 加载顺序
@@ -38,12 +39,15 @@ node <本目录>/preflight.mjs --prompt prompt.txt --script script.json \
   [--language zh-CN] [--no-scene-image | --scene-image 3]
 ```
 
+口播（无参考视频）：`--seconds <成片时长> --no-scene-image`，成片 15–30 秒，分镜末值等于成片时长。样例见 `test/fixtures/written-commerce/`。
+
 - 输出逐镜台词预算表（自然目标字数、上限、实际字数）、各段字符数与占比。
 - 覆盖范围：全文 ≤ 10000 字符、逐镜行（每镜时间码与动作/机位/台词）、[Plot Summary] 必须是篇幅最大的一段、台词密度与逐字一致、固定条款是否写全，以及运行时 `gate-video-prompt.mjs --strict --wan3pe --lipsync --single-person`。
 - 同时检查逐镜行的动作细节：画面里有脸要写表情或视线（拦），台词占满镜长还排多个动作（提示），本镜开头与上一镜结尾的手和道具接不上（提示）。
+- 同时检查景别节奏：相邻两镜景别相同（拦），全片没有特写或某镜没写景别词（提示）。
 - 旧的场景表路径（`--scene scene.json`，由插件编译）仍可预检，但编译稿会超过 10000 字符，不再推荐；它的 `wan3-pe` 优化器和台词评审模型不在预检范围之内。
 
-## 动笔前最该记住的十一条
+## 动笔前最该记住的十二条
 
 1. **台词字数只按本镜时长算**。中文每镜汉字数 ≤ 镜长 × 5.75，自然节奏是每秒 3 字。台词延续到下一镜不增加预算，所以说话的那一镜要够长。
 2. **空台词只给「上一句确实读不完」的延续镜**。空台词会编译成「继续说上一句」，上一句读得完时模型会自己填词（成片多出一句台外语）。想要安静的插入镜，就写一句短台词。
@@ -56,6 +60,7 @@ node <本目录>/preflight.mjs --prompt prompt.txt --script script.json \
 9. **每镜提示词的大头是动作细节，镜间衔接写进镜头自己的动作里**。`actions[i]` 三段式：起手状态（上一镜切点的 `incoming`）→ 过程（握持点、接触点、方向、每个阶段看得见的变化，写过程不写结果）→ 收尾状态（本镜切点的 `outgoing`）。一镜一个主动作，要两个动作就拆镜。`framings[i]` 写景别、构图和人物的视线、表情。预检对这三处都会拦：`没写它的起手状态`、`没写它的收尾状态`、`画面里有脸，但动作和 framings 都没写表情`。完整范本见 `rules.md` 的示例 `scene.json`。
 10. **全文 ≤ 10000 字符，[Plot Summary] 必须是篇幅最大的一段**。固定条款写一次就够，场景、材质形容词、排除清单不占预算；逐镜行每镜 500–750 字符。违反：`手写提示词 N 字符超过上限 10000`、`逐镜行（[Plot Summary] N 字符）不是篇幅最大的一段`。
 11. **逐镜行固定写法**：`N. Shot N t0-t1 sec: <动作>; FRAMING/CAMERA: <机位、表情>. The presenter says at a natural pace: "<台词>"`。时间码与 `bounds` 一致，引号里的台词与 `replicateScript` 逐字相同，动作至少 60 字符。违反：`镜头N 缺逐镜行`、`新商品台词未逐字入剧情段`。
+12. **相邻两镜景别必须一近一远，全片至少一个特写。** `FRAMING/CAMERA` 以景别开头并写清什么占满画面；卖点动作拿特写，撕、倒、挤不占两镜。切点写在动作进行中；`CUT STATE LOCK` 只锁物体状态，不要写 `framing must not change at a cut`（会让模型切点不换景别）。违反：`镜头N 与镜头N-1 景别相同`。
 
 完整规则、每条规则在闸门里的出处，以及一份能通过预检的示例（场景表与手写全文各一份），见 [`rules.md`](./rules.md)。空壳模板见 [`templates/`](./templates/)（`prompt.txt`、`scene.json`、`script.json`）。
 

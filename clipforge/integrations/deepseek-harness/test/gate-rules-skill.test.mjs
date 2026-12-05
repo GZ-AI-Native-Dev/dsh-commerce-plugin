@@ -201,3 +201,32 @@ test('手写全文的画面里有脸却没写表情时拦住；动作赶在说�
   const rushed = checkPrompt({ prompt: examplePrompt().replace('she lifts the pouch a little higher beside her face, its printed front square to the lens, and holds it there with a small satisfied nod', 'she lifts the pouch beside her face, then tilts it toward the lens, then holds it there with a small satisfied nod'), script: { lines: [{ shot: 1, text: '馋了？先看这包。' }, { shot: 2, text: '轻轻一撕，香味就出来了。' }, { shot: 3, text: '酥脆掉渣，看着就馋。' }, { shot: 4, text: '这一包真的太香了谁都馋得不行' }] } });
   assert.ok(rushed.notes.some((n) => /镜头4 约 3 个连续动作/.test(n)), rushed.notes.join('\n'));
 });
+
+test('口播（无参考视频）手写全文样例：不绑场景参考帧、中文台词也能通过预检', () => {
+  const dir = join(harness, 'test', 'fixtures', 'written-commerce');
+  const result = preflight({ prompt: readFileSync(join(dir, 'prompt.txt'), 'utf8'), script: JSON.parse(readFileSync(join(dir, 'script.json'), 'utf8')), bounds: [0, 3, 6.2, 9.4, 12.2, 15], seconds: 15, language: 'zh-CN', sceneImage: 0 });
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.ok, true);
+  assert.ok(result.promptLength <= 10000);
+});
+
+test('景别节奏：相邻两镜景别相同拦住；全片无特写或某镜没写景别时提示', () => {
+  const dir = join(harness, 'test', 'fixtures', 'written-commerce');
+  const prompt = readFileSync(join(dir, 'prompt.txt'), 'utf8');
+  const checkCommerce = (text) => preflight({ prompt: text, script: JSON.parse(readFileSync(join(dir, 'script.json'), 'utf8')), bounds: [0, 3, 6.2, 9.4, 12.2, 15], seconds: 15, language: 'zh-CN', sceneImage: 0 });
+  // 样例本身：脸部大特写 → 手部特写 → 中近景 → 发际特写 → 中近景
+  assert.deepEqual(checkCommerce(prompt).errors, []);
+  // 2026-12-04 的洗发巾旧稿：第 2、3 镜都是手部近景，成片切点看不出来。
+  const flat = checkCommerce(prompt.replace('FRAMING/CAMERA: medium close-up from the chest up, her face, hands, sachet and rising towel', 'FRAMING/CAMERA: close-up from the chest up, her face, hands, sachet and rising towel'));
+  assert.equal(flat.ok, false);
+  assert.match(flat.errors.map((e) => `${e.group}: ${e.message}`).join('\n'), /景别节奏: 镜头3 与镜头2 景别相同（close-up）：相邻两镜的景别必须一近一远/);
+  // medium close-up 与 medium shot 是两个景别。
+  // medium close-up 与 medium shot 是两个景别（样例贴着 10000 字符上限，替换保持长度基本不变）。
+  const mixed = checkCommerce(prompt.replace('FRAMING/CAMERA: close-up of her hands and the upper half of the sachet', 'FRAMING/CAMERA: medium close-up of her hands and the upper half of the sachet').replace('FRAMING/CAMERA: medium close-up from the chest up, her face, hands', 'FRAMING/CAMERA: medium shot from the chest up, her face, hands'));
+  assert.deepEqual(mixed.errors, []);
+  const noClose = checkCommerce(prompt.replace(/close-up of her hands and the upper half of the sachet/g, 'medium shot of her hands and the upper half of the sachet').replace(/extreme close-up/g, 'wide'));
+  assert.ok(noClose.notes.some((n) => /全片没有特写/.test(n)), noClose.notes.join('\n'));
+  const unsized = checkCommerce(prompt.replace('FRAMING/CAMERA: medium close-up from the chest up, her face and the sachet held toward the lens', 'FRAMING/CAMERA: fixed from the chest up, her face and the sachet held toward the lens'));
+  assert.deepEqual(unsized.errors, []);
+  assert.ok(unsized.notes.some((n) => /镜头5 的 FRAMING\/CAMERA 没写景别/.test(n)), unsized.notes.join('\n'));
+});
