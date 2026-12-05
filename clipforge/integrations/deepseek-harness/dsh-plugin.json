@@ -2,7 +2,7 @@
   "$schema": "https://dsh.community/schemas/dsh-plugin-0.15.json",
   "id": "local.clipforge.commerce",
   "name": "dsh-clipforge-commerce",
-  "version": "0.8.59",
+  "version": "0.8.60",
   "manifestVersion": "0.15",
   "facets": {
     "host": {
