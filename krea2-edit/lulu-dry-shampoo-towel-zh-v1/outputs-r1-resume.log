@@ -1,0 +1,13 @@
+RESUMED {"jobId":"lulu-dry-shampoo-towel-zh-v1-r1","status":"running"}
+[poll 2026-12-04T10:18:49.520Z] running / prompt_gate
+[poll 2026-12-04T10:18:54.525Z] running / native_ugc_video_poll
+[poll 2026-12-04T10:20:24.602Z] running / content_check
+[poll 2026-12-04T10:20:49.627Z] running / burn_subtitles
+[poll 2026-12-04T10:20:54.631Z] done / finished_with_issues
+TERMINAL {
+ "status": "done",
+ "stage": "finished_with_issues",
+ "next": "成片已交付；请查看 qualityReport.issues 中的内容/技术质检问题。",
+ "videoPath": "/root/video-make/clipforge/data/harness-jobs/lulu-dry-shampoo-towel-zh-v1-r1/final-229efcf6-5ea3-4915-86f9-e34a7fa73e2b.mp4"
+}
+COPIED /root/video-make/krea2-edit/lulu-dry-shampoo-towel-zh-v1/outputs/final.mp4
