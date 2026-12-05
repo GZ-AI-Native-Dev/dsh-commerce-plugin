@@ -57,6 +57,14 @@ window.__ModuleLoader__.load({
 .cf-eyebrow{font-size:10px;letter-spacing:.16em;font-weight:600;color:var(--faint);margin-bottom:4px}
 .cf h2{margin:0;font-size:34px;line-height:1.15;letter-spacing:-.03em;font-weight:600;color:var(--strong)}
 .cf header p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.cf-update{margin-left:auto;flex:none;text-align:right}
+.cf .cf-update-btn{white-space:nowrap}
+.cf .cf-update-btn[data-state=available]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px transparent}
+.cf .cf-update-btn[data-state=available]:hover:not(:disabled){background:var(--accent);color:#fff}
+.cf .cf-update-btn[data-state=done]{background:var(--accent-soft);color:var(--accent)}
+.cf-update-note{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.cf-update-note[data-kind=error]{color:#c2410c}
+.cf-update-note code{display:block;margin-top:4px;padding:6px 8px;border-radius:6px;background:var(--tile);color:var(--ink);font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;user-select:text}
 .cf-layout{display:grid;gap:22px}
 .cf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .cf-stat{padding:22px 26px;min-height:168px;display:flex;flex-direction:column;align-items:flex-start}
@@ -348,7 +356,7 @@ window.__ModuleLoader__.load({
               h('span', { className: 'cf-tpl-meta' }, Math.round(t.duration || 0) + ' 秒 · ' + (t.category || '爆款效果'))))),
           h('div', { className: 'cf-modal-foot' }, templates ? '共 ' + templates.length + ' 个爆款模板（来自 OpenMotion 模板库）' : '')));
     }
-    function Panel({ scope, jobFeed }) {
+    function Panel({ scope, jobFeed, rpc }) {
       const state = React.useSyncExternalStore(callback => scope.subscribe(callback), () => scope.getSnapshot());
       const [draft, setDraft] = React.useState({});
       const [revision, setRevision] = React.useState();
@@ -445,7 +453,8 @@ window.__ModuleLoader__.load({
         h('style', null, styles), h(Sprite, null),
         templateModal && h(TemplateModal, { openmotionUrl: value.openmotionUrl || 'http://localhost:4173', onClose: () => setTemplateModal(false), onSelect: t => { change('replicateTemplateId', t.id); setTemplateModal(false); } }),
         h('header', null, h('div', null, h('div', { className: 'cf-eyebrow' }, 'CLIPFORGE WORKSPACE'),
-          h('h2', null, '创作概览'), h('p', null, '选择创作模式与成片偏好，模型连接统一由运行环境管理。'))),
+          h('h2', null, '创作概览'), h('p', null, '选择创作模式与成片偏好，模型连接统一由运行环境管理。')),
+          h(UpdateControl, { rpc })),
         !ready && h('p', { role: 'status', className: 'cf-banner' }, state.status === 'loading' ? '正在加载设置…' : '暂时无法加载插件设置，请检查 Harness 连接。'),
         ready && !state.writable && h('p', { role: 'status', className: 'cf-banner' }, '当前连接仅可查看设置，请在本机 Harness 中修改。'),
         h('fieldset', { disabled: !ready || !state.writable || saving },
@@ -625,6 +634,47 @@ window.__ModuleLoader__.load({
         tail = run.catch(() => {});
         return run;
       };
+    }
+    // Version and update: one look at the plugin registry when the page opens, the install itself run by the Host.
+    const UPDATE_ENDPOINT = 'clipforge-commerce/update';
+    function UpdateControl({ rpc }) {
+      const [snap, setSnap] = React.useState(null);
+      const [phase, setPhase] = React.useState('loading');
+      const [error, setError] = React.useState('');
+      const accept = next => { setSnap(next); if (next.state === 'installing') setPhase('installing'); else if (next.state === 'succeeded') setPhase('done'); else if (next.state === 'failed') { setPhase('failed'); setError(next.message); } else setPhase('idle'); };
+      React.useEffect(() => {
+        let live = true;
+        rpc(UPDATE_ENDPOINT, { action: 'check' }).then(next => { if (live) accept(next); }, failure => { if (live) { setPhase('error'); setError(failure?.message || '暂时无法检查更新'); } });
+        return () => { live = false; };
+      }, []);
+      React.useEffect(() => {
+        if (phase !== 'installing' || typeof setInterval !== 'function') return;
+        let live = true;
+        const timer = setInterval(() => rpc(UPDATE_ENDPOINT, { action: 'status' }).then(next => { if (live && next.state !== 'installing') accept(next); }, () => {}), 3000);
+        return () => { live = false; clearInterval(timer); };
+      }, [phase]);
+      const version = snap?.current || '';
+      const shown = { loading: '…', idle: version ? `v${version} · 检查更新` : '检查更新', error: '重试检查', done: snap?.target ? `已更新到 ${snap.target}` : '已更新', failed: snap?.target ? `重试更新到 ${snap.target}` : '重试更新', installing: '正在安装…', available: `更新到 ${snap?.latest}` };
+      const available = phase === 'idle' && snap?.hasUpdate && snap.latest;
+      const state = available ? 'available' : phase === 'done' ? 'done' : undefined;
+      const published = available && snap.publishedAt ? ` · 发布于 ${snap.publishedAt.slice(0, 10)}` : '';
+      const note = phase === 'installing' ? `正在下载并安装 ${snap?.target || ''}，请不要关闭 Harness。`
+        : phase === 'done' ? `已安装 ${snap.target}。如果这里仍显示旧版本，请重启 Harness。`
+        : available ? `有新版本 ${snap.latest}${published}，安装包约 480 MB。` : '';
+      const click = async () => {
+        if (available) {
+          setPhase('installing'); setError('');
+          try { accept(await rpc(UPDATE_ENDPOINT, { action: 'install', version: snap.latest })); }
+          catch (failure) { setPhase('error'); setError(failure?.message || '无法开始更新'); }
+          return;
+        }
+        setPhase('loading'); setError('');
+        try { accept(await rpc(UPDATE_ENDPOINT, { action: 'check' })); } catch (failure) { setPhase('error'); setError(failure?.message || '暂时无法检查更新'); }
+      };
+      return h('div', { className: 'cf-update' },
+        h('button', { type: 'button', className: 'cf-update-btn', 'data-state': state, disabled: phase === 'loading' || phase === 'installing' || phase === 'done', title: available ? '从插件源下载并安装新版本' : '检查插件是否有新版本', onClick: click }, shown[state ?? phase]),
+        (note || error) && h('p', { role: 'status', className: 'cf-update-note', 'data-kind': error ? 'error' : undefined }, error || note,
+          error && snap?.manualCommand ? h('code', null, snap.manualCommand) : null));
     }
     function useClock(enabled) {
       const [now, setNow] = React.useState(Date.now());
@@ -918,7 +968,7 @@ body[data-ds-dark-theme] .cfp{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;--cfp-
         const rpc = createRpc(connection);
         const feed = createFeed(() => rpc('clipforge-commerce/jobs', null));
         const loadDetail = (jobId, signal) => rpc('clipforge-commerce/job', { jobId }, signal);
-        const content = () => h('div', { style: { height: '100%', overflow: 'auto' } }, h(Panel, { scope, jobFeed: feed }));
+        const content = () => h('div', { style: { height: '100%', overflow: 'auto' } }, h(Panel, { scope, jobFeed: feed, rpc }));
         ctx.inject(['layout'], pageCtx => pageCtx.slots.inject('main', () => {
           const stopPage = pageCtx.slots.register({ name: 'main', key: 'clipforge-commerce' }, content);
           const stopSidebar = pageCtx.slots.inject('sidebar.panellist', () => pageCtx.slots.register({

@@ -28,7 +28,7 @@ test('registered Host tool reads updated volatile preferences without re-registe
 });
 
 const JOBS_ENVELOPE = { type: 'client-request', rpcId: 'rpc-1', method: 'clipforge-commerce/jobs', payload: null };
-const jobsRequest = (body = JOBS_ENVELOPE, method = 'POST') => new Request('https://harness.local/api/clipforge-commerce/jobs', method === 'GET' ? { method } : { method, headers: { 'content-type': 'application/json' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+const jobsRequest = (body = JOBS_ENVELOPE, method = 'POST', path = 'jobs') => new Request(`https://harness.local/api/clipforge-commerce/${path}`, method === 'GET' ? { method } : { method, headers: { 'content-type': 'application/json' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
 async function connectionHarness(connection) {
  const ctx=new Context(),registered=new Map(),routes=new Map();ctx.provide('tools',{register(tool){registered.set(tool.name,tool);return()=>registered.delete(tool.name);}});
  if(connection)ctx.provide('connection',{fetch:{register(route){routes.set(route.path,route);return()=>routes.delete(route.path);}}});
@@ -41,7 +41,20 @@ test('host serves the task feed as one owner-only exact route on the shared /api
  await writeFile(join(dir,'rpc-job-0001.json'),JSON.stringify({jobId:'rpc-job-0001',status:'done',stage:'finished',createdAt:'2026-11-20T00:00:00.000Z',updatedAt:'2026-11-20T00:00:05.000Z',input:{adMode:'commerce',language:'zh-CN'},product:{title:'项链'},prompt:'never leave the host'}));
  const {fiber,registered,routes}=await connectionHarness(true);
  try{
-  assert.deepEqual([...routes.keys()],['/api/clipforge-commerce/jobs','/api/clipforge-commerce/job']);
+  assert.deepEqual([...routes.keys()],['/api/clipforge-commerce/jobs','/api/clipforge-commerce/update','/api/clipforge-commerce/job']);
+  const updateRoute=routes.get('/api/clipforge-commerce/update'),ask=(payload)=>updateRoute.fetch(jobsRequest({...JOBS_ENVELOPE,method:'clipforge-commerce/update',payload},'POST','update')).then(r=>r.json());
+  const priorRegistry=process.env.CLIPFORGE_REGISTRY_URL;
+  try{
+   process.env.CLIPFORGE_REGISTRY_URL='http://127.0.0.1:9/plugins/registry';
+   const status=await ask({action:'status'});
+   assert.equal(status.result.ok,true);assert.equal(status.result.value.state,'idle');assert.equal(status.result.value.profile,null,'this checkout is not an installed profile');
+   const offline=await ask({action:'check'});
+   assert.equal(offline.result.ok,false);assert.equal(offline.result.error.code,'internal');assert.match(offline.result.error.message,/fetch failed/,'an unreachable registry is reported, never shown as up to date');
+   const source=await ask({action:'install',version:'0.8.61'});
+   assert.equal(source.result.ok,false);assert.match(source.result.error.message,/不在 Harness 的 profile 目录中/);
+   const unknown=await ask({action:'remove'});
+   assert.equal(unknown.result.ok,false);assert.match(unknown.result.error.message,/未知的更新操作/);
+  }finally{priorRegistry===undefined?delete process.env.CLIPFORGE_REGISTRY_URL:process.env.CLIPFORGE_REGISTRY_URL=priorRegistry;}
   const route=routes.get('/api/clipforge-commerce/jobs');
   assert.deepEqual([...route.methods],['POST']);assert.equal(route.requestBody,'buffered');
   const response=await route.fetch(jobsRequest());

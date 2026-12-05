@@ -4,6 +4,7 @@ import s from '@deepseek-ai/schemastery';
 import { Preferences } from './preferences.mjs';
 import { resolveConfig } from './config.mjs';
 import { CommerceJobs, toolDefinitions } from './jobs.mjs';
+import { Updater, DEFAULT_REGISTRY } from './update.mjs';
 export const name = 'dsh-clipforge-commerce';
 export const Config = s.object({
   ...Object.fromEntries(['image','imageTranslation','review','video'].flatMap(prefix => ['Provider','Protocol','Model','BaseUrl','Endpoint','ApiKeyEnv','EnvFile','OptionsJson','RuntimeJson'].map(suffix => [prefix+suffix, s.string().volatile()]))),
@@ -17,7 +18,7 @@ export const Config = s.object({
   ...Object.fromEntries(Object.entries(Preferences.dict).map(([key, schema]) => [key, schema.volatile()])),
   xcoderBaseUrl: s.string().volatile(), xcoderModel: s.string().volatile(), llmBaseUrl: s.string().volatile(), llmModel: s.string().volatile(), llmEndpoint: s.string().volatile(), llmOptionsJson: s.string().volatile(), llmRuntimeJson: s.string().volatile(),
   videoEnvFile: s.string().volatile(), videoProvider: s.string().volatile(), videoModel: s.string().volatile(), videoBaseUrl: s.string().volatile(), videoApiKeyEnv: s.string().volatile(), videoOptionsJson: s.string().volatile(),
-  apiKeyEnv: s.string().volatile(), envFile: s.string().volatile(), jobsDir: s.string().volatile(),
+  apiKeyEnv: s.string().volatile(), envFile: s.string().volatile(), jobsDir: s.string().volatile(), registryUrl: s.string().volatile(),
 });
 export function apply(ctx, config = {}) {
   // Harness 0.2.2 projects Config into persistent profile forms. Volatile
@@ -28,6 +29,8 @@ export function apply(ctx, config = {}) {
       typeof value?.get === 'function' ? value.get() : value]));
   };
   let jobs, publishFile;
+  // The update channel is operational configuration: the profile's registryUrl, else the environment.
+  const updater = new Updater({ registry: () => currentConfig().registryUrl || process.env.CLIPFORGE_REGISTRY_URL || DEFAULT_REGISTRY });
   ctx.inject(['settings'], child => {
     if (typeof child.settings.configure === 'function') {
       child.effect(() => child.settings.configure({ auto: false }, ctx.fiber));
@@ -46,6 +49,7 @@ export function apply(ctx, config = {}) {
     const register = connectionContext.connection?.fetch?.register;
     if (typeof register !== 'function') return;
     connectionContext.effect(() => register({ ...JOBS_ROUTE, fetch: async request => jobsFeedResponse(request, () => jobs ? jobs.list() : { jobs: [], total: 0, truncated: false }) }));
+    connectionContext.effect(() => register({ ...UPDATE_ROUTE, fetch: async request => updateResponse(request, updater, () => jobs?.active?.size > 0) }));
     connectionContext.effect(() => register({ ...JOB_DETAIL_ROUTE, fetch: async request => jobDetailResponse(request, args => {
       if (!jobs) throw new Error('任务服务尚未就绪');
       return jobs.detail(args);
@@ -59,6 +63,8 @@ export const JOBS_ROUTE = {
   methods: ['POST'],
   requestBody: 'buffered',
 };
+const UPDATE_ENDPOINT = 'clipforge-commerce/update';
+export const UPDATE_ROUTE = { path: `/api/${UPDATE_ENDPOINT}`, methods: ['POST'], requestBody: 'buffered' };
 const JOB_DETAIL_ENDPOINT = 'clipforge-commerce/job';
 export const JOB_DETAIL_ROUTE = {
   path: `/api/${JOB_DETAIL_ENDPOINT}`,
@@ -77,5 +83,12 @@ async function rpcReply(request, endpoint, handle) {
   try { return reply({ ok: true, value: await handle(payload) }); }
   catch (error) { return reply({ ok: false, error: { code: 'internal', message: String(error?.message || error), details: {} } }); }
 }
+export const updateResponse = (request, updater, isBusy) => rpcReply(request, UPDATE_ENDPOINT, payload => {
+  const action = payload?.action;
+  if (action === 'check') return updater.check();
+  if (action === 'install') return updater.install(String(payload?.version || ''), { isBusy });
+  if (action === 'status') return updater.status();
+  throw new Error('未知的更新操作');
+});
 export const jobsFeedResponse = (request, listJobs) => rpcReply(request, JOBS_FEED_ENDPOINT, () => listJobs());
 export const jobDetailResponse = (request, getJob) => rpcReply(request, JOB_DETAIL_ENDPOINT, payload => getJob({ jobId: typeof payload?.jobId === 'string' ? payload.jobId : '' }));
