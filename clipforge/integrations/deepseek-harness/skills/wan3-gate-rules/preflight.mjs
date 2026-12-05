@@ -63,6 +63,20 @@ export function actionLoadNotes({ actions, texts, bounds, language = 'zh-CN' }) 
 export function sectionLengths(prompt) {
   return Object.fromEntries([...String(prompt || '').matchAll(/\[([^\]\n]+)\]([\s\S]*?)(?=\n\[[^\]\n]+\]|$)/g)].map((m) => [m[1], m[2].trim().length]));
 }
+// 景别节奏：相邻两镜景别相同时，切点在成片里几乎看不出来，整片像同一机位的一组静止画面
+// （2026-12-04 洗发巾中文口播：中景→手部近景→手部近景→中近景→中景）。
+// medium close-up 要排在 close-up 前判，否则被当成 close-up；medium shot 与 medium close-up 算两个景别。
+const SHOT_SIZES = [['extreme', /extreme close-up|macro/i], ['medium close-up', /medium close-up/i], ['medium shot', /medium shot|waist-up|three-quarter/i], ['close-up', /close-up|close shot/i], ['wide', /wide|full[- ]body|full shot/i]];
+const shotSize = (framing) => (SHOT_SIZES.find(([, re]) => re.test(framing)) || [null])[0];
+
+export function shotScaleErrors(rows) {
+  const errors = [], notes = [];
+  const sizes = rows.map((r) => (r.missing ? null : shotSize(String(r.framing || ''))));
+  rows.forEach((r, i) => { if (!r.missing && !sizes[i]) notes.push(`镜头${r.i} 的 FRAMING/CAMERA 没写景别（extreme close-up / close-up / medium close-up / medium shot / wide）`); });
+  for (let i = 1; i < sizes.length; i++) if (sizes[i] && sizes[i] === sizes[i - 1]) errors.push(`镜头${rows[i].i} 与镜头${rows[i - 1].i} 景别相同（${sizes[i]}）：相邻两镜的景别必须一近一远，切点才看得出切换`);
+  if (sizes.some(Boolean) && !sizes.some((s) => s === 'extreme' || s === 'close-up')) notes.push('全片没有特写（close-up 或更近）：至少给脸或商品一个占满画面的镜头');
+  return { errors, notes };
+}
 const PROMPT_SECTIONS = ['Core Task', 'Plot Summary', 'Audio Style', 'Camera & Core Constraints', 'Transitions & Cuts', 'Negative Prompts'];
 
 export function preflight({ scene, script, bounds, seconds, language = 'zh-CN', productName = '', presenter = '', outfit = '', requirements = '', sceneImage = 3, prompt: givenPrompt }) {
@@ -125,6 +139,9 @@ export function preflight({ scene, script, bounds, seconds, language = 'zh-CN', 
     const rows = writtenPromptRows(givenPrompt, Array.from({ length: n }, (_, i) => ({ i: i + 1 })));
     const actions = rows.map((r) => r.action || ''), framings = rows.map((r) => r.framing || '');
     notes.push(...actionLoadNotes({ actions, texts, bounds, language }));
+    const scale = shotScaleErrors(rows);
+    add('景别节奏', scale.errors);
+    notes.push(...scale.notes);
     rows.forEach((r) => {
       if (!r.missing && FACE_IN_FRAME.test(r.framing) && !EXPRESSION.test(`${r.action} ${r.framing}`)) errors.push({ group: '动作细节与镜间衔接', message: `镜头${r.i} 画面里有脸，但逐镜行的动作和 FRAMING/CAMERA 都没写表情、情绪或视线` });
       if (String(r.framing || '').length > String(r.action || '').length) notes.push(`镜头${r.i} 画面描述（FRAMING/CAMERA）比动作描述还长：预算大头应给动作细节`);
