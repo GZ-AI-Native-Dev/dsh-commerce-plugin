@@ -1,0 +1,149 @@
+{
+ "task": "lulu monster 柔·醒免洗洗发巾 15s 中文口播（中文字幕），口播模式，无参考视频",
+ "createdAt": "2026-12-04T10:20:50.296Z",
+ "plugin": "dsh-clipforge-commerce 0.8.59（本地打包，含口播 replicatePrompt 手写路径）",
+ "inputs": {
+  "character": {
+   "path": "inputs/1-character.png",
+   "sha256": "2cc610e68968712923f992656f0b8cd52d9d0cf5a4a0b68badcef971a3e59426",
+   "role": "[Image 1] 人物多视角图"
+  },
+  "product": {
+   "path": "inputs/2-product.png",
+   "sha256": "da6db8e4a67856264c95290b1c0c65e3971eb125bc0c5a8c332525d67e978136",
+   "role": "[Image 2] 商品"
+  }
+ },
+ "prompt": {
+  "path": "prompt.txt",
+  "sha256": "d39b0713e5a96ddd43d51f4f8a2d10b0ef6e2a79c8531234966277952d93e025",
+  "chars": 9858,
+  "submittedSha256": "d39b0713e5a96ddd43d51f4f8a2d10b0ef6e2a79c8531234966277952d93e025",
+  "gate": "strict_wan3pe"
+ },
+ "model": {
+  "videoModel": "wan3.0-video-prime",
+  "taskId": "dd207d3d-cad0-499f-a5d6-d98b83d1730d",
+  "durationSec": 15,
+  "resolution": "720P",
+  "ratio": "9:16",
+  "audio": true,
+  "seed": null,
+  "requests": 1
+ },
+ "bounds": [
+  0,
+  3,
+  6.2,
+  9.4,
+  12.2,
+  15
+ ],
+ "script": {
+  "language": "zh",
+  "sellingPoints": [
+   "无需水洗",
+   "速干清爽去油",
+   "蓬松与香"
+  ],
+  "lines": [
+   {
+    "shot": 1,
+    "text": "头油了，又没时间洗？"
+   },
+   {
+    "shot": 2,
+    "text": "免洗洗发巾，撕开就行。"
+   },
+   {
+    "shot": 3,
+    "text": "抽出来抖开，不用水。"
+   },
+   {
+    "shot": 4,
+    "text": "顺着发根擦一擦。"
+   },
+   {
+    "shot": 5,
+    "text": "速干清爽，蓬松又香。"
+   }
+  ]
+ },
+ "scenes": [
+  {
+   "start": 0,
+   "end": 3,
+   "dialogue": "头油了，又没时间洗？"
+  },
+  {
+   "start": 3,
+   "end": 6.2,
+   "dialogue": "免洗洗发巾，撕开就行。"
+  },
+  {
+   "start": 6.2,
+   "end": 9.4,
+   "dialogue": "抽出来抖开，不用水。"
+  },
+  {
+   "start": 9.4,
+   "end": 12.2,
+   "dialogue": "顺着发根擦一擦。"
+  },
+  {
+   "start": 12.2,
+   "end": 15,
+   "dialogue": "速干清爽，蓬松又香。"
+  }
+ ],
+ "outputs": {
+  "final_with_subtitles": {
+   "path": "outputs/final.mp4",
+   "sha256": "3153236fbfae79cf56ed97b01c37ca89698507df5101b30a3c552aff3b6545a0"
+  },
+  "native_no_subtitles": {
+   "path": "outputs/native-no-subs.mp4",
+   "sha256": "65bb96d31f9e7fb5164eb3bcc1be023987d36d1b86ceb65db866dcb4f2604ba0"
+  }
+ },
+ "quality": {
+  "status": "done",
+  "stage": "finished_with_issues",
+  "gate": {
+   "status": "pass",
+   "duration": 15.022993,
+   "width": 720,
+   "height": 1280,
+   "nativeAudio": true
+  },
+  "dialogue": {
+   "heard": 40,
+   "chunks": [
+    [
+     0,
+     5.8,
+     "投油了又没时间洗, 免洗洗发巾撕开就行"
+    ],
+    [
+     5.8,
+     9.4,
+     "抽出来抖开,不用水"
+    ],
+    [
+     9.4,
+     15,
+     "顺着法根擦一擦, 素干清爽,蓬松又香"
+    ]
+   ],
+   "matched": 39,
+   "expected": 40,
+   "recall": 0.975,
+   "precision": 0.975,
+   "pass": true,
+   "pronunciationRisk": true
+  },
+  "contentCheck": "pass"
+ },
+ "reproducible": false,
+ "note": "未返回 seed，无法复现；同一提示词重新提交结果会不同。"
+}

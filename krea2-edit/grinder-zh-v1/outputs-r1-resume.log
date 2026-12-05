@@ -1,0 +1,13 @@
+RESUMED {"jobId":"grinder-zh-v1-r1","status":"running"}
+[poll 2026-12-04T14:05:04.408Z] running / prompt_gate
+[poll 2026-12-04T14:05:09.412Z] running / native_ugc_video_poll
+[poll 2026-12-04T14:07:14.500Z] running / content_check
+[poll 2026-12-04T14:07:49.546Z] running / burn_subtitles
+[poll 2026-12-04T14:07:54.551Z] done / finished_with_issues
+TERMINAL {
+ "status": "done",
+ "stage": "finished_with_issues",
+ "next": "成片已交付；请查看 qualityReport.issues 中的内容/技术质检问题。",
+ "videoPath": "/root/video-make/clipforge/data/harness-jobs/grinder-zh-v1-r1/final-3f4a08bf-32be-4d10-b6a8-95aae53fca97.mp4"
+}
+COPIED /root/video-make/krea2-edit/grinder-zh-v1/outputs/final.mp4

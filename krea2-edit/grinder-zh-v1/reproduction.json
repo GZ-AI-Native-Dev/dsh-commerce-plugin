@@ -1,0 +1,83 @@
+{
+  "jobId": "grinder-zh-v1-r1",
+  "createdAt": "2026-12-04T14:07:54Z",
+  "kind": "commerce_handwritten_lip_synced",
+  "language": "zh-CN",
+  "reproducible": false,
+  "reproducibleNote": "提交未带 seed；同一提示词与素材再次提交不会得到同一成片。",
+  "model": {
+    "name": "wan3.0-video-prime",
+    "requests": 1,
+    "billedSeconds": 15,
+    "resolution": "720x1280",
+    "fps": 30,
+    "audio": true,
+    "promptExtend": false,
+    "taskId": null,
+    "taskIdNote": "运行器日志只记录了 jobId 与审批 id，没有落 wan3 任务号。"
+  },
+  "inputs": {
+    "character": {
+      "file": "inputs/1-character.png",
+      "sha256": "2cc610e68968712923f992656f0b8cd52d9d0cf5a4a0b68badcef971a3e59426",
+      "mapping": "[Image 1] 人物：脸、发型、服装"
+    },
+    "product": {
+      "file": "inputs/2-product.png",
+      "sha256": "905c9f0823d29f06cba1def247ba2668bd1bf71c68ce8de7de2c49d85cabc673",
+      "mapping": "[Image 2] 商品：不锈钢研磨杯",
+      "source": "从合成营销图裁出的单品区域，不是独立商品图"
+    }
+  },
+  "prompt": {
+    "file": "prompt.txt",
+    "sha256": "4bbff7f6a0e6c60f988a59d88da71cb8b8fc2539c58f563703e6986c251a48cb",
+    "chars": 9710,
+    "submittedVerbatim": true
+  },
+  "script": {
+    "file": "script.json",
+    "sha256": "8e37b49054e74aac33206fc67d45e63d126dc1f0999efab131d1f7b0653ce977",
+    "bounds": [0, 2.8, 5.4, 8.4, 12, 15]
+  },
+  "outputs": {
+    "finalWithSubtitles": {
+      "file": "outputs/final.mp4",
+      "sha256": "de5c48ead3efce91e7a1bc85711b5cddd7437a23edce3a7315111dce1a155dd8",
+      "bytes": 5521487,
+      "duration": 15.02
+    },
+    "nativeNoSubtitles": {
+      "file": "outputs/native-no-subs.mp4",
+      "sha256": "976daa832d8e0f2af80094464483476acec7b28160c9621d111af138a5786fd9",
+      "bytes": 13720064
+    }
+  },
+  "quality": {
+    "stage": "finished_with_issues",
+    "dialogue": {
+      "perWindowRecall": [1, 1, 1, 1, 0.889],
+      "fullFilmRecall": 0.977,
+      "fullFilmPrecision": 0.977,
+      "pass": true,
+      "pronunciationRisk": true,
+      "note": "第 5 镜 8/9：整片连读把「香料五谷」听成同音的「香力无骨」，需人工听检；第 2 镜「锁紧」在其中一遍识别里尾音近「锁景」。"
+    },
+    "visual": {
+      "shotSizesDelivered": ["close-up", "medium close-up", "extreme close-up", "close-up", "medium shot"],
+      "cutsAt": [2.8, 5.4, 8.4, 12.0],
+      "issues": [
+        "第 4 个切点（12.0 s）两侧杯子高度不一致：切点前杯口贴近碗沿，切点后杯子被抬到腰前，粉仍从高处落进碗里。",
+        "第 5 镜成片是中景（腰上），比提示词写的中近景更远。",
+        "第 4 镜咖啡粉呈连续的粗条落下，看起来偏湿，不像细干粉。"
+      ],
+      "passed": [
+        "单人整幅，人物发型与粉色吊带裤装一致",
+        "杯体、黑把手、透明穹顶盖与黑色盖钮、镀铬底座与黑胶脚与商品图一致",
+        "倒豆、扣盖拧紧、手掌压盖、开盖倒粉、立杯扣盖五个操作都出现",
+        "中文字幕五句齐全"
+      ]
+    },
+    "notChecked": "动作连续性与口型没有逐帧看，音频没有听；以上只基于抽帧与 ASR。"
+  }
+}
