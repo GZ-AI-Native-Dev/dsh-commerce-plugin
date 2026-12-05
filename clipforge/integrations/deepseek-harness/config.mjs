@@ -105,8 +105,20 @@ export async function resolveConfig(input, env = process.env) {
     videoGenerationEnabled: c.videoGenerationEnabled === true || (c.videoGenerationEnabled === undefined && env.CLIPFORGE_VIDEO_GENERATION_ENABLED === 'true'),
     openmotion: { dir: c.openmotionDir || env.CLIPFORGE_OPENMOTION_DIR || settings.CLIPFORGE_OPENMOTION_DIR || '', browser: c.openmotionBrowser || env.CLIPFORGE_OPENMOTION_BROWSER || env.MOTION_BROWSER_PATH || '', url: c.openmotionUrl || env.CLIPFORGE_OPENMOTION_URL || 'http://localhost:4173' },
     video: videoBounded,
-    jobsDir: c.jobsDir || env.CLIPFORGE_JOBS_DIR || join(homedir(), '.dsh', 'clipforge-jobs'),
+    ...jobsLocation(c, env),
   };
+}
+
+// Each Harness profile (its own backend) keeps its own receipts. The profile is read
+// from where this plugin is installed; an explicit directory is honoured as given.
+export function jobsLocation(c = {}, env = process.env, moduleUrl = import.meta.url) {
+  const explicit = c.jobsDir || env.CLIPFORGE_JOBS_DIR;
+  if (explicit) return { jobsDir: explicit };
+  const root = join(homedir(), '.dsh', 'clipforge-jobs');
+  // Harness' own bookkeeping directories (`.generations`) are not a person's profile.
+  const installed = /\/profiles\/([A-Za-z0-9_-]{1,64})\//.exec(moduleUrl)?.[1];
+  const profile = installed || (/^[A-Za-z0-9_-]{1,64}$/.test(env.CLIPFORGE_PROFILE || '') ? env.CLIPFORGE_PROFILE : 'web');
+  return { jobsDir: join(root, profile), legacyJobsDir: root };
 }
 
 export async function resolveStandaloneConfig(options = {}, env = process.env) {
