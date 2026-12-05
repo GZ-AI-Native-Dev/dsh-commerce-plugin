@@ -1,4 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,readFile,writeFile} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {CommerceJobs,toolDefinitions} from '../jobs.mjs';import {resolveConfig} from '../config.mjs';import {NativeEngine} from '../engine.mjs';
 async function fixture({translate=false,failure}={}){const dir=await mkdtemp(join(tmpdir(),'native-commerce-test-'));const calls=[];const c={jobsDir:dir,llm:{model:'Xcoder1.0',baseUrl:'https://api.xcodex.vip/v1',apiKey:'test-key'},videoGenerationEnabled:true,video:{provider:'alibaba',model:'wan3.0-video-prime',baseUrl:'https://video.example/api/v1',apiKey:'video-key',options:{}},imageTranslation:{enabled:translate,apiKey:'image-key',region:'intl'},preferences:{language:'ja-JP',generationMode:'generate'}};let fail=failure;
  const engine={directory:()=>dir};const steps={ingest:{product:{title:'商品'},images:[{id:1,path:'/product.png'}]},translate:{id:1,path:'/translated.png'},plan:{plan:{scenes:[]},images:[{id:1}],prompt:'native voice prompt',planPath:'/plan.json',promptPath:'/prompt.txt'},compileWan3Prompt:'[Core Task]\noptimized five-section request',promptGate:{mode:'basic'},dialogueGate:{skipped:'fixture'},submit:'wan-task-123',poll:'https://cdn.example/video.mp4',saveVideo:join(dir,'native.mp4'),gate:{status:'pass'},review:{verdict:'accept',issues:[]},compose:join(dir,'final.mp4'),doctor:{hosting:'harness',standaloneBackendRequired:false,listeningPort:null}};
@@ -360,4 +361,49 @@ test('the task feed carries per-stage operations and the pending fee card, never
  assert.equal(job.title,'保温杯');assert.equal(job.pendingApproval.id,'approval-77');assert.equal(job.pendingApproval.model,'editor-x');assert.equal(job.pendingApproval.requests,2);assert.equal(job.pendingApproval.estimatedCost,0.4);assert.equal(job.pendingApproval.billedSeconds,null);
  assert.equal(job.approvalRemaining,1);assert.deepEqual(job.operations.map(o=>o.stage),['ingest','refine_reference_2_of_3']);assert.equal(job.operations[1].status,'awaiting_approval');
  assert.ok(!JSON.stringify(job).includes('image-edit:secret'));assert.equal(job.pendingApproval.key,undefined);
+});
+
+test('口播 replicatePrompt：手写全文不调规划模型、不编译、不精修，原样提交并按镜头表烧字幕',async()=>{
+ const {jobs,engine,calls}=await fixture();
+ const real=new NativeEngine({runtime:async()=>({ffmpeg:'ffmpeg',ffprobe:'ffprobe'})});
+ for(const name of ['writtenPlan','directory','json','readTextArg','readJsonArg'])engine[name]=real[name].bind(real);
+ engine.ingest=async()=>({product:{title:'免洗洗发巾'},images:[{id:1,path:'/model.png'},{id:2,path:'/product.png'}]});
+ const dir=fileURLToPath(new URL('fixtures/written-commerce/',import.meta.url));
+ const input={...args,url:undefined,adMode:'commerce',images:['/readonly/model.png','/readonly/product.png'],language:'zh-CN',durationSec:15,presenterReferenceId:1,productReferenceId:2,subtitles:true,replicatePrompt:join(dir,'prompt.txt'),replicateScript:join(dir,'script.json'),replicateBounds:[0,3,6.2,9.4,12.2,15]};
+ await jobs.start(input);await wait(jobs);const result=await jobs.status({jobId:args.requestId});
+ assert.equal(result.status,'done',result.error);
+ const names=calls.map(x=>x.name);for(const name of ['plan','compileWan3Prompt','refine','prepareReferences'])assert.ok(!names.includes(name),name);
+ const submitted=calls.find(x=>x.name==='submit').args[1];
+ assert.equal(submitted.wan3Prompt,await readFile(join(dir,'prompt.txt'),'utf8'),'提交稿与手写全文逐字相同');
+ assert.deepEqual(submitted.images.map(x=>x.id),[1,2],'原图直传，不精修');
+ assert.deepEqual(submitted.plan.scenes.map(s=>s.dialogue),['头油了，又没时间洗？','免洗洗发巾，撕开就行。','抽出来抖开，不用水。','顺着发根擦一擦。','速干清爽，蓬松又香。']);
+ assert.deepEqual(submitted.plan.scenes.map(s=>s.end),[3,6.2,9.4,12.2,15]);
+ assert.equal(result.subtitlesBurned,true);assert.equal(result.promptGate.status,'passed');
+});
+test('口播 replicatePrompt：超长或缺 replicateScript 时停报且不提交',async()=>{
+ const dir=fileURLToPath(new URL('fixtures/written-commerce/',import.meta.url));
+ const input={...args,url:undefined,adMode:'commerce',images:['/readonly/model.png','/readonly/product.png'],language:'zh-CN',durationSec:15,presenterReferenceId:1,productReferenceId:2,replicatePrompt:join(dir,'prompt.txt'),replicateScript:join(dir,'script.json'),replicateBounds:[0,3,6.2,9.4,12.2,15]};
+ const long=await mkdtemp(join(tmpdir(),'cf-written-commerce-'));
+ await writeFile(join(long,'prompt.txt'),(await readFile(join(dir,'prompt.txt'),'utf8'))+'x'.repeat(1000));
+ for(const [patch,expected] of [[{replicatePrompt:join(long,'prompt.txt')},/手写提示词 \d+ 字符超过上限 10000/],[{replicateScript:undefined},/replicatePrompt 模式须同时提供 replicateScript/],[{replicateBounds:[0,3,6.2,9.4,12.2,14]},/须等于成片时长 15s/]]){
+  const {jobs,engine,calls}=await fixture();const real=new NativeEngine({runtime:async()=>({ffmpeg:'ffmpeg',ffprobe:'ffprobe'})});
+  for(const name of ['writtenPlan','directory','json','readTextArg','readJsonArg'])engine[name]=real[name].bind(real);
+  await jobs.start({...input,...patch});await wait(jobs);
+  const result=await jobs.status({jobId:args.requestId});
+  assert.equal(result.status,'failed');assert.match(result.error,expected);assert.ok(!calls.some(x=>['submit','plan','compileWan3Prompt'].includes(x.name)));
+ }
+});
+
+test('口播 replicatePrompt dryRun：只过闸停在 prepared，resume 后才提交一次',async()=>{
+ const {jobs,engine,calls}=await fixture();
+ const real=new NativeEngine({runtime:async()=>({ffmpeg:'ffmpeg',ffprobe:'ffprobe'})});
+ for(const name of ['writtenPlan','directory','json','readTextArg','readJsonArg'])engine[name]=real[name].bind(real);
+ engine.ingest=async()=>({product:{title:'免洗洗发巾'},images:[{id:1,path:'/model.png'},{id:2,path:'/product.png'}]});
+ const dir=fileURLToPath(new URL('fixtures/written-commerce/',import.meta.url));
+ await jobs.start({...args,url:undefined,adMode:'commerce',images:['/readonly/model.png','/readonly/product.png'],language:'zh-CN',durationSec:15,presenterReferenceId:1,productReferenceId:2,dryRun:true,replicatePrompt:join(dir,'prompt.txt'),replicateScript:join(dir,'script.json'),replicateBounds:[0,3,6.2,9.4,12.2,15]});await wait(jobs);
+ let result=await jobs.status({jobId:args.requestId});
+ assert.equal(result.status,'prepared');assert.equal(result.promptGate,undefined,'dryRun 不跑提交前闸、不提交');assert.ok(!calls.some(x=>x.name==='submit'),'dryRun 不得走到提交或付费审批');
+ await jobs.resume({jobId:args.requestId});await wait(jobs);
+ result=await jobs.status({jobId:args.requestId});
+ assert.equal(result.status,'done',result.error);assert.equal(calls.filter(x=>x.name==='submit').length,1);
 });

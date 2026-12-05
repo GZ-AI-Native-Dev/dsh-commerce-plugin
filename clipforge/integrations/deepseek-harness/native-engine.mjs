@@ -19,7 +19,7 @@ export { scrapeProductViaAgentBrowser } from './agent-browser.mjs';
 import { safeFetch } from '../../src/lib/ssrf-guard.ts';
 import languages from './languages.json' with { type: 'json' };
 import { queuedTranslation } from '../../src/lib/image-translation.ts';
-import { HASSELBLAD_STYLE, ACTION_PHYSICS, LIGHT_REALISM, missingRealismClauses, exposureGate,densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, outputWindowSeconds, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt, toneDrift, COLOR_TAGS, referenceTopologyBounds, transitionPlanErrors, transitionPromptPlan, normalizeTransitionPrompt, wan3PromptLengthErrors, referenceVideoBudget, referenceMediaPlan, dialogueSpanPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt, lintReplicateAudioIsolation, speechBudgetPlan, silenceSpansFromDetect, speechBudgetCheck, speechChunksFromTranscript, GENERIC_PHYSICS, SCENE_IMAGE_BINDING, NO_ADDED_OPENING, WAN3_PROMPT_LEAN_LIMIT, actionLinkErrors} from './replicate-live.mjs';
+import { HASSELBLAD_STYLE, ACTION_PHYSICS, LIGHT_REALISM, missingRealismClauses, exposureGate,densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, outputWindowSeconds, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt, toneDrift, COLOR_TAGS, referenceTopologyBounds, transitionPlanErrors, transitionPromptPlan, normalizeTransitionPrompt, wan3PromptLengthErrors, referenceVideoBudget, referenceMediaPlan, dialogueSpanPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt, lintReplicateAudioIsolation, speechBudgetPlan, silenceSpansFromDetect, speechBudgetCheck, speechChunksFromTranscript, GENERIC_PHYSICS, SCENE_IMAGE_BINDING, NO_ADDED_OPENING, WAN3_PROMPT_LEAN_LIMIT, actionLinkErrors, writtenPromptErrors, writtenPromptRows} from './replicate-live.mjs';
 export { densityCheck, buildReplicateShotPrompt, lintReplicatePrompt, pickStableStartFromEvents, gradePlanFor, lookBand, composeReplicateIndex, fitShotWindow, speechSpanFromSilence, dialogueWindowCheck, buildSingleGenPrompt, lintSingleGenPrompt, toneDrift, COLOR_TAGS, referenceTopologyBounds, transitionPlanErrors, transitionPromptPlan, normalizeTransitionPrompt, wan3PromptLengthErrors, referenceVideoBudget, referenceMediaPlan, dialogueSpanPlan, buildReferenceVideoPrompt, lintReferenceVideoPrompt } from './replicate-live.mjs';
 import { uploadTranslationImage } from '../../src/lib/dashscope-upload.ts';
 import { UGC_DIRECTION, FASHION_DIRECTION, SHOWCASE_DIRECTION, validateUgcPlan, normalizePlanTiming, compileUgcPrompt, classifyProductTone, dialogueToneBrief, dialogueReviewBrief, TRANSITION_LABEL, compileWan3Prompt } from '../../src/lib/ugc-plan.ts';
@@ -162,6 +162,28 @@ plan=validate(review.plan,literals.length===shots.length?literals.map((l,i)=>rev
  const realismBlock=`\n\nPhotographic realism and physics: ${HASSELBLAD_STYLE} ${LIGHT_REALISM} ${GENERIC_PHYSICS}\n\nAdditional negative prompts: ${EXTRA_NEGATIVES}.`;
  const prompt=compileUgcPrompt(plan,images,p.durationSec,p.language,p.packagingLock,p.voice,p.presenterReferenceId,p.productReferenceId,p.adMode||'commerce')+realismBlock;
  const dir=this.directory(c,job);const planPath=join(dir,'plan.json'),promptPath=join(dir,'prompt.txt');await this.json(planPath,{plan,images,prompt});await writeFile(promptPath,prompt);return {plan,images,prompt,planPath,promptPath};
+ }
+ // 口播手写全文：分镜表由调用方按 wan3-gate-rules 写好；不调规划模型、不精修参考图、不编译，提示词原样提交。
+ async writtenPlan(c,job,signal){
+  const p=job.input,prompt=await this.readTextArg(p.replicatePrompt);
+  if(!prompt.trim())throw new Error('replicatePrompt 为空');
+  if(!p.replicateScript)throw new Error('replicatePrompt 模式须同时提供 replicateScript：提示词里的台词必须与它逐字一致');
+  const bounds=p.replicateBounds;
+  if(!Array.isArray(bounds)||bounds.length<3||bounds[0]!==0||bounds.some((x,i)=>!Number.isFinite(x)||i>0&&x<=bounds[i-1]))throw new Error('replicatePrompt 模式须同时提供 replicateBounds（以 0 开始、严格递增，至少 2 镜）');
+  if(Math.abs(bounds.at(-1)-p.durationSec)>0.5)throw new Error(`分镜末值 ${bounds.at(-1)}s 须等于成片时长 ${p.durationSec}s`);
+  const script=await this.readJsonArg(p.replicateScript);
+  const texts=Array.isArray(script)?script.map(x=>String(x??'').trim()):Array.isArray(script?.lines)?bounds.slice(0,-1).map((_,i)=>String(script.lines.find(x=>Number(x.shot)===i+1)?.text??'').trim()):null;
+  if(!texts)throw new Error('台词须为逐镜字符串数组，或 {"lines":[{"shot":1,"text":"…"}]} 形式');
+  if(texts.length!==bounds.length-1)throw new Error(`手写台词闸门 FAIL：须逐镜 ${bounds.length-1} 条台词，实得 ${texts.length}`);
+  const shots=bounds.slice(0,-1).map((t0,i)=>({i:i+1,t0,t1:bounds[i+1],line:texts[i]}));
+  const le=[...wan3PromptLengthErrors(prompt,WAN3_PROMPT_LEAN_LIMIT),...writtenPromptErrors(prompt,shots),...lintSingleGenPrompt(prompt,{shots,language:p.language,written:true})];
+  if(le.length)throw new Error('手写提示词闸门 FAIL：'+le.join('；'));
+  const presenterId=p.presenterReferenceId||job.images[0]?.id,productId=p.productReferenceId||job.images.find(x=>x.id!==presenterId)?.id;
+  const scenes=writtenPromptRows(prompt,shots).map((r,i)=>({start:r.t0,end:r.t1,dialogue:texts[i],action:r.action,framing:r.framing,referenceIds:[...new Set([presenterId,productId])].filter(id=>job.images.some(x=>x.id===id))}));
+  const plan={presenter:p.presenter||'',voice:p.voice||'',environment:'',overview:'手写五段式全文（replicatePrompt）',scenes};
+  const dir=this.directory(c,job),planPath=join(dir,'plan.json'),promptPath=join(dir,'prompt.txt');
+  await this.json(planPath,{plan,images:job.images,prompt});await writeFile(promptPath,prompt);
+  return {plan,prompt,planPath,promptPath};
  }
  // wan3 五段式提示词：已审核分镜表 → 确定性落位（[Core Task]/[Plot Summary]/[Transitions & Cuts]/[Audio Style]/[Camera & Core Constraints]/[Negative Prompts]）。
  // 写手已在规划阶段按 wan3 结构规则与转场规则一次成型，这里不再让第二个模型重排（曾压掉转场段、混入臆造包装字、重复描述）；由严格闸门校验结果。
@@ -844,6 +866,8 @@ const shots=bounds.slice(0,-1).map((t,i)=>({i:i+1,t0:t,t1:bounds[i+1],line:lines
    try{await promisify(execFile)(process.execPath,[gate,path,...flags],{signal,maxBuffer:16*1024*1024});}
    catch(e){const detail=String(e.stderr||e.stdout||e.message||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,12).join('；');throw new Error((detail||'闸门执行失败').slice(0,900));}};
   if(isWan3&&job.wan3Prompt){
+   // 手写全文（replicatePrompt）是唯一稿：闸门 FAIL 直接停报，不回退、不改写。
+   const handwritten=Boolean(job.input.replicatePrompt);
    // 确定性完整性检查：优化稿丢镜头/改台词直接回退，既不烧严格闸门也不提交退化稿。
    // 镜头计数只认 [Plot Summary] 段内的编号镜头行（转场段的 Shot N→Shot M 引用不算数）。
    const missing=[];
@@ -853,9 +877,9 @@ const shots=bounds.slice(0,-1).map((t,i)=>({i:i+1,t0:t,t1:bounds[i+1],line:lines
     if(scenes.length&&new Set(plotShots).size<scenes.length)missing.push(`剧情段镜头数 ${new Set(plotShots).size}/${scenes.length}`);
     for(const s of scenes){const t=String(s.dialogue||'').trim();if(t&&!job.wan3Prompt.includes(t)){missing.push('逐字台词被改写或丢失');break;}}
    }
-   if(missing.length){recordDegradation(c,job,'wan3_pe_stabilize',new Error(`wan3-pe 优化稿退化（${missing.join('；')}），回退原始编译稿`));delete job.wan3Prompt;}
+   if(missing.length){if(handwritten)throw new Error('手写提示词闸门 FAIL：'+missing.join('；'));recordDegradation(c,job,'wan3_pe_stabilize',new Error(`wan3-pe 优化稿退化（${missing.join('；')}），回退原始编译稿`));delete job.wan3Prompt;}
    // 优化器常把 [Transitions & Cuts] 压成一行：按分镜表的转场数据确定性重建逐边界切点行，其余段落不动。
-   if(job.wan3Prompt&&scenes.length>=2){
+   if(job.wan3Prompt&&!handwritten&&scenes.length>=2){
     const parts=job.wan3Prompt.split('[Transitions & Cuts]\n');
     if(parts.length===2){
      const body=parts[1],next=body.search(/\n\[/),sectionText=next>=0?body.slice(0,next):body;
@@ -870,7 +894,7 @@ const shots=bounds.slice(0,-1).map((t,i)=>({i:i+1,t0:t,t1:bounds[i+1],line:lines
    const strictPath=join(dir,'wan3-prompt-final.txt');await writeFile(strictPath,job.wan3Prompt);
    const flags=['--strict',...(hasDialogue?['--lipsync']:[]),...baseFlags];
    try{await runGate(strictPath,flags);job.promptGateUsed='strict_wan3pe';return {mode:job.promptGateUsed};}
-   catch(error){if(signal.aborted)throw error;recordDegradation(c,job,'wan3_pe_stabilize',new Error(`wan3-pe 优化稿未过严格闸门，回退原始编译稿：${error.message}`));delete job.wan3Prompt;}
+   catch(error){if(signal.aborted||handwritten)throw error;recordDegradation(c,job,'wan3_pe_stabilize',new Error(`wan3-pe 优化稿未过严格闸门，回退原始编译稿：${error.message}`));delete job.wan3Prompt;}
   }
   const final=job.wan3Prompt||job.nativePrompt;
   if(!final)throw new Error('缺少最终提示词，无法执行提交前闸门');

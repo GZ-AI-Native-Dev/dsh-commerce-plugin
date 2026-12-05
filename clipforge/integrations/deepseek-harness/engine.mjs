@@ -2831,6 +2831,29 @@ Additional negative prompts: ${EXTRA_NEGATIVES}.`;
     await writeFile4(promptPath, prompt);
     return { plan, images, prompt, planPath, promptPath };
   }
+  // 口播手写全文：分镜表由调用方按 wan3-gate-rules 写好；不调规划模型、不精修参考图、不编译，提示词原样提交。
+  async writtenPlan(c, job, signal) {
+    const p = job.input, prompt = await this.readTextArg(p.replicatePrompt);
+    if (!prompt.trim()) throw new Error("replicatePrompt \u4E3A\u7A7A");
+    if (!p.replicateScript) throw new Error("replicatePrompt \u6A21\u5F0F\u987B\u540C\u65F6\u63D0\u4F9B replicateScript\uFF1A\u63D0\u793A\u8BCD\u91CC\u7684\u53F0\u8BCD\u5FC5\u987B\u4E0E\u5B83\u9010\u5B57\u4E00\u81F4");
+    const bounds = p.replicateBounds;
+    if (!Array.isArray(bounds) || bounds.length < 3 || bounds[0] !== 0 || bounds.some((x, i) => !Number.isFinite(x) || i > 0 && x <= bounds[i - 1])) throw new Error("replicatePrompt \u6A21\u5F0F\u987B\u540C\u65F6\u63D0\u4F9B replicateBounds\uFF08\u4EE5 0 \u5F00\u59CB\u3001\u4E25\u683C\u9012\u589E\uFF0C\u81F3\u5C11 2 \u955C\uFF09");
+    if (Math.abs(bounds.at(-1) - p.durationSec) > 0.5) throw new Error(`\u5206\u955C\u672B\u503C ${bounds.at(-1)}s \u987B\u7B49\u4E8E\u6210\u7247\u65F6\u957F ${p.durationSec}s`);
+    const script = await this.readJsonArg(p.replicateScript);
+    const texts = Array.isArray(script) ? script.map((x) => String(x ?? "").trim()) : Array.isArray(script?.lines) ? bounds.slice(0, -1).map((_, i) => String(script.lines.find((x) => Number(x.shot) === i + 1)?.text ?? "").trim()) : null;
+    if (!texts) throw new Error('\u53F0\u8BCD\u987B\u4E3A\u9010\u955C\u5B57\u7B26\u4E32\u6570\u7EC4\uFF0C\u6216 {"lines":[{"shot":1,"text":"\u2026"}]} \u5F62\u5F0F');
+    if (texts.length !== bounds.length - 1) throw new Error(`\u624B\u5199\u53F0\u8BCD\u95F8\u95E8 FAIL\uFF1A\u987B\u9010\u955C ${bounds.length - 1} \u6761\u53F0\u8BCD\uFF0C\u5B9E\u5F97 ${texts.length}`);
+    const shots = bounds.slice(0, -1).map((t0, i) => ({ i: i + 1, t0, t1: bounds[i + 1], line: texts[i] }));
+    const le = [...wan3PromptLengthErrors(prompt, WAN3_PROMPT_LEAN_LIMIT), ...writtenPromptErrors(prompt, shots), ...lintSingleGenPrompt(prompt, { shots, language: p.language, written: true })];
+    if (le.length) throw new Error("\u624B\u5199\u63D0\u793A\u8BCD\u95F8\u95E8 FAIL\uFF1A" + le.join("\uFF1B"));
+    const presenterId = p.presenterReferenceId || job.images[0]?.id, productId = p.productReferenceId || job.images.find((x) => x.id !== presenterId)?.id;
+    const scenes = writtenPromptRows(prompt, shots).map((r, i) => ({ start: r.t0, end: r.t1, dialogue: texts[i], action: r.action, framing: r.framing, referenceIds: [.../* @__PURE__ */ new Set([presenterId, productId])].filter((id) => job.images.some((x) => x.id === id)) }));
+    const plan = { presenter: p.presenter || "", voice: p.voice || "", environment: "", overview: "\u624B\u5199\u4E94\u6BB5\u5F0F\u5168\u6587\uFF08replicatePrompt\uFF09", scenes };
+    const dir = this.directory(c, job), planPath = join5(dir, "plan.json"), promptPath = join5(dir, "prompt.txt");
+    await this.json(planPath, { plan, images: job.images, prompt });
+    await writeFile4(promptPath, prompt);
+    return { plan, prompt, planPath, promptPath };
+  }
   // wan3 五段式提示词：已审核分镜表 → 确定性落位（[Core Task]/[Plot Summary]/[Transitions & Cuts]/[Audio Style]/[Camera & Core Constraints]/[Negative Prompts]）。
   // 写手已在规划阶段按 wan3 结构规则与转场规则一次成型，这里不再让第二个模型重排（曾压掉转场段、混入臆造包装字、重复描述）；由严格闸门校验结果。
   async compileWan3Prompt(c, job) {
@@ -4272,6 +4295,7 @@ ${issues.join("\n")}` : "";
       }
     };
     if (isWan3 && job.wan3Prompt) {
+      const handwritten2 = Boolean(job.input.replicatePrompt);
       const missing = [];
       if (/\[Plot Summary\]/.test(job.wan3Prompt)) {
         const plot = job.wan3Prompt.split(/\[Plot Summary\]/)[1]?.split(/\n\[/)[0] || "";
@@ -4286,10 +4310,11 @@ ${issues.join("\n")}` : "";
         }
       }
       if (missing.length) {
+        if (handwritten2) throw new Error("\u624B\u5199\u63D0\u793A\u8BCD\u95F8\u95E8 FAIL\uFF1A" + missing.join("\uFF1B"));
         recordDegradation(c, job, "wan3_pe_stabilize", new Error(`wan3-pe \u4F18\u5316\u7A3F\u9000\u5316\uFF08${missing.join("\uFF1B")}\uFF09\uFF0C\u56DE\u9000\u539F\u59CB\u7F16\u8BD1\u7A3F`));
         delete job.wan3Prompt;
       }
-      if (job.wan3Prompt && scenes.length >= 2) {
+      if (job.wan3Prompt && !handwritten2 && scenes.length >= 2) {
         const parts = job.wan3Prompt.split("[Transitions & Cuts]\n");
         if (parts.length === 2) {
           const body = parts[1], next = body.search(/\n\[/), sectionText = next >= 0 ? body.slice(0, next) : body;
@@ -4312,7 +4337,7 @@ ${issues.join("\n")}` : "";
         job.promptGateUsed = "strict_wan3pe";
         return { mode: job.promptGateUsed };
       } catch (error) {
-        if (signal.aborted) throw error;
+        if (signal.aborted || handwritten) throw error;
         recordDegradation(c, job, "wan3_pe_stabilize", new Error(`wan3-pe \u4F18\u5316\u7A3F\u672A\u8FC7\u4E25\u683C\u95F8\u95E8\uFF0C\u56DE\u9000\u539F\u59CB\u7F16\u8BD1\u7A3F\uFF1A${error.message}`));
         delete job.wan3Prompt;
       }
