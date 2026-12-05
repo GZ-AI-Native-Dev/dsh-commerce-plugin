@@ -94,8 +94,9 @@ export class CommerceJobs{
 
  async status({jobId}){const c=await this.config();const job=await this.read(c,jobId);if(job.status==='running'&&!this.active.has(jobId))return {...job,status:'interrupted',next:job.videoTaskId?'使用 resume 查询已有视频回执':'任务已中断；不要盲目重复提交'};return job;}
  async list({limit=60}={}){
- const c=await this.config().catch(()=>({jobsDir:process.env.CLIPFORGE_JOBS_DIR||join(homedir(),'.dsh','clipforge-jobs')}));
+ const c=await this.config().catch(()=>({jobsDir:process.env.CLIPFORGE_JOBS_DIR||join(homedir(),'.dsh','clipforge-jobs','web')}));
  const cap=Math.min(Math.max(Math.floor(Number(limit))||60,1),200);
+ await this.adoptLegacy(c);
  let entries;try{entries=await readdir(c.jobsDir);}catch(error){if(error.code==='ENOENT')return{jobs:[],total:0,truncated:false};throw error;}
  const files=entries.filter(name=>name.endsWith('.json')&&idPattern.test(name.slice(0,-5)));
  const jobs=[];
@@ -103,8 +104,21 @@ export class CommerceJobs{
  jobs.sort((a,b)=>b.updatedAt-a.updatedAt);
  return{jobs:jobs.slice(0,cap),total:jobs.length,truncated:jobs.length>cap};
  }
+ // Receipts written before per-profile directories carry no owner. This profile takes over the
+ // ones no live process holds; a running older instance keeps its own until it finishes.
+ async adoptLegacy(c){
+ if(!c.legacyJobsDir||c.legacyJobsDir===c.jobsDir)return;
+ let entries;try{entries=await readdir(c.legacyJobsDir);}catch(error){if(error.code==='ENOENT')return;throw error;}
+ for(const name of entries){
+  if(!name.endsWith('.json')||!idPattern.test(name.slice(0,-5)))continue;
+  const id=name.slice(0,-5);
+  try{const {pid}=JSON.parse(await readFile(join(c.legacyJobsDir,id+'.run.lock'),'utf8'));if(Number.isInteger(pid)&&pid>0){try{process.kill(pid,0);continue;}catch(error){if(error.code!=='ESRCH')throw error;}}}catch(error){if(error.code!=='ENOENT')continue;}
+  await mkdir(c.jobsDir,{recursive:true,mode:0o700});
+  await rename(join(c.legacyJobsDir,name),join(c.jobsDir,name)).catch(error=>{if(!['ENOENT','EEXIST','EXDEV','ENOTEMPTY'].includes(error.code))throw error;});
+ }
+ }
  // Read-only like list(): the same fallback to the receipts directory when model configuration is incomplete.
- async detail({jobId}){if(!idPattern.test(jobId||''))throw new Error('Invalid jobId');const c=await this.config().catch(()=>({jobsDir:process.env.CLIPFORGE_JOBS_DIR||join(homedir(),'.dsh','clipforge-jobs')}));const job=await this.read(c,jobId);const thumbnail=typeof this.engine.visionImage==='function'?path=>this.engine.visionImage(path):null;return jobDetail(job,{thumbnail});}
+ async detail({jobId}){if(!idPattern.test(jobId||''))throw new Error('Invalid jobId');const c=await this.config().catch(()=>({jobsDir:process.env.CLIPFORGE_JOBS_DIR||join(homedir(),'.dsh','clipforge-jobs','web')}));const job=await this.read(c,jobId);const thumbnail=typeof this.engine.visionImage==='function'?path=>this.engine.visionImage(path):null;return jobDetail(job,{thumbnail});}
  async resume({jobId,approvalId}){const operation=this.lock.then(async()=>{const c=await this.config(),job=await this.read(c,jobId);if(job.engine!=='harness-native-v1')throw new Error('旧版 ClipForge 后端任务保留在原目录，请使用旧版查看；新版需创建新任务');if(this.active.has(jobId)||['done','needs_review','blocked','cancelled'].includes(job.status))return this.status({jobId});let resumedForApproval=false;if(job.pendingApproval){if(approvalId!==job.pendingApproval.id)throw new Error('须先确认本次 pendingApproval，再传入匹配的 approvalId');job.approvalState={key:job.pendingApproval.id,remaining:Math.max(1,Number(job.pendingApproval.requests)||1)};delete job.pendingApproval;delete job.approvedCallId;resumedForApproval=true;await this.save(c,job);}if(job.status==='prepared'){job.input.dryRun=false;await this.save(c,job);}if(!job.plan&&c.referenceFailurePolicy!=='fallback'&&job.input?.adMode!=='replicate'&&!resumedForApproval&&!job.approvalState)throw new Error('脚本未完成，请先修复报告的错误');if(job.submissionStarted&&!job.videoTaskId)throw new Error('已有提交意图但无回执，禁止自动重新提交；请核对供应商记录');if(!c.videoGenerationEnabled&&job.input?.adMode!=='replicate'&&job.plan)throw new Error('视频模型调用未开启');this.launch(c,job);return {jobId,status:'running'};});this.lock=operation.catch(()=>{});return operation;}
  async cancel({jobId}){const c=await this.config(),job=await this.read(c,jobId);const controller=this.controllers.get(jobId);if(controller)controller.abort();if(['done','finished','finished_with_issues','needs_review'].includes(job.status))return {...job,cancel:{applied:false,reason:'任务已结束，无需取消'}};job.status='cancelled';job.stage='cancelled';delete job.pendingApproval;delete job.approvalState;delete job.error;job.cancelledAt=new Date().toISOString();job.next='任务已取消并释放运行锁；如需继续请创建新任务。';await this.save(c,job);return job;}
  async deliver(c,job,signal=this.controller.signal){if(this.publishFile&&!job.artifact)job.artifact=await this.publishFile(job.videoPath,`commerce-${job.jobId}.mp4`,signal);job.videoUrl=pathToFileURL(job.videoPath).href;await this.save(c,job);}

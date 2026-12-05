@@ -1,6 +1,6 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,readFile,writeFile} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';
+import {test} from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,readFile,readdir,writeFile} from 'node:fs/promises';import {tmpdir,homedir} from 'node:os';import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {CommerceJobs,toolDefinitions} from '../jobs.mjs';import {resolveConfig} from '../config.mjs';import {NativeEngine} from '../engine.mjs';
+import {CommerceJobs,toolDefinitions} from '../jobs.mjs';import {resolveConfig,jobsLocation} from '../config.mjs';import {NativeEngine} from '../engine.mjs';
 async function fixture({translate=false,failure}={}){const dir=await mkdtemp(join(tmpdir(),'native-commerce-test-'));const calls=[];const c={jobsDir:dir,llm:{model:'Xcoder1.0',baseUrl:'https://api.xcodex.vip/v1',apiKey:'test-key'},videoGenerationEnabled:true,video:{provider:'alibaba',model:'wan3.0-video-prime',baseUrl:'https://video.example/api/v1',apiKey:'video-key',options:{}},imageTranslation:{enabled:translate,apiKey:'image-key',region:'intl'},preferences:{language:'ja-JP',generationMode:'generate'}};let fail=failure;
  const engine={directory:()=>dir};const steps={ingest:{product:{title:'商品'},images:[{id:1,path:'/product.png'}]},translate:{id:1,path:'/translated.png'},plan:{plan:{scenes:[]},images:[{id:1}],prompt:'native voice prompt',planPath:'/plan.json',promptPath:'/prompt.txt'},compileWan3Prompt:'[Core Task]\noptimized five-section request',promptGate:{mode:'basic'},dialogueGate:{skipped:'fixture'},submit:'wan-task-123',poll:'https://cdn.example/video.mp4',saveVideo:join(dir,'native.mp4'),gate:{status:'pass'},review:{verdict:'accept',issues:[]},compose:join(dir,'final.mp4'),doctor:{hosting:'harness',standaloneBackendRequired:false,listeningPort:null}};
  for(const [name,result]of Object.entries(steps))engine[name]=async(...args)=>{calls.push({name,args});if(fail===name)throw new Error('fixture error');return result;};
@@ -406,4 +406,32 @@ test('口播 replicatePrompt dryRun：只过闸停在 prepared，resume 后才�
  await jobs.resume({jobId:args.requestId});await wait(jobs);
  result=await jobs.status({jobId:args.requestId});
  assert.equal(result.status,'done',result.error);assert.equal(calls.filter(x=>x.name==='submit').length,1);
+});
+
+test('receipts live in a directory of their own Harness profile unless one is set explicitly',()=>{
+ const installed='file:///root/.dsh/profiles/web/node_modules/.pnpm/dsh-clipforge-commerce@file+x/node_modules/dsh-clipforge-commerce/config.mjs';
+ const web=jobsLocation({}, {CLIPFORGE_PROFILE:'headless'}, installed);
+ assert.equal(web.jobsDir,join(homedir(),'.dsh','clipforge-jobs','web'));assert.equal(web.legacyJobsDir,join(homedir(),'.dsh','clipforge-jobs'),'the former shared directory is remembered for take-over');
+ assert.equal(jobsLocation({}, {}, 'file:///src/deepseek-harness/config.mjs').jobsDir,join(homedir(),'.dsh','clipforge-jobs','web'),'a source checkout falls back to the web profile');
+ assert.equal(jobsLocation({}, {CLIPFORGE_PROFILE:'headless'}, 'file:///src/deepseek-harness/config.mjs').jobsDir,join(homedir(),'.dsh','clipforge-jobs','headless'));
+ assert.equal(jobsLocation({}, {CLIPFORGE_PROFILE:'../etc'}, 'file:///src/deepseek-harness/config.mjs').jobsDir,join(homedir(),'.dsh','clipforge-jobs','web'),'an unsafe profile name is not used as a path');
+ for(const explicit of [{jobsDir:'/shared/jobs'},{CLIPFORGE_JOBS_DIR:'/shared/jobs'}])assert.deepEqual(jobsLocation({jobsDir:explicit.jobsDir},{CLIPFORGE_JOBS_DIR:explicit.CLIPFORGE_JOBS_DIR},installed),{jobsDir:'/shared/jobs'},'an explicit directory is shared as configured');
+});
+
+test('a profile takes over unowned legacy receipts but never those a live process holds',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'legacy-jobs-')),jobsDir=join(root,'web');
+ const receipt=(id,status)=>({jobId:id,status,stage:'deliver_video',input:{productName:id},createdAt:'2026-12-01T00:00:00.000Z',updatedAt:'2026-12-01T00:00:01.000Z'});
+ await writeFile(join(root,'old-done-01.json'),JSON.stringify(receipt('old-done-01','done')));
+ await writeFile(join(root,'old-held-02.json'),JSON.stringify(receipt('old-held-02','running')));
+ await writeFile(join(root,'old-held-02.run.lock'),JSON.stringify({pid:process.pid}));
+ await writeFile(join(root,'notes.txt'),'not a receipt');
+ const jobs=new CommerceJobs(async()=>({jobsDir,legacyJobsDir:root}));
+ const seen=await jobs.list();
+ assert.deepEqual(seen.jobs.map(job=>job.jobId),['old-done-01'],'only the idle legacy receipt is listed');
+ assert.deepEqual((await readdir(root)).sort(),['notes.txt','old-held-02.json','old-held-02.run.lock','web'],'a receipt held by a live process stays where that process writes it');
+ await jobs.list();
+ assert.equal((await jobs.list()).total,1,'a second read moves nothing twice');
+ const untouched=new CommerceJobs(async()=>({jobsDir:root}));
+ await untouched.list();
+ assert.equal((await readFile(join(root,'old-held-02.json'),'utf8')).length>0,true,'an explicitly shared directory is never reorganised');
 });
