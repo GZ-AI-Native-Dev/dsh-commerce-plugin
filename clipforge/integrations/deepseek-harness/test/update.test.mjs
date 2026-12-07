@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { DEFAULT_REGISTRY, Updater, installLocation, launcherCandidates, manualCommand, normalizeRegistry, readPackument, updateStatus } from '../update.mjs';
+import { DEFAULT_REGISTRY, Updater, failureLine, installLocation, launcherCandidates, manualCommand, normalizeRegistry, readPackument, updateStatus } from '../update.mjs';
 import { buildIndex, buildRegistry, compareVersions, parseVersion } from '../registry.mjs';
 
 const PACKUMENT = { 'dist-tags': { latest: '0.8.61' }, time: { '0.8.60': '2026-12-04T09:52:20.443Z', '0.8.61': '2026-12-06T02:00:00.000Z' }, versions: { '0.8.60': {}, '0.8.61': {} } };
@@ -79,6 +79,7 @@ test('the update runs Harness\'s own plugin command in the profile directory and
   assert.deepEqual(runs[0].args, ['/opt/app/node_modules/@deepseek-ai/dsh/lib/bin.js', 'plugin', '--profile', 'web', 'add', 'dsh-clipforge-commerce@0.8.61', '--registry', 'https://registry.example/plugins/registry']);
   assert.equal(runs[0].options.cwd, profileDir);
   assert.equal((await updater.check()).hasUpdate, false, 'the next check reads the installed version');
+  assert.equal((await updater.check()).current, '0.8.61');
 });
 
 test('a refused, failed or unfindable install reports why and how to finish by hand', async () => {
@@ -107,6 +108,13 @@ test('a refused, failed or unfindable install reports why and how to finish by h
   const unchanged = new Updater({ registry: 'https://registry.example', moduleUrl, fetchImpl: jsonFetch(), env: {}, runner: async () => ({ code: 0, output: 'Done' }) });
   await unchanged.install('0.8.61');
   assert.match((await unchanged.operation).message, /安装的仍是 0.8.60/);
+
+  const cause = 'x'.repeat(9000) + '\n[WARN] GET https://registry.example/dsh-clipforge-commerce-0.8.61-universal.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 1 minute. 1 retries left.\n' + '[ERR_PNPM_TARBALL_INTEGRITY] Got unexpected checksum for "https://registry.example/dsh-clipforge-commerce-0.8.61-universal.tgz".\nIf you trust the new content, re-run.\ndsh: pnpm failed in profile directory /tmp/home/profiles/web';
+  const verbose = new Updater({ registry: 'https://registry.example', moduleUrl, fetchImpl: jsonFetch(), env: {}, runner: async () => ({ code: 1, output: cause }) });
+  await verbose.install('0.8.61');
+  assert.equal((await verbose.operation).message, '[ERR_PNPM_TARBALL_INTEGRITY] Got unexpected checksum for "https://registry.example/dsh-clipforge-commerce-0.8.61-universal.tgz".');
+  assert.equal(failureLine('Done\nno network'), 'no network', 'without an error line the last line is shown');
+  assert.equal(failureLine(''), '');
 });
 
 test('the static registry lists each installable release with its digests and a Harness index pointing at the same files', async () => {

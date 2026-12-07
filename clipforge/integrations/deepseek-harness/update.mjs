@@ -57,7 +57,15 @@ export function launcherCandidates(argv1 = process.argv[1], env = process.env) {
 }
 
 export const defaultRunner = (command, args, options) => new Promise(resolveChild => execFile(command, args, { ...options, maxBuffer: 16 * 1024 * 1024, windowsHide: true },
-  (error, stdout, stderr) => resolveChild({ code: Number.isInteger(error?.code) ? error.code : error ? 1 : 0, notFound: error?.code === 'ENOENT', output: `${stdout ?? ''}\n${stderr ?? ''}`.trim().slice(-600) })));
+  (error, stdout, stderr) => resolveChild({ code: Number.isInteger(error?.code) ? error.code : error ? 1 : 0, notFound: error?.code === 'ENOENT', output: `${stdout ?? ''}\n${stderr ?? ''}`.trim().slice(-8000) })));
+
+// pnpm retries on `[WARN] ... error (ERR_X)` lines before it fails for good, and dsh adds a closing
+// line of its own: the cause is the last `[ERR_X]` line.
+export function failureLine(output) {
+  const lines = String(output || '').split('\n');
+  return lines.findLast(line => /\bERR_[A-Z0-9_]+\b/.test(line)) || lines.findLast(line => /\berror\b/i.test(line))
+    || lines.filter(Boolean).at(-1) || '';
+}
 
 export function manualCommand(location, version, registry) {
   return location ? `dsh plugin --profile ${location.profile} add ${PACKAGE_NAME}@${version} --registry ${registry}` : '';
@@ -76,7 +84,8 @@ export class Updater {
     this.checked = null;
     this.state = { state: 'idle' };
     this.operation = null;
-    this.current = readFile(join(dirname(moduleUrl.startsWith('file:') ? fileURLToPath(moduleUrl) : moduleUrl), 'package.json'), 'utf8').then(text => JSON.parse(text).version, () => null);
+    this.readCurrent = () => readFile(join(dirname(moduleUrl.startsWith('file:') ? fileURLToPath(moduleUrl) : moduleUrl), 'package.json'), 'utf8').then(text => JSON.parse(text).version, () => null);
+    this.current = this.readCurrent();
   }
 
   snapshot(extra = {}) {
@@ -128,10 +137,12 @@ export class Updater {
         if (!last.notFound) break;
       }
       if (last?.notFound) throw new Error('没有找到 Harness 命令行与 pnpm，无法自动安装');
-      if (last.code !== 0) throw new Error((last.output.match(/[^\n]*(?:ERR|error)[^\n]*/) || [last.output.split('\n').filter(Boolean).at(-1) || ''])[0].slice(0, 300));
+      if (last.code !== 0) throw new Error(failureLine(last.output).slice(0, 300));
       const installed = JSON.parse(await readFile(join(profileDir, 'node_modules', PACKAGE_NAME, 'package.json'), 'utf8')).version;
       if (installed !== version) throw new Error(`pnpm 结束后安装的仍是 ${installed}`);
       this.checked = null;
+      // The process keeps running the old module until Harness restarts; the installed version is read from disk.
+      this.current = this.readCurrent();
       this.state = { state: 'succeeded', target: version, message: '' };
     } catch (error) {
       this.state = { state: 'failed', target: version, message: String(error?.message || error).slice(0, 400) };
