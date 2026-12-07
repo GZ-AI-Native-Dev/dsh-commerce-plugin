@@ -1,0 +1,48 @@
+{
+  "job": "ninja-blender-zh-v2（v1 重生成：修复 17-18s 底座消失）",
+  "date": "2026-12-06",
+  "mode": "plugin 0.8.60 commerce 口播，手写五段式全文（replicatePrompt，未编译未精修原样提交）",
+  "v2Changes": [
+    "状态链写死：电机底座 NEVER moves、每镜原地可见（含提起主杯倒出时）",
+    "镜 5 动作与 FRAMING 写明底座在玻璃杯后方台面上全程可见",
+    "负面词新增 motor base disappearing / blender base vanishing / base missing while pouring / single-serve cup visible / extra cup on the counter",
+    "Core Task 强化：two small single-serve cups never appear anywhere in the film",
+    "压缩复述控回 10000 字内（9997）"
+  ],
+  "materials": {
+    "1-character.png": { "sha256": "2cc610e68968712923f992656f0b8cd52d9d0cf5a4a0b68badcef971a3e59426", "role": "人物多视角转面图（脸/发/穿搭锁定）" },
+    "2-product.png": { "sha256": "5388f73c9baf1cd1c146a91da2cb3ce7578869b3ad3c22928f168cc88343f653", "role": "商品参考图（Ninja Total Texture Control 破壁机）" },
+    "prompt.txt": { "sha256": "f70fdcaa4521d2af734bb8cf209658556afb295322fd121f57a70ab45be577d8", "bytes": 10123, "preflightChars": 9997, "preflight": "PASS", "gateVideoPrompt": "PASS strict" }
+  },
+  "output": {
+    "file": "outputs/final.mp4（备份 outputs/final-v2.mp4）",
+    "sha256": "01c8af8cc2254c05983a16580fe2d73c9bcf6b97dadcbfe84e3810f4656e35d8",
+    "bytes": 16686499,
+    "durationSec": 20.039,
+    "resolution": "720x1280",
+    "subtitles": false,
+    "bgm": false
+  },
+  "model": { "name": "wan3.0-video-prime", "resolution": "720P", "ratio": "adaptive", "audio": true, "promptExtend": false, "billedSeconds": 20, "requests": 1 },
+  "bounds": [0, 3.8, 7.6, 11.4, 15.5, 20],
+  "shots": [
+    { "shot": 1, "time": "0.0-3.8", "action": "倒牛奶至注入线下", "line": "绵密果昔，先倒牛奶。", "framing": "eye-level medium shot" },
+    { "shot": 2, "time": "3.8-7.6", "action": "冻草莓倒入杯中", "line": "冻草莓多放几颗，果味才足。", "framing": "high-angle close-up" },
+    { "shot": 3, "time": "7.6-11.4", "action": "盖子对准拧紧锁上", "line": "盖子对准，一拧就锁紧。", "framing": "medium close-up" },
+    { "shot": 4, "time": "11.4-15.5", "action": "按果昔档，漩涡搅打", "line": "按果昔档，质地它自己调。", "framing": "extreme close-up of base" },
+    { "shot": 5, "time": "15.5-20.0", "action": "拧下主杯倒出果昔（底座原地可见）", "line": "绵密不结块，倒出来直接喝。", "framing": "eye-level medium shot" }
+  ],
+  "approval": { "key": "video:42a34076469ee2697255bebeb5db37512ff3121cbdad1e8cce81d619816a1e8b", "userConsent": "重新生成" },
+  "quality": {
+    "dialogueGate": { "perWindow": 1.0, "fullFilmRecall": 0.9591837, "fullFilmPrecision": 0.9591837, "result": "PASS", "pronunciationRisk": true },
+    "transcribeLocal": { "lang": "zh", "note": "5 句全部落窗、顺序正确、句尾完整；whisper-tiny 同音字误写（果西/直地/年迷）为筛查噪声，需人耳复听" },
+    "visualInspection": "18 帧目检（含 4 切点两侧与 17.3/17.9/18.6 重点段）：v1 的底座消失已修复——主杯提起与倒出全程底座原地立在台面且可见；镜 1/2 的多余随行杯已消失；开场无闯入；状态链与切点两侧连续",
+    "actionContinuity": "拧盖、按键、握持接触点、提起倒出动作链物理成立；铰链/握持/接触点未发现穿帮"
+  },
+  "issues": [
+    { "severity": "minor", "time": "镜4 大特写", "issue": "机座程序按钮小字乱码（NINJA / TOTAL TEXTURE CONTROL / MAX FILL / LIQUID FILL 正确）", "disposition": "delivered_with_issues；wan3 微距小字固有局限" },
+    { "severity": "minor", "time": "镜5", "issue": "台面左侧的杯盖带刀头（主杯盖应为无刀头盖，随行杯刀头盖混淆）", "disposition": "delivered_with_issues" },
+    { "severity": "info", "time": "全片", "issue": "ASR 同音字风险：果昔/质地/不结块 等需人耳复听确认", "disposition": "pronunciationRisk:true" }
+  ],
+  "reproducibility": "wan3 未返回 seed，不声称可复现；复刻需同 SHA-256 素材 + 同提示词重新计费生成"
+}
