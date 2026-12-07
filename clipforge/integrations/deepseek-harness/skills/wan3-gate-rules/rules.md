@@ -148,14 +148,15 @@ N. Shot N <t0>-<t1> sec: <动作，至少 60 字符>; FRAMING/CAMERA: <景别、
 
 - **D1** 条数 = 镜头数 − 1。违反：`转场数量 X/Y，必须逐边界覆盖`。
 - **D2** 第 i 条的 `at` 与 `bounds[i+1]` 相差 ≤ 0.35 秒。违反：`切点N时间 … 未对齐参考边界`。
-- **D3** `type` 必须写明转场类型，取值含以下之一：`action match`、动作匹配、`graphic match`、图形匹配、`eyeline`、`gaze`、视线、`occlusion`、遮挡、`whip`、甩镜、`J-cut`、`L-cut`、声音、`blackout`、黑场、`clean hard cut`、干净硬切。违反：`切点N缺明确转场类型`。
+- **D3** `type` 必须写明转场类型，取值含以下之一（正式术语优先，斜杠后为兼容别名）：`cut` / 硬切 / `clean hard cut`、`match on action` / `cutting on action` / `action match` / 动作匹配、`graphic match` / 图形匹配、`eyeline` / `gaze` / 视线、`natural wipe` / `foreground wipe` / `occlusion` / 遮挡、`whip pan` / 甩镜、`whip zoom` / `crash zoom` / 快速变焦、`push-in` / `dolly in` / 推近、`pull-out` / `dolly out` / 拉远、`smash cut` / 硬切冲击、`fade to black` / `dip to black` / 黑场、`J-cut` / `L-cut` / 声音、`jump cut` / 跳切、`impact` / 撞击、`roll` / 旋转。违反：`切点N缺明确转场类型`。
 - **D4** `outgoing`、`incoming`、`continuity`、`condition`、`dialogue` 五个字段各 ≥ 8 个字符。违反：`切点N缺上一镜动作阶段 / 下一镜继续阶段 / 连续性锚点 / 可见切点条件 / 口播跨切点策略`。
 - **D5** `condition` 必须写具体的手、道具、视线、遮挡或镜头运动状态。写成 `previous shot action settled`、`same light and product state`、`上一镜头动作稳定帧` 即 FAIL：`切点N条件过于空泛，须写具体手、道具、视线、遮挡或镜头运动状态`。
 - **D6** `dialogue` 必须写明不截断音节，内容含 `syllable / phoneme / pause / sentence / dialogue / 音节 / 音素 / 停顿 / 句 / 口播` 之一。违反：`切点N口播策略须明确不截断音节并保持原生同步`。
 - **D7** 类型相关的附加要求：
   - `occlusion` / 遮挡：`outgoing`、`incoming`、`condition` 合起来须出现 `full / complete / 全部 / 完全`。违反：`切点N遮挡转场须写明完整覆盖与退出条件`。
-  - `whip` / 甩镜：同上三字段须出现 `left / right / up / down / 左 / 右 / 上 / 下`。违反：`切点N甩镜须写明一致方向`。
+  - `whip pan` / 甩镜：同上三字段须出现 `left / right / up / down / 左 / 右 / 上 / 下`。违反：`切点N甩镜须写明一致方向`。
   - `J-cut` / `L-cut` / 声音：须另给 `audio` 字段，≥ 8 个字符。违反：`切点N声音转场须写明跨切点音频`。
+  - `crash zoom` / `snap zoom` / `whip zoom` / `push-in` / `dolly in` / `pull-out` / `dolly out` / 变焦 / 推近 / 拉远 / 穿透：`outgoing`、`incoming`、`condition` 合起来必须写明推近或拉远方向（`in / into / out / back / toward / 进 / 出 / 退 / 穿`）。违反：`切点N变焦转场须写明推近或拉远方向`。
 - **D8** 进入提示词的格式（每个字段一个短语，转场模型同样要求单字段 ≤ 80 个英文字符）：
 
   ```
@@ -373,7 +374,7 @@ second person, split-screen, diptych, two panels, subtitles, watermark, morphing
 | D4 | live | `口播跨切点策略` |
 | D5 | live | `条件过于空泛，须写具体手、道具、视线、遮挡或镜头运动状态` |
 | D6 | live | `口播策略须明确不截断音节并保持原生同步` |
-| D7 | live | `遮挡转场须写明完整覆盖与退出条件`、`甩镜须写明一致方向`、`声音转场须写明跨切点音频` |
+| D7 | live | `遮挡转场须写明完整覆盖与退出条件`、`甩镜须写明一致方向`、`声音转场须写明跨切点音频`、`变焦转场须写明推近或拉远方向` |
 | D8 | live | `OUT ${t.outgoing}; IN ${t.incoming}; LOCK ${t.continuity}; CUT ${t.condition}; SPEECH ${t.dialogue}` |
 | E1 | live | `WAN3_PROMPT_SAFE_LIMIT=19000`、`字符超过本地安全上限` |
 | E | live | `缺哈苏摄影写实风格条款`、`缺皮肤不过滑不过亮条款`、`缺环境光不过亮条款`、`缺动作物理自然性条款`、`缺物体恒存条款`、`负面词缺 airbrushed/beauty-filter 类`、`缺原生对口型声明`、`never reuse the original soundtrack`、`reused original soundtrack` |
