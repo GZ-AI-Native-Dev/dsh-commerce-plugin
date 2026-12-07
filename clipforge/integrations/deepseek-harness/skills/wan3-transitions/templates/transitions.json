@@ -1,0 +1,22 @@
+[
+  {
+    "at": 3.5,
+    "type": "natural wipe",
+    "outgoing": "the open left palm sweeps left to right and completely covers the lens, edge to edge",
+    "incoming": "the same palm clears frame right, revealing the new kitchen scene from behind it",
+    "continuity": "same palm, same sweep direction and speed; the frame is fully covered at the cut",
+    "condition": "at least two consecutive frames are completely blocked by the palm, with nothing of the first scene visible",
+    "dialogue": "her line finishes one pause before the sweep starts, no syllable is cut",
+    "audio": ""
+  },
+  {
+    "at": 7,
+    "type": "whip zoom",
+    "outgoing": "camera punches into the jar label until the label texture completely fills the frame",
+    "incoming": "the new scene opens already at that same close label scale, then eases out to a medium shot",
+    "continuity": "same push-in direction, same final scale, same lens character",
+    "condition": "the zoom reaches full close scale exactly at the cut while motion blur is still present",
+    "dialogue": "the next sentence starts after the cut, on a clean syllable boundary",
+    "audio": ""
+  }
+]
