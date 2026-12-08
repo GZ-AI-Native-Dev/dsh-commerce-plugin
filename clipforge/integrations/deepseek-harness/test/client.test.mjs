@@ -559,14 +559,16 @@ test('the header offers a newer version from the plugin registry and installs it
   assert.ok(settle, 'a later mount shows the installed version');
 });
 
-test('a failed install keeps the reason and the command to run by hand', async () => {
+test('a failed install keeps the reason and the command to run by hand, and its retry installs', async () => {
   const command = 'dsh plugin --profile web add dsh-clipforge-commerce@0.8.61 --registry https://example.com/plugins/registry';
-  let checks = 0;
+  const installed = [];
   const { render, nodes } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: async ({ endpoint, payload }) => {
     if (endpoint !== 'clipforge-commerce/update') return { ok: true, value: { jobs: [], total: 0, truncated: false } };
-    return payload.action === 'check' && ++checks === 1
-      ? { ok: true, value: { state: 'failed', target: '0.8.61', message: 'pnpm 结束后安装的仍是 0.8.60', current: '0.8.60', latest: '0.8.61', hasUpdate: true, manualCommand: command } }
-      : { ok: true, value: { state: 'idle', current: '0.8.60', latest: '0.8.61', hasUpdate: true, message: '' } };
+    if (payload.action === 'install') {
+      installed.push(payload.version);
+      return { ok: true, value: { state: 'installing', target: payload.version, current: '0.8.60', latest: '0.8.61', hasUpdate: true, message: '' } };
+    }
+    return { ok: true, value: { state: 'failed', target: '0.8.61', message: 'pnpm 结束后安装的仍是 0.8.60', current: '0.8.60', latest: '0.8.61', hasUpdate: true, manualCommand: command } };
   } });
   render(); await settled(); await settled();
   const update = nodes(render(), 'div').find(node => node.props.className === 'cf-update');
@@ -575,10 +577,11 @@ test('a failed install keeps the reason and the command to run by hand', async (
   assert.equal(note.props['data-kind'], 'error');
   assert.equal(note.children[0], 'pnpm 结束后安装的仍是 0.8.60');
   assert.equal(nodes(note, 'code')[0].children[0], command);
-  // A retry looks at the registry again and offers the version afresh.
+  // The Host keeps reporting the failure until the next install, so a retry installs instead of checking again.
   await nodes(update, 'button')[0].props.onClick(); await settled(); await settled();
+  assert.deepEqual(installed, ['0.8.61']);
   const again = nodes(render(), 'div').find(node => node.props.className === 'cf-update');
-  assert.equal(nodes(again, 'button')[0].children[0], '更新到 0.8.61');
+  assert.equal(nodes(again, 'button')[0].children[0], '正在安装…');
   assert.equal(nodes(again, 'p')[0].props['data-kind'], undefined);
 });
 
