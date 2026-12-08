@@ -3,7 +3,7 @@
 // the manager falls back to the `dsh plugin add` command.
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_BASE, PACKAGE_NAME, parseVersion, compareVersions } from './registry.mjs';
@@ -61,8 +61,34 @@ export function launcherCandidates(argv1 = process.argv[1], env = process.env) {
   return list;
 }
 
-export const defaultRunner = (command, args, options) => new Promise(resolveChild => execFile(command, args, { ...options, maxBuffer: 16 * 1024 * 1024, windowsHide: true },
-  (error, stdout, stderr) => resolveChild({ code: Number.isInteger(error?.code) ? error.code : error ? 1 : 0, notFound: error?.code === 'ENOENT', output: `${stdout ?? ''}\n${stderr ?? ''}`.trim().slice(-8000) })));
+// A copy put back by the update below loads as a fresh plugin, which cannot know the update failed: the outcome is
+// left beside the profile's manifest for it, with the process that wrote it.
+export const NOTICE_FILE = '.dsh-clipforge-commerce-update.json';
+const SUCCEEDED = ['applied', 'restart-required'];
+
+export async function readNotice(profileDir, pid = process.pid) {
+  const path = join(profileDir, NOTICE_FILE);
+  let notice;
+  try { notice = JSON.parse(await readFile(path, 'utf8')); } catch { return null; }
+  await rm(path, { force: true }).catch(() => {});
+  return notice?.pid === pid && typeof notice.message === 'string' ? notice : null;
+}
+
+export async function writeNotice(profileDir, notice) {
+  if (!profileDir) return;
+  await writeFile(join(profileDir, NOTICE_FILE), JSON.stringify({ ...notice, pid: process.pid })).catch(() => {});
+}
+
+// cmd.exe reports in the console code page, GBK on a Chinese Windows; read as UTF-8 its text is replacement characters.
+export function decodeOutput(buffer) {
+  if (buffer == null || buffer === '') return '';
+  const text = String(buffer);
+  if (!text.includes('\uFFFD')) return text;
+  try { return new TextDecoder('gbk').decode(buffer); } catch { return text; }
+}
+
+export const defaultRunner = (command, args, options) => new Promise(resolveChild => execFile(command, args, { ...options, encoding: 'buffer', maxBuffer: 16 * 1024 * 1024, windowsHide: true },
+  (error, stdout, stderr) => resolveChild({ code: Number.isInteger(error?.code) ? error.code : error ? 1 : 0, notFound: error?.code === 'ENOENT', output: `${decodeOutput(stdout)}\n${decodeOutput(stderr)}`.trim().slice(-8000) })));
 
 // pnpm retries on `[WARN] ... error (ERR_X)` lines before it fails for good, and dsh adds a closing
 // line of its own: the cause is the last `[ERR_X]` line.
@@ -76,6 +102,39 @@ export function manualCommand(location, version, registry) {
   return location ? `dsh plugin --profile ${location.profile} add -w ${PACKAGE_NAME}@${version} --registry ${registry} --fetch-timeout ${FETCH_TIMEOUT_MS}` : '';
 }
 
+// The one line of the manager's account that says what went wrong.
+const installCause = result => failureLine([result.error?.diagnostic, failureLine(result.packageResult?.output), result.error?.code].find(Boolean) || '未知原因');
+
+// `updateBundle` replaces a copy a registry installed under its own name and refuses every other. A copy installed
+// from an archive or a directory is installed over, where the Host lets a running copy be replaced, and removed
+// first where it does not. Either way the profile then holds a registry copy, which later updates replace.
+export async function reinstallFromRegistry(manager, version, registry, restored) {
+  if (typeof manager?.installBundle !== 'function' || typeof manager.listBundles !== 'function') return null;
+  const bundle = (await manager.listBundles()).find(item => item.name === PACKAGE_NAME);
+  if (!bundle?.installed || !bundle.removable || bundle.source === undefined || !parseVersion(bundle.version)) return null;
+  const options = { registry, saveExact: true, enabled: bundle.enabled !== false };
+  const settled = async spec => {
+    try { return await manager.installBundle(spec, options); }
+    catch (error) { return { application: 'failed', error: { code: 'operation-error', diagnostic: String(error?.message || error) } }; }
+  };
+  let result = await settled(`${PACKAGE_NAME}@${version}`);
+  if (SUCCEEDED.includes(result.application)) return { code: 0, restart: result.application === 'restart-required' };
+  if (result.error?.code !== 'already-installed' || typeof manager.removeBundle !== 'function') {
+    throw new Error(`Harness 插件管理器未能完成安装：${installCause(result)}`);
+  }
+  const { version: previous, source } = bundle;
+  await manager.removeBundle(PACKAGE_NAME);
+  result = await settled(`${PACKAGE_NAME}@${version}`);
+  if (SUCCEEDED.includes(result.application)) return { code: 0, restart: result.application === 'restart-required' };
+  // This copy is being unloaded and will not report; the one that loads again reads it from the notice.
+  const previousSpec = parseVersion(source) ? `${PACKAGE_NAME}@${previous}` : source;
+  const back = await settled(previousSpec).catch(() => ({ application: 'failed' }));
+  const recovered = SUCCEEDED.includes(back.application) ? `；已装回 ${previous}` : '';
+  const message = `Harness 插件管理器未能完成安装：${installCause(result)}${recovered}`;
+  await restored(message);
+  throw new Error(message);
+}
+
 // An optional Cordis service, read the way the Host exposes it to plugins that did not inject it.
 export function pickService(ctx, name) {
   if (typeof ctx?.get !== 'function') return ctx?.[name];
@@ -86,7 +145,7 @@ export function pickService(ctx, name) {
 // the bundled pnpm of the Desktop app included, and under HMR it replaces the running plugin with the new version
 // without a restart. Returns the outcome in the shape the command-line runner produces, or null when this copy was
 // not installed from a registry under its own name, which the manager leaves alone and the command has to replace.
-export async function managerUpdate(manager, version, registry) {
+export async function managerUpdate(manager, version, registry, { restored = async () => {} } = {}) {
   if (typeof manager?.updateBundle !== 'function') return null;
   const requestId = randomUUID();
   let timer;
@@ -96,7 +155,7 @@ export async function managerUpdate(manager, version, registry) {
   finally { clearTimeout(timer); }
   const { from, step, result, restore } = update;
   const { code, diagnostic } = result.error || {};
-  if (step === 'check' && code === 'invalid-spec') return null;
+  if (step === 'check' && code === 'invalid-spec') return reinstallFromRegistry(manager, version, registry, restored);
   if (result.application === 'applied') return { code: 0, restart: false };
   if (result.application === 'restart-required') return { code: 0, restart: true };
   const cause = [diagnostic, failureLine(result.packageResult?.output), code].find(Boolean) || '未知原因';
@@ -111,7 +170,10 @@ export async function managerUpdate(manager, version, registry) {
       recovered = `；已装回 ${from}`;
     } catch { recovered = `；旧版本 ${from} 未能装回`; }
   }
-  throw new Error(`${result.application === 'cancelled' ? '安装被取消' : 'Harness 插件管理器未能完成安装'}：${cause}${recovered}`);
+  const message = `${result.application === 'cancelled' ? '安装被取消' : 'Harness 插件管理器未能完成安装'}：${cause}${recovered}`;
+  // Under HMR the copy that was put back loads afresh, so it learns of the failure from the notice.
+  if (step !== 'check') await restored(message);
+  throw new Error(message);
 }
 
 export class Updater {
@@ -133,6 +195,15 @@ export class Updater {
     this.readCurrent = () => readFile(join(dirname(moduleUrl.startsWith('file:') ? fileURLToPath(moduleUrl) : moduleUrl), 'package.json'), 'utf8')
       .then(text => { try { return JSON.parse(text).version ?? null; } catch { return null; } }, () => null);
     this.current = this.readCurrent();
+    // A copy loaded in place of one an update removed reports that update's outcome, once. It can load before the
+    // update that failed has written it, so it is looked for again while nothing else is being reported.
+    this.notice = this.takeNotice();
+  }
+
+  async takeNotice() {
+    if (!this.location || this.state.state !== 'idle') return;
+    const notice = await readNotice(this.location.profileDir);
+    if (notice) this.state = { state: 'failed', target: notice.target, message: notice.message };
   }
 
   snapshot(extra = {}) {
@@ -148,6 +219,7 @@ export class Updater {
 
   // A fresh look at the registry, at most once every `maxAgeMs` so each page mount does not refetch.
   async check({ signal, maxAgeMs = 10 * 60 * 1000 } = {}) {
+    await this.takeNotice();
     const registry = normalizeRegistry(this.registry());
     if (!this.checked || this.checked.registry !== registry || this.now() - this.checked.at > maxAgeMs) {
       const status = updateStatus(await readPackument(registry, { fetchImpl: this.fetchImpl, signal }), await this.current);
@@ -157,6 +229,7 @@ export class Updater {
   }
 
   async status() {
+    await this.takeNotice();
     return this.operation ? this.snapshot() : this.snapshot({ current: this.checked?.current ?? await this.current });
   }
 
@@ -179,14 +252,17 @@ export class Updater {
     try {
       let last;
       const manager = typeof this.services === 'function' ? this.services() : this.services;
-      const managed = await managerUpdate(manager?.pluginManager, version, registry);
+      const managed = await managerUpdate(manager?.pluginManager, version, registry, { restored: message => writeNotice(profileDir, { target: version, message }) });
       if (managed) last = managed;
       else {
         for (const candidate of launcherCandidates(this.argv1, this.env)) {
           last = await this.runner(candidate.command, [...candidate.args, ...args], { cwd: profileDir, env: this.env, shell: candidate.shell, timeout: INSTALL_TIMEOUT_MS });
           if (!last.notFound) break;
         }
-        if (last?.notFound) throw new Error('没有找到 Harness 命令行与 pnpm，无法自动安装');
+        if (last?.notFound) {
+          if (typeof manager?.pluginManager?.updateBundle === 'function') throw new Error('Harness 无法替换当前这份安装，也找不到 dsh 命令行。请在 Harness 的「插件」页卸载本插件，再用「添加插件」从插件源重新安装，之后即可在线更新');
+          throw new Error('当前 Harness 没有插件管理器，也找不到 dsh 命令行，无法在线更新。请先把 Harness 升级到最新版');
+        }
       }
       if (last.code !== 0) throw new Error(failureLine(last.output).slice(0, 300));
       const installed = JSON.parse(await readFile(join(profileDir, 'node_modules', PACKAGE_NAME, 'package.json'), 'utf8')).version;
