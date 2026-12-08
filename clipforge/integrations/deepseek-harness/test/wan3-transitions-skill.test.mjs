@@ -131,3 +131,59 @@ test('whip zoom 只要求推拉方向，不要求左右方向', () => {
   const r = transitionPreflight({ bounds: [0, 4, 8], transitions: t });
   assert.deepEqual(r.errors, []);
 });
+test('match on action 跨轴即 FAIL', () => {
+  const t = [{
+    at: 4, type: 'match on action', axis: 'changed',
+    outgoing: 'right fingers touching the lid rim, thumb on the outer edge, lid flat on the counter',
+    incoming: 'right fingers touching the lid rim, thumb on the outer edge, lid flat on the counter, hand beginning to lift',
+    continuity: 'same hand and rim contact', condition: 'the joint pose matches at the cut',
+    dialogue: 'line ends before the cut, no syllable cut', audio: '',
+  }];
+  const r = transitionPreflight({ bounds: [0, 4, 8], transitions: t });
+  assert.ok(r.errors.some((e) => /缺 AXIS/.test(e)));
+});
+
+test('match on action 两镜用词不同构即 FAIL', () => {
+  const t = [{
+    at: 4, type: 'match on action', axis: 'same axis',
+    outgoing: 'hand rising above the lid near the pitcher mouth',
+    incoming: 'fingers already touching the lid rim by the glass',
+    continuity: 'same hand', condition: 'the joint pose matches at the cut',
+    dialogue: 'line ends before the cut, no syllable cut', audio: '',
+  }];
+  const r = transitionPreflight({ bounds: [0, 4, 8], transitions: t });
+  assert.ok(r.errors.some((e) => /TAIL\/HEAD/.test(e)));
+});
+
+test('natural wipe 遮挡物未贴镜即 FAIL', () => {
+  const t = [{
+    at: 4, type: 'natural wipe', occluder: 'the pitcher held at arm length',
+    outgoing: 'the pitcher sweeps across the frame', incoming: 'the pitcher clears to reveal the glass',
+    continuity: 'same pitcher', condition: 'two frames are completely covered',
+    dialogue: 'line ends before the cut, no syllable cut', audio: '',
+  }];
+  const r = transitionPreflight({ bounds: [0, 4, 8], transitions: t });
+  assert.ok(r.errors.some((e) => /缺 OCCLUDER/.test(e)));
+});
+
+test('natural wipe 全遮帧数不足即 FAIL', () => {
+  const t = [{
+    at: 4, type: 'natural wipe', occluder: 'the forearm passes 12cm in front of the lens', coverage: 1,
+    outgoing: 'the forearm sweeps across and fills the frame', incoming: 'the forearm clears to reveal the room',
+    continuity: 'same arm', condition: 'the frame is completely covered',
+    dialogue: 'line ends before the cut, no syllable cut', audio: '',
+  }];
+  const r = transitionPreflight({ bounds: [0, 4, 8], transitions: t });
+  assert.ok(r.errors.some((e) => /全遮只有 1 帧/.test(e)));
+});
+
+test('graphic match 缺对齐量即 FAIL', () => {
+  const t = [{
+    at: 4, type: 'graphic match',
+    outgoing: 'the plate is held up', incoming: 'the moon is in the sky',
+    continuity: 'same object family', condition: 'both are round',
+    dialogue: 'line ends before the cut, no syllable cut', audio: '',
+  }];
+  const r = transitionPreflight({ bounds: [0, 4, 8], transitions: t });
+  assert.ok(r.errors.some((e) => /缺对齐量/.test(e)));
+});

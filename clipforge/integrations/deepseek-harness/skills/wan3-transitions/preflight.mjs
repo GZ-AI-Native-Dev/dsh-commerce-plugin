@@ -20,6 +20,7 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   actionLinkErrors,
+  contentWords,
   transitionPlanErrors,
   transitionPromptPlan,
   wan3PromptLengthErrors,
@@ -35,6 +36,31 @@ function parseBounds(text) {
   return nums;
 }
 
+/** 可行性 + 拆解闸：类型不是标签，必须能落成模型可执行的两镜描述。 */
+export function decomposeErrors(transitions = []) {
+  const errs = [];
+  transitions.forEach((t, k) => {
+    const type = String(t.type || '');
+    const at = `切点${k + 1}`;
+    if (/match\s+on\s+action|cutting\s+on\s+action|action\s*match|动作匹配/i.test(type)) {
+      if (!/same|同轴|hold/i.test(String(t.axis || ''))) errs.push(`${at} match on action 缺 AXIS：须写明 same axis（跨轴机位模型会整幅重画，动作必断）`);
+      const a = contentWords(t.outgoing), b = contentWords(t.incoming);
+      const shared = [...a].filter((w) => b.has(w)).length;
+      const overlap = a.size ? shared / a.size : 0;
+      if (overlap < 0.6) errs.push(`${at} TAIL/HEAD 用词只重合 ${Math.round(overlap * 100)}%（<60%）：把起手姿态逐字复用，只改运动动词`);
+    }
+    if (/natural\s+wipe|foreground\s+wipe|occlusion|遮挡|划变/i.test(type)) {
+      const occ = `${t.occluder || ''} ${t.condition || ''}`;
+      if (!/lens|镜头/.test(occ)) errs.push(`${at} natural wipe 缺 OCCLUDER：写明遮挡物且必须提到 lens（举在身前的物体盖不满）`);
+      if (t.coverage !== undefined && Number(t.coverage) < 2) errs.push(`${at} natural wipe 全遮只有 ${t.coverage} 帧（须 ≥2）`);
+    }
+    if (/graphic\s*match|图形匹配/i.test(type)) {
+      if (!/(cent|centr|width|height|same position|中心|位置|大小|直径)/i.test(`${t.outgoing} ${t.incoming} ${t.condition}`)) errs.push(`${at} graphic match 缺对齐量：写明同一屏幕位置/直径/高度`);
+    }
+  });
+  return errs;
+}
+
 /** 纯函数：给定已有 JSON 结构，返回 {ok, errors, notes, lines}。 */
 export function transitionPreflight({ bounds, transitions, actions, framings, prompt } = {}) {
   const errors = [];
@@ -44,6 +70,7 @@ export function transitionPreflight({ bounds, transitions, actions, framings, pr
   if (errors.length) return { ok: false, errors, notes, lines: [] };
 
   errors.push(...transitionPlanErrors(transitions, bounds));
+  errors.push(...decomposeErrors(transitions));
 
   if (Array.isArray(actions) || Array.isArray(framings)) {
     const need = bounds.length - 1;

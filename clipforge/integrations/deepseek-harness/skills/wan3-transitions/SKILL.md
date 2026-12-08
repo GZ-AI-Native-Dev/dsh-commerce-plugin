@@ -55,6 +55,91 @@ metadata:
 - 原写的 `action match` 教材里叫 **cutting on action / match on action**（两种写法都过闸）。
 - 原写的 `blackout` 正式说法是 **fade to black**（`type` 写 `fade to black` 也过闸）。
 
+## 选型器：先回答四个问题，再选类型
+
+**不要先选类型再看能不能用，要先看现场条件。** 每次用户说「用转场」，按顺序问：
+
+| # | 问题 | 判据 | 结论 |
+|---|---|---|---|
+| **Q1** | 切点两侧**机位同轴、景别接近**吗？ | 同机位/同高度/同轴，景别差 ≤ 一档 | 是 → `match on action` 可用；否 → **禁用它**（模型切镜是整幅重画，跨轴姿态不守恒，必然退化成硬切） |
+| **Q2** | 画面里有没有**能贴到镜头上的东西**？ | 手、前臂、袖子、身体、门、帘、布、路人 | 有 → `natural wipe` 可用；没有 → **不能用**（举在身前的物体在画面里只占几成，永远盖不满） |
+| **Q3** | 两镜能否用**同一构图**？ | 同机位、同俯仰、主体同屏幕位置 | 能 → `graphic match` 可用；不能 → 不可用 |
+| **Q4** | 这一段**必须人物出镜口播 / 商品细节必须可读**吗？ | 台词要看到嘴、卖点要看清 | 是 → 排除遮挡与俯拍方案，优先 `cut` 或同轴 `match on action` |
+
+### 按素材加分项（商品 / 人物 / 环境）
+
+| 素材特征 | 首选 | 理由 |
+|---|---|---|
+| 液体、粉末、漩涡、蒸汽、流线 | `graphic match` | 圆形/流线在切点两侧可同位置重合（破壁机漩涡、咖啡注入、倒酒） |
+| 长发、手、袖口、围裙 | `natural wipe` | 身体本来就在镜头附近，天然能盖满 |
+| 门、帘、走廊、前景植物、路人 | `natural wipe` | 场面内遮挡，物理成立 |
+| 镜面、玻璃、水面、镜片 | `graphic match` 或 `natural wipe`（反光盖满） | 见 1B |
+| 暗场 / 开灯 / 关灯 / 章节 | `fade to black` | 不依赖任何连续性 |
+| 叙事要猛然转折 | `smash cut` | 纯剪辑动作，模型不需要"做效果" |
+
+### 不可用时的替代链
+
+```
+跨轴 match on action  →  同轴 match on action  →  natural wipe（有贴镜物）  →  cut
+换机位 graphic match  →  natural wipe          →  cut
+盖不满的遮挡          →  fade to black         →  cut
+```
+
+**默认永远是 `cut`。** 转场是加分项，不是必选项；做不出来就干净硬切，不要用模糊去糊。
+
+## 拆解器：一个转场必须拆成六槽，直接可贴进提示词
+
+模型不懂"match on action"这个词，只懂**两镜各自画什么**。所以每个转场都要写成下面六槽，缺一槽就会退化成硬切：
+
+| 槽 | 写什么 | 反例 |
+|---|---|---|
+| **TAIL** | 镜 N 收尾的**具体姿态 + 接触点 + 道具状态** | `她放下碗`（太粗，模型自由发挥） |
+| **HEAD** | 镜 M 起手的**同一姿态**，名词与动词**逐字复用 TAIL** | `她拿起盖子`（和 TAIL 不同构 → 必然重画） |
+| **AXIS** | 机位关系：same axis / same height / cut on the move / new angle | 不写 → 模型默认换一个好看的机位 |
+| **OCCLUDER** | 仅 natural wipe：**遮挡物 + 离镜头多近 + 覆盖率 + 持续帧数** | `杯子扫过镜头`（举在身前，盖不满） |
+| **EXEMPT** | 要豁免的默认条款（`Fixed camera` / `fast motion` / `no whip`） | 不豁免 → 负面词把动作压回去 |
+| **VERIFY** | 抽帧判据：观众能不能指出切点 | 不写 → 无法验收 |
+
+### 硬规则：TAIL 与 HEAD 的用词必须同构
+
+`TAIL` 和 `HEAD` 里描述同一动作的**内容词重合要 ≥ 60%**，否则模型会把两镜当两个独立场景重画。
+
+```
+✗ TAIL: hand rising above the lid          HEAD: fingers already touching the lid rim
+         （上方 vs 碰到，两个位置 → 必断）
+
+✓ TAIL: right fingers touching the lid rim, thumb on the outer edge, lid flat on the counter
+         HEAD: right fingers still touching the lid rim, thumb on the outer edge, lid flat on the counter, hand beginning to lift
+         （姿态逐字复用，只改运动动词）
+```
+
+### 按类型的拆解要点
+
+| 类型 | TAIL / HEAD 必须共用 | OCCLUDER 必须写 | EXEMPT |
+|---|---|---|---|
+| `match on action` | 同一只手的指位、道具朝向、身体朝向；**AXIS 必须 same** | — | 该镜 `framings` 写 `camera holds this axis across the cut` |
+| `natural wipe` | 遮挡物本体、扫动方向与速度 | **距镜头 10–30cm**、`edge to edge`、`≥2 frames fully covered` | `the specified wipe is intentional and must not be suppressed` |
+| `graphic match` | 主体的屏幕位置、直径/高度、朝向 | — | 该镜 `framings` 写死对齐量（如 `subject centred at 45% width`） |
+| `fade to black` | 不需要连续性 | — | — |
+
+## 参考实现：真实转场在画面里靠什么成立
+
+看了实拍参考（转场教学片），能读出来的转场只有三种机制，**全都是"两镜的构图关系"，不是"镜内做一个效果"**：
+
+| 机制 | 画面长什么样 | 对两镜的要求 | 我们现行规则的冲突 |
+|---|---|---|---|
+| **同构图替换** | 圆形洞口 → 同一位置的圆形里换成另一个世界（高尔夫球洞 → 圆形开口） | 两镜**同机位、同景别、主体同位置同大小**，只换内容 | 项目闸门要求「相邻两镜景别一近一远」→ **直接冲突** |
+| **连续变焦** | 快速推到脸部极限 → 切 → 从同样极限拉出来（快速变焦转场） | 前镜推到极限、后镜从同一极限起手，速度方向相反 | 「每镜机位固定」+ 负面词 `fast motion` → **被压制** |
+| **前景锚定** | 手/身体贴在镜头前占住画面，背景整个换掉，手再移开 | 前景物贴近镜头、占画面 ≥60%，切点落在它没动的时候 | 需要大位移与贴镜，`Fixed camera` 与 `fast motion` 同样压制 |
+
+**结论：转场不是"写一个类型名让模型演"，而是先在分镜层造出上面的构图关系。** 如果这层关系造不出来，任何词都没用，只能硬切。
+
+### 落到 wan3 的判定
+
+- 要 `graphic match`（同构图替换）→ 该切点两侧必须同景别；**与本项目「景别一近一远」闸门互斥，需先决定放开哪条**。
+- 要 `whip zoom`（连续变焦）→ 该两镜必须允许镜内变焦，并在 requirements 里豁免 `fast motion` 与固定机位。
+- 要 `natural wipe`（前景锚定）→ 前景物要贴镜且占满 ≥60% 画面若干帧，需豁免 `fast motion`。
+
 ## 映射表：你想要的效果 → 能过的 type → 模型靠什么完成
 
 | 用户说的 | `type` 写 | 模型实际执行的事件 | 常规时长 |
