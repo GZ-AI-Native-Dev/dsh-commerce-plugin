@@ -38,7 +38,7 @@ test('the Harness launcher of this process is used first, then a dsh on PATH, th
   assert.deepEqual(launcherCandidates(bin, {}), [{ command: process.execPath, args: [bin], shell: false }, { command: 'dsh', args: [], shell: false }]);
   assert.deepEqual(launcherCandidates(undefined, { CLIPFORGE_DSH_BIN: '/tools/dsh.js' }).map(c => c.args[0]).slice(0, 1), ['/tools/dsh.js']);
   assert.equal(launcherCandidates('/usr/local/bin/dsh', {}).length, 1, 'an unrelated argv[1] is never executed');
-  assert.equal(manualCommand({ profile: 'web' }, '0.8.61', DEFAULT_REGISTRY), `dsh plugin --profile web add -w dsh-clipforge-commerce@0.8.61 --registry ${DEFAULT_REGISTRY}`);
+  assert.equal(manualCommand({ profile: 'web' }, '0.8.61', DEFAULT_REGISTRY), `dsh plugin --profile web add -w dsh-clipforge-commerce@0.8.61 --registry ${DEFAULT_REGISTRY} --fetch-timeout 900000`);
   assert.equal(manualCommand(null, '0.8.61', DEFAULT_REGISTRY), '');
 });
 
@@ -98,7 +98,7 @@ test('the update runs Harness\'s own plugin command in the profile directory and
   assert.equal(done.state, 'succeeded'); assert.equal(done.message, ''); assert.equal(done.manualCommand, undefined);
   assert.equal(runs.length, 1);
   assert.equal(runs[0].command, process.execPath);
-  assert.deepEqual(runs[0].args, ['/opt/app/node_modules/@deepseek-ai/dsh/lib/bin.js', 'plugin', '--profile', 'web', 'add', '-w', 'dsh-clipforge-commerce@0.8.61', '--registry', 'https://registry.example/plugins/registry']);
+  assert.deepEqual(runs[0].args, ['/opt/app/node_modules/@deepseek-ai/dsh/lib/bin.js', 'plugin', '--profile', 'web', 'add', '-w', 'dsh-clipforge-commerce@0.8.61', '--registry', 'https://registry.example/plugins/registry', '--fetch-timeout', '900000']);
   assert.equal(runs[0].options.cwd, profileDir);
   assert.equal((await updater.check()).hasUpdate, false, 'the next check reads the installed version');
   assert.equal((await updater.check()).current, '0.8.61');
@@ -119,7 +119,7 @@ test('a refused, failed or unfindable install reports why and how to finish by h
   const state = await failed.operation;
   assert.equal(state.state, 'failed');
   assert.equal(state.message, 'ERR_PNPM_FETCH_404 GET https://registry.example/x: File not found - 404');
-  assert.equal(state.manualCommand, 'dsh plugin --profile web add -w dsh-clipforge-commerce@0.8.61 --registry https://registry.example');
+  assert.equal(state.manualCommand, 'dsh plugin --profile web add -w dsh-clipforge-commerce@0.8.61 --registry https://registry.example --fetch-timeout 900000');
   await updater.install('0.8.61');
   const missing = await updater.operation;
   assert.match(missing.message, /没有找到 Harness 命令行与 pnpm/);
@@ -192,7 +192,7 @@ test('inside the Desktop app the install runs through the app package-manager se
   const updater = new Updater({ registry: 'https://registry.example/plugins/registry', moduleUrl, fetchImpl: jsonFetch(), services });
   assert.equal((await updater.install('0.8.61')).state, 'installing');
   assert.equal((await updater.operation).state, 'succeeded');
-  assert.deepEqual(calls[0].args, ['add', '-w', '--save-exact', 'dsh-clipforge-commerce@0.8.61', '--registry=https://registry.example/plugins/registry']);
+  assert.deepEqual(calls[0].args, ['add', '-w', '--save-exact', 'dsh-clipforge-commerce@0.8.61', '--registry=https://registry.example/plugins/registry', '--fetch-timeout=900000']);
   assert.equal(calls[0].cwd, profileDir);
   assert.equal((await updater.check()).current, '0.8.61');
 });
