@@ -1,8 +1,10 @@
-// Update channel: a static npm registry read by this plugin, and the update itself run through Harness's own
-// `dsh plugin add`, so the profile manifest, lockfile and bundle list are written the way Harness writes them.
+// Update channel: a static npm registry read by this plugin, and the update itself run by Harness's own plugin
+// manager, which writes the profile manifest, lockfile and bundle list the way Harness writes them. A Host without
+// the manager falls back to the `dsh plugin add` command.
 import { execFile } from 'node:child_process';
-import { readFile, realpath } from 'node:fs/promises';
-import { basename, dirname, join } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_BASE, PACKAGE_NAME, parseVersion, compareVersions } from './registry.mjs';
 
@@ -74,57 +76,46 @@ export function manualCommand(location, version, registry) {
   return location ? `dsh plugin --profile ${location.profile} add -w ${PACKAGE_NAME}@${version} --registry ${registry} --fetch-timeout ${FETCH_TIMEOUT_MS}` : '';
 }
 
-// The Desktop app manages its own profile and never puts a `dsh` on PATH; its package manager is
-// exposed as Cordis services, the same executor dsh-im updates through.
+// An optional Cordis service, read the way the Host exposes it to plugins that did not inject it.
 export function pickService(ctx, name) {
   if (typeof ctx?.get !== 'function') return ctx?.[name];
   try { return ctx.get(name); } catch { return undefined; }
 }
 
-async function sameRealPath(a, b) {
-  try { return await realpath(a) === await realpath(b); } catch { return false; }
-}
-
-async function containingDirectory(filename, packageName) {
-  let directory = dirname(filename);
-  for (;;) {
+// Harness's own plugin manager (Harness 0.2.2+): it installs through the package manager the Host itself runs with,
+// the bundled pnpm of the Desktop app included, and under HMR it replaces the running plugin with the new version
+// without a restart. Returns the outcome in the shape the command-line runner produces, or null when this copy was
+// not installed from a registry under its own name, which the manager leaves alone and the command has to replace.
+export async function managerUpdate(manager, version, registry) {
+  if (typeof manager?.updateBundle !== 'function') return null;
+  const requestId = randomUUID();
+  let timer;
+  const guard = new Promise((_, reject) => { timer = setTimeout(() => { manager.cancelInstall?.(requestId); reject(new Error('Harness 插件管理器超过 30 分钟没有完成安装')); }, INSTALL_TIMEOUT_MS); });
+  let update;
+  try { update = await Promise.race([manager.updateBundle(PACKAGE_NAME, version, { registry, requestId }), guard]); }
+  finally { clearTimeout(timer); }
+  const { from, step, result, restore } = update;
+  const { code, diagnostic } = result.error || {};
+  if (step === 'check' && code === 'invalid-spec') return null;
+  if (result.application === 'applied') return { code: 0, restart: false };
+  if (result.application === 'restart-required') return { code: 0, restart: true };
+  const cause = [diagnostic, failureLine(result.packageResult?.output), code].find(Boolean) || '未知原因';
+  let recovered = '';
+  if (restore?.application === 'applied' || restore?.application === 'restart-required') recovered = `；已装回 ${from}`;
+  else if (step !== 'check' && parseVersion(from) && typeof manager.installBundle === 'function') {
+    // Under HMR the old version is removed before the new one is installed, and the manager puts it back from the
+    // registry of the process that installed it: none, for a copy installed before this start, so it asks the public
+    // registry, which does not have this plugin. Put the running version back from the plugin's own registry.
     try {
-      const manifest = JSON.parse(await readFile(join(directory, 'package.json'), 'utf8'));
-      if (manifest?.name === packageName) return directory;
-    } catch (error) { if (error.code !== 'ENOENT') return null; }
-    const parent = dirname(directory);
-    if (parent === directory) return null;
-    directory = parent;
+      await manager.installBundle(`${PACKAGE_NAME}@${from}`, { registry, enabled: true, saveExact: true });
+      recovered = `；已装回 ${from}`;
+    } catch { recovered = `；旧版本 ${from} 未能装回`; }
   }
-}
-
-// Validates the Desktop executor and returns the runPlugin call, or a refusal naming what is missing.
-export async function desktopExecutor(services, { profile, profileDir, version, registry, execPath = process.execPath, electron = process.versions.electron } = {}) {
-  const { desktopProfiles: profiles, desktopPnpm: pnpm, desktopPnpmBootstrap: bootstrap } = services || {};
-  if (!(electron || profiles || pnpm || bootstrap)) return null;
-  const manual = manualCommand({ profile }, version, registry);
-  const refuse = (why) => { const error = new Error(`桌面端暂时无法自动更新（${why}），请在桌面应用的内置终端手动执行：${manual}`); error.manualCommand = manual; throw error; };
-  try {
-    if (typeof pnpm?.runPlugin !== 'function' || typeof pnpm?.run !== 'function' || !bootstrap) return refuse('缺少桌面包管理服务');
-    const current = profiles?.current;
-    if (current?.name !== profile) return refuse(`当前桌面 profile 是 ${current?.name || '未知'}`);
-    if (!current?.dir || !await sameRealPath(current.dir, profileDir)) return refuse('插件安装目录与桌面 profile 不一致');
-    if (bootstrap.activeProfileName !== profile || !await sameRealPath(bootstrap.activeProfileDir, profileDir)) return refuse('桌面激活的 profile 不是本插件所在 profile');
-    if (!bootstrap.appExecutable || !await sameRealPath(bootstrap.appExecutable, execPath)) return refuse('桌面执行器与当前应用不一致');
-    const bootPath = bootstrap.dshBootstrapPath;
-    if (typeof bootPath !== 'string' || basename(bootPath) !== 'desktop-cli.js') return refuse('缺少桌面命令行引导');
-    const libDir = dirname(await realpath(bootPath));
-    const packageDir = await containingDirectory(bootPath, 'dsh-plugin-desktop');
-    if (!packageDir || libDir !== join(await realpath(packageDir), 'lib')) return refuse('桌面命令行引导不可信');
-    return { runPlugin: (args, dir, signal) => pnpm.runPlugin(args, dir, signal) };
-  } catch (error) {
-    if (error?.manualCommand) throw error;
-    return refuse('桌面执行器状态读取失败');
-  }
+  throw new Error(`${result.application === 'cancelled' ? '安装被取消' : 'Harness 插件管理器未能完成安装'}：${cause}${recovered}`);
 }
 
 export class Updater {
-  constructor({ registry = DEFAULT_REGISTRY, moduleUrl = import.meta.url, fetchImpl, runner = defaultRunner, env = process.env, argv1 = process.argv[1], now = Date.now, services = null, execPath = process.execPath, electron = process.versions.electron } = {}) {
+  constructor({ registry = DEFAULT_REGISTRY, moduleUrl = import.meta.url, fetchImpl, runner = defaultRunner, env = process.env, argv1 = process.argv[1], now = Date.now, services = null } = {}) {
     this.registry = typeof registry === 'function' ? registry : () => registry;
     this.moduleUrl = moduleUrl;
     this.fetchImpl = fetchImpl;
@@ -133,8 +124,6 @@ export class Updater {
     this.argv1 = argv1;
     this.now = now;
     this.services = services;
-    this.execPath = execPath;
-    this.electron = electron;
     this.location = installLocation(moduleUrl);
     this.checked = null;
     this.state = { state: 'idle' };
@@ -149,7 +138,7 @@ export class Updater {
   snapshot(extra = {}) {
     const { state, target, message } = this.state;
     return {
-      state, target: target || null, message: message || '', current: this.checked?.current ?? null,
+      state, target: target || null, message: message || '', restart: this.state.restart === true, current: this.checked?.current ?? null,
       latest: this.checked?.latest ?? null, hasUpdate: this.checked?.hasUpdate ?? false, publishedAt: this.checked?.publishedAt ?? null,
       profile: this.location?.profile ?? null,
       ...(message && target ? { manualCommand: manualCommand(this.location, target, this.registry()) } : {}),
@@ -189,12 +178,10 @@ export class Updater {
     const args = ['plugin', '--profile', profile, 'add', '-w', `${PACKAGE_NAME}@${version}`, '--registry', registry, '--fetch-timeout', String(FETCH_TIMEOUT_MS)];
     try {
       let last;
-      const desktop = await desktopExecutor(
-        typeof this.services === 'function' ? this.services() : this.services,
-        { profile, profileDir, version, registry, execPath: this.execPath, electron: this.electron });
-      if (desktop) {
-        last = await this.runDesktop(desktop, version, registry, profileDir);
-      } else {
+      const manager = typeof this.services === 'function' ? this.services() : this.services;
+      const managed = await managerUpdate(manager?.pluginManager, version, registry);
+      if (managed) last = managed;
+      else {
         for (const candidate of launcherCandidates(this.argv1, this.env)) {
           last = await this.runner(candidate.command, [...candidate.args, ...args], { cwd: profileDir, env: this.env, shell: candidate.shell, timeout: INSTALL_TIMEOUT_MS });
           if (!last.notFound) break;
@@ -203,41 +190,16 @@ export class Updater {
       }
       if (last.code !== 0) throw new Error(failureLine(last.output).slice(0, 300));
       const installed = JSON.parse(await readFile(join(profileDir, 'node_modules', PACKAGE_NAME, 'package.json'), 'utf8')).version;
-      if (installed !== version) throw new Error(`pnpm 结束后安装的仍是 ${installed}`);
+      if (installed !== version) throw new Error(`安装结束后安装的仍是 ${installed}`);
       this.checked = null;
-      // The process keeps running the old module until Harness restarts; the installed version is read from disk.
+      // Under HMR the Host has already swapped this plugin for the new version, and this copy is no longer the one
+      // running; otherwise the process keeps the old module until Harness restarts. Either way the version on disk is
+      // what the next check reads.
       this.current = this.readCurrent();
-      this.state = { state: 'succeeded', target: version, message: '' };
+      this.state = { state: 'succeeded', target: version, message: '', restart: last.restart === true };
     } catch (error) {
       this.state = { state: 'failed', target: version, message: String(error?.message || error).slice(0, 400) };
     }
     return this.snapshot();
-  }
-
-  // Desktop's package manager returns stream objects like the Host's own executors do; drain bounded
-  // output and translate the outcome into the same shape the CLI runner produces.
-  runDesktop(desktop, version, registry, profileDir) {
-    const args = ['add', '-w', '--save-exact', `${PACKAGE_NAME}@${version}`, `--registry=${registry}`, `--fetch-timeout=${FETCH_TIMEOUT_MS}`];
-    return new Promise((resolvePromise) => {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), INSTALL_TIMEOUT_MS);
-      let collected = '', operation;
-      controller.signal.addEventListener('abort', () => operation?.cancel?.(), { once: true });
-      const finish = outcome => {
-        clearTimeout(timer);
-        const failed = !outcome || outcome.exitCode !== 0 || outcome.signal;
-        resolvePromise({ code: failed ? 1 : 0, output: collected });
-      };
-      try { operation = desktop.runPlugin(args, profileDir, controller.signal); } catch (error) {
-        clearTimeout(timer);
-        resolvePromise({ code: 1, output: String(error?.message || error) });
-        return;
-      }
-      const onChunk = chunk => { collected = (collected + chunk).slice(-16384); };
-      operation.stdout?.on?.('data', onChunk);
-      operation.stderr?.on?.('data', onChunk);
-      const done = operation.done !== undefined ? operation.done : Promise.resolve(operation);
-      Promise.resolve(done).then(finish, error => { collected = `${collected}\n${String(error?.message || error)}`.trim(); finish({ exitCode: 1 }); });
-    });
   }
 }
