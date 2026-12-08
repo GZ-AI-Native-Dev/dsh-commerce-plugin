@@ -9,6 +9,7 @@ window.__ModuleLoader__.load({
       ['commerce', '电商口播', '自然讲解卖点，原生口型与商品展示'],
       ['fashion', '时尚广告', '以造型、材质与节奏驱动视觉表达'],
       ['replicate', '复刻爆款', '沿用爆款场景与镜头语言，按目标商品重新设计演示'],
+      ['show', '转场show', '多条短视频自动加转场与贴纸动效，不调用视频模型'],
     ];
     const choices = {
       presenterGender: [['female', '女性'], ['male', '男性'], ['auto', '根据商品自动选择']],
@@ -18,6 +19,8 @@ window.__ModuleLoader__.load({
       imageTranslationRegion: [['intl', '新加坡（国际）'], ['cn', '北京（中国内地）']],
       replicateMode: [['motion', '参考图 + 文字'], ['reference_video', 'Wan 3.0 全参考']],
       videoResolution: [['720P', '720P'], ['1080P', '1080P'], ['480P', '480P']],
+      showAudio: [['keep', '保留原声'], ['mute', '静音']],
+      showStyle: [['transitions', '逐条转场'], ['pip', '画中画']],
     };
     const icons = {
       mode: '<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>',
@@ -372,7 +375,7 @@ window.__ModuleLoader__.load({
       if(value.referenceSetMode==='auto')value.referenceSetMode='on';
       const dirty = Object.keys(draft).length > 0;
       function change(key, next) {
-        if (key === 'subtitles' && value.adMode === 'replicate') return;
+        if (key === 'subtitles' && ['replicate', 'show'].includes(value.adMode)) return;
         if (!dirty) setRevision(state.revision);
         setDraft(previous => ({ ...previous, [key]: next, ...(key === 'adMode' ? { subtitles: next === 'commerce', durationSec: next === 'commerce' ? Math.max(15, value.durationSec || 30) : next === 'fashion' ? 15 : (value.durationSec || 30) } : {}) }));
         setMessage(''); setFailed(false);
@@ -420,6 +423,8 @@ window.__ModuleLoader__.load({
       const language = languages.find(item => item.locale === value.language)?.label || '—';
       const gender = { female: '女性主播', male: '男性主播', auto: '自动选择' }[value.presenterGender] || '—';
       const replicate = value.adMode === 'replicate';
+      const show = value.adMode === 'show';
+      const locked = replicate || show;
       const mode = modes.find(([id]) => id === value.adMode);
       const durationOptions = Array.from({ length: 115 }, (_, i) => [i + 6, `${i + 6} 秒`]).filter(([v]) => v >= (value.adMode === 'commerce' ? 15 : 6) && v <= (replicate ? 120 : 30));
       const retries = [...new Set([0, 1, 2, 3, 4, 5, value.referenceReviewRetries ?? 2])].map(n => [n, `${n} 次`]);
@@ -475,10 +480,10 @@ window.__ModuleLoader__.load({
                   group('创作方向', [
                     picker('mode', 'adMode', '广告模式', mode?.[2], modes, value.adMode),
                     picker('language', 'language', '广告语言', '成片口播使用的语言', languages.map(item => [item.locale, item.label]), value.language),
-                    picker('user', 'presenterGender', '主播性别', replicate ? '复刻模式由人物参考图决定' : '指定人物参考图时以参考图为准', choices.presenterGender, value.presenterGender, replicate),
-                    picker('user', 'presenterSheet', '主播参考图', replicate ? '复刻模式使用用户原图' : '默认单张白底高清图；创作要求里明确写三视图/多视角时自动出三视图', choices.presenterSheet, value.presenterSheet === 'turnaround' ? 'turnaround' : 'single', replicate),
-                    picker('clock', 'durationSec', '广告时长', replicate ? '复刻时长跟随参考片' : value.adMode === 'fashion' ? '6 – 30 秒' : '15 – 30 秒', durationOptions, value.durationSec, replicate),
-                    toggle('captions', 'subtitles', '成片字幕', replicate ? '复刻模式固定关闭' : value.adMode === 'fashion' ? '时尚模式默认无对白；有口播时自动烧录' : '开启后生成完成自动烧录口播字幕', replicate ? false : value.subtitles, replicate),
+                    picker('user', 'presenterGender', '主播性别', replicate ? '复刻模式由人物参考图决定' : '指定人物参考图时以参考图为准', choices.presenterGender, value.presenterGender, locked),
+                    picker('user', 'presenterSheet', '主播参考图', replicate ? '复刻模式使用用户原图' : '默认单张白底高清图；创作要求里明确写三视图/多视角时自动出三视图', choices.presenterSheet, value.presenterSheet === 'turnaround' ? 'turnaround' : 'single', locked),
+                    picker('clock', 'durationSec', '广告时长', replicate ? '复刻时长跟随参考片' : value.adMode === 'fashion' ? '6 – 30 秒' : '15 – 30 秒', durationOptions, value.durationSec, locked),
+                    toggle('captions', 'subtitles', '成片字幕', replicate ? '复刻模式固定关闭' : value.adMode === 'fashion' ? '时尚模式默认无对白；有口播时自动烧录' : '开启后生成完成自动烧录口播字幕', locked ? false : value.subtitles, locked),
                   ].concat(replicate ? [
                     picker('flow', 'replicateMode', '复刻工作流', value.replicateMode === 'reference_video' ? '原片直接作为运动参考输入' : '目检参考片后手写演示流程', choices.replicateMode, value.replicateMode),
                     h('div', { key: 'template', className: 'cf-row' },
@@ -486,23 +491,30 @@ window.__ModuleLoader__.load({
                       h('div', { className: 'cf-row-copy' }, h('b', null, '爆款模板'), h('small', null, value.replicateTemplateId ? '已选择模板，可随时更换' : '从模板库选择，或在下方粘贴链接')),
                       h('button', { type: 'button', className: 'cf-template', 'aria-label': '选择爆款模板', onClick: () => setTemplateModal(true) }, value.replicateTemplateId ? '更换模板' : '选择模板', h(Icon, { name: 'chevron', size: 12 }))),
                     text('link', 'replicateReferenceVideo', '参考视频链接', '与爆款模板二选一', '粘贴爆款视频链接', 2000, false),
+                  ] : []).concat(show ? [
+                    picker('clock', 'showClipSeconds', '每条时长', '每条短视频进入成片的时长', [[2, '2 秒'], [3, '3 秒'], [4, '4 秒'], [5, '5 秒'], [6, '6 秒'], [8, '8 秒'], [10, '10 秒']], value.showClipSeconds ?? 4),
+                    picker('audio', 'showAudio', '原声', '保留每条短视频各自的原声', choices.showAudio, value.showAudio ?? 'keep'),
+                    toggle('film', 'showIntro', '页叠式片头', '用各条视频的画面叠成片头', value.showIntro !== false),
+                    picker('film', 'showStyle', '编排风格', '逐条转场，或画面缩成卡片的画中画', choices.showStyle, value.showStyle ?? 'transitions'),
+                    text('edit', 'showMattePython', '抠图环境', '装有 rembg 的 Python 解释器路径；留空自动查找，找不到时不加贴纸动效', '例如 /path/to/venv/bin/python', 4096, false),
                   ] : [])),
                   replicate && h('p', { className: 'cf-note cf-warning', role: 'status' }, '复刻模式：时长跟随参考片，字幕固定关闭；主播性别、音色、主播与场景、参考图精修、精修返修、图片翻译不参与。'),
-                  text('audio', 'voice', '音色与语速', replicate ? '复刻模式由逐镜台词原生驱动' : '自定义声音风格与节奏', '例如：温柔自然、语速适中', 100, false, replicate),
-                  text('scene', 'presenter', '主播与场景', replicate ? '复刻模式由人物参考图与手写场景决定' : '人物外观、穿搭与环境', '例如：年轻女性，在明亮的客厅中展示商品', 8000, true, replicate),
+                  show && h('p', { className: 'cf-note cf-warning', role: 'status' }, '转场show：在对话中发送 2–9 条短视频（本机 .mp4/.mov 或公开链接）即可，自动加转场与贴纸动效并保留各自原声；不使用商品链接、主播、字幕、参考图精修与图片翻译，也不调用视频模型。'),
+                  text('audio', 'voice', '音色与语速', replicate ? '复刻模式由逐镜台词原生驱动' : '自定义声音风格与节奏', '例如：温柔自然、语速适中', 100, false, locked),
+                  text('scene', 'presenter', '主播与场景', replicate ? '复刻模式由人物参考图与手写场景决定' : '人物外观、穿搭与环境', '例如：年轻女性，在明亮的客厅中展示商品', 8000, true, locked),
                   group('制作偏好', [
-                    toggle('wand', 'referenceSetMode', '参考图精修', replicate ? '复刻模式固定使用用户原图' : '控制上传的参考图：开=先评估再精修，关=原图直用。只给商品链接时始终先评估抓到的图：清晰白底商品图直接用，其余精修，并从多个模特中选最合适一位精修成设定图', value.referenceSetMode === 'on', replicate),
+                    toggle('wand', 'referenceSetMode', '参考图精修', replicate ? '复刻模式固定使用用户原图' : '控制上传的参考图：开=先评估再精修，关=原图直用。只给商品链接时始终先评估抓到的图：清晰白底商品图直接用，其余精修，并从多个模特中选最合适一位精修成设定图', value.referenceSetMode === 'on', locked),
                     picker('layers', 'generationMode', '生成模式', value.generationMode === 'generate' ? '确认后直接生成广告片' : '先准备参考图与分镜', choices.generationMode, value.generationMode),
                     toggle('video', 'videoGenerationEnabled', '视频模型调用', '开启后按模型计费', value.videoGenerationEnabled),
                     picker('resolution', 'videoResolution', '视频分辨率', '成片输出清晰度', choices.videoResolution, value.videoResolution),
-                    picker('retry', 'referenceReviewRetries', '精修返修次数', replicate ? '复刻模式不执行参考图精修' : '审核不合格时自动返修', retries, value.referenceReviewRetries ?? 2, replicate),
+                    picker('retry', 'referenceReviewRetries', '精修返修次数', replicate ? '复刻模式不执行参考图精修' : '审核不合格时自动返修', retries, value.referenceReviewRetries ?? 2, locked),
                     toggle('spark', 'wan3PromptEnhance', '提示词优化', '按 wan3-pe 五段式重整提示词', value.wan3PromptEnhance !== false),
                   ]),
                   value.generationMode === 'generate' && !value.videoGenerationEnabled && h('p', { className: 'cf-note cf-warning', role: 'status' }, '开启视频模型调用后，才能直接生成广告片。当前会先准备脚本。'),
                   text('edit', 'requirements', '创意补充', '想强调的卖点、开场方式或需要避免的内容', '想强调的卖点、开场方式，或需要避免的内容…', 20000, true),
                   group('商品图文字', [
-                    picker('language', 'imageTranslationMode', '图片文字翻译', replicate ? '复刻模式使用用户原图与文字' : '按目标语言处理包装与图片文字', choices.imageTranslationMode, value.imageTranslationMode, replicate),
-                    picker('globe', 'imageTranslationRegion', '翻译服务地域', replicate ? '复刻模式不启用图片翻译' : '图片翻译服务的接入地域', choices.imageTranslationRegion, value.imageTranslationRegion, replicate),
+                    picker('language', 'imageTranslationMode', '图片文字翻译', replicate ? '复刻模式使用用户原图与文字' : '按目标语言处理包装与图片文字', choices.imageTranslationMode, value.imageTranslationMode, locked),
+                    picker('globe', 'imageTranslationRegion', '翻译服务地域', replicate ? '复刻模式不启用图片翻译' : '图片翻译服务的接入地域', choices.imageTranslationRegion, value.imageTranslationRegion, locked),
                   ]),
                   h('p', { className: 'cf-note', role: 'status' }, replicate ? '复刻模式不启用图片翻译。' : value.imageTranslationMode === 'off' ? '关闭：保留原图文字。' : value.imageTranslationMode === 'required' ? '必须翻译：翻译服务未配置或失败时任务停止。' : '自动：翻译服务未配置时保留原图；配置后按目标语言处理。')),
                 h('div', { className: 'cf-config-foot' },

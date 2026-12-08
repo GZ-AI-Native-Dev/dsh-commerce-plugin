@@ -12,10 +12,11 @@ export const preferenceDefaults = {
   presenterSheet: 'single',
   openmotionUrl: 'http://localhost:4173', openmotionDir: '', replicateTemplateId: '', replicateReferenceVideo: '',
   replicateMode: 'motion', videoResolution: '720P',
+  showClipSeconds: 4, showAudio: 'keep', showIntro: true, showStyle: 'transitions', showMattePython: '',
 };
 const choice = values => s.union(values.map(value => s.const(value)));
 export const Preferences = s.object({
-  adMode: choice(['commerce', 'fashion', 'replicate']).default('commerce').description('广告模式：电商口播、时尚广告、复刻爆款视频'),
+  adMode: choice(['commerce', 'fashion', 'replicate', 'show']).default('commerce').description('广告模式：电商口播、时尚广告、复刻爆款视频、转场show'),
   imageTranslationMode: choice(['auto', 'required', 'off']).default('auto').description('商品图片文字翻译'),
   presenterSheet: choice(['single', 'turnaround']).default('single').description('主播参考图布局：single 单张白底高清（默认）；turnaround 脸部特写+正侧背三视图。创作要求明确写三视图/多视角/turnaround 时自动按三视图'),
   imageTranslationRegion: choice(['intl', 'cn']).default('intl').description('图片翻译服务地域'),
@@ -27,6 +28,11 @@ export const Preferences = s.object({
   replicateReferenceVideo: s.string().default('').description('复制爆款视频：直接复刻的爆款视频链接'),
   replicateMode: choice(['motion','reference_video']).default('motion').description('复制爆款视频工作流（默认 motion，规则24）：motion＝参考图+文字：任务先给出参考片目检帧，由调用方目检后手写场景、演示流程、分镜与台词（按目标商品真实用法，不继承原片动作链/嘴形/切点）；reference_video＝原片直接作 wan3 运动参考输入（仅同款商品保留原片动作时用），默认剥离原片音轨防原声泄漏；穿搭逐件锁目标角色图'),
   videoResolution: choice(['720P', '1080P', '480P']).default('720P').description('视频分辨率档位（默认 720P）'),
+  showClipSeconds: s.number().min(2).max(10).step(0.5).default(4).description('转场show：每条短视频的成片时长（秒）'),
+  showAudio: choice(['keep', 'mute']).default('keep').description('转场show：保留每条短视频原声或静音'),
+  showIntro: s.boolean().default(true).description('转场show：页叠式片头'),
+  showStyle: choice(['transitions', 'pip']).default('transitions').description('转场show：编排风格（逐条转场或画中画）'),
+  showMattePython: s.string().default('').description('转场show：装有 rembg 的 Python 解释器路径（留空则自动查找；找不到时不加贴纸动效）'),
   language: choice(languageCodes).default('th-TH').description('广告语言'),
   presenterGender: choice(['female', 'male', 'auto']).default('female').description('主播性别'),
   durationSec: s.number().min(6).max(120).step(1).default(30).description('广告时长（秒）；replicate 模式允许至 120 秒'),
@@ -39,7 +45,7 @@ export const Preferences = s.object({
 });
 export function resolvePreferences(input = {}) {
   const p = Object.fromEntries(Object.entries(preferenceDefaults).map(([key, value]) => [key, input[key] ?? value]));
-  if (!['commerce', 'fashion', 'replicate'].includes(p.adMode)) throw new Error('Invalid adMode');
+  if (!['commerce', 'fashion', 'replicate', 'show'].includes(p.adMode)) throw new Error('Invalid adMode');
   if (input.subtitles === undefined && (p.adMode === 'fashion' || p.adMode === 'replicate')) p.subtitles = false;
   if (!languageCodes.includes(p.language)) throw new Error('Invalid language');
   if (!['female', 'male', 'auto'].includes(p.presenterGender)) throw new Error('Invalid presenterGender');
@@ -51,6 +57,11 @@ export function resolvePreferences(input = {}) {
   }
   if (!['reference_video', 'motion'].includes(p.replicateMode)) throw new Error('Invalid replicateMode');
   if (!['720P', '1080P', '480P'].includes(p.videoResolution)) throw new Error('Invalid videoResolution');
+  if (!Number.isFinite(p.showClipSeconds) || p.showClipSeconds < 2 || p.showClipSeconds > 10) throw new Error('Invalid showClipSeconds');
+  if (!['keep', 'mute'].includes(p.showAudio)) throw new Error('Invalid showAudio');
+  if (typeof p.showIntro !== 'boolean') throw new Error('Invalid showIntro');
+  if (!['transitions', 'pip'].includes(p.showStyle)) throw new Error('Invalid showStyle');
+  if (typeof p.showMattePython !== 'string' || p.showMattePython.length > 4096) throw new Error('Invalid showMattePython');
   if (!['auto', 'required', 'off'].includes(p.imageTranslationMode)) throw new Error('Invalid imageTranslationMode');
   if (!['single', 'turnaround'].includes(p.presenterSheet)) throw new Error('Invalid presenterSheet');
   if (!['intl', 'cn'].includes(p.imageTranslationRegion)) throw new Error('Invalid imageTranslationRegion');
