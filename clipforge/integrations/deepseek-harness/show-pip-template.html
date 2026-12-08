@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>转场show · 画中画</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Noto Sans CJK SC"; src: local("Noto Sans CJK SC"); }
+      @font-face { font-family: "Noto Sans CJK HK"; src: local("Noto Sans CJK HK"); }
+      @font-face { font-family: "Droid Sans Fallback"; src: local("Droid Sans Fallback"); }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; width: 720px; height: 1280px; overflow: hidden; background: #000; }
+      #film {
+        position: relative; width: 720px; height: 1280px; overflow: hidden; background: #000;
+        font-family: "Noto Sans CJK SC", "Noto Sans CJK HK", "Droid Sans Fallback", sans-serif;
+      }
+      .shot { position: absolute; inset: 0; overflow: hidden; opacity: 0; transform-origin: 50% 50%; border-radius: 0; box-shadow: 0 0 0 0px rgba(255, 255, 255, 0), 0 0px 0px rgba(0, 0, 0, 0); }
+      .shot video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .whip { position: absolute; inset: 0; filter: url(#hblur); }
+      .stk { position: absolute; z-index: 90; opacity: 0; transform-origin: 50% 50%; }
+      .stk img { display: block; }
+      .tag {
+        position: absolute; left: 50%; top: 0; z-index: 95; opacity: 0; transform-origin: 50% 50%;
+        padding: 14px 32px; border-radius: 999px; font-weight: 700; letter-spacing: 4px;
+        color: #fff; background: linear-gradient(135deg, #c8161d, #e63946);
+        border: 3px solid #ffd166; box-shadow: 0 0 24px rgba(255, 120, 60, 0.55), 0 10px 30px rgba(0, 0, 0, 0.35);
+        white-space: nowrap;
+      }
+      .tag i { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: #ffd166; margin-right: 14px; vertical-align: middle; box-shadow: 0 0 12px #ffd166; }
+      .pc { position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 6px; z-index: 92; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <main id="film" data-composition-id="show-pip" data-start="0" data-duration="__DURATION__" data-width="720" data-height="1280" data-fps="30">
+      <svg width="0" height="0" style="position:absolute">
+        <filter id="hblur"><feGaussianBlur id="hblurBlur" stdDeviation="0 0" /></filter>
+      </svg>
+
+<!--__SHOTS__-->
+<!--__CARDS__-->
+<!--__STICKERS__-->
+<!--__TAGS__-->
+    </main>
+    <script>
+      (() => {
+        // 编排表已算好每个补间的选择器、时刻与目标值，这里只按表回放。
+        const TWEENS = /*__PIP__*/;
+        const tl = gsap.timeline();
+        for (const w of TWEENS) {
+          if (w.k === 'set') tl.set(w.s, w.v, w.t);
+          else if (w.k === 'to') tl.to(w.s, { ...w.v, duration: w.d, ease: w.e }, w.t);
+          else tl.fromTo(w.s, w.f, { ...w.v, duration: w.d, ease: w.e, immediateRender: false }, w.t);
+        }
+        window.__timelines = { 'show-pip': tl };
+      })();
+    </script>
+  </body>
+</html>

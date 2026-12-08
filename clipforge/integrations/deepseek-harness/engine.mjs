@@ -14,8 +14,8 @@ __export(openmotion_exports, {
   OpenMotionClient: () => OpenMotionClient
 });
 import { spawn } from "node:child_process";
-import { existsSync as existsSync2 } from "node:fs";
-import { join as join4 } from "node:path";
+import { existsSync as existsSync3 } from "node:fs";
+import { join as join5 } from "node:path";
 var sleep, OpenMotionClient;
 var init_openmotion = __esm({
   "openmotion.mjs"() {
@@ -43,8 +43,8 @@ var init_openmotion = __esm({
         return this.#dir;
       }
       async start() {
-        const entry = join4(this.#dir, "mcp.ts");
-        if (!existsSync2(entry)) throw new Error(`OpenMotion \u4ED3\u5E93\u5165\u53E3\u4E0D\u5B58\u5728\uFF1A${entry}\uFF1B\u8BF7\u68C0\u67E5 openmotionDir \u914D\u7F6E`);
+        const entry = join5(this.#dir, "mcp.ts");
+        if (!existsSync3(entry)) throw new Error(`OpenMotion \u4ED3\u5E93\u5165\u53E3\u4E0D\u5B58\u5728\uFF1A${entry}\uFF1B\u8BF7\u68C0\u67E5 openmotionDir \u914D\u7F6E`);
         this.#child = spawn(process.execPath, ["--experimental-strip-types", "mcp.ts"], {
           cwd: this.#dir,
           stdio: ["pipe", "pipe", "pipe"],
@@ -163,7 +163,7 @@ var init_openmotion = __esm({
 });
 
 // native-engine.mjs
-import { requestOptions as requestOptions2, resolveRuntimeOptions as resolveRuntimeOptions2, timedSignal as timedSignal2 } from "./runtime-options.mjs";
+import { requestOptions as requestOptions3, resolveRuntimeOptions as resolveRuntimeOptions2, timedSignal as timedSignal2 } from "./runtime-options.mjs";
 
 // reference-set.mjs
 import { readFile as readFile2, writeFile as writeFile2 } from "node:fs/promises";
@@ -480,12 +480,12 @@ async function prepareReferenceSet(engine, c, job, signal, persist = async () =>
 }
 
 // native-engine.mjs
-import { mkdir as mkdir2, readFile as readFile3, writeFile as writeFile4, rename, stat, rm as rm2, readdir, copyFile, chmod } from "node:fs/promises";
-import { createWriteStream, createReadStream, readFileSync, existsSync as existsSync3 } from "node:fs";
-import { Readable, Transform } from "node:stream";
-import { pipeline } from "node:stream/promises";
-import { join as join5, basename, dirname as dirname2 } from "node:path";
-import { pathToFileURL, fileURLToPath } from "node:url";
+import { mkdir as mkdir3, readFile as readFile4, writeFile as writeFile5, rename as rename2, stat, rm as rm3, readdir as readdir2, copyFile as copyFile2, chmod } from "node:fs/promises";
+import { createWriteStream as createWriteStream2, createReadStream, readFileSync as readFileSync2, existsSync as existsSync4 } from "node:fs";
+import { Readable as Readable2, Transform } from "node:stream";
+import { pipeline as pipeline2 } from "node:stream/promises";
+import { join as join6, basename, dirname as dirname3 } from "node:path";
+import { pathToFileURL, fileURLToPath as fileURLToPath2 } from "node:url";
 import { randomUUID as randomUUID2, createHash as createHash2 } from "node:crypto";
 import { spawn as spawn2 } from "node:child_process";
 import { setTimeout as delay2 } from "node:timers/promises";
@@ -1374,6 +1374,725 @@ var languages_default = [
   }
 ];
 
+// show-engine.mjs
+import { mkdir as mkdir2, readFile as readFile3, writeFile as writeFile4, copyFile, rm as rm2, readdir, rename } from "node:fs/promises";
+import { existsSync as existsSync2, readFileSync } from "node:fs";
+import { Readable } from "node:stream";
+import { createWriteStream } from "node:fs";
+import { pipeline } from "node:stream/promises";
+import { join as join4, dirname as dirname2 } from "node:path";
+import { fileURLToPath } from "node:url";
+import { execFile as execFile2 } from "node:child_process";
+import { promisify as promisify2 } from "node:util";
+import { requestOptions as requestOptions2 } from "./runtime-options.mjs";
+
+// transition-show.mjs
+var SHOW = { width: 720, height: 1280, fps: 30, leadPad: 0.6, tailPad: 1, minClipSeconds: 1.6, maxClips: 9, maxCover: 6.5 };
+var SHOW_TRANSITIONS = {
+  grow: { lead: 0.4, tail: 0.43, needs: ["out"] },
+  panels: { lead: 0.1, tail: 0.74, needs: [] },
+  ignite: { lead: 0.4, tail: 0.2, needs: ["out", "in"] },
+  whip: { lead: 0, tail: 0.5, needs: [], fast: true },
+  heart: { lead: 0.6, tail: 0.5, needs: [] },
+  dots: { lead: 0.2, tail: 0.14, needs: [] },
+  slide: { lead: 0.14, tail: 0.14, needs: [] }
+};
+var STICKER_POOL = ["grow", "panels", "ignite", "slide", "heart", "ignite", "grow", "dots"];
+var PLAIN_POOL = ["slide", "panels", "heart", "dots", "whip", "slide", "panels", "heart"];
+var CLOSING = { zh: "\u4E0B\u671F\u89C1", "zh-tw": "\u4E0B\u671F\u898B", en: "See you next time" };
+var popAt = (i) => i === 0 ? 0.2 : 0.9;
+var r3 = (x) => Math.round(x * 1e3) / 1e3;
+var clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+var ENT = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+var esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ENT[ch]);
+var coverScale = (sticker) => Math.max(SHOW.width / sticker.w, SHOW.height / sticker.h) * 1.25;
+var tagSize = (label) => Math.min(40, Math.floor(560 / Math.max(1, [...label].length * 1.1)));
+var bandSize = (label) => Math.min(96, Math.floor(620 / Math.max(1, [...label].length * 1.11)));
+var closingKey = (language) => {
+  const value = String(language).toLowerCase();
+  return /^(zh-tw|zh-hk|zh-hant)/.test(value) ? "zh-tw" : value.split("-")[0];
+};
+function planShow(clips, { intro = true, language = "zh-CN" } = {}) {
+  const n = clips.length;
+  const plan = { width: SHOW.width, height: SHOW.height, fps: SHOW.fps, intro: 0, duration: 0, clips: [], transitions: [], effects: [], closing: "", closingAt: 0 };
+  let at = 0;
+  clips.forEach((clip, i) => {
+    const seconds = r3(clip.seconds);
+    plan.clips.push({ index: i, start: at, end: r3(at + seconds), seconds, lead: 0, tail: 0, mediaStart: clip.padLead, window: null, file: clip.file, label: clip.label || "", subject: clip.subject || "", sky: Boolean(clip.sky), motion: clip.motion || "low", sticker: clip.sticker || null, shards: clip.shards || null, popAt: popAt(i), pop: 0, lift: null, lifted: null, effects: [], audio: null });
+    at += seconds;
+  });
+  const fast = (i) => ["high", "medium"].includes(plan.clips[i].motion);
+  let previous = "", shatterAt = -1;
+  for (let k = 0; k < n - 1; k++) {
+    const out = plan.clips[k].sticker ? "out" : "", both = out && plan.clips[k + 1].sticker;
+    const base = out ? STICKER_POOL : PLAIN_POOL;
+    let pool = base.slice(k % 4).concat(base.slice(0, k % 4));
+    if (!both) pool = pool.filter((type2) => !SHOW_TRANSITIONS[type2].needs.includes("in"));
+    if (fast(k) || fast(k + 1)) pool = ["whip", ...pool];
+    let type = pool.find((t) => (t !== "grow" || coverScale(plan.clips[k].sticker) <= SHOW.maxCover) && t !== previous) || (out ? "grow" : "slide");
+    if (shatterAt < 0 && plan.clips[k].shards && ["panels", "dots", "slide"].includes(type)) shatterAt = k;
+    previous = type;
+    const spec = SHOW_TRANSITIONS[type];
+    plan.transitions.push({ index: k, type, at: plan.clips[k].end, t0: r3(plan.clips[k].end - spec.lead), t1: r3(plan.clips[k].end + spec.tail), shatter: false });
+    plan.clips[k].tail = spec.tail;
+    plan.clips[k + 1].lead = spec.lead;
+  }
+  if (shatterAt >= 0) plan.transitions[shatterAt].shatter = true;
+  plan.intro = intro && n >= 2 ? r3(0.2 + Math.max(0, n - 2) * (n > 6 ? 0.36 : 0.45) + 0.28 + 0.12) : 0;
+  plan.duration = r3(plan.intro + at + 0.05);
+  plan.clips.forEach((clip) => {
+    const { start, lead, tail: tail2 } = clip;
+    clip.window = { dataStart: r3(plan.intro + start - lead), dataMediaStart: r3(clip.mediaStart - lead), dataDuration: r3(clip.seconds + lead + tail2) };
+    clip.audio = { at: r3(plan.intro + start), seconds: clip.seconds, media: clip.mediaStart };
+    clip.pop = r3(start + clip.popAt);
+    if (!clip.sticker) return;
+    const { cx, cy, w, h } = clip.sticker, scale = 0.78;
+    const half = { w: w * scale / 2, h: h * scale / 2 };
+    const lift = { x: clamp((cx > 360 ? 1 : -1) * 70, 30 + half.w - cx, 690 - half.w - cx), y: clamp(cy > 640 ? -200 : 200, 30 + half.h - cy, 1250 - half.h - cy), scale, rotation: cy > 640 ? -4 : 4 };
+    clip.lift = { x: r3(lift.x), y: r3(lift.y), scale, rotation: lift.rotation };
+    clip.lifted = { cx: r3(cx + lift.x), cy: r3(cy + lift.y), left: r3(cx + lift.x - half.w), top: r3(cy + lift.y - half.h), right: r3(cx + lift.x + half.w) };
+  });
+  plan.closing = CLOSING[closingKey(language)] || "";
+  plan.closingAt = plan.closing && plan.clips.at(-1).seconds >= 2.2 ? r3(plan.clips.at(-1).end - 1.7) : 0;
+  if (!plan.closingAt) plan.closing = "";
+  plan.clips.forEach((clip, i) => {
+    const next = plan.transitions[i], free = (next ? next.t0 : clip.end) - clip.start, P = clip.popAt;
+    const add = (type, local) => {
+      const entry = { type, at: r3(clip.start + local) };
+      if (plan.closing && i === n - 1 && ["tag", "band"].includes(type) && entry.at + 1.5 > plan.closingAt) return;
+      clip.effects.push(entry);
+      plan.effects.push({ clip: i, ...entry });
+    };
+    const fits = (offset, more = 0) => free >= offset + more;
+    const variant = i % 4, last = i === n - 1;
+    if (clip.sticker) {
+      add("pop", P);
+      if (fits(P + 0.9, 0.5)) add("lift", P + 0.5);
+    }
+    if (clip.sticker && variant % 2 === 1 && fits(P + 1.6)) add("wobble", P + 1);
+    if (clip.label && fits(P + 0.9, 0.4)) add("tag", P + 0.25);
+    if (clip.label && variant % 2 === 1 && free >= 3.4) add("band", Math.min(free - 1.6, clip.seconds * 0.55));
+    if (clip.sticker && variant % 2 === 0 && fits(P + 2.4) && !(last && plan.closing)) add("eyes", P + 1.6);
+    if (clip.sticker && variant === 2 && fits(P + 1.3)) add("echo", P + 0.8);
+    if (clip.sticker && variant % 2 === 0 && fits(P + 1.5)) add("redglow", P + 1.1);
+    if (clip.sticker && variant === 3 && fits(P + 2.3)) add("arrow", P + 0.6);
+    if (clip.sky && free >= 3.3) add("sky", 0.3);
+    if (!clip.sticker && variant % 2 === 0 && fits(2)) add("eyes", 0.9);
+    if (last && clip.seconds >= 2.4) add("push", Math.max(0, clip.seconds - Math.min(2.1, clip.seconds - 1)));
+  });
+  const tail = plan.clips.at(-1);
+  const words = String(language).split("-")[0].toLowerCase();
+  plan.arrowText = { zh: "\u770B\u8FD9\u91CC", en: "Look here" }[words] || "";
+  for (const clip of plan.clips) if (clip.sticker && !clip.effects.some((e) => e.type === "lift")) {
+    clip.lift = null;
+    clip.lifted = { cx: clip.sticker.cx, cy: clip.sticker.cy, left: clip.sticker.x, top: clip.sticker.y, right: clip.sticker.x + clip.sticker.w };
+  }
+  if (plan.closing) {
+    const at2 = plan.closingAt;
+    tail.effects.push({ type: "closing", at: at2 });
+    plan.effects.push({ clip: n - 1, type: "closing", at: at2 });
+    plan.closingAt = at2;
+  } else plan.closing = "";
+  return plan;
+}
+var GOLD = ["#ffd166", "#fff3b0", "#ff9f1c"];
+function renderShowHtml(template, plan) {
+  const { clips, transitions } = plan;
+  const place = (id, cls, c, inner) => `<div class="${cls}" id="${id}" style="left:${c.sticker.x}px;top:${c.sticker.y}px;width:${c.sticker.w}px;height:${c.sticker.h}px">${inner}</div>`;
+  const sticker = (c) => c.sticker ? place(`stk${c.index}`, "stk", c, `<img src="${c.sticker.file}" width="${c.sticker.w}" height="${c.sticker.h}" alt="" />`) : "";
+  const echoes = (c) => c.sticker ? [0, 1, 2].map((m) => `<img class="stkEcho" id="echo${c.index}_${m}" src="${c.sticker.file}" style="left:${c.sticker.x}px;top:${c.sticker.y}px;width:${c.sticker.w}px;height:${c.sticker.h}px" alt="" />`).join("") : "";
+  const shards = (c) => {
+    if (!c.shards || !c.sticker) return "";
+    const pieces = c.shards.pieces.map((p) => `<img src="${p.file}" width="${p.w}" height="${p.h}" style="left:${r3(p.x - c.sticker.x)}px;top:${r3(p.y - c.sticker.y)}px" data-cx="${r3(p.cx - c.sticker.x)}" data-cy="${r3(p.cy - c.sticker.y)}" alt="" />`).join("");
+    return place(`shards${c.index}`, "shards", c, pieces);
+  };
+  const shots = clips.slice().reverse().map((c) => {
+    const out = transitions[c.index], into = transitions[c.index - 1];
+    const cls = ["shot", out && ["dots", "ignite"].includes(out.type) ? "dots" : "", [out, into].some((t) => t && t.type === "slide") ? "vblur" : ""].filter(Boolean).join(" ");
+    const video = `<video id="v${c.index}" data-start="${c.window.dataStart}" data-media-start="${c.window.dataMediaStart}" data-duration="${c.window.dataDuration}" muted playsinline preload="auto" src="${c.file}"></video>`;
+    return `<div class="${cls}" id="s${c.index}"><div class="whip">${video}</div></div>`;
+  }).join("\n");
+  const panels = transitions.filter((t) => t.type === "panels").map((t) => [0, 1, 2].map((m) => `<div class="panel" id="panel${t.index}_${m}"><img src="assets/pw_${t.index}_${m}.jpg" alt="" /></div>`).join("")).join("\n");
+  const pill = (id, label) => label ? `<div id="${id}" class="tag sticker"><i></i><span style="font-size:${tagSize(label)}px">${esc(label)}</span></div>` : "";
+  const tags = clips.map((c) => pill(`tag${c.index}`, c.label)).join("");
+  const bands = clips.filter((c) => c.effects.some((e) => e.type === "band")).map((c) => `<div class="band" id="band${c.index}"><div class="bandIn"><span style="font-size:${bandSize(c.label)}px">${esc(c.label)}</span></div></div>`).join("");
+  const pages = plan.intro ? [...clips.slice(1), clips[0]].map((c, i) => `<img class="pg${i === clips.length - 1 ? " plain" : ""}" src="assets/pg_${c.index}.jpg" style="top:${i * 1280}px" alt="" />`).join("\n") : "";
+  const bursts = {
+    ...Object.fromEntries(clips.filter((c) => c.sticker).map((c) => [`s${c.index}`, { cx: c.sticker.cx, cy: c.sticker.cy, n: 30, s: 9, colors: GOLD }])),
+    panel: { cx: 360, cy: 640, n: 40, s: 10, colors: ["#fff3b0", "#ffd166", "#ffffff"] },
+    dots: { cx: 360, cy: 640, n: 70, s: 16, colors: ["#ff8fab", "#ffc2d1", "#ff4d6d", "#fff0f3"] },
+    whip: { cx: 360, cy: 640, n: 40, s: 8, colors: GOLD },
+    dust: { cx: 360, cy: 640, n: 60, s: 10, colors: ["#ff4d3d", "#c8161d", "#ffd166", "#ff8a5c"] },
+    heart: { cx: 360, cy: 640, n: 50, s: 14, colors: ["#ff4d6d", "#c8161d", "#ff8fab", "#ffd166"] }
+  };
+  for (const marker of ["/*__SHOW__*/", "/*__BURSTS__*/", "<!--__SHOTS__-->", "<!--__STICKERS__-->", "<!--__PANELS__-->", "<!--__ECHOES__-->", "<!--__TAGS__-->", "<!--__INTRO__-->", "__DURATION__"]) if (!template.includes(marker)) throw new Error("show-template.html \u7F3A\u5C11 " + marker);
+  const sub = (marker, value) => value;
+  return template.replace("/*__SHOW__*/", () => sub("/*__SHOW__*/", JSON.stringify(plan).replace(/</g, "\\u003c"))).replace("/*__BURSTS__*/", () => sub("/*__BURSTS__*/", JSON.stringify(bursts))).replace("<!--__SHOTS__-->", () => sub("<!--__SHOTS__-->", shots)).replace("<!--__STICKERS__-->", () => sub("<!--__STICKERS__-->", clips.map((c) => sticker(c) + shards(c)).join("\n"))).replace("<!--__PANELS__-->", () => sub("<!--__PANELS__-->", panels)).replace("<!--__ECHOES__-->", () => sub("<!--__ECHOES__-->", clips.map(echoes).join("\n"))).replace("<!--__TAGS__-->", () => sub("<!--__TAGS__-->", tags + bands + pill("closing", plan.closing))).replace("<!--__INTRO__-->", () => sub("<!--__INTRO__-->", plan.intro ? `<div id="intro"><div id="introTrack" style="height:${clips.length * 1280}px">${pages}</div></div>` : "")).replace("__DURATION__", () => sub("__DURATION__", String(plan.duration)));
+}
+
+// pip-show.mjs
+var PIP = { finale: 3.4, extra: 4.6, minDropSeconds: 2, minKickSeconds: 2.2, kickFlight: 0.9, burst: 18, ball: 170 };
+var BURST_COLORS = ["#ffd166", "#fff3b0", "#e63946", "#ffffff"];
+var TEXT = {
+  zh: { title: "\u597D\u7269\u5408\u96C6", count: (n) => `${n} \u4EF6\u597D\u7269`, closing: "\u4E0B\u671F\u89C1" },
+  "zh-tw": { title: "\u597D\u7269\u5408\u96C6", count: (n) => `${n} \u4EF6\u597D\u7269`, closing: "\u4E0B\u671F\u898B" },
+  en: { title: "Top picks", count: (n) => `${n} picks`, closing: "See you next time" }
+};
+var FULL = "0 0 0 0px rgba(255,255,255,0), 0 0px 0px rgba(0,0,0,0)";
+var CARD = "0 0 0 10px #ffffff, 0 26px 60px rgba(0,0,0,0.5)";
+var GRID = "0 0 0 16px #ffffff, 0 14px 34px rgba(0,0,0,0.5)";
+var OUTLINE = "drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff)";
+var DIM = "brightness(0.55) saturate(0.85) blur(5px)";
+var CARD_SPOT = { right: { cx: 505, cy: 330, w: 400, rot: 8 }, left: { cx: 225, cy: 640, w: 400, rot: -7 }, mid: { cx: 515, cy: 640, w: 400, rot: 7 } };
+var STACK_SPOTS = [{ cx: 525, cy: 620, w: 380, rot: 8 }, { cx: 215, cy: 300, w: 350, rot: -5 }, { cx: 240, cy: 915, w: 400, rot: -8 }];
+var W = SHOW.width;
+var H = SHOW.height;
+var r32 = (x) => Math.round(x * 1e3) / 1e3;
+var clamp2 = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+var num = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "number" ? r32(v) : v]));
+var ENT2 = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+var esc2 = (s) => String(s).replace(/[&<>"']/g, (ch) => ENT2[ch]);
+var cardPose = (p) => ({ x: p.cx - W / 2, y: p.cy - H / 2, scale: p.w / W, rotation: p.rot });
+var stickerPose = (st, cx, cy, k, rot) => ({ x: cx - st.cx, y: cy - st.cy, scale: k, rotation: rot });
+var textOf = (language) => TEXT[/^(zh-tw|zh-hk|zh-hant)/i.test(String(language)) ? "zh-tw" : String(language).split("-")[0].toLowerCase()] || TEXT.zh;
+function planPip(clips, { language = "zh-CN" } = {}) {
+  const n = clips.length, last = n - 1;
+  const T = [];
+  const set = (s, t, v) => T.push({ k: "set", s, t: r32(t), v: num(v) });
+  const to = (s, t, v, d, e) => T.push({ k: "to", s, t: r32(t), v: num(v), d: r32(d), e });
+  const fromTo = (s, t, f, v, d, e) => T.push({ k: "fromTo", s, t: r32(t), f: num(f), v: num(v), d: r32(d), e });
+  const start = [], seconds = [];
+  clips.forEach((c, i) => {
+    seconds.push(r32(c.seconds));
+    start.push(i ? r32(start[i - 1] + seconds[i - 1]) : 0);
+  });
+  const end = (i) => r32(start[i] + seconds[i]);
+  const kinds = Array(n).fill("solo");
+  kinds[last] = "stack";
+  const cuts = [];
+  for (let k = 0; k < last; k++) {
+    const cyc = k % 4;
+    const kickable = Boolean(clips[k].sticker) && seconds[k] >= PIP.minKickSeconds;
+    let type = kinds[k] === "under" ? "expand" : k === last - 1 ? "whip" : cyc === 0 || cyc === 3 ? "whip" : cyc === 1 ? kickable ? "kick" : "card" : cyc === 2 && k + 2 < last ? "dual" : "card";
+    if (type === "dual") {
+      kinds[k + 1] = "under";
+      kinds[k + 2] = "expand";
+    }
+    cuts.push(type);
+  }
+  const lead = (i) => Math.min(1.5, Math.max(0.6, 0.4 * seconds[i - 1]));
+  const hold = (j) => clamp2(0.55 * seconds[j], 1, 1.6);
+  const exitAt = (k) => start[k + 1] + hold(k + 1);
+  const appear = (i) => kinds[i] === "expand" ? r32(start[i] - lead(i)) : i ? start[i] : 0;
+  const hide = (i) => kinds[i] === "stack" ? end(last) + PIP.finale : cuts[i] === "card" || cuts[i] === "dual" ? r32(exitAt(i) + 0.31) : r32(start[i + 1] + (cuts[i] === "expand" ? 0.5 : cuts[i] === "kick" ? 0.01 : 0.38));
+  const media0 = (i) => kinds[i] === "expand" ? Math.max(0, clips[i].padLead - lead(i)) : clips[i].padLead;
+  const mediaAt = (i, t) => r32(media0(i) + t - appear(i));
+  const length = (i) => clips[i].mediaLength ?? clips[i].padLead + clips[i].seconds + SHOW.tailPad;
+  const windowOf = (i, a, b, m0) => ({ dataStart: r32(a), dataMediaStart: r32(m0), dataDuration: r32(clamp2(b - a, 0.1, length(i) - m0)) });
+  const plan = { style: "pip", width: W, height: H, fps: SHOW.fps, intro: 0, duration: 0, language: String(language), clips: [], cuts: [], cards: [], kicks: [], finale: null, tweens: T };
+  const base = (i) => "#s" + i;
+  const liftOf = (st) => {
+    const scale = Math.min(0.78, 432 / st.w, 700 / st.h);
+    const x = clamp2(st.cx + (st.cx > 360 ? -70 : 70), 30 + st.w * scale / 2, 690 - st.w * scale / 2);
+    const y = clamp2(st.cy + (st.cy > 640 ? -200 : 200), 30 + st.h * scale / 2, 1250 - st.h * scale / 2);
+    return { x: r32(x), y: r32(y), scale: r32(scale), rotation: st.cy > 640 ? -4 : 4 };
+  };
+  const ride = (i, spot, t, ease) => {
+    const st = clips[i].sticker;
+    to(`#k${i}`, t, stickerPose(st, spot.cx, spot.cy, Math.min(1, 260 / st.w, 380 / st.h), spot.rot), 0.45, ease);
+  };
+  clips.forEach((c, i) => {
+    const kind = kinds[i];
+    const window2 = kind === "expand" ? windowOf(i, appear(i), hide(i), media0(i)) : kind === "under" ? windowOf(i, start[i], r32(start[i + 1] + 0.5), c.padLead) : windowOf(i, appear(i), hide(i), c.padLead);
+    plan.clips.push({ index: i, kind, start: start[i], end: end(i), seconds: seconds[i], file: c.file, label: c.label || "", subject: c.subject || "", sticker: c.sticker || null, cartoon: c.cartoon || null, window: window2, z: 10 + (last - i) * 2, audio: { at: start[i], seconds: seconds[i], media: mediaAt(i, start[i]) } });
+    set(base(i), appear(i), { opacity: 1 });
+    if (kind === "stack") {
+      to(base(i), start[i], { scale: 1.06 }, seconds[i], "sine.inOut");
+      to(base(i), start[i], { filter: DIM }, 0.4);
+    }
+  });
+  cuts.forEach((type, k) => {
+    plan.cuts.push({ index: k, type, at: start[k + 1] });
+    if (type === "expand") return;
+    if (type === "kick") {
+      const st = clips[k].sticker, sel = `#k${k}`, ball = Math.min(0.34, PIP.ball / st.w, PIP.ball / st.h);
+      const from = { cx: clamp2(st.cx + (st.cx > 360 ? -70 : 70), 120, 600), cy: 1120 };
+      const next = clips[k + 1].sticker;
+      const goal = { cx: next ? clamp2(next.cx, 150, 570) : k % 2 ? 200 : 520, cy: next ? clamp2(next.cy, 300, 980) : 560 };
+      const kick = start[k + 1] - 0.35, fly = kick + 0.25, land = start[k + 1] + PIP.kickFlight, apex = Math.min(from.cy, goal.cy) - 420;
+      plan.kicks.push({ index: k, from, to, at: land, land });
+      set(base(k + 1), start[k + 1], { opacity: 1 });
+      set(base(k), start[k + 1], { opacity: 0 });
+      to(sel, kick, stickerPose(st, from.cx, from.cy, ball, -20), 0.25, "power2.in");
+      to(sel, fly, { x: goal.cx - st.cx }, PIP.kickFlight + 0.1, "power1.inOut");
+      to(sel, fly, { y: apex - st.cy }, 0.5, "power2.out");
+      to(sel, fly + 0.5, { y: goal.cy - st.cy }, 0.5, "power2.in");
+      to(sel, fly, { rotation: 720 }, PIP.kickFlight + 0.1, "none");
+      to(sel, land, { scale: ball * 1.4 }, 0.07, "power2.out");
+      to(sel, land + 0.07, { scale: 0, opacity: 0 }, 0.1, "power2.in");
+      let seed = 7 + k;
+      const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      for (let m = 0; m < PIP.burst; m++) {
+        const ang = rnd() * Math.PI * 2, dist = 120 + rnd() * 320;
+        fromTo(`#b${k}_${m}`, land, { x: r32(goal.cx + (rnd() - 0.5) * 40), y: r32(goal.cy + (rnd() - 0.5) * 40), opacity: 1, scale: 1, rotation: 0 }, { x: r32(goal.cx + Math.cos(ang) * dist), y: r32(goal.cy + Math.sin(ang) * dist * 0.8 + 160), rotation: r32((rnd() - 0.5) * 720), scale: 0.3, opacity: 0 }, 0.4 + rnd() * 0.25, "power2.out");
+      }
+      to(base(k + 1), land, { filter: "brightness(1.3)" }, 0.08, "power2.out");
+      to(base(k + 1), land + 0.08, { filter: "brightness(1)" }, 0.2, "power2.in");
+      to(base(k + 1), land, { x: 12 }, 0.05, "power1.out");
+      to(base(k + 1), land + 0.05, { x: -7 }, 0.05, "power1.inOut");
+      to(base(k + 1), land + 0.1, { x: 0 }, 0.12, "power2.out");
+      return;
+    }
+    if (type === "whip") {
+      const sgn = k % 2 ? -1 : 1, t2 = start[k + 1], out = base(k), into = base(k + 1);
+      to(out, t2, { x: 760 * sgn, opacity: 0 }, 0.36, "power3.in");
+      set(out, t2 + 0.37, { opacity: 0 });
+      set(into, t2, { x: -760 * sgn, opacity: 1 });
+      to(into, t2 + 0.02, { x: 0 }, 0.42, "power3.out");
+      to("#hblurBlur", t2, { attr: { stdDeviation: "70 0" } }, 0.2, "power2.in");
+      to("#hblurBlur", t2 + 0.2, { attr: { stdDeviation: "0 0" } }, 0.4, "power2.out");
+      return;
+    }
+    const t = start[k + 1], E = exitAt(k), spot = CARD_SPOT[type === "dual" ? "left" : "right"], dir = type === "dual" ? -1 : 1;
+    set(base(k + 1), t, { opacity: 1 });
+    to(base(k), t, { ...cardPose(spot), boxShadow: CARD, borderRadius: 28 }, 0.45, "back.out(1.3)");
+    to(base(k), E, { x: spot.cx - W / 2 + 700 * dir, y: spot.cy - H / 2 - 60, rotation: spot.rot + 18 * dir, opacity: 0 }, 0.3, "power2.in");
+    set(base(k), E + 0.31, { opacity: 0 });
+    if (clips[k].sticker) {
+      const st = clips[k].sticker;
+      ride(k, spot, t, "back.out(1.3)");
+      to(`#k${k}`, E, { ...stickerPose(st, spot.cx + 300 * dir, spot.cy - 80), scale: 0.3, rotation: spot.rot + 30 * dir, opacity: 0 }, 0.3, "power2.in");
+    }
+    if (type === "dual") {
+      const j = k + 2, C = appear(j), mid = CARD_SPOT.mid, pose = cardPose(mid);
+      set(base(j), C, { opacity: 1, x: pose.x + 520, y: pose.y, scale: pose.scale * 0.6, rotation: mid.rot * 2, boxShadow: CARD, borderRadius: 28 });
+      to(base(j), C, pose, 0.5, "back.out(1.5)");
+      to(base(j), start[j], { x: 0, y: 0, scale: 1, rotation: 0, boxShadow: FULL, borderRadius: 0 }, 0.5, "power3.inOut");
+      set(base(k + 1), start[j] + 0.5, { opacity: 0 });
+    }
+  });
+  clips.forEach((c, i) => {
+    if (!c.cartoon || !c.cartoon.track.length) return;
+    const k = c.cartoon, sel = `#c${i}`, at = (p) => r32(appear(i) + p.t - media0(i));
+    const last0 = kinds[i] === "stack", until = last0 ? F0 - 0.25 : start[i + 1] - 0.15;
+    const shown = k.track.filter((p) => at(p) <= until);
+    const pose = (p) => ({ x: p.cx - k.w / 2, y: p.cy - k.h / 2, scale: Math.max(p.w / k.w, p.h / k.h) });
+    if (!shown.length) return;
+    set(sel, at(shown[0]), { opacity: 1, ...pose(shown[0]), scale: 0, rotation: -12, filter: OUTLINE });
+    to(sel, at(shown[0]), { scale: pose(shown[0]).scale * 1.12, rotation: 3 }, 0.3, "back.out(2.2)");
+    to(sel, at(shown[0]) + 0.3, { scale: pose(shown[0]).scale, rotation: 0 }, 0.15, "power2.out");
+    for (let j = 1; j < shown.length; j++) to(sel, at(shown[j]), pose(shown[j]), r32(at(shown[j]) - at(shown[j - 1])), "none");
+    if (last0) to(sel, until, { scale: 0, opacity: 0, rotation: 30 }, 0.25, "power2.in");
+    else to(sel, until, { opacity: 0 }, 0.15, "power1.in");
+  });
+  const text = textOf(language);
+  const tag = (sel, t, y, life) => {
+    set(sel, t, { opacity: 1, xPercent: -50, x: 0, y, scale: 0, rotation: -8 });
+    to(sel, t, { scale: 1.12, rotation: 3 }, 0.32, "back.out(2.6)");
+    to(sel, t + 0.32, { scale: 1, rotation: 0 }, 0.2, "power2.out");
+    if (life > 0) to(sel, t + life, { y: y - 50, opacity: 0 }, 0.28, "power2.in");
+  };
+  tag("#title", 0.25, 130, Math.min(seconds[0] - 0.2, 1.3));
+  const F0 = end(last), F = PIP.finale;
+  const prev = Array.from({ length: last }, (_, j) => j);
+  const dropClip = prev.find((j) => clips[j].sticker && kinds[j] === "under") ?? -1;
+  const rank = { under: 0, solo: 1, expand: 2 };
+  const stack = prev.filter((j) => j !== dropClip).sort((a, b) => rank[kinds[a]] - rank[kinds[b]] || a - b).slice(0, 3);
+  clips.forEach((c, i) => {
+    const kind = kinds[i], last0 = kind === "stack";
+    const until = last0 ? F0 : hide(i) - (cuts[i] === "kick" ? 0.35 : 0);
+    const pop = appear(i) + popAt(i) + (i === 0 ? 0.25 : 0);
+    if (c.label) tag(`#t${i}`, start[i] + 0.1, last0 && stack.length > 2 ? 110 : 1130, Math.max(0, until - start[i] - 0.5));
+    if (!c.sticker) return;
+    const st = c.sticker, sel = `#k${i}`, lift = liftOf(st), L = { cx: st.cx + lift.x, cy: st.cy + lift.y };
+    if (kind === "expand") {
+      const t2 = start[i] + 0.5;
+      fromTo(sel, t2, { x: r32(L.cx - st.cx + 60), y: r32(L.cy - st.cy + 40), scale: lift.scale * 1.5, rotation: 0, opacity: 0, filter: OUTLINE }, { opacity: 1, scale: lift.scale * 1.12, rotation: 2 }, 0.26, "power2.out");
+      to(sel, t2 + 0.1, { ...stickerPose(st, L.cx, L.cy, lift.scale, lift.rotation) }, 0.4, "back.out(1.5)");
+    } else {
+      set(sel, pop, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, filter: OUTLINE });
+      fromTo(sel, pop, { scale: 1.16 }, { scale: 1 }, 0.3, "back.out(2.2)");
+      if (pop + 0.9 <= until) to(sel, pop + 0.5, stickerPose(st, L.cx, L.cy, lift.scale, lift.rotation), 0.4, "back.out(1.6)");
+    }
+    if (last0) {
+      to(sel, F0 - 0.25, { ...stickerPose(st, L.cx, L.cy, 0), rotation: -40, opacity: 0 }, 0.25, "power2.in");
+      return;
+    }
+    const t = start[i + 1];
+    if (cuts[i] === "whip") {
+      const k = i % 2 ? 575 : 150, rot = i % 2 ? 8 : -8;
+      to(sel, t, stickerPose(st, k, 215, Math.min(0.4, 230 / st.w, 300 / st.h), rot), 0.45, "back.out(1.4)");
+      to(sel, t + Math.min(1.3, Math.max(0.9, 0.45 * seconds[i + 1])), { ...stickerPose(st, i % 2 ? 700 : 60, -170), scale: 0.3, rotation: -rot * 3, opacity: 0 }, 0.3, "power2.in");
+    }
+  });
+  stack.forEach((c, m) => {
+    const at = r32(start[last] + 0.1 + 0.3 * m), out = r32(F0 - 0.35), spot = STACK_SPOTS[m], pose = cardPose(spot), side = m ? -1 : 1;
+    const id = `x${last}_${m}`;
+    plan.cards.push({ id, clip: c, z: 70 + m, window: windowOf(c, at, out, clamp2(clips[c].padLead + 0.3 + 0.9 * m, clips[c].padLead, length(c) - (out - at))) });
+    set("#" + id, at, { opacity: 1, x: pose.x + 520 * side, y: pose.y, scale: pose.scale * 0.6, rotation: spot.rot * 2, boxShadow: CARD, borderRadius: 28 });
+    to("#" + id, at, pose, 0.5, "back.out(1.5)");
+    to("#" + id, out, { x: pose.x + 700 * side, y: pose.y - (m ? 300 : 100), rotation: spot.rot + 18 * side, opacity: 0 }, 0.3, "power2.in");
+  });
+  if (dropClip >= 0 && seconds[last] >= PIP.minDropSeconds) {
+    const st = clips[dropClip].sticker, sel = `#k${dropClip}`, D = start[last] + 1;
+    set(sel, D, { opacity: 0, x: 0, y: 0, scale: 1.6, rotation: 0, filter: OUTLINE });
+    to(sel, D, { opacity: 1, scale: 1 }, 0.26, "power2.out");
+    to(sel, D + 0.1, stickerPose(st, 565, 180, Math.min(1.5, 297 / st.w, 287 / st.h), 8), 0.4, "back.out(1.5)");
+    to(sel, F0 - 0.3, { ...stickerPose(st, 1e3, -200), opacity: 0 }, 0.3, "power2.in");
+  }
+  const cols = n > 3 ? 3 : n, rows = Math.ceil(n / cols), gap = 24;
+  const ch = Math.min(373, (710 - gap * (rows - 1)) / rows), cw = ch * W / H;
+  const stepX = Math.min(cw + gap, 680 / cols), x0 = (W - stepX * cols + gap) / 2 + stepX / 2;
+  const grid = Array.from({ length: n }, (_, i) => {
+    const col = i % cols, row = Math.floor(i / cols), rot = (col + row) % 2 ? 4 : -4;
+    const at = r32(F0 + 0.1 * i), pose = cardPose({ cx: r32(x0 + col * stepX), cy: r32(300 + ch / 2 + row * (ch + gap)), w: cw, rot });
+    const media = clamp2(clips[i].padLead + seconds[i] + i % 3 * 0.4, clips[i].padLead, Math.max(clips[i].padLead, length(i) - (F - 0.1 * i)));
+    return { id: `g${i}`, clip: i, z: 80 + i, pose, rot, window: { dataStart: at, dataMediaStart: r32(media), dataDuration: r32(F - 0.1 * i) } };
+  });
+  plan.duration = r32(F0 + F);
+  plan.finale = { at: F0, duration: F, cols, rows, title: text.count(n), closing: text.closing, closingAt: r32(plan.duration - 1.7), cards: grid };
+  grid.forEach((g) => {
+    const sel = "#" + g.id;
+    set(sel, g.window.dataStart, { opacity: 1, x: g.pose.x, y: r32(g.pose.y + 220), scale: 0, rotation: g.rot * 3, boxShadow: GRID, borderRadius: 24 });
+    to(sel, g.window.dataStart, g.pose, 0.42, "back.out(1.8)");
+  });
+  tag("#ftitle", F0 + 0.8, 130, 0);
+  tag("#closing", plan.finale.closingAt, 1110, 0);
+  return plan;
+}
+function renderPipHtml(template, plan) {
+  const video = (id, clip, window2, z) => `<div class="shot" id="${id}" style="z-index:${z}"><div class="whip"><video id="v${id}" data-start="${window2.dataStart}" data-media-start="${window2.dataMediaStart}" data-duration="${window2.dataDuration}" muted playsinline preload="auto" src="${clip.file}"></video></div></div>`;
+  const shots = plan.clips.map((c) => video(`s${c.index}`, plan.clips[c.index], c.window, c.z)).join("\n");
+  const cards = plan.cards.map((x) => video(x.id, plan.clips[x.clip], x.window, x.z)).join("\n") + plan.finale.cards.map((g) => video(g.id, plan.clips[g.clip], g.window, g.z)).join("\n");
+  const stickers = plan.clips.filter((c) => c.cartoon).map((c) => `<div class="stk" id="c${c.index}" style="left:0;top:0;width:${c.cartoon.w}px;height:${c.cartoon.h}px"><img src="${c.cartoon.file}" width="${c.cartoon.w}" height="${c.cartoon.h}" alt="" /></div>`).join("\n") + plan.clips.filter((c) => c.sticker).map((c) => `<div class="stk" id="k${c.index}" style="left:${c.sticker.x}px;top:${c.sticker.y}px;width:${c.sticker.w}px;height:${c.sticker.h}px"><img src="${c.sticker.file}" width="${c.sticker.w}" height="${c.sticker.h}" alt="" /></div>`).join("\n");
+  const bursts = plan.kicks.map((x) => Array.from({ length: PIP.burst }, (_, m) => `<div class="pc" id="b${x.index}_${m}" style="background:${BURST_COLORS[m % BURST_COLORS.length]}"></div>`).join("")).join("");
+  const pill = (id, label) => label ? `<div class="tag" id="${id}"><i></i><span style="font-size:${tagSize(label)}px">${esc2(label)}</span></div>` : "";
+  const tags = pill("title", textOf(plan.language).title) + plan.clips.map((c) => pill(`t${c.index}`, c.label)).join("") + pill("ftitle", plan.finale.title) + pill("closing", plan.finale.closing);
+  for (const marker of ["/*__PIP__*/", "<!--__SHOTS__-->", "<!--__CARDS__-->", "<!--__STICKERS__-->", "<!--__TAGS__-->", "__DURATION__"]) if (!template.includes(marker)) throw new Error("show-pip-template.html \u7F3A\u5C11 " + marker);
+  const sub = (marker, value) => value;
+  return template.replace("/*__PIP__*/", () => sub("/*__PIP__*/", JSON.stringify(plan.tweens).replace(/</g, "\\u003c"))).replace("<!--__SHOTS__-->", () => sub("<!--__SHOTS__-->", shots)).replace("<!--__CARDS__-->", () => sub("<!--__CARDS__-->", cards)).replace("<!--__STICKERS__-->", () => sub("<!--__STICKERS__-->", stickers + bursts)).replace("<!--__TAGS__-->", () => sub("<!--__TAGS__-->", tags)).replace("__DURATION__", () => sub("__DURATION__", String(plan.duration)));
+}
+
+// show-engine.mjs
+var execFileAsync = promisify2(execFile2);
+var r33 = (x) => Math.round(x * 1e3) / 1e3;
+var here = (name) => fileURLToPath(new URL(name, import.meta.url));
+var run2 = (bin, args, { signal, cwd, timeoutMs = 0, maxBuffer = 16 * 1024 * 1024 } = {}) => execFileAsync(bin, args, { cwd, signal, timeout: timeoutMs || void 0, maxBuffer });
+var ff = (bin, args, options) => run2(bin, ["-v", "error", ...args], options);
+async function probe(ffprobe, path, signal, withSize = false) {
+  const { stdout } = await run2(ffprobe, ["-v", "error", "-show_format", "-show_streams", "-of", "json", path], { signal });
+  const p = JSON.parse(stdout);
+  const v = (p.streams || []).find((s) => s.codec_type === "video");
+  if (!v) throw new Error("\u6587\u4EF6\u6CA1\u6709\u89C6\u9891\u6D41\uFF1A" + path);
+  return { duration: Number(p.format?.duration) || 0, width: withSize ? Number(v.width) : 0, height: withSize ? Number(v.height) : 0, audio: (p.streams || []).some((s) => s.codec_type === "audio") };
+}
+async function motionLevel(ffmpeg, file, start, seconds, signal) {
+  const { stdout } = await run2(ffmpeg, ["-v", "info", "-ss", start.toFixed(3), "-t", seconds.toFixed(3), "-i", file, "-vf", "fps=4,scale=96:-2,format=gray,tblend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-", "-an", "-f", "null", "-"], { signal, timeoutMs: 12e4 });
+  const values = [...stdout.matchAll(/YAVG=([\d.]+)/g)].map((m) => Number(m[1])).filter(Number.isFinite);
+  const mean = values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+  return mean > 16 ? "high" : mean > 8 ? "medium" : "low";
+}
+async function skyVisible(sharp, frame) {
+  const { channels } = await sharp(frame).extract({ left: 0, top: 0, width: 720, height: 320 }).stats();
+  const [r, g, b] = channels.map((c) => c.mean);
+  return b > r + 8 && b > 120 && (r + g + b) / 3 > 100;
+}
+async function findMatte(c) {
+  const candidates = [process.env.CLIPFORGE_MATTE_PYTHON, c.mattePython].filter(Boolean);
+  for (const name of ["python3", "python"]) candidates.push(name);
+  for (const bin of candidates) {
+    try {
+      await run2(bin, ["-c", "import rembg, numpy, PIL"], { timeoutMs: 3e4 });
+    } catch {
+      continue;
+    }
+    let shards = true;
+    try {
+      await run2(bin, ["-c", "import scipy"], { timeoutMs: 3e4 });
+    } catch {
+      shards = false;
+    }
+    return { bin, shards };
+  }
+  return null;
+}
+async function json(file, value) {
+  const tmp = file + ".tmp";
+  await writeFile4(tmp, JSON.stringify(value, null, 2));
+  await rename(tmp, file);
+}
+async function runShow(engine, c, job, signal) {
+  const dir = join4(engine.directory(c, job), "show");
+  const assets = join4(dir, "assets");
+  await mkdir2(assets, { recursive: true, mode: 448 });
+  const r = await engine.runtime();
+  const input = job.input;
+  const spec = showInputOf(input);
+  const n = spec.showVideos.length;
+  const degrade = (stage, error) => {
+    if (!signal.aborted) recordDegradation(c, job, "show_" + stage, error);
+  };
+  if (signal.aborted) throw new Error("\u5DF2\u53D6\u6D88");
+  const sources = [];
+  for (const [i, src] of spec.showVideos.entries()) {
+    let path = src;
+    if (/^https?:\/\//i.test(src)) {
+      path = join4(assets, `source-${i + 1}.mp4`);
+      if (!existsSync2(path)) {
+        const response = await engine.download(src, { ...requestOptions2(c.llm, signal, "downloadTimeoutMs") });
+        if (!response.ok) throw new Error(`\u77ED\u89C6\u9891 ${i + 1} \u4E0B\u8F7D\u5931\u8D25 HTTP ${response.status}`);
+        await pipeline(Readable.fromWeb(response.body), createWriteStream(path, { mode: 384 }), { signal });
+      }
+    } else if (!existsSync2(path)) throw new Error(`\u77ED\u89C6\u9891 ${i + 1} \u4E0D\u5B58\u5728\uFF1A${path}`);
+    const info = await probe(r.ffprobe, path, signal);
+    if (!(info.duration >= 0.5)) throw new Error(`\u77ED\u89C6\u9891 ${i + 1} \u65E0\u6CD5\u8BFB\u53D6\u65F6\u957F`);
+    sources.push({ path, duration: info.duration, audio: info.audio });
+  }
+  const clips = [];
+  for (const [i, src] of sources.entries()) {
+    const padLead = i ? SHOW.leadPad : 0, padTail = i < n - 1 ? SHOW.tailPad : 0;
+    let seconds = spec.showClipSeconds, need = seconds + padLead + padTail + (spec.showStyle === "pip" ? PIP.extra : 0), sourceStart = 0;
+    if (src.duration >= need) sourceStart = (src.duration - need) / 2;
+    else {
+      need = src.duration;
+      seconds = need - padLead - padTail;
+    }
+    if (!(seconds >= SHOW.minClipSeconds)) throw new Error(`\u77ED\u89C6\u9891 ${i + 1} \u65F6\u957F\u4EC5 ${src.duration.toFixed(1)} \u79D2\uFF0C\u4E0D\u8DB3\u4EE5\u622A\u53D6 ${spec.showClipSeconds} \u79D2\uFF08\u8F6C\u573A\u524D\u540E\u8FD8\u9700 ${(padLead + padTail).toFixed(1)} \u79D2\u4F59\u91CF\uFF09`);
+    const file = `assets/a${i + 1}.mp4`;
+    await ff(r.ffmpeg, ["-v", "error", "-y", "-ss", sourceStart.toFixed(3), "-i", src.path, "-t", need.toFixed(3), "-an", "-vf", "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=30,format=yuv420p", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast", "-movflags", "+faststart", join4(assets, `a${i + 1}.mp4`)], { signal, timeoutMs: 9e5 });
+    const pop = popAt(i);
+    const frame = `assets/frame_${i + 1}.jpg`;
+    await ff(r.ffmpeg, ["-v", "error", "-y", "-ss", (padLead + pop).toFixed(3), "-i", join4(assets, `a${i + 1}.mp4`), "-frames:v", "1", "-q:v", "2", join4(assets, `frame_${i + 1}.jpg`)], { signal });
+    if (spec.showStyle !== "pip") {
+      if (i === 0) await ff(r.ffmpeg, ["-v", "error", "-y", "-i", join4(assets, "a1.mp4"), "-frames:v", "1", "-q:v", "2", join4(assets, "pg_0.jpg")], { signal });
+      else await copyFile(join4(assets, `frame_${i + 1}.jpg`), join4(assets, `pg_${i}.jpg`));
+    }
+    let motion = "low", sky = false;
+    try {
+      motion = await motionLevel(r.ffmpeg, join4(assets, `a${i + 1}.mp4`), padLead, seconds, signal);
+    } catch (error) {
+      if (signal.aborted) throw error;
+      degrade("motion", error);
+    }
+    try {
+      sky = await skyVisible(r.sharp, join4(assets, `frame_${i + 1}.jpg`));
+    } catch (error) {
+      if (signal.aborted) throw error;
+      degrade("sky", error);
+    }
+    clips.push({ seconds, padLead, file, label: spec.showLabels[i] || "", subject: "", sky, motion, sticker: null, shards: null, mediaLength: need, sourceStart, sourceAudio: src.audio });
+  }
+  let matte = null;
+  try {
+    matte = await findMatte(c);
+  } catch (error) {
+    if (signal.aborted) throw error;
+  }
+  if (!matte) degrade("matte", new Error("\u672A\u627E\u5230\u53EF\u7528\u7684\u62A0\u56FE\u73AF\u5883\uFF08\u9700\u8981 python + rembg\uFF09\uFF0C\u672C\u6B21\u4E0D\u52A0\u8D34\u7EB8\u52A8\u6548"));
+  if (matte) for (const [i, clip] of clips.entries()) {
+    const out = join4(assets, `stk_${i + 1}.png`);
+    try {
+      const { stdout } = await run2(matte.bin, [here("./show/matte/sticker.py"), join4(assets, `frame_${i + 1}.jpg`), out], { signal, timeoutMs: 3e5 });
+      const { bbox, area } = JSON.parse(stdout.trim().split("\n").at(-1));
+      const [x, y, w, h] = bbox;
+      if (!(area >= 0.015 && area <= 0.6 && w <= 700 && h <= 1260)) {
+        await rm2(out, { force: true });
+        continue;
+      }
+      clip.sticker = { file: `assets/stk_${i + 1}.png`, x, y, w, h, cx: x + w / 2, cy: y + h / 2 };
+    } catch (error) {
+      if (signal.aborted) throw error;
+      degrade("sticker", new Error(`\u77ED\u89C6\u9891 ${i + 1} \u62A0\u56FE\u5931\u8D25\uFF1A${error.message}`));
+    }
+  }
+  const options = { intro: spec.showIntro, language: input.language || "zh-CN" };
+  if (spec.showStyle === "pip") for (const [i, src] of (spec.showCartoons || []).entries()) {
+    if (!src || !clips[i]) continue;
+    try {
+      const clip = clips[i];
+      let local = src;
+      if (/^https?:\/\//i.test(src)) {
+        local = join4(assets, `cartoon-src-${i + 1}${/\.(png|jpe?g|webp)$/i.exec(src)?.[0] || ".png"}`);
+        if (!existsSync2(local)) {
+          const response = await engine.download(src, { ...requestOptions2(c.llm, signal, "downloadTimeoutMs") });
+          if (!response.ok) throw new Error(`\u77ED\u89C6\u9891 ${i + 1} \u7684\u5361\u901A\u56FE\u4E0B\u8F7D\u5931\u8D25 HTTP ${response.status}`);
+          await pipeline(Readable.fromWeb(response.body), createWriteStream(local, { mode: 384 }), { signal });
+        }
+      } else if (!existsSync2(local)) throw new Error(`\u77ED\u89C6\u9891 ${i + 1} \u7684\u5361\u901A\u56FE\u4E0D\u5B58\u5728\uFF1A${local}`);
+      const file = `assets/cartoon_${i + 1}.png`, out = join4(assets, `cartoon_${i + 1}.png`);
+      const picture = r.sharp(await readFile3(local), { limitInputPixels: 64e6 });
+      const stats = await picture.stats();
+      if (await picture.metadata().then((m) => m.hasAlpha) && stats.channels[3]?.min < 250) await r.sharp(await readFile3(local), { limitInputPixels: 64e6 }).png().toFile(out);
+      else if (!matte) throw new Error("\u5361\u901A\u56FE\u6CA1\u6709\u900F\u660E\u5E95\uFF0C\u4E14\u672A\u627E\u5230\u53EF\u7528\u7684\u62A0\u56FE\u73AF\u5883\uFF08\u9700\u8981 python + rembg\uFF09");
+      else await run2(matte.bin, [here("./show/matte/sticker.py"), local, out], { signal, timeoutMs: 3e5 });
+      const size = await r.sharp(await readFile3(out)).metadata();
+      const track = [];
+      const put = (t, box) => {
+        const prev = track.at(-1);
+        track.push({ t: r33(t), cx: r33(prev ? (prev.cx + box.cx) / 2 : box.cx), cy: r33(prev ? (prev.cy + box.cy) / 2 : box.cy), w: r33(prev ? (prev.w + box.w) / 2 : box.w), h: r33(prev ? (prev.h + box.h) / 2 : box.h) });
+      };
+      if (!clip.sticker) put(clip.padLead + popAt(i), { cx: 360, cy: 640, w: Math.min(480, size.width * 1.2), h: Math.min(640, size.height * 1.2) });
+      else for (let m = 0; ; m++) {
+        const at = clip.padLead + popAt(i) + m * 0.7;
+        if (at >= clip.padLead + clip.seconds - 0.1 && m) break;
+        let box = m ? null : { cx: clip.sticker.cx, cy: clip.sticker.cy, w: clip.sticker.w, h: clip.sticker.h };
+        if (m) {
+          const frame = join4(assets, `track_${i + 1}_${m}.jpg`), piece = join4(assets, `track_${i + 1}_${m}.png`);
+          await ff(r.ffmpeg, ["-v", "error", "-y", "-ss", at.toFixed(3), "-i", join4(assets, `a${i + 1}.mp4`), "-frames:v", "1", "-q:v", "3", frame], { signal });
+          const { stdout } = await run2(matte.bin, [here("./show/matte/sticker.py"), frame, piece], { signal, timeoutMs: 3e5 });
+          const { bbox, area } = JSON.parse(stdout.trim().split("\n").at(-1));
+          await rm2(piece, { force: true });
+          if (area >= 0.015 && area <= 0.6) box = { cx: bbox[0] + bbox[2] / 2, cy: bbox[1] + bbox[3] / 2, w: bbox[2], h: bbox[3] };
+        }
+        if (box) put(at, box);
+      }
+      clip.cartoon = { file, w: size.width, h: size.height, track };
+    } catch (error) {
+      if (signal.aborted) throw error;
+      degrade("cartoon", new Error(`\u77ED\u89C6\u9891 ${i + 1} \u5361\u901A\u66FF\u6362\u5931\u8D25\uFF1A${error.message}`));
+    }
+  }
+  if (matte?.shards && spec.showStyle !== "pip") {
+    const first = planShow(clips, options);
+    const cut = first.transitions.find((t) => ["panels", "dots", "slide"].includes(t.type) && clips[t.index].sticker);
+    if (cut) {
+      const k = cut.index, prefix = join4(assets, `shards_${k + 1}`);
+      try {
+        await run2(matte.bin, [here("./show/matte/slice_shards.py"), join4(assets, `stk_${k + 1}.png`), "--out", prefix, "--per", "8", "--seed", String(7 + k)], { signal, timeoutMs: 12e4 });
+        const s = clips[k].sticker;
+        const { shards } = JSON.parse(await readFile3(prefix + ".json", "utf8"));
+        if (shards.length >= 4) clips[k].shards = { pieces: shards.map((p) => ({ file: `assets/shards_${k + 1}_${shards.indexOf(p)}.png`, x: p.x + s.x, y: p.y + s.y, w: p.w, h: p.h, cx: p.cx + s.x, cy: p.cy + s.y })) };
+      } catch (error) {
+        if (signal.aborted) throw error;
+        degrade("shards", error);
+      }
+    }
+  }
+  if (c.llm?.apiKey) {
+    job.showAnalysis ||= {};
+    const language = (languages_default.find((l) => l.locale === (input.language || "zh-CN")) || languages_default[0]).label;
+    for (const [i, clip] of clips.entries()) {
+      const cached = job.showAnalysis[sources[i].path];
+      if (cached) {
+        Object.assign(clip, cached);
+        continue;
+      }
+      const content = [{ type: "text", text: `\u4E0B\u9762\u662F\u4E00\u6761\u7AD6\u5C4F\u77ED\u89C6\u9891\u7684\u4E00\u5E27\u3002\u8BF7\u53EA\u8F93\u51FA JSON\uFF1A{"subject":"\u753B\u9762\u4E3B\u4F53\uFF08<=12\u5B57\uFF0C\u6CA1\u6709\u660E\u663E\u4E3B\u4F53\u5219\u4E3A\u7A7A\u4E32\uFF09","scene":"\u573A\u666F\uFF08<=12\u5B57\uFF09","sky":\u753B\u9762\u4E0A\u534A\u90E8\u662F\u5426\u9732\u51FA\u660E\u4EAE\u7684\u5929\u7A7A\uFF08true/false\uFF09","motion":"\u6574\u6761\u89C6\u9891\u7684\u52A8\u4F5C\u5E45\u5EA6 high/medium/low\uFF08\u7ED3\u5408\u59FF\u6001\u5224\u65AD\uFF0C\u65E0\u6CD5\u5224\u65AD\u5219 low\uFF09","label":"${clip.label ? "\u7A7A\u4E32" : "\u7ED9\u8FD9\u6761\u89C6\u9891\u914D\u7684 6\u201310 \u5B57\u82B1\u5B57\u6587\u6848\uFF0C\u8BED\u8A00\uFF1A" + language}"}` }, { type: "image_url", image_url: { url: await engine.visionImage(join4(assets, `frame_${i + 1}.jpg`)) } }];
+      try {
+        const seen = await engine.ask(c, content, signal);
+        const seenLabel = typeof seen?.label === "string" ? seen.label.trim().slice(0, 24) : "";
+        const memo = { subject: typeof seen?.subject === "string" ? seen.subject.trim().slice(0, 24) : "", sky: seen?.sky === true, motion: ["high", "medium", "low"].includes(seen?.motion) ? seen.motion : clip.motion, label: seenLabel };
+        job.showAnalysis[sources[i].path] = memo;
+        await c.persistUsage?.();
+        Object.assign(clip, { subject: memo.subject, sky: clip.sky || memo.sky, motion: memo.motion, label: clip.label || memo.label });
+      } catch (error) {
+        if (signal.aborted) throw error;
+        degrade("vision", new Error(`\u77ED\u89C6\u9891 ${i + 1} \u753B\u9762\u8BC6\u522B\u5931\u8D25\uFF1A${error.message}`));
+      }
+    }
+  } else degrade("vision", new Error("\u672A\u914D\u7F6E\u811A\u672C\u6A21\u578B\u5BC6\u94A5\uFF0C\u4EC5\u4F7F\u7528\u672C\u5730\u5206\u6790"));
+  return await finishShow({ engine, c, job, signal, dir, assets, clips, options, sources, spec, r });
+}
+async function muxShowAudio(ffmpeg, silent, sources, clips, plan, spec, dir, signal) {
+  const final = join4(dir, "show.mp4");
+  const keep = spec.showAudio === "keep" && sources.some((s) => s.audio);
+  if (!keep) {
+    await copyFile(silent, final);
+    return final;
+  }
+  const silence = (seconds) => `anullsrc=r=48000:cl=stereo,atrim=duration=${r33(seconds)}`;
+  const parts = [];
+  let cursor = 0;
+  const gap = (seconds) => {
+    if (seconds > 0.01) parts.push(`${silence(seconds)}[a${parts.length}]`);
+    cursor += seconds;
+  };
+  gap(plan.intro);
+  plan.clips.forEach((clip, i) => {
+    const { at, seconds, media } = clip.audio;
+    gap(at - cursor);
+    const out = `[a${parts.length}]`;
+    if (!sources[i].audio) {
+      parts.push(`${silence(seconds)}${out}`);
+      cursor = at + seconds;
+      return;
+    }
+    const fade = Math.min(0.03, seconds / 4);
+    parts.push(`[${i}:a]atrim=start=${r33(media)}:duration=${r33(seconds)},asetpts=PTS-STARTPTS,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,afade=t=in:d=${r33(fade)},afade=t=out:st=${r33(seconds - fade)}:d=${r33(fade)}${out}`);
+    cursor = at + seconds;
+  });
+  const graph = parts.join(";") + `;${parts.map((_, i) => `[a${i}]`).join("")}concat=n=${parts.length}:v=0:a=1[a]`;
+  await ff(ffmpeg, ["-y", ...sources.map((s) => ["-i", s.path]).flat(), "-i", silent, "-filter_complex", graph, "-map", `${sources.length}:v`, "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", final], { signal, timeoutMs: 6e5 });
+  return final;
+}
+async function blackSpans(ffmpeg, file, signal) {
+  const { stderr } = await run2(ffmpeg, ["-v", "info", "-i", file, "-vf", "blackdetect=d=0.04:pix_th=0.10", "-an", "-f", "null", "-"], { signal, timeoutMs: 3e5 });
+  return [...stderr.matchAll(/black_start:([\d.]+) black_end:([\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+}
+async function finishShow({ c, job, signal, dir, assets, clips, options, sources, spec, r }) {
+  const pip = spec.showStyle === "pip";
+  const plan = pip ? planPip(clips, options) : planShow(clips, options);
+  const planPath = join4(dir, "plan.json");
+  await json(planPath, plan);
+  if (!pip) for (const t of plan.transitions.filter((x) => x.type === "panels")) for (const m of [0, 1, 2])
+    await ff(r.ffmpeg, ["-y", "-ss", (clips[t.index + 1].padLead + m * 0.1).toFixed(3), "-i", join4(dir, clips[t.index + 1].file), "-frames:v", "1", "-q:v", "3", join4(assets, `pw_${t.index}_${m}.jpg`)], { signal });
+  await writeFile4(join4(dir, "index.html"), pip ? renderPipHtml(readFileSync(here("./show-pip-template.html"), "utf8"), plan) : renderShowHtml(readFileSync(here("./show-template.html"), "utf8"), plan));
+  const hf = hyperframes(c);
+  if (!existsSync2(join4(assets, "gsap.min.js"))) await copyFile(await gsapSource(hf, c), join4(assets, "gsap.min.js"));
+  job.showPlan = {
+    style: pip ? "pip" : "transitions",
+    intro: plan.intro,
+    duration: plan.duration,
+    effects: pip ? plan.tweens.length : plan.effects.length,
+    clips: plan.clips.map((x) => ({ seconds: x.seconds, label: x.label, subject: x.subject, sticker: Boolean(x.sticker), shards: Boolean(x.shards), cartoon: Boolean(x.cartoon), motion: x.motion, sky: x.sky, ...pip ? { kind: x.kind } : {} })),
+    transitions: (pip ? plan.cuts : plan.transitions).map((x) => ({ clip: x.index + 1, type: x.type, shatter: Boolean(x.shatter) })),
+    ...pip ? { finale: { at: plan.finale.at, duration: plan.finale.duration, title: plan.finale.title } } : {}
+  };
+  if (job.input.dryRun) return { prepared: true, plan, planPath, projectPath: join4(dir, "index.html") };
+  await run2(process.execPath, [hf.bin, "lint", dir], { cwd: hf.cwd, timeoutMs: 12e4 });
+  const silent = join4(dir, "show-silent.mp4");
+  await run2(process.execPath, [hf.bin, "render", dir, "-o", silent, "-q", "delivery", "-w", "1", "--json"], { cwd: hf.cwd, timeoutMs: 12e5 });
+  const final = await muxShowAudio(r.ffmpeg, silent, sources, clips, plan, spec, dir, signal);
+  const info = await probe(r.ffprobe, final, signal, true);
+  const issues = [];
+  if (Math.abs(info.duration - plan.duration) > 0.2) issues.push({ kind: "duration", detail: `\u6210\u7247 ${info.duration.toFixed(2)} \u79D2\uFF0C\u7F16\u6392\u8868 ${plan.duration} \u79D2` });
+  const black = await blackSpans(r.ffmpeg, final, signal);
+  if (black.length) issues.push({ kind: "black", detail: black.map((b) => `${b[0].toFixed(2)}\u2013${b[1].toFixed(2)}s`).join(", ") });
+  if (spec.showAudio === "keep" && sources.some((s) => s.audio) && !info.audio) issues.push({ kind: "audio", detail: "\u539F\u58F0\u62FC\u63A5\u540E\u6210\u7247\u6CA1\u6709\u97F3\u8F68" });
+  const qualityReport = { status: issues.length ? "fail" : "pass", issues, checks: { width: info.width, height: info.height, duration: info.duration, planDuration: plan.duration, transitions: (pip ? plan.cuts : plan.transitions).map((t) => t.type), stickers: plan.clips.filter((x) => x.sticker).length } };
+  return { plan, planPath, renderPath: final, videoPath: final, qualityReport };
+}
+function gsapSource(hf, c) {
+  const vendor = join4(dirname2(dirname2(hf.bin)), "dist", "vendor");
+  const find = async (dir, depth) => {
+    for (const name of await readdir(dir, { withFileTypes: true })) {
+      if (!name.isDirectory()) continue;
+      if (name.name.startsWith("gsap") && existsSync2(join4(dir, name.name, "dist", "gsap.min.js"))) return join4(dir, name.name, "dist", "gsap.min.js");
+      if (depth > 0) {
+        const hit = await find(join4(dir, name.name), depth - 1);
+        if (hit) return hit;
+      }
+    }
+    return "";
+  };
+  return find(vendor, 3).then((packaged) => {
+    if (packaged) return packaged;
+    const fallback = join4(c.openmotion?.dir || "", "node_modules", "gsap", "dist", "gsap.min.js");
+    if (existsSync2(fallback)) return fallback;
+    throw new Error("\u672A\u627E\u5230 gsap.min.js\uFF08Hyperframes \u5305\u5185\u5E94\u81EA\u5E26\uFF09");
+  });
+}
+function hyperframes(c) {
+  const packaged = here("./node_modules/hyperframes/bin/hyperframes.mjs");
+  const legacy = c.openmotion?.dir ? join4(c.openmotion.dir, "node_modules", "hyperframes", "bin", "hyperframes.mjs") : "";
+  const bin = existsSync2(packaged) ? packaged : legacy;
+  if (!bin || !existsSync2(bin)) throw new Error("\u63D2\u4EF6\u7F3A\u5C11\u5185\u7F6E Hyperframes \u6E32\u67D3\u8FD0\u884C\u65F6\uFF0C\u8BF7\u91CD\u65B0\u5B89\u88C5\u5B8C\u6574 universal \u5305");
+  return { bin, cwd: dirname2(dirname2(dirname2(bin))) };
+}
+function showInputOf(input) {
+  return { showVideos: input.showVideos, showClipSeconds: input.showClipSeconds ?? 4, showLabels: input.showLabels || [], showAudio: input.showAudio || "keep", showIntro: input.showIntro !== false, showStyle: input.showStyle || "transitions", showCartoons: input.showCartoons || [] };
+}
+
 // ../../src/lib/image-translation.ts
 import { createHash } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
@@ -1473,9 +2192,9 @@ function pickStableStartFromEvents(events, need, clipDur) {
   return 0;
 }
 function gradePlanFor(raw, ref) {
-  const clamp = (v, a, b2) => Math.min(b2, Math.max(a, v));
-  const c = Number(clamp((ref.contrast || 60) / (raw.contrast || 40), 1, 2.5).toFixed(2));
-  const s = Number(clamp((ref.saturation || 0.3) / (raw.saturation || 0.2), 1, 4).toFixed(2));
+  const clamp3 = (v, a, b2) => Math.min(b2, Math.max(a, v));
+  const c = Number(clamp3((ref.contrast || 60) / (raw.contrast || 40), 1, 2.5).toFixed(2));
+  const s = Number(clamp3((ref.saturation || 0.3) / (raw.saturation || 0.2), 1, 4).toFixed(2));
   const b = Number(((ref.luma - ((raw.luma - 128) * c + 128)) / 290).toFixed(3));
   const dw = (raw.warmth || 0) - (ref.warmth || 0);
   const temp = dw < -12 ? 4800 : dw > 12 ? 8e3 : 6500;
@@ -1489,11 +2208,11 @@ function lookBand(g, ref) {
   if (Math.abs(g.warmth - ref.warmth) > 12) errs.push(`warmth \u5DEE>12`);
   return errs;
 }
-function composeReplicateIndex(bounds, seconds, W = 1280, H = 720) {
+function composeReplicateIndex(bounds, seconds, W2 = 1280, H2 = 720) {
   let hosts = "";
   for (let k = 0; k < bounds.length - 1; k++) hosts += `<video id="s${k + 1}" class="clip" src="assets/shot${k + 1}.mp4" data-start="${bounds[k].toFixed(3)}" data-duration="${(bounds[k + 1] - bounds[k]).toFixed(3)}" data-track-index="${k + 1}" data-track-kind="video" muted playsinline></video>
 `;
-  return `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#000}#main{position:relative;width:${W}px;height:${H}px;overflow:hidden}video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style></head><body><div id="main" data-composition-id="main" data-no-timeline data-start="0" data-duration="${seconds.toFixed(3)}" data-width="${W}" data-height="${H}" data-fps="30">
+  return `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#000}#main{position:relative;width:${W2}px;height:${H2}px;overflow:hidden}video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style></head><body><div id="main" data-composition-id="main" data-no-timeline data-start="0" data-duration="${seconds.toFixed(3)}" data-width="${W2}" data-height="${H2}" data-fps="30">
 ${hosts}<audio id="soundtrack" class="clip" src="assets/audio.m4a" data-start="0" data-duration="${seconds.toFixed(3)}" data-track-index="0" data-track-kind="audio"></audio>
 </div></body></html>`;
 }
@@ -1724,7 +2443,7 @@ function transitionPlanErrors(transitions, bounds) {
   const errs = [];
   const need = Math.max(0, (bounds?.length || 0) - 2);
   if (!Array.isArray(transitions) || transitions.length !== need) return [`\u8F6C\u573A\u6570\u91CF ${Array.isArray(transitions) ? transitions.length : 0}/${need}\uFF0C\u5FC5\u987B\u9010\u8FB9\u754C\u8986\u76D6`];
-  const typeRe = /(action\s*match|动作匹配|graphic\s*match|图形匹配|eyeline|gaze|视线|occlusion|遮挡|whip|甩镜|J-cut|L-cut|声音|blackout|黑场|clean\s*hard\s*cut|干净硬切)/i;
+  const typeRe = /(action\s*match|match(?:ing)?\s+on\s+action|cutting\s+on\s+action|动作匹配|graphic\s*match|图形匹配|eyeline|gaze|视线|occlusion|natural\s+wipe|foreground\s+wipe|前景遮挡|自然划变|遮挡|whip\s+pan|甩镜|whip\s+zoom|J-cut|L-cut|声音|blackout|fade\s+to\s+black|dip\s+to\s+black|淡出黑场|黑场|clean\s*hard\s*cut|smash\s+cut|硬切冲击|干净硬切|crash\s*zoom|snap\s*zoom|zoom\s*(?:in|out|punch)|快速变焦|变焦|push[-\s]?(?:in|through)|pull[-\s]?(?:out|back)|dolly\s*(?:\s|-)?(?:in|out)|推近|拉远|穿透|impact|撞击|撞屏|roll|旋转|jump\s*cut|跳切|\bcut\b|\b硬切\b)/i;
   for (let i = 0; i < transitions.length; i++) {
     const t = transitions[i] || {}, at = Number(t.at), expected = bounds[i + 1];
     if (!Number.isFinite(at) || Math.abs(at - expected) > 0.35) errs.push(`\u5207\u70B9${i + 1}\u65F6\u95F4 ${t.at} \u672A\u5BF9\u9F50\u53C2\u8003\u8FB9\u754C ${expected}`);
@@ -1733,7 +2452,8 @@ function transitionPlanErrors(transitions, bounds) {
     if (/previous shot action settled|same light and product state|上一镜头动作稳定帧/i.test(String(t.condition || ""))) errs.push(`\u5207\u70B9${i + 1}\u6761\u4EF6\u8FC7\u4E8E\u7A7A\u6CDB\uFF0C\u987B\u5199\u5177\u4F53\u624B\u3001\u9053\u5177\u3001\u89C6\u7EBF\u3001\u906E\u6321\u6216\u955C\u5934\u8FD0\u52A8\u72B6\u6001`);
     if (!/(syllable|phoneme|pause|sentence|dialogue|音节|音素|停顿|句|口播)/i.test(String(t.dialogue || ""))) errs.push(`\u5207\u70B9${i + 1}\u53E3\u64AD\u7B56\u7565\u987B\u660E\u786E\u4E0D\u622A\u65AD\u97F3\u8282\u5E76\u4FDD\u6301\u539F\u751F\u540C\u6B65`);
     if (/occlusion|遮挡/i.test(String(t.type || "")) && !/(full|complete|全部|完全)/i.test(`${t.outgoing} ${t.incoming} ${t.condition}`)) errs.push(`\u5207\u70B9${i + 1}\u906E\u6321\u8F6C\u573A\u987B\u5199\u660E\u5B8C\u6574\u8986\u76D6\u4E0E\u9000\u51FA\u6761\u4EF6`);
-    if (/whip|甩镜/i.test(String(t.type || "")) && !/(left|right|up|down|左|右|上|下)/i.test(`${t.outgoing} ${t.incoming} ${t.condition}`)) errs.push(`\u5207\u70B9${i + 1}\u7529\u955C\u987B\u5199\u660E\u4E00\u81F4\u65B9\u5411`);
+    if (/whip\s*pan|甩镜/i.test(String(t.type || "")) && !/(left|right|up|down|左|右|上|下)/i.test(`${t.outgoing} ${t.incoming} ${t.condition}`)) errs.push(`\u5207\u70B9${i + 1}\u7529\u955C\u987B\u5199\u660E\u4E00\u81F4\u65B9\u5411`);
+    if (/(crash\s*zoom|snap\s*zoom|whip\s*zoom|zoom\s*(?:in|out|punch)|变焦|push[-\s]?(?:in|through)|pull[-\s]?(?:out|back)|dolly\s*(?:\s|-)?(?:in|out)|推近|拉远|穿透)/i.test(String(t.type || "")) && !/(\bin\b|into|out|back|toward|进|出|退|穿)/i.test(`${t.outgoing} ${t.incoming} ${t.condition}`)) errs.push(`\u5207\u70B9${i + 1}\u53D8\u7126\u8F6C\u573A\u987B\u5199\u660E\u63A8\u8FD1\u6216\u62C9\u8FDC\u65B9\u5411`);
     if (/J-cut|L-cut|声音/i.test(String(t.type || "")) && String(t.audio || "").trim().length < 8) errs.push(`\u5207\u70B9${i + 1}\u58F0\u97F3\u8F6C\u573A\u987B\u5199\u660E\u8DE8\u5207\u70B9\u97F3\u9891`);
   }
   return errs;
@@ -2396,8 +3116,8 @@ async function prepareImageInputs(images, readImage = readLocalImage, signal) {
 }
 
 // native-engine.mjs
-var fashionSkill = readFileSync(new URL("./skills/clipforge-fashion-direction/SKILL.md", import.meta.url), "utf8").replace(/^---[\s\S]*?---\s*/, "");
-var wan3PeSkill = readFileSync(new URL("./skills/wan3-pe/SKILL.md", import.meta.url), "utf8").replace(/^---[\s\S]*?---\s*/, "");
+var fashionSkill = readFileSync2(new URL("./skills/clipforge-fashion-direction/SKILL.md", import.meta.url), "utf8").replace(/^---[\s\S]*?---\s*/, "");
+var wan3PeSkill = readFileSync2(new URL("./skills/wan3-pe/SKILL.md", import.meta.url), "utf8").replace(/^---[\s\S]*?---\s*/, "");
 var MB2 = 1024 * 1024;
 function sampleShowcaseFiles(files, max = 9) {
   const skuFamily = (name) => name.replace(/-\d+$/, "");
@@ -2498,27 +3218,27 @@ var NativeEngine = class {
     this.refVideoMemo = /* @__PURE__ */ new Map();
   }
   directory(c, job) {
-    return join5(c.jobsDir, job.jobId);
+    return join6(c.jobsDir, job.jobId);
   }
   async json(file, value) {
-    await mkdir2(dirname2(file), { recursive: true, mode: 448 });
+    await mkdir3(dirname3(file), { recursive: true, mode: 448 });
     const tmp = file + "." + randomUUID2() + ".tmp";
-    await writeFile4(tmp, JSON.stringify(value, null, 2), { mode: 384 });
-    await rename(tmp, file);
+    await writeFile5(tmp, JSON.stringify(value, null, 2), { mode: 384 });
+    await rename2(tmp, file);
   }
   async ingest(c, job, readImage, signal) {
     const dir = this.directory(c, job);
-    await mkdir2(dir, { recursive: true, mode: 448 });
+    await mkdir3(dir, { recursive: true, mode: 448 });
     let product = { title: job.input.productName || "\u4E0A\u4F20\u7684\u5546\u54C1", description: job.input.productDescription || "" }, inputs;
     if (job.input.images) inputs = await prepareImageInputs(job.input.images, readImage, signal);
     else {
       const scraped = await this.scrapeBrowser(job.input.url, { signal, maxImages: 60, runtime: c.runtime });
       try {
         product = { title: scraped.extracted.title || "\u5546\u54C1", description: scraped.extracted.description || "", priceText: scraped.extracted.priceText, sourceUrl: job.input.url };
-        await this.json(join5(dir, "browser-inventory.json"), { product, images: scraped.plan });
-        inputs = await Promise.all((job.input.adMode === "showcase" ? sampleShowcaseFiles(scraped.files) : scraped.files.slice(0, 9)).map(async (image) => ({ data: (await readFile3(image.tmpPath)).toString("base64") })));
+        await this.json(join6(dir, "browser-inventory.json"), { product, images: scraped.plan });
+        inputs = await Promise.all((job.input.adMode === "showcase" ? sampleShowcaseFiles(scraped.files) : scraped.files.slice(0, 9)).map(async (image) => ({ data: (await readFile4(image.tmpPath)).toString("base64") })));
       } finally {
-        await rm2(scraped.workDir, { recursive: true, force: true });
+        await rm3(scraped.workDir, { recursive: true, force: true });
       }
     }
     if (!inputs?.length) throw new Error("\u672A\u627E\u5230\u5546\u54C1\u56FE\u7247\uFF0C\u8BF7\u76F4\u63A5\u4E0A\u4F20\u5546\u54C1\u56FE");
@@ -2528,15 +3248,15 @@ var NativeEngine = class {
     for (const [i, input] of inputs.entries()) {
       signal.throwIfAborted();
       try {
-        const bytes = input.url ? await limited(await this.download(input.url, { ...requestOptions2({ runtime: c.runtime }, signal, "downloadTimeoutMs") }), 20 * MB2) : Buffer.from(input.data, "base64");
+        const bytes = input.url ? await limited(await this.download(input.url, { ...requestOptions3({ runtime: c.runtime }, signal, "downloadTimeoutMs") }), 20 * MB2) : Buffer.from(input.data, "base64");
         total += bytes.length;
         if (!bytes.length || total > 60 * MB2) throw new Error("\u56FE\u7247\u5408\u8BA1\u8D85\u8FC7 60 MB");
         const image = sharp(bytes, { limitInputPixels: 64e6, animated: false });
         if (!["png", "jpeg", "webp", "gif"].includes((await image.metadata()).format)) throw new Error("\u4E0D\u652F\u6301\u7684\u56FE\u7247\u683C\u5F0F");
         const normalized = await image.rotate().resize({ width: 4096, height: 4096, fit: "inside", withoutEnlargement: true }).png().toBuffer();
         if (normalized.length > 20 * MB2) throw new Error("\u56FE\u7247\u8D85\u8FC7 20 MB");
-        const path = join5(dir, `product-${i + 1}.png`);
-        await writeFile4(path, normalized);
+        const path = join6(dir, `product-${i + 1}.png`);
+        await writeFile5(path, normalized);
         images.push({ id: images.length + 1, path });
       } catch (e) {
         if (signal.aborted || job.input.images || total > 60 * MB2) throw e;
@@ -2558,27 +3278,27 @@ var NativeEngine = class {
     if (c.imageTranslation.protocol && c.imageTranslation.protocol !== "dashscope-image-translation") {
       const result2 = await editReference(this, c.imageTranslation, image.path, `Translate visible non-brand text into ${language}. Preserve product identity, logos, colors and all non-text pixels. Render translated text in the same locations with readable printed lettering.`, signal);
       const { sharp: sharp2 } = await this.runtime();
-      const path2 = join5(dirname2(image.path), `translated-${image.id}.png`);
-      await writeFile4(path2, await sharp2(result2.bytes, { limitInputPixels: 64e6 }).png().toBuffer());
+      const path2 = join6(dirname3(image.path), `translated-${image.id}.png`);
+      await writeFile5(path2, await sharp2(result2.bytes, { limitInputPixels: 64e6 }).png().toBuffer());
       return { ...image, path: path2, requestId: result2.requestId };
     }
-    const bytes = await readFile3(image.path);
-    const source = await uploadTranslationImage(bytes, c.imageTranslation.apiKey, c.imageTranslation.region, c.imageTranslation.model, signal, (url, init) => this.fetch(url, { ...init, ...requestOptions2(c.imageTranslation, init.signal) }), c.imageTranslation.baseUrl);
+    const bytes = await readFile4(image.path);
+    const source = await uploadTranslationImage(bytes, c.imageTranslation.apiKey, c.imageTranslation.region, c.imageTranslation.model, signal, (url, init) => this.fetch(url, { ...init, ...requestOptions3(c.imageTranslation, init.signal) }), c.imageTranslation.baseUrl);
     const target = languages_default.find((x) => x.locale === language)?.target;
     if (!target) throw new Error("Unsupported translation language");
     const payload = { model: c.imageTranslation.model, input: { image_url: source, source_lang: "auto", target_lang: target, ext: { domainHint: "Product image", config: { imageSegment: false } } }, parameters: c.imageTranslation.options };
     const result = await queuedTranslation(c.imageTranslation.apiKey, c.imageTranslation.region, signal, async () => {
-      const res = await this.fetch(c.imageTranslation.baseUrl + c.imageTranslation.endpoint, { method: "POST", headers: { Authorization: `Bearer ${c.imageTranslation.apiKey}`, "Content-Type": "application/json", "X-DashScope-OssResourceResolve": "enable" }, redirect: "error", ...requestOptions2(c.imageTranslation, signal), body: JSON.stringify(payload) });
+      const res = await this.fetch(c.imageTranslation.baseUrl + c.imageTranslation.endpoint, { method: "POST", headers: { Authorization: `Bearer ${c.imageTranslation.apiKey}`, "Content-Type": "application/json", "X-DashScope-OssResourceResolve": "enable" }, redirect: "error", ...requestOptions3(c.imageTranslation, signal), body: JSON.stringify(payload) });
       if (!res.ok) throw new Error(`\u56FE\u7247\u7FFB\u8BD1\u63A5\u53E3 HTTP ${res.status}`);
       const data2 = await res.json();
       if (!data2.output?.image_url) throw new Error("\u56FE\u7247\u7FFB\u8BD1\u63A5\u53E3\u672A\u8FD4\u56DE\u56FE\u7247");
       return data2;
     });
-    const data = await limited(await this.download(result.output.image_url, requestOptions2(c.imageTranslation, signal, "downloadTimeoutMs")), 20 * MB2);
+    const data = await limited(await this.download(result.output.image_url, requestOptions3(c.imageTranslation, signal, "downloadTimeoutMs")), 20 * MB2);
     const { sharp } = await this.runtime();
     const png = await sharp(data, { limitInputPixels: 64e6 }).png().toBuffer();
-    const path = join5(dirname2(image.path), `translated-${image.id}.png`);
-    await writeFile4(path, png);
+    const path = join6(dirname3(image.path), `translated-${image.id}.png`);
+    await writeFile5(path, png);
     return { ...image, path, requestId: result.request_id };
   }
   // 通用付费审批：生图、图像精修/翻译、生视频都必须先获得用户逐次同意；驱动插件的
@@ -2628,7 +3348,7 @@ var NativeEngine = class {
     let res;
     for (let attempt = 0; ; attempt++) {
       try {
-        res = await this.fetch(c.llm.baseUrl.replace(/\/$/, "") + (c.llm.endpoint || "/chat/completions"), { method: "POST", headers: { Authorization: `Bearer ${c.llm.apiKey}`, "Content-Type": "application/json" }, redirect: "error", ...requestOptions2(c.llm, signal), body: JSON.stringify({ ...c.llm.options, model: c.llm.model, messages: [{ role: "user", content }] }) });
+        res = await this.fetch(c.llm.baseUrl.replace(/\/$/, "") + (c.llm.endpoint || "/chat/completions"), { method: "POST", headers: { Authorization: `Bearer ${c.llm.apiKey}`, "Content-Type": "application/json" }, redirect: "error", ...requestOptions3(c.llm, signal), body: JSON.stringify({ ...c.llm.options, model: c.llm.model, messages: [{ role: "user", content }] }) });
       } catch (e) {
         if (c.usageJob?.input?.adMode === "replicate" || signal?.aborted || attempt >= 3) throw e;
         await new Promise((r) => setTimeout(r, 1e3 * 2 ** attempt));
@@ -2662,7 +3382,7 @@ var NativeEngine = class {
     const memoKey = path + ":" + info.mtimeMs + ":" + info.size;
     if (this.visionMemo.has(memoKey)) return this.visionMemo.get(memoKey);
     const { sharp } = await this.runtime();
-    const bytes = await sharp(await readFile3(path), { limitInputPixels: 64e6 }).rotate().resize({ width: 1024, height: 1024, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
+    const bytes = await sharp(await readFile4(path), { limitInputPixels: 64e6 }).rotate().resize({ width: 1024, height: 1024, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
     const url = "data:image/jpeg;base64," + bytes.toString("base64");
     if (this.visionMemo.size >= 24) this.visionMemo.clear();
     this.visionMemo.set(memoKey, url);
@@ -2674,7 +3394,7 @@ var NativeEngine = class {
       const info = await stat(path);
       const key = path + ":" + info.mtimeMs + ":" + info.size;
       if (this.shaMemo.has(key)) return this.shaMemo.get(key);
-      const sha = createHash2("sha256").update(await readFile3(path)).digest("hex");
+      const sha = createHash2("sha256").update(await readFile4(path)).digest("hex");
       if (this.shaMemo.size >= 512) this.shaMemo.clear();
       this.shaMemo.set(key, sha);
       return sha;
@@ -2687,9 +3407,9 @@ var NativeEngine = class {
   // 复刻两段式重建任务、同商品迭代重跑时直接取回模型曾给出的同一答案（效果不变、还更一致）。
   async cachedAnalysis(c, key, producer) {
     if (!c?.jobsDir) return producer();
-    const path = join5(c.jobsDir, "cache", "analysis-v1", key + ".json");
+    const path = join6(c.jobsDir, "cache", "analysis-v1", key + ".json");
     try {
-      const hit = JSON.parse(await readFile3(path, "utf8"));
+      const hit = JSON.parse(await readFile4(path, "utf8"));
       if (hit && typeof hit.value !== "undefined") return hit.value;
     } catch {
     }
@@ -2698,8 +3418,8 @@ var NativeEngine = class {
       try {
         const value = await producer();
         try {
-          await mkdir2(dirname2(path), { recursive: true, mode: 448 });
-          await writeFile4(path, JSON.stringify({ value, createdAt: (/* @__PURE__ */ new Date()).toISOString() }), { mode: 384 });
+          await mkdir3(dirname3(path), { recursive: true, mode: 448 });
+          await writeFile5(path, JSON.stringify({ value, createdAt: (/* @__PURE__ */ new Date()).toISOString() }), { mode: 384 });
         } catch {
         }
         return value;
@@ -2711,7 +3431,7 @@ var NativeEngine = class {
     return promise;
   }
   async dataImage(path) {
-    return "data:image/png;base64," + (await readFile3(path)).toString("base64");
+    return "data:image/png;base64," + (await readFile4(path)).toString("base64");
   }
   async plan(c, job, signal) {
     const batches = [];
@@ -2826,9 +3546,9 @@ Photographic realism and physics: ${HASSELBLAD_STYLE} ${LIGHT_REALISM} ${GENERIC
 Additional negative prompts: ${EXTRA_NEGATIVES}.`;
     const prompt = compileUgcPrompt(plan, images, p.durationSec, p.language, p.packagingLock, p.voice, p.presenterReferenceId, p.productReferenceId, p.adMode || "commerce") + realismBlock;
     const dir = this.directory(c, job);
-    const planPath = join5(dir, "plan.json"), promptPath = join5(dir, "prompt.txt");
+    const planPath = join6(dir, "plan.json"), promptPath = join6(dir, "prompt.txt");
     await this.json(planPath, { plan, images, prompt });
-    await writeFile4(promptPath, prompt);
+    await writeFile5(promptPath, prompt);
     return { plan, images, prompt, planPath, promptPath };
   }
   // 口播手写全文：分镜表由调用方按 wan3-gate-rules 写好；不调规划模型、不精修参考图、不编译，提示词原样提交。
@@ -2849,9 +3569,9 @@ Additional negative prompts: ${EXTRA_NEGATIVES}.`;
     const presenterId = p.presenterReferenceId || job.images[0]?.id, productId = p.productReferenceId || job.images.find((x) => x.id !== presenterId)?.id;
     const scenes = writtenPromptRows(prompt, shots).map((r, i) => ({ start: r.t0, end: r.t1, dialogue: texts[i], action: r.action, framing: r.framing, referenceIds: [.../* @__PURE__ */ new Set([presenterId, productId])].filter((id) => job.images.some((x) => x.id === id)) }));
     const plan = { presenter: p.presenter || "", voice: p.voice || "", environment: "", overview: "\u624B\u5199\u4E94\u6BB5\u5F0F\u5168\u6587\uFF08replicatePrompt\uFF09", scenes };
-    const dir = this.directory(c, job), planPath = join5(dir, "plan.json"), promptPath = join5(dir, "prompt.txt");
+    const dir = this.directory(c, job), planPath = join6(dir, "plan.json"), promptPath = join6(dir, "prompt.txt");
     await this.json(planPath, { plan, images: job.images, prompt });
-    await writeFile4(promptPath, prompt);
+    await writeFile5(promptPath, prompt);
     return { plan, prompt, planPath, promptPath };
   }
   // wan3 五段式提示词：已审核分镜表 → 确定性落位（[Core Task]/[Plot Summary]/[Transitions & Cuts]/[Audio Style]/[Camera & Core Constraints]/[Negative Prompts]）。
@@ -3026,17 +3746,17 @@ ${prompt}` }];
   }
   // reference_video 的分析能力随插件交付；源码开发态才兼容已有 OpenMotion 安装。
   runtimeFile(name) {
-    const packaged = fileURLToPath(new URL("./runtime/" + name, import.meta.url));
-    if (existsSync3(packaged)) return packaged;
-    return fileURLToPath(new URL("../../../scripts/" + name, import.meta.url));
+    const packaged = fileURLToPath2(new URL("./runtime/" + name, import.meta.url));
+    if (existsSync4(packaged)) return packaged;
+    return fileURLToPath2(new URL("../../../scripts/" + name, import.meta.url));
   }
   async hfJson(c, args) {
-    const { execFile: execFile2 } = await import("node:child_process");
-    const { promisify: promisify2 } = await import("node:util");
-    const packaged = fileURLToPath(new URL("./node_modules/hyperframes/bin/hyperframes.mjs", import.meta.url));
-    const legacy = c.openmotion?.dir ? join5(c.openmotion.dir, "node_modules", "hyperframes", "bin", "hyperframes.mjs") : "";
-    const bin = existsSync3(packaged) ? packaged : legacy;
-    if (!bin || !existsSync3(bin)) throw new Error("\u63D2\u4EF6\u7F3A\u5C11\u5185\u7F6E Hyperframes \u53C2\u8003\u7247\u5206\u6790\u8FD0\u884C\u65F6\uFF0C\u8BF7\u91CD\u65B0\u5B89\u88C5\u5B8C\u6574 universal \u5305");
+    const { execFile: execFile3 } = await import("node:child_process");
+    const { promisify: promisify3 } = await import("node:util");
+    const packaged = fileURLToPath2(new URL("./node_modules/hyperframes/bin/hyperframes.mjs", import.meta.url));
+    const legacy = c.openmotion?.dir ? join6(c.openmotion.dir, "node_modules", "hyperframes", "bin", "hyperframes.mjs") : "";
+    const bin = existsSync4(packaged) ? packaged : legacy;
+    if (!bin || !existsSync4(bin)) throw new Error("\u63D2\u4EF6\u7F3A\u5C11\u5185\u7F6E Hyperframes \u53C2\u8003\u7247\u5206\u6790\u8FD0\u884C\u65F6\uFF0C\u8BF7\u91CD\u65B0\u5B89\u88C5\u5B8C\u6574 universal \u5305");
     let cacheKey = null;
     if (["look", "cuts", "events"].includes(args[1]) && !args.includes("--out") && args[2]) {
       try {
@@ -3046,8 +3766,8 @@ ${prompt}` }];
       } catch {
       }
     }
-    const cwd = dirname2(dirname2(dirname2(bin)));
-    const r = await promisify2(execFile2)(process.execPath, [bin, ...args], { cwd, maxBuffer: 64 * 1024 * 1024 });
+    const cwd = dirname3(dirname3(dirname3(bin)));
+    const r = await promisify3(execFile3)(process.execPath, [bin, ...args], { cwd, maxBuffer: 64 * 1024 * 1024 });
     const out = r.stdout;
     const parsed = JSON.parse(out.slice(out.indexOf("{")));
     if (cacheKey) {
@@ -3062,31 +3782,35 @@ ${prompt}` }];
   async hfEvents(c, path) {
     return this.hfJson(c, ["measure", "events", path]);
   }
+  // 转场show：只做本地编排与渲染，不发起任何付费生成。
+  async show(c, job, signal) {
+    return runShow(this, c, job, signal);
+  }
   // wan3 reference_video 只接受公网 URL / OSS 临时 URL（视频不支持 base64）。官方临时上传（免费）→ oss://<key>。
   async uploadTempFile(c, file, mime, ext, signal) {
     const base = c.video.baseUrl.replace(/\/$/, "");
-    const pol = await (await this.fetch(base + "/uploads?action=getPolicy&model=" + encodeURIComponent(c.video.model), { headers: { Authorization: `Bearer ${c.video.apiKey}`, "Content-Type": "application/json" }, redirect: "error", ...requestOptions2(c.video, signal) })).json();
+    const pol = await (await this.fetch(base + "/uploads?action=getPolicy&model=" + encodeURIComponent(c.video.model), { headers: { Authorization: `Bearer ${c.video.apiKey}`, "Content-Type": "application/json" }, redirect: "error", ...requestOptions3(c.video, signal) })).json();
     const d = pol?.data;
     if (!d?.upload_host || !d?.upload_dir) throw new Error("\u53C2\u8003\u89C6\u9891\u4E34\u65F6\u4E0A\u4F20 policy \u83B7\u53D6\u5931\u8D25");
     const key = `${d.upload_dir.replace(/\/$/, "")}/${randomUUID2()}.${ext}`;
     const form = new FormData();
     for (const [n, v] of Object.entries({ OSSAccessKeyId: d.oss_access_key_id, Signature: d.signature, policy: d.policy, "x-oss-object-acl": d.x_oss_object_acl, "x-oss-forbid-overwrite": d.x_oss_forbid_overwrite, key, success_action_status: "200" })) form.append(n, v);
-    form.append("file", new Blob([new Uint8Array(await readFile3(file))], { type: mime }), basename(file));
-    const up = await this.fetch(d.upload_host, { method: "POST", body: form, redirect: "error", ...requestOptions2(c.video, signal) });
+    form.append("file", new Blob([new Uint8Array(await readFile4(file))], { type: mime }), basename(file));
+    const up = await this.fetch(d.upload_host, { method: "POST", body: form, redirect: "error", ...requestOptions3(c.video, signal) });
     if (!up.ok) throw new Error("\u53C2\u8003\u89C6\u9891\u4E34\u65F6\u4E0A\u4F20\u5931\u8D25 HTTP " + up.status);
     return `oss://${key}`;
   }
   // 规则24（与 V1 任务一致）：复刻不保留原片动作链。motion 模式的分镜与场景由调用方目检参考帧后手写，插件只负责提供目检帧。
   async refCheckFrames(c, job, refPath, seconds, signal) {
     const r = await this.runtime();
-    const framesDir = join5(this.directory(c, job), "ref-check");
-    await mkdir2(framesDir, { recursive: true });
+    const framesDir = join6(this.directory(c, job), "ref-check");
+    await mkdir3(framesDir, { recursive: true });
     const times = [seconds * 0.1, seconds * 0.5, seconds * 0.9];
     const step = Math.max(1.5, seconds / 10);
     for (let t = step; t < seconds - 0.4; t += step) times.push(t);
     const frames = [];
     for (let i = 0; i < times.length; i++) {
-      const f = join5(framesDir, `t${String(Math.round(times[i] * 1e3)).padStart(6, "0")}.jpg`);
+      const f = join6(framesDir, `t${String(Math.round(times[i] * 1e3)).padStart(6, "0")}.jpg`);
       await runMedia(r.ffmpeg, ["-v", "error", "-y", "-ss", times[i].toFixed(2), "-i", refPath, "-frames:v", "1", f], { signal });
       frames.push({ t: Number(times[i].toFixed(2)), path: f });
     }
@@ -3095,13 +3819,13 @@ ${prompt}` }];
   async readJsonArg(value) {
     const text = String(value).trim();
     if (/^[\[{]/.test(text)) return JSON.parse(text);
-    return JSON.parse(await readFile3(text, "utf8"));
+    return JSON.parse(await readFile4(text, "utf8"));
   }
   async readTextArg(value) {
     const t = String(value).trim();
     if (!/^[\[{]/.test(t) && !/[\r\n]/.test(t) && t.length < 1024) {
       try {
-        if ((await stat(t)).isFile()) return await readFile3(t, "utf8");
+        if ((await stat(t)).isFile()) return await readFile4(t, "utf8");
       } catch {
       }
     }
@@ -3121,43 +3845,43 @@ ${prompt}` }];
   async replicateLive(c, job, signal) {
     if (!/^wan3\.0-video/.test(c.video.model || "")) throw new Error("\u590D\u523B\u7206\u6B3E\u89C6\u9891\u5FC5\u987B\u914D\u7F6E wan3.0-video \u7CFB\u5217\u6A21\u578B");
     const dir = this.directory(c, job);
-    await mkdir2(dir, { recursive: true, mode: 448 });
+    await mkdir3(dir, { recursive: true, mode: 448 });
     {
       const p = job.input;
       const ids = [p.presenterReferenceId || 1, p.productReferenceId || 2, ...p.outfitReferenceId ? [p.outfitReferenceId] : []];
       if (new Set(ids).size !== ids.length || ids.some((id) => !job.images.some((x) => x.id === id))) throw new Error("\u590D\u523B\u9700\u8981\u72EC\u7ACB\u7684\u76EE\u6807\u89D2\u8272\u56FE\u4E0E\u5546\u54C1\u56FE\uFF1B\u9ED8\u8BA4\u56FE1\u89D2\u8272\u3001\u56FE2\u5546\u54C1\uFF0C\u670D\u88C5\u56FE\u53EF\u9009\u4E14\u7F16\u53F7\u4E0D\u5F97\u91CD\u590D");
       const r = await this.runtime();
-      const refPath = join5(dir, "reference.mp4");
-      if (!existsSync3(refPath)) {
+      const refPath = join6(dir, "reference.mp4");
+      if (!existsSync4(refPath)) {
         const src = p.replicateReferenceVideo;
         const memo = this.refVideoMemo.get(src);
-        if (memo && existsSync3(memo.path)) {
-          await copyFile(memo.path, refPath);
+        if (memo && existsSync4(memo.path)) {
+          await copyFile2(memo.path, refPath);
           this.refVideoMemo.set(src, { path: refPath });
         } else {
           if (/^https?:\/\//i.test(src)) {
-            const response = await this.download(src, { ...requestOptions2(c.video, signal, "downloadTimeoutMs") });
+            const response = await this.download(src, { ...requestOptions3(c.video, signal, "downloadTimeoutMs") });
             if (!response.ok) throw new Error("\u53C2\u8003\u89C6\u9891\u4E0B\u8F7D\u5931\u8D25 HTTP " + response.status);
-            await pipeline(Readable.fromWeb(response.body), createWriteStream(refPath, { mode: 384 }), { signal });
+            await pipeline2(Readable2.fromWeb(response.body), createWriteStream2(refPath, { mode: 384 }), { signal });
           } else {
-            if (!existsSync3(src)) throw new Error("\u672C\u673A\u53C2\u8003\u89C6\u9891\u4E0D\u5B58\u5728\uFF1A" + src);
-            await copyFile(src, refPath);
+            if (!existsSync4(src)) throw new Error("\u672C\u673A\u53C2\u8003\u89C6\u9891\u4E0D\u5B58\u5728\uFF1A" + src);
+            await copyFile2(src, refPath);
           }
           if (this.refVideoMemo.size >= 8) this.refVideoMemo.clear();
           this.refVideoMemo.set(src, { path: refPath });
         }
       }
-      const probe = JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-show_format", "-show_streams", "-of", "json", refPath], { signal })).toString());
-      const seconds = Number(probe.format?.duration);
+      const probe2 = JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-show_format", "-show_streams", "-of", "json", refPath], { signal })).toString());
+      const seconds = Number(probe2.format?.duration);
       if (!Number.isFinite(seconds) || seconds <= 0) throw new Error("\u53C2\u8003\u89C6\u9891\u65F6\u957F\u65E0\u6548");
       if (p.replicateMode === "reference_video") {
         const budget = referenceVideoBudget(seconds, Math.round(seconds));
         if (budget.errs.length) throw new Error(budget.errs.join("; "));
-        const v = probe.streams?.find((x) => x.codec_type === "video");
+        const v = probe2.streams?.find((x) => x.codec_type === "video");
         const [fn, fd] = String(v?.avg_frame_rate || "0/1").split("/").map(Number);
         if (!v || fn / fd < 16 || Math.min(v.width, v.height) < 240 || Math.max(v.width, v.height) > 4096 || (await stat(refPath)).size > 100 * 1024 * 1024) throw new Error("\u53C2\u8003\u89C6\u9891\u89C4\u683C\u4E0D\u5408\u683C\uFF1A\u226516fps\u3001\u5355\u8FB9240\u20134096\u3001\u2264100MB");
       }
-      const vs = (probe.streams || []).find((x) => x.codec_type === "video");
+      const vs = (probe2.streams || []).find((x) => x.codec_type === "video");
       const refW = vs?.width || 1280, refH = vs?.height || 720;
       const ar = refW / refH, ratio = ar > 1.556 ? "16:9" : ar > 1.167 ? "4:3" : ar > 0.875 ? "1:1" : ar > 0.656 ? "3:4" : "9:16";
       if (p.replicateMode !== "reference_video" && (seconds > 30 || p.multiGen)) throw new Error("motion \u6A21\u5F0F\uFF08\u590D\u523B\u9ED8\u8BA4\uFF0C\u89C4\u521924\uFF09\u4EC5\u652F\u6301 \u226430s \u6574\u7247\u4E00\u6B21\u751F\u6210\uFF1B\u8BF7\u7F29\u77ED\u53C2\u8003\u6216\u5173\u95ED\u62C6\u6BB5");
@@ -3217,7 +3941,7 @@ ${prompt}` }];
           if ((job.images || []).length >= 9) (job.warnings ||= []).push("\u53C2\u8003\u56FE\u5DF2\u6EE1 9 \u5F20\uFF0C\u8DF3\u8FC7\u573A\u666F\u53C2\u8003\u5E27\uFF08replicateSceneFrame\uFF09");
           else {
             const r2 = await this.runtime();
-            const scenePath = join5(dir, "scene-frame.png");
+            const scenePath = join6(dir, "scene-frame.png");
             await runMedia(r2.ffmpeg, ["-v", "error", "-y", "-ss", at.toFixed(2), "-i", refPath, "-frames:v", "1", scenePath], { signal });
             job.sceneFrame = { path: scenePath, at: Number(at.toFixed(2)), source: "ffmpeg", imageIndex: (job.images || []).length + 1 };
           }
@@ -3306,20 +4030,20 @@ ${shotTable}
       scriptPromise.catch(() => {
       });
       const framesAndVisPromise = (async () => {
-        if (!singleGen) return { vis: null, framesDir: join5(dir, "rep-frames"), mids: [] };
-        if (!refVideoMode) return { vis: { environment: writtenScene?.environment || "", camera: writtenScene?.camera || "", actions: writtenScene?.actions || [], framings: writtenScene?.framings || [] }, framesDir: join5(dir, "rep-frames"), mids: [] };
-        const framesDir = join5(dir, "rep-frames");
-        await mkdir2(framesDir, { recursive: true });
+        if (!singleGen) return { vis: null, framesDir: join6(dir, "rep-frames"), mids: [] };
+        if (!refVideoMode) return { vis: { environment: writtenScene?.environment || "", camera: writtenScene?.camera || "", actions: writtenScene?.actions || [], framings: writtenScene?.framings || [] }, framesDir: join6(dir, "rep-frames"), mids: [] };
+        const framesDir = join6(dir, "rep-frames");
+        await mkdir3(framesDir, { recursive: true });
         const mids = bounds.slice(0, -1).map((t, i) => (t + bounds[i + 1]) / 2);
         const verifyTimes = [seconds * 0.1, seconds * 0.5, seconds * 0.9];
-        await Promise.all([...verifyTimes.map((t, i) => runMedia(r.ffmpeg, ["-v", "error", "-y", "-ss", String(t), "-i", refPath, "-frames:v", "1", join5(framesDir, `verify${i}.jpg`)], { signal })), ...mids.map((t, i) => runMedia(r.ffmpeg, ["-v", "error", "-y", "-ss", t.toFixed(2), "-i", refPath, "-frames:v", "1", join5(framesDir, `f${i + 1}.jpg`)], { signal }))]);
+        await Promise.all([...verifyTimes.map((t, i) => runMedia(r.ffmpeg, ["-v", "error", "-y", "-ss", String(t), "-i", refPath, "-frames:v", "1", join6(framesDir, `verify${i}.jpg`)], { signal })), ...mids.map((t, i) => runMedia(r.ffmpeg, ["-v", "error", "-y", "-ss", t.toFixed(2), "-i", refPath, "-frames:v", "1", join6(framesDir, `f${i + 1}.jpg`)], { signal }))]);
         const visContent = [{ type: "text", text: refVideoMode ? `\u53C2\u8003\u89C6\u9891\u5171 ${mids.length} \u4E2A\u955C\u5934\u7684\u4EE3\u8868\u5E27\u3002\u672C\u6B21\u4E3A reference_video \u5168\u53C2\u8003\u6A21\u5F0F\uFF1A\u539F\u7247\u4F1A\u4F5C\u4E3A [Video 1] \u76F4\u63A5\u8F93\u5165\u6A21\u578B\u3002\u539F\u7247\u6743\u5A01\u7EA6\u675F\u573A\u666F\u3001\u5149\u7EBF\u3001\u673A\u4F4D\u3001\u8FD0\u955C\u3001\u526A\u8F91\u8282\u594F\u3001\u8EAB\u4F53\u8FD0\u52A8\u548C\u3010\u6309\u987A\u5E8F\u53D1\u751F\u7684\u52A8\u4F5C\u62D3\u6251\u3011\u3002\u53EA\u66FF\u6362\u4EBA\u7269\u8EAB\u4EFD\u3001\u7A7F\u642D\u548C\u6E90\u5546\u54C1\u8EAB\u4EFD\uFF1B\u4E0D\u5F97\u628A\u5F00\u7BB1\u6539\u6210\u4F69\u6234\u3001\u628A\u503E\u5012\u6539\u6210\u996E\u7528\u3001\u628A\u5C55\u793A\u6539\u6210\u4F7F\u7528\uFF0C\u4E5F\u4E0D\u5F97\u65B0\u589E\u539F\u7247\u4E0D\u5B58\u5728\u7684\u52A8\u4F5C\u3002\u5305\u88C5\u76D2\u3001\u5305\u88C5\u7EB8\u3001\u76D2\u76D6\u3001\u6258\u76D8\u3001\u8868\u6795\u7B49\u53EA\u8981\u627F\u62C5\u5F00/\u53D6/\u63ED/\u6258/\u5C55\u793A\u52A8\u4F5C\uFF0C\u5C31\u662F\u4EA4\u4E92\u811A\u624B\u67B6\uFF0C\u5FC5\u987B\u4FDD\u7559\uFF1B\u53EA\u5220\u9664\u65E7\u5546\u54C1\u3001\u65E7\u54C1\u724C\u548C\u65E7\u5546\u54C1\u4E13\u5C5E\u5185\u5BB9\u7269\u3002\u53EA\u8F93\u51FA JSON {"environment":"\u9010\u6BB5\u573A\u666F/\u5149\u7EBF/\u9648\u8BBE\u7684\u663E\u5F0F\u82F1\u6587\u63CF\u8FF0","camera":"\u9010\u6BB5\u673A\u4F4D/\u666F\u522B/\u8FD0\u955C\u7684\u663E\u5F0F\u82F1\u6587\u63CF\u8FF0","gestures":"\u8EAB\u4F53\u4E0E\u624B\u90E8\u8F68\u8FF9\u9AA8\u67B6","keep":"\u987B\u4FDD\u7559\u7684\u80CC\u666F\u3001\u9648\u8BBE\u3001\u8F6C\u573A\u548C\u4EA4\u4E92\u811A\u624B\u67B6","sourceActionTopology":["\u9010\u955C\u5199\u539F\u7247\u5B9E\u9645\u52A8\u4F5C\u9636\u6BB5\uFF0C\u4E0D\u5199\u76EE\u6807\u5546\u54C1\u6539\u7F16"],"interactionProps":["\u5B8C\u6210\u539F\u7247\u52A8\u4F5C\u5FC5\u9700\u4FDD\u7559\u7684\u5305\u88C5\u6216\u666E\u901A\u9053\u5177"],"actions":["\u7528\u76EE\u6807\u5546\u54C1\u66FF\u6362\u6E90\u5546\u54C1\u540E\u3001\u4E25\u683C\u4FDD\u6301\u540C\u4E00\u52A8\u4F5C\u52A8\u8BCD\u548C\u9636\u6BB5\u987A\u5E8F\u7684\u6BCF\u955C\u52A8\u4F5C\uFF1B\u5F00\u7BB1\u524D\u5141\u8BB8\u5546\u54C1\u88AB\u5305\u88C5\u7269\u7406\u906E\u6321\uFF0C\u63ED\u793A\u540E\u6301\u7EED\u53EF\u89C1"],"framings":["\u6BCF\u955C\u955C\u5934\u8FDC\u8FD1/\u673A\u4F4D\u82F1\u6587\u63CF\u8FF0"],"action_topology_preserved":true,"interaction_props_preserved":true,"no_novel_product_action":true,"source_product_removed":true}\u3002sourceActionTopology\u3001actions\u3001framings \u5747\u987B\u5404 ${mids.length} \u6761\u5E76\u9010\u955C\u5BF9\u5E94\u3002
 \u3010\u76EE\u6807\u5546\u54C1\u3011${JSON.stringify(productFacts || job.product || {})}
 \u3010\u76EE\u6807\u5546\u54C1\u6B63\u786E\u7528\u6CD5\u3011${usageNotes || "\u672A\u63D0\u4F9B"}
 \u9002\u914D\u53EA\u5141\u8BB8\u66F4\u6362\u5185\u886C\u3001\u6258\u76D8\u3001\u8868\u6795\u6216\u5C3A\u5BF8\uFF0C\u4E0D\u80FD\u6539\u53D8\u52A8\u4F5C\u52A8\u8BCD\u3001\u987A\u5E8F\u3001\u624B\u7269\u63A5\u89E6\u8FDE\u7EED\u6027\u3002\u539F\u7247\u82E5\u53EA\u5F00\u7BB1\u548C\u7AEF\u76D2\u5C55\u793A\uFF0C\u6210\u7247\u4E5F\u53EA\u5F00\u7BB1\u548C\u7AEF\u76D2\u5C55\u793A\uFF0C\u7981\u6B62\u7A81\u7136\u6234\u5230\u624B\u4E0A\u3002\u7981\u6B62\u7B49\u5F85\u5E27\u548C\u957F\u65F6\u95F4\u4E3E\u7269\u4E0D\u52A8\u3002\u82E5\u65E0\u6CD5\u540C\u65F6\u6EE1\u8DB3\uFF0C\u4EFB\u4E00\u786E\u8BA4\u5E03\u5C14\u503C\u5FC5\u987B\u4E3A false\u3002` : `\u53C2\u8003\u89C6\u9891\u5171 ${mids.length} \u4E2A\u955C\u5934\u7684\u4EE3\u8868\u5E27\u3002\u53EA\u8F93\u51FA JSON {"environment":"\u573A\u666F/\u5149\u7EBF/\u9648\u8BBE\u7684\u663E\u5F0F\u82F1\u6587\u63CF\u8FF0\uFF08\u6A21\u578B\u770B\u4E0D\u5230\u53C2\u8003\u89C6\u9891\uFF0C\u6B64\u6587\u672C\u662F\u552F\u4E00\u73AF\u5883\u6765\u6E90\uFF09","actions":["\u6BCF\u955C\u4EBA\u7269\u4E0E\u5546\u54C1\u7684\u5177\u4F53\u52A8\u4F5C\u82F1\u6587\u63CF\u8FF0\uFF0C\u542B\u52A8\u4F5C\u62CD\u65F6\u957F\u4E0E\u5546\u54C1\u72B6\u6001\uFF08\u76D2/\u76D6/\u68C9\u7EB8/\u6301\u63E1\uFF09"],"framings":["\u6BCF\u955C\u955C\u5934\u8FDC\u8FD1/\u673A\u4F4D\u82F1\u6587\u63CF\u8FF0\uFF08medium/waist-up/close-up/macro\u3001\u56FA\u5B9A\u6216\u624B\u6301\u3001\u4FEF\u4EF0\uFF09"]}\u3002\u5E27\u987A\u5E8F=\u955C\u5934\u987A\u5E8F\u3002` }];
-        for (let i = 0; i < mids.length; i++) visContent.push({ type: "image_url", image_url: { url: await this.visionImage(join5(framesDir, `f${i + 1}.jpg`)) } });
+        for (let i = 0; i < mids.length; i++) visContent.push({ type: "image_url", image_url: { url: await this.visionImage(join6(framesDir, `f${i + 1}.jpg`)) } });
         visContent.push({ type: "text", text: "\u8865\u5145\u539F\u724710%/50%/90%\u5185\u5BB9\u6838\u9A8C\u5E27\uFF1A\u6838\u5BF9\u5546\u54C1/\u6784\u56FE/\u73AF\u5883\u5149\u7EBF\uFF1B\u82E5\u5206\u5C4F\u591A\u4EBA\uFF0C\u8F93\u51FA\u5FC5\u987B\u964D\u7EA7\u4E3A\u5355\u4EBA\u6574\u5E45\u3002" });
-        for (let i = 0; i < 3; i++) visContent.push({ type: "image_url", image_url: { url: await this.visionImage(join5(framesDir, `verify${i}.jpg`)) } });
+        for (let i = 0; i < 3; i++) visContent.push({ type: "image_url", image_url: { url: await this.visionImage(join6(framesDir, `verify${i}.jpg`)) } });
         let vis = refVideoMode ? await this.ask(c, visContent, signal) : { environment: writtenScene.environment, camera: writtenScene.camera || "", actions: writtenScene.actions, framings: writtenScene.framings };
         if ((vis?.actions || []).length < mids.length || (vis?.framings || []).length < mids.length || refVideoMode && ((vis?.sourceActionTopology || []).length < mids.length || vis?.action_topology_preserved !== true || vis?.interaction_props_preserved !== true || vis?.no_novel_product_action !== true || vis?.source_product_removed !== true)) {
           vis = await this.ask(c, [...visContent, { type: "text", text: `\u4E0A\u6B21\u8F93\u51FA\u672A\u901A\u8FC7\u52A8\u4F5C\u62D3\u6251\u95F8\u95E8\u3002\u91CD\u65B0\u8F93\u51FA\uFF1AsourceActionTopology\u3001actions\u3001framings \u5404 ${mids.length} \u6761\uFF1Bactions \u5FC5\u987B\u9010\u955C\u4FDD\u6301\u539F\u7247\u52A8\u4F5C\u52A8\u8BCD\u548C\u9636\u6BB5\u987A\u5E8F\uFF1B\u4FDD\u7559\u5B8C\u6210\u52A8\u4F5C\u6240\u9700\u5305\u88C5/\u76D2\u76D6/\u6258\u76D8/\u5305\u88C5\u7EB8\uFF1B\u53EA\u66FF\u6362\u65E7\u5546\u54C1\u8EAB\u4EFD\u4E0E\u65E7\u54C1\u724C\uFF1B\u539F\u7247\u6CA1\u6709\u4F69\u6234/\u98DF\u7528/\u996E\u7528/\u64CD\u4F5C\u5C31\u7981\u6B62\u65B0\u589E\uFF1B\u65E0\u7B49\u5F85\u5E27\u3002\u786E\u8BA4 action_topology_preserved=true\u3001interaction_props_preserved=true\u3001no_novel_product_action=true\u3001source_product_removed=true\u3002` }], signal);
@@ -3333,17 +4057,17 @@ ${shotTable}
       const transitionsPromise = (async () => {
         if (!singleGen || writtenPrompt != null) return null;
         let actions = refVideoMode ? [] : writtenScene?.actions || [];
-        let framesDir = join5(dir, "rep-frames");
+        let framesDir = join6(dir, "rep-frames");
         if (refVideoMode) {
           const fv = await framesAndVisPromise;
           actions = Array.isArray(fv.vis?.actions) ? fv.vis.actions : [];
           framesDir = fv.framesDir;
         }
-        const transitionSkill = readFileSync(new URL("./skills/ai-transition-prompts/SKILL.md", import.meta.url), "utf8");
+        const transitionSkill = readFileSync2(new URL("./skills/ai-transition-prompts/SKILL.md", import.meta.url), "utf8");
         const refFps = Number(measuredCuts.fps) || 24, edge = Math.max(1 / refFps, 0.04);
         const edgeTimes = bounds.slice(1, -1).flatMap((t) => [Math.max(0, t - edge), Math.min(seconds, t + edge)]);
-        const edgeDir = join5(framesDir, "transition-boundaries");
-        await mkdir2(edgeDir, { recursive: true });
+        const edgeDir = join6(framesDir, "transition-boundaries");
+        await mkdir3(edgeDir, { recursive: true });
         const edgeData = refVideoMode && edgeTimes.length ? await this.hfJson(c, ["measure", "frames", refPath, "--at=" + edgeTimes.map((t) => t.toFixed(3)).join(","), "--out=" + edgeDir]) : { frames: [] };
         const trContent = [{ type: "text", text: `\u4E25\u683C\u5E94\u7528\u4E0B\u9762\u5B8C\u6574\u7684 ai-transition-prompts skill\u3002${refVideoMode ? "\u4F60\u6B63\u5728\u67E5\u770B\u6BCF\u4E2A\u53C2\u8003\u7247\u5207\u70B9\u7684\u524D\u540E\u771F\u5B9E\u76F8\u90BB\u5E27\uFF0C\u4E0D\u80FD\u51ED\u6587\u4EF6\u540D\u731C\u3002" : "\u5206\u955C\u662F\u6309\u76EE\u6807\u5546\u54C1\u771F\u5B9E\u7528\u6CD5\u81EA\u5B9A\u7684\u6F14\u793A\u6D41\u7A0B\uFF0C\u6CA1\u6709\u53C2\u8003\u7247\u76F8\u90BB\u5E27\uFF1B\u53EA\u4F9D\u636E\u4E0B\u9762\u6BCF\u955C\u7684\u52A8\u4F5C\u63CF\u8FF0\u8BBE\u8BA1\u8F6C\u573A\uFF0C\u5207\u70B9\u4E24\u4FA7\u7269\u4F53\u72B6\u6001\u5FC5\u987B\u4E00\u81F4\u3002"}\u9010\u8FB9\u754C\u9009\u62E9\u6700\u7B80\u5355\u4E14\u6709\u4F9D\u636E\u7684\u7C7B\u578B\uFF1A\u52A8\u4F5C\u5339\u914D\u3001\u89C6\u7EBF\u3001\u5B8C\u6574\u906E\u6321\u3001\u540C\u65B9\u5411\u7529\u955C\u3001\u58F0\u97F3 J-cut/L-cut\u3001\u9ED1\u573A\u6216\u5E72\u51C0\u786C\u5207\uFF1B\u53C2\u8003\u7247\u6CA1\u6709\u5BF9\u5E94\u8BC1\u636E\u65F6\u7981\u6B62\u64C5\u52A0\u590D\u6742\u6548\u679C\u3002\u52A8\u4F5C\u5339\u914D\u5FC5\u987B\u8BA9\u4E0B\u4E00\u955C\u4ECE\u4E0A\u4E00\u955C\u52A8\u4F5C\u7684\u4E0B\u4E00\u9636\u6BB5\u7EE7\u7EED\uFF0C\u4E0D\u80FD\u91CD\u65B0\u8D77\u624B\uFF1B\u9053\u5177\u3001\u4F7F\u7528\u624B\u3001\u89C6\u7EBF\u3001\u8EAB\u4F53\u671D\u5411\u3001\u673A\u4F4D\u3001\u6784\u56FE\u3001\u5149\u7EBF\u4E0E\u5546\u54C1\u72B6\u6001\u5FC5\u987B\u7ED9\u51FA\u5177\u4F53\u8FDE\u7EED\u6027\u951A\u70B9\u3002\u53E3\u64AD\u4E0E\u753B\u9762\u540C\u6B65\u4F18\u5148\uFF1A\u4E0D\u80FD\u5728\u97F3\u8282/\u97F3\u7D20\u4E2D\u95F4\u5207\u65AD\uFF0C\u4E0D\u80FD\u4E3A\u5361\u5207\u70B9\u8D76\u8BCD\uFF1B\u5141\u8BB8\u5B8C\u6574\u53F0\u8BCD\u81EA\u7136\u8DE8\u5207\u70B9\uFF0C\u5634\u90E8\u59CB\u7EC8\u53EA\u7531\u65B0\u9010\u5B57\u7A3F\u539F\u751F\u9A71\u52A8\u3002\u6BCF\u4E2A\u5B57\u7B26\u4E32\u5B57\u6BB5\u7528\u4E00\u4E2A\u77ED\u8BED\uFF0C\u5355\u5B57\u6BB5\u6700\u591A80\u4E2A\u82F1\u6587\u5B57\u7B26\uFF0C\u4E0D\u91CD\u590D\u5168\u5C40\u89C4\u5219\u3002\u8FB9\u754C\uFF1A${bounds.slice(1, -1).map((t, k) => `${t.toFixed(3)}s (Shot ${k + 1}\u2192Shot ${k + 2}; ${actions[k] || ""} \u2192 ${actions[k + 1] || ""})`).join("; ") || "\u65E0"}\u3002\u53EA\u8F93\u51FA JSON {"transitions":[{"at":0,"type":"action match","outgoing":"\u5207\u524D\u52A8\u4F5C\u9636\u6BB5","incoming":"\u5207\u540E\u7EE7\u7EED\u9636\u6BB5","continuity":"\u624B/\u9053\u5177/\u89C6\u7EBF/\u6784\u56FE/\u5149\u7EBF/\u5546\u54C1\u72B6\u6001\u951A\u70B9","condition":"\u53EF\u89C1\u5207\u70B9\u6761\u4EF6","dialogue":"\u81EA\u7136\u505C\u987F\u6216\u8DE8\u5207\u70B9\u4E14\u4E0D\u622A\u65AD\u97F3\u8282","audio":"\u4EC5\u58F0\u97F3\u8F6C\u573A\u586B\u5199\uFF0C\u5426\u5219\u7A7A"}]}\u3002
 
@@ -3452,24 +4176,24 @@ ${transitionSkill}` }];
         const lint = refVideoMode ? lintReferenceVideoPrompt(prompt, { shots, language: p.language, environment, camera, map: refMap, outfit: p.outfitReferenceId ? p.outfitDescription || "" : "" }) : lintSingleGenPrompt(prompt, { shots, language: p.language, environment, outfit, sceneImage: job.sceneFrame?.imageIndex, written: writtenPrompt != null });
         if (lint.length) throw new Error((refVideoMode ? "reference_video" : "\u6574\u7247") + "\u63D0\u793A\u8BCD\u95F8\u95E8 FAIL: " + lint.join("; "));
         const isoMedia = [...job.images.map(() => ({ type: "reference_image" })), ...job.sceneFrame ? [{ type: "reference_image" }] : [], ...refVideoMode ? [{ type: "reference_video" }] : []];
-        const iso = lintReplicateAudioIsolation({ prompt, lines, media: isoMedia, refHasAudio: refVideoMode ? p.replicateRefKeepAudio ? true : false : false, bgmPath: p.bgmPath && existsSync3(p.bgmPath) ? p.bgmPath : "" });
+        const iso = lintReplicateAudioIsolation({ prompt, lines, media: isoMedia, refHasAudio: refVideoMode ? p.replicateRefKeepAudio ? true : false : false, bgmPath: p.bgmPath && existsSync4(p.bgmPath) ? p.bgmPath : "" });
         if (iso.errs.length) throw new Error("\u97F3\u9891\u9694\u79BB\u95F8\u95E8 FAIL\uFF08\u89C4\u521917\uFF09: " + iso.errs.join("; "));
         job.warnings = [.../* @__PURE__ */ new Set([...job.warnings || [], ...iso.warns])];
         for (const w of iso.warns) console.log("[replicate] \u6CE8\u610F:", w);
-        const promptPath = join5(dir, refVideoMode ? "replicate-reference-video.txt" : "replicate-single.txt");
-        await writeFile4(promptPath, prompt);
-        await writeFile4(join5(dir, "script.json"), JSON.stringify({ lines }, null, 2));
-        await writeFile4(join5(dir, "speech-budget.json"), JSON.stringify(speechBudget, null, 2));
+        const promptPath = join6(dir, refVideoMode ? "replicate-reference-video.txt" : "replicate-single.txt");
+        await writeFile5(promptPath, prompt);
+        await writeFile5(join6(dir, "script.json"), JSON.stringify({ lines }, null, 2));
+        await writeFile5(join6(dir, "speech-budget.json"), JSON.stringify(speechBudget, null, 2));
         const promptGate = this.runtimeFile("gate-video-prompt.mjs"), dialogueGate = this.runtimeFile("gate-dialogue.mjs");
-        if (!existsSync3(promptGate) || !existsSync3(dialogueGate)) throw new Error("\u63D2\u4EF6\u5185\u7F6E\u63D0\u793A\u8BCD/\u53F0\u8BCD\u95F8\u95E8\u4E0D\u5B8C\u6574\uFF0C\u8BF7\u91CD\u65B0\u5B89\u88C5 universal \u5305");
+        if (!existsSync4(promptGate) || !existsSync4(dialogueGate)) throw new Error("\u63D2\u4EF6\u5185\u7F6E\u63D0\u793A\u8BCD/\u53F0\u8BCD\u95F8\u95E8\u4E0D\u5B8C\u6574\uFF0C\u8BF7\u91CD\u65B0\u5B89\u88C5 universal \u5305");
         await runMedia(process.execPath, [promptGate, promptPath, "--strict", "--wan3pe", "--lipsync", "--single-person", ...job.sceneFrame ? ["--scene-image", String(job.sceneFrame.imageIndex)] : []], { signal });
         if (refVideoMode) {
           job.referenceVideoMap = refMap;
           job.referenceVideoBudget = refBudget;
         }
-        const reproduction = { model: c.video.model, mode: p.replicateMode, parameters: { resolution: c.preferences?.videoResolution || "720P", ratio: refVideoMode ? "adaptive" : ratio, audio: true, prompt_extend: false, duration: refBudget?.duration ?? Math.ceil(seconds) }, reference: { sha256: createHash2("sha256").update(await readFile3(refPath)).digest("hex"), uploadedAsMotionReference: refVideoMode, audioStripped: refVideoMode ? !p.replicateRefKeepAudio : null }, images: await Promise.all(job.images.map(async (x) => ({ id: x.id, sha256: createHash2("sha256").update(await readFile3(x.path)).digest("hex") }))), map: refMap, sceneFrame: job.sceneFrame ? { image: job.sceneFrame.imageIndex, at: job.sceneFrame.at, source: job.sceneFrame.source, usage: "environment only", sha256: createHash2("sha256").update(await readFile3(job.sceneFrame.path)).digest("hex") } : null, bounds, topology, writtenScene: job.writtenScene || null, scriptSource: job.replicateScriptSource || "model", lines, utterances, scene: { environment, camera, gestures, keep, actions, framings, transitions }, speechBudget, promptSha256: createHash2("sha256").update(prompt).digest("hex"), visualPolicy: refVideoMode ? "motion fluency and natural dialogue first; preserve key narrative shots; merge weak micro-cuts; target character and clothing; reference scene/camera/body motion; mouth articulation follows complete cross-cut utterances" : "rule24: target-product demo flow (no reference action chain, mouth rhythm or cut times); reference scene/light/camera language only; target character and clothing; one person full frame", validation: "Not a guarantee of stochastic output; compare the candidate and run dialogue gates before delivery" };
-        await writeFile4(join5(dir, "reproduction.json"), JSON.stringify(reproduction, null, 2));
-        job.reproductionPath = join5(dir, "reproduction.json");
+        const reproduction = { model: c.video.model, mode: p.replicateMode, parameters: { resolution: c.preferences?.videoResolution || "720P", ratio: refVideoMode ? "adaptive" : ratio, audio: true, prompt_extend: false, duration: refBudget?.duration ?? Math.ceil(seconds) }, reference: { sha256: createHash2("sha256").update(await readFile4(refPath)).digest("hex"), uploadedAsMotionReference: refVideoMode, audioStripped: refVideoMode ? !p.replicateRefKeepAudio : null }, images: await Promise.all(job.images.map(async (x) => ({ id: x.id, sha256: createHash2("sha256").update(await readFile4(x.path)).digest("hex") }))), map: refMap, sceneFrame: job.sceneFrame ? { image: job.sceneFrame.imageIndex, at: job.sceneFrame.at, source: job.sceneFrame.source, usage: "environment only", sha256: createHash2("sha256").update(await readFile4(job.sceneFrame.path)).digest("hex") } : null, bounds, topology, writtenScene: job.writtenScene || null, scriptSource: job.replicateScriptSource || "model", lines, utterances, scene: { environment, camera, gestures, keep, actions, framings, transitions }, speechBudget, promptSha256: createHash2("sha256").update(prompt).digest("hex"), visualPolicy: refVideoMode ? "motion fluency and natural dialogue first; preserve key narrative shots; merge weak micro-cuts; target character and clothing; reference scene/camera/body motion; mouth articulation follows complete cross-cut utterances" : "rule24: target-product demo flow (no reference action chain, mouth rhythm or cut times); reference scene/light/camera language only; target character and clothing; one person full frame", validation: "Not a guarantee of stochastic output; compare the candidate and run dialogue gates before delivery" };
+        await writeFile5(join6(dir, "reproduction.json"), JSON.stringify(reproduction, null, 2));
+        job.reproductionPath = join6(dir, "reproduction.json");
         if (p.dryRun) {
           job.openmotionPrepared = { revision: null, versionId: null };
           return { videoPath: null, prepared: true };
@@ -3478,7 +4202,7 @@ ${transitionSkill}` }];
         if (refVideoMode) {
           let upPath = refPath;
           if (!p.replicateRefKeepAudio) {
-            upPath = join5(dir, "reference-video-only.mp4");
+            upPath = join6(dir, "reference-video-only.mp4");
             await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", refPath, "-an", "-c:v", "copy", upPath], { signal });
           }
           refVideoUrl = await this.uploadTempFile(c, upPath, "video/mp4", "mp4", signal);
@@ -3491,10 +4215,10 @@ ${transitionSkill}` }];
           await c.persistUsage?.();
         }
         const url = await this.poll(c, job.videoTaskId, signal);
-        const rawPath = join5(dir, "replicate-single-raw.mp4");
-        const resp = await this.download(url, { ...requestOptions2(c.video, signal, "downloadTimeoutMs") });
+        const rawPath = join6(dir, "replicate-single-raw.mp4");
+        const resp = await this.download(url, { ...requestOptions3(c.video, signal, "downloadTimeoutMs") });
         if (!resp.ok || !resp.body) throw new Error("\u6574\u7247 raw \u4E0B\u8F7D\u5931\u8D25");
-        await pipeline(Readable.fromWeb(resp.body), createWriteStream(rawPath, { mode: 384 }), { signal });
+        await pipeline2(Readable2.fromWeb(resp.body), createWriteStream2(rawPath, { mode: 384 }), { signal });
         const rawDur = Number(JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-show_entries", "format=duration", "-of", "json", rawPath], { signal })).toString()).format?.duration) || Math.ceil(seconds);
         const [ev, silS, rawLook, outputCutData, rawProbe] = await Promise.all([
           this.hfEvents(c, rawPath),
@@ -3517,10 +4241,10 @@ ${transitionSkill}` }];
         const missingCuts = expectedCuts.filter((t) => !outputCuts.some((x) => Math.abs(x - t) <= 0.45));
         const extraCuts = outputCuts.filter((t) => !expectedCuts.some((x) => Math.abs(x - t) <= 0.45));
         if (missingCuts.length || extraCuts.length) qualityIssues.push({ check: "cut_topology", details: [...missingCuts.map((t) => `\u7F3A\u5C11\u89C4\u5212\u5173\u952E\u5207\u70B9 ${t.toFixed(3)}s`), ...extraCuts.map((t) => `\u51FA\u73B0\u672A\u89C4\u5212\u5207\u70B9 ${t.toFixed(3)}s`)] });
-        const reviewDir = join5(dir, "transition-review");
-        await mkdir2(reviewDir, { recursive: true });
+        const reviewDir = join6(dir, "transition-review");
+        await mkdir3(reviewDir, { recursive: true });
         const rawFps = Number(outputCutData.fps) || 30, reviewEdge = Math.max(1 / rawFps, 0.034), reviewTimes = expectedCuts.flatMap((t) => [Math.max(0, t - reviewEdge), Math.min(need, t + reviewEdge)]);
-        const graded = join5(dir, "replicate-single-clip.mp4");
+        const graded = join6(dir, "replicate-single-clip.mp4");
         const rawV = rawProbe.streams?.find((x) => x.codec_type === "video");
         if (!rawV) throw new Error("\u751F\u6210\u7ED3\u679C\u7F3A\u5C11\u89C6\u9891\u8F68\u9053");
         if (Math.abs(rawV.width / rawV.height - refW / refH) > 0.02) qualityIssues.push({ check: "aspect_ratio", details: [`\u751F\u6210\u753B\u5E45 ${rawV.width}x${rawV.height} \u4E0E\u53C2\u8003\u7247\u4E0D\u4E00\u81F4`] });
@@ -3535,23 +4259,23 @@ ${transitionSkill}` }];
         if (span.end > need + 0.05) qualityIssues.push({ check: "speech_window", details: [`\u8BED\u97F3\u7ED3\u675F ${span.end}s \u8D85\u51FA\u89C6\u9891 ${need}s`] });
         if (band.length) qualityIssues.push({ check: "wan3_source_fidelity", details: band });
         {
-          const out2 = join5(dir, "replicate.mp4");
-          const bgm2 = p.bgmPath && existsSync3(p.bgmPath) ? p.bgmPath : null;
-          if (!bgm2) await copyFile(rawPath, out2);
+          const out2 = join6(dir, "replicate.mp4");
+          const bgm2 = p.bgmPath && existsSync4(p.bgmPath) ? p.bgmPath : null;
+          if (!bgm2) await copyFile2(rawPath, out2);
           else await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", rawPath, "-i", bgm2, "-filter_complex", `[0:a]atrim=0:${need},asetpts=PTS-STARTPTS,volume=1.0[v];[1:a]atrim=0:${need},asetpts=PTS-STARTPTS,afade=t=out:st=${(need - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first[a]`, "-map", "0:v:0", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out2], { signal });
           const werr2 = dialogueWindowCheck([{ t0: 0, t1: need, hasSpeech: span.end - span.start > 0.15 }]);
           if (werr2.length) qualityIssues.push({ check: "dialogue_window", details: werr2 });
-          const deliveryBounds = [...bounds.slice(0, -1), need], dialogueReportPath = join5(dir, "dialogue-report.json");
+          const deliveryBounds = [...bounds.slice(0, -1), need], dialogueReportPath = join6(dir, "dialogue-report.json");
           try {
-            await runMedia(process.execPath, [dialogueGate, out2, join5(dir, "script.json"), deliveryBounds.join(","), "--lang", p.language.split("-")[0], "--report", dialogueReportPath], { signal, env: { ...process.env, CLIPFORGE_FFMPEG: r.ffmpeg, CLIPFORGE_FFPROBE: r.ffprobe, CLIPFORGE_REPLICATE_LIVE_URL: pathToFileURL(fileURLToPath(new URL("./replicate-live.mjs", import.meta.url))).href } });
+            await runMedia(process.execPath, [dialogueGate, out2, join6(dir, "script.json"), deliveryBounds.join(","), "--lang", p.language.split("-")[0], "--report", dialogueReportPath], { signal, env: { ...process.env, CLIPFORGE_FFMPEG: r.ffmpeg, CLIPFORGE_FFPROBE: r.ffprobe, CLIPFORGE_REPLICATE_LIVE_URL: pathToFileURL(fileURLToPath2(new URL("./replicate-live.mjs", import.meta.url))).href } });
           } catch (e) {
             qualityIssues.push({ check: "dialogue", details: [String(e.message || e).slice(0, 600)] });
           }
-          const dialogueReport = existsSync3(dialogueReportPath) ? JSON.parse(await readFile3(dialogueReportPath, "utf8")) : null;
+          const dialogueReport = existsSync4(dialogueReportPath) ? JSON.parse(await readFile4(dialogueReportPath, "utf8")) : null;
           if (dialogueReport?.fullFilm?.pronunciationRisk) qualityIssues.push({ check: "dialogue_pronunciation_risk", details: [`\u5168\u7247\u5B8C\u6574\u7387${dialogueReport.fullFilm.recall.toFixed(2)}\u3001\u7EAF\u51C0\u7387${dialogueReport.fullFilm.precision.toFixed(2)}\uFF0C\u5B58\u5728\u5C40\u90E8\u97F3\u7D20\u5DEE\u5F02\uFF0C\u987B\u4EBA\u5DE5\u542C\u68C0\u5173\u952E\u8BCD`] });
           const qualityReport = { status: qualityIssues.length ? "delivered_with_issues" : "pass", videoPath: out2, issues: qualityIssues, dialogue: dialogueReport, transitionReview: { expectedCuts, detectedCuts: outputCuts, boundaryFrames: transitionReview.frames || [], instruction: "\u9010\u5BF9\u68C0\u67E5\u4E0A\u4E00\u955C\u5C3E\u5E27\u4E0E\u4E0B\u4E00\u955C\u9996\u5E27\uFF1A\u4F7F\u7528\u624B\u3001\u9053\u5177\u3001\u89C6\u7EBF\u3001\u8EAB\u4F53\u671D\u5411\u3001\u5546\u54C1\u72B6\u6001\u3001\u6784\u56FE\u4E0E\u5149\u7EBF\u662F\u5426\u8FDE\u7EED\uFF1B\u673A\u5668\u5207\u70B9\u68C0\u6D4B\u4E0D\u80FD\u66FF\u4EE3\u52A8\u6001\u76EE\u68C0" } };
-          const qualityReportPath = join5(dir, "quality-report.json");
-          await writeFile4(qualityReportPath, JSON.stringify(qualityReport, null, 2));
+          const qualityReportPath = join6(dir, "quality-report.json");
+          await writeFile5(qualityReportPath, JSON.stringify(qualityReport, null, 2));
           return { videoPath: out2, exportJob: null, singleGen: true, qualityReport: { ...qualityReport, path: qualityReportPath } };
         }
       }
@@ -3564,16 +4288,16 @@ ${transitionSkill}` }];
         const prompt = buildReplicateShotPrompt({ i: i + 1, t0: bounds[i], t1: bounds[i + 1], line: lines[i].text, language: p.language, product: job.product, presenter: p.presenter, requirements: p.requirements });
         const lint = lintReplicatePrompt(prompt, { language: p.language, dur: need });
         if (lint.length) throw new Error("\u590D\u523B\u63D0\u793A\u8BCD\u95F8\u95E8 FAIL shot" + (i + 1) + ": " + lint.join("; "));
-        await writeFile4(join5(dir, `replicate-shot${i + 1}.txt`), prompt);
+        await writeFile5(join6(dir, `replicate-shot${i + 1}.txt`), prompt);
         if (p.dryRun) continue;
         const subJob = { ...job, input: { ...job.input, durationSec: genDur, aspectRatio: ratio }, nativePrompt: prompt };
         const taskId = await this.submit(c, subJob, signal);
         job.submissionStarted = true;
         const url = await this.poll(c, taskId, signal);
-        const rawPath = join5(dir, `replicate-raw${i + 1}.mp4`);
-        const resp = await this.download(url, { ...requestOptions2(c.video, signal, "downloadTimeoutMs") });
+        const rawPath = join6(dir, `replicate-raw${i + 1}.mp4`);
+        const resp = await this.download(url, { ...requestOptions3(c.video, signal, "downloadTimeoutMs") });
         if (!resp.ok || !resp.body) throw new Error("raw \u4E0B\u8F7D\u5931\u8D25 shot" + (i + 1));
-        await pipeline(Readable.fromWeb(resp.body), createWriteStream(rawPath, { mode: 384 }), { signal });
+        await pipeline2(Readable2.fromWeb(resp.body), createWriteStream2(rawPath, { mode: 384 }), { signal });
         const rawProbe = JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-show_format", "-of", "json", rawPath], { signal })).toString());
         const rawDur = Number(rawProbe.format?.duration) || genDur;
         const [ev, rawSilText] = await Promise.all([this.hfEvents(c, rawPath), runMedia(r.ffmpeg, ["-i", rawPath, "-af", "silencedetect=noise=-35dB:d=0.2", "-f", "null", "-"], { signal }).then((b) => b.toString())]);
@@ -3589,7 +4313,7 @@ ${transitionSkill}` }];
         need = fit.need;
         driftTotal += fit.drift;
         const rawLook = await this.hfLook(c, rawPath);
-        const graded = join5(dir, `replicate-clip${i + 1}.mp4`);
+        const graded = join6(dir, `replicate-clip${i + 1}.mp4`);
         await runMedia(r.ffmpeg, ["-v", "error", "-y", "-ss", start.toFixed(3), "-i", rawPath, "-t", need.toFixed(3), "-vf", `scale=${ratio === "9:16" ? 720 : ratio === "1:1" ? 1080 : 1280}:${ratio === "9:16" ? 1280 : ratio === "1:1" ? 1080 : 720}:force_original_aspect_ratio=decrease,pad=${ratio === "9:16" ? 720 : ratio === "1:1" ? 1080 : 1280}:${ratio === "9:16" ? 1280 : ratio === "1:1" ? 1080 : 720}:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1`, "-an", "-c:v", "libx264", "-crf", "16", "-preset", "slow", graded], { signal });
         const gl = await this.hfLook(c, graded);
         const band = toneDrift(gl, await this.hfJson(c, ["measure", "look", rawPath, "--start=" + start.toFixed(3), "--end=" + (start + need).toFixed(3)]));
@@ -3603,15 +4327,15 @@ ${transitionSkill}` }];
         job.openmotionPrepared = { revision: null, versionId: null };
         return { videoPath: null, prepared: true };
       }
-      const dlg = join5(dir, "replicate-dialogue.wav");
+      const dlg = join6(dir, "replicate-dialogue.wav");
       await runMedia(r.ffmpeg, ["-v", "error", "-y", ...trims.flatMap((t) => ["-ss", t.start.toFixed(3), "-t", t.need.toFixed(3), "-i", t.rawPath]), "-filter_complex", `[${trims.map((_, i) => `${i}:a`).join("][")}]concat=n=${trims.length}:v=0:a=1[a]`, "-map", "[a]", "-c:a", "pcm_s16le", dlg], { signal });
-      const audio = join5(dir, "replicate-audio.m4a");
-      const bgm = p.bgmPath && existsSync3(p.bgmPath) ? p.bgmPath : null;
+      const audio = join6(dir, "replicate-audio.m4a");
+      const bgm = p.bgmPath && existsSync4(p.bgmPath) ? p.bgmPath : null;
       if (bgm) await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", dlg, "-i", bgm, "-filter_complex", `[0:a]atrim=0:${fitBounds[fitBounds.length - 1]},volume=1.0[v];[1:a]atrim=0:${fitBounds[fitBounds.length - 1]},afade=t=out:st=${(fitBounds[fitBounds.length - 1] - 0.4).toFixed(2)}:d=0.4,volume=0.3[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-3:LRA=11[a]`, "-map", "[a]", "-c:a", "aac", "-b:a", "192k", audio], { signal });
       else await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", dlg, "-af", `atrim=0:${fitBounds[fitBounds.length - 1]},loudnorm=I=-14:TP=-3:LRA=11`, "-c:a", "aac", "-b:a", "192k", audio], { signal });
-      const listPath = join5(dir, "concat.txt");
-      await writeFile4(listPath, clips.map((c2, i) => `file '${c2}'`).join("\n"));
-      const out = join5(dir, "replicate.mp4");
+      const listPath = join6(dir, "concat.txt");
+      await writeFile5(listPath, clips.map((c2, i) => `file '${c2}'`).join("\n"));
+      const out = join6(dir, "replicate.mp4");
       await runMedia(r.ffmpeg, ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", listPath, "-i", audio, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "copy", "-movflags", "+faststart", out], { signal });
       const outcome = { done: true, videoPath: out, exportJob: null };
       const outDur = Number(JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-show_entries", "format=duration", "-of", "json", outcome.videoPath], { signal })).toString()).format?.duration) || 0;
@@ -3638,7 +4362,7 @@ ${transitionSkill}` }];
     const { OpenMotionClient: OpenMotionClient2 } = await Promise.resolve().then(() => (init_openmotion(), openmotion_exports));
     if (!c.openmotion?.dir) throw new Error("\u672A\u914D\u7F6E openmotionDir\uFF08OpenMotion \u4ED3\u5E93\u8DEF\u5F84\uFF09");
     const dir = this.directory(c, job);
-    const client = new OpenMotionClient2(c.openmotion.dir, join5(dir, "openmotion"), { browserPath: c.openmotion.browser });
+    const client = new OpenMotionClient2(c.openmotion.dir, join6(dir, "openmotion"), { browserPath: c.openmotion.browser });
     await client.start();
     try {
       const p = job.input;
@@ -3663,25 +4387,25 @@ ${transitionSkill}` }];
       const projectId = created.projectId || created.id;
       if (!projectId) throw new Error("OpenMotion \u672A\u8FD4\u56DE\u5DE5\u7A0B\u7F16\u53F7");
       job.openmotionProjectId = projectId;
-      const refPath = join5(dir, "reference.mp4");
-      if (!existsSync3(refPath)) {
+      const refPath = join6(dir, "reference.mp4");
+      if (!existsSync4(refPath)) {
         if (/^https?:\/\//i.test(referenceUrl)) {
-          const response = await this.download(referenceUrl, { ...requestOptions2(c.video, signal, "downloadTimeoutMs"), timeoutMs: 5 * 60 * 1e3 });
+          const response = await this.download(referenceUrl, { ...requestOptions3(c.video, signal, "downloadTimeoutMs"), timeoutMs: 5 * 60 * 1e3 });
           if (!response.ok) throw new Error(`\u53C2\u8003\u89C6\u9891\u4E0B\u8F7D\u5931\u8D25 HTTP ${response.status}`);
-          await pipeline(Readable.fromWeb(response.body), createWriteStream(refPath, { mode: 384 }), { signal });
+          await pipeline2(Readable2.fromWeb(response.body), createWriteStream2(refPath, { mode: 384 }), { signal });
         } else {
-          if (!existsSync3(referenceUrl)) throw new Error(`\u672C\u673A\u53C2\u8003\u89C6\u9891\u4E0D\u5B58\u5728\uFF1A${referenceUrl}`);
-          await copyFile(referenceUrl, refPath, { mode: 384 });
+          if (!existsSync4(referenceUrl)) throw new Error(`\u672C\u673A\u53C2\u8003\u89C6\u9891\u4E0D\u5B58\u5728\uFF1A${referenceUrl}`);
+          await copyFile2(referenceUrl, refPath, { mode: 384 });
         }
       }
       const r = await this.runtime();
-      const probe = JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-show_format", "-of", "json", refPath], { signal })).toString());
-      const seconds = Number(probe.format?.duration);
+      const probe2 = JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-show_format", "-of", "json", refPath], { signal })).toString());
+      const seconds = Number(probe2.format?.duration);
       if (!Number.isFinite(seconds) || seconds <= 0) throw new Error("\u53C2\u8003\u89C6\u9891\u65F6\u957F\u65E0\u6548");
       if (p.replicateMode === "reference_video") {
         const budget = referenceVideoBudget(seconds, Math.round(seconds));
         if (budget.errs.length) throw new Error(budget.errs.join("; "));
-        const v = probe.streams?.find((x) => x.codec_type === "video");
+        const v = probe2.streams?.find((x) => x.codec_type === "video");
         const [fn, fd] = String(v?.avg_frame_rate || "0/1").split("/").map(Number);
         if (!v || fn / fd < 16 || Math.min(v.width, v.height) < 240 || Math.max(v.width, v.height) > 4096 || (await stat(refPath)).size > 100 * 1024 * 1024) throw new Error("\u53C2\u8003\u89C6\u9891\u89C4\u683C\u4E0D\u5408\u683C\uFF1A\u226516fps\u3001\u5355\u8FB9240\u20134096\u3001\u2264100MB");
       }
@@ -3908,7 +4632,7 @@ ${flashes.join("\n")}
           const t0 = bounds[si], t1 = bounds[si + 1], mid = (t0 + t1) / 2;
           const rawF = await runMedia(r.ffmpeg, ["-v", "error", "-ss", mid.toFixed(3), "-i", refPath, "-frames:v", "1", "-vf", `scale=${pw}:${ph}`, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], { signal, maxBytes: 4 * MB2 });
           if (rawF.length < px * 3) continue;
-          const pngPath = join5(dir, `shot-${String(si + 1).padStart(2, "0")}.png`);
+          const pngPath = join6(dir, `shot-${String(si + 1).padStart(2, "0")}.png`);
           await runMedia(r.ffmpeg, ["-v", "error", "-y", "-ss", mid.toFixed(3), "-i", refPath, "-frames:v", "1", "-vf", `scale=${pw}:${ph}`, pngPath], { signal });
           shotFrames.push({ shot: si + 1, t0, t1, path: pngPath });
           const bins = /* @__PURE__ */ new Map();
@@ -3993,20 +4717,20 @@ ${textLines.join("\n")}
       } catch {
       }
       try {
-        await this.json(join5(dir, "detail-tables.json"), { seconds, refFps, bounds, hitTimes, impactSection, beatSection, detailSection, textSection });
+        await this.json(join6(dir, "detail-tables.json"), { seconds, refFps, bounds, hitTimes, impactSection, beatSection, detailSection, textSection });
       } catch {
       }
-      const frames = join5(dir, "frames");
-      await mkdir2(frames, { recursive: true });
+      const frames = join6(dir, "frames");
+      await mkdir3(frames, { recursive: true });
       const count = Math.min(24, Math.max(4, Math.round(seconds / 2)));
-      await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", refPath, "-vf", `fps=${count}/${seconds.toFixed(2)},scale=720:-2`, join5(frames, "f_%02d.jpg")], { signal });
-      const frameFiles = (await readdir(frames)).sort().slice(0, count);
+      await runMedia(r.ffmpeg, ["-v", "error", "-y", "-i", refPath, "-vf", `fps=${count}/${seconds.toFixed(2)},scale=720:-2`, join6(frames, "f_%02d.jpg")], { signal });
+      const frameFiles = (await readdir2(frames)).sort().slice(0, count);
       const shotList = [];
       for (let b = 0; b < frameFiles.length; b += 4) {
         const chunk = frameFiles.slice(b, b + 4);
         const content = [{ type: "text", text: `\u53C2\u8003\u89C6\u9891\u5171 ${frameFiles.length} \u5E27\uFF0C\u8FD9\u662F\u7B2C ${Math.floor(b / 4) + 1}/${Math.ceil(frameFiles.length / 4)} \u6279\uFF08\u7B2C ${b + 1}\u2013${b + chunk.length} \u5E27\uFF09\u3002\u9010\u5E27\u8F93\u51FA\u8BE5\u6279\u6BCF\u4E2A\u955C\u5934\u7684\uFF1A\u8D77\u6B62\u79D2\u3001\u753B\u9762\u6784\u56FE\u3001\u5C4F\u5E55\u4E0A\u7684\u786E\u5207\u6587\u5B57\uFF08\u9010\u5B57\u7167\u6284\uFF09\u3001\u914D\u8272\uFF08\u80CC\u666F/\u6587\u5B57/\u5F3A\u8C03\u8272 hex \u8FD1\u4F3C\u503C\uFF09\u3001\u6392\u7248\uFF08\u5B57\u4F53\u98CE\u683C/\u5927\u5C0F\u5C42\u7EA7\uFF09\u3001\u5409\u7965\u7269\u6216\u5546\u54C1\u7684\u4F4D\u7F6E\u4E0E\u59FF\u6001\u3002\u53EA\u8F93\u51FA JSON {"shots":[{"frame":\u5E27\u5E8F\u53F7,"time":"\u8D77-\u6B62\u79D2","text":"\u5C4F\u5E55\u786E\u5207\u6587\u5B57","palette":"\u914D\u8272","typography":"\u6392\u7248","subject":"\u4E3B\u4F53\u4F4D\u7F6E\u59FF\u6001"}]}\uFF0C\u4E0D\u8981\u8F93\u51FA JSON \u4EE5\u5916\u7684\u6587\u5B57\u3002` }];
         for (const f of chunk) {
-          content.push({ type: "image_url", image_url: { url: await this.visionImage(join5(frames, f)) } });
+          content.push({ type: "image_url", image_url: { url: await this.visionImage(join6(frames, f)) } });
         }
         const described = await this.ask(c, content, signal);
         const shots = Array.isArray(described?.shots) ? described.shots : [];
@@ -4020,7 +4744,7 @@ ${textLines.join("\n")}
         assetPaths.push(...(imported.assets || imported.imported || []).map((x) => x.path || x).filter(Boolean));
       }
       const project = await client.tool("openmotion_get_project", { projectId }, 12e4);
-      const authoringGuide = project.authoringGuide && existsSync3(project.authoringGuide) ? (await readFile3(project.authoringGuide, "utf8")).slice(0, 14e3) : "\uFF08\u5F15\u64CE\u5951\u7EA6\u6587\u6863\u7F3A\u5931\uFF0C\u6309 data-composition-id/data-start/data-duration/GSAP paused timeline \u5951\u7EA6\u521B\u4F5C\uFF09";
+      const authoringGuide = project.authoringGuide && existsSync4(project.authoringGuide) ? (await readFile4(project.authoringGuide, "utf8")).slice(0, 14e3) : "\uFF08\u5F15\u64CE\u5951\u7EA6\u6587\u6863\u7F3A\u5931\uFF0C\u6309 data-composition-id/data-start/data-duration/GSAP paused timeline \u5951\u7EA6\u521B\u4F5C\uFF09";
       const filesRead = await (async () => {
         const out = {};
         for (const f of (project.project?.files || []).filter((x) => x.path.endsWith(".html"))) {
@@ -4033,7 +4757,7 @@ ${textLines.join("\n")}
       const frameContent = [];
       for (const gi of repIdx) {
         const f = frameFiles[gi];
-        frameContent.push({ type: "image_url", image_url: { url: await this.visionImage(join5(frames, f)) } }, { type: "text", text: `\u53C2\u8003\u89C6\u9891\u7B2C${gi + 1}\u5E27\uFF08\u4EE3\u8868\u5E27\uFF0C\u7EA6\u7B2C${((gi + 1 - 0.5) * seconds / frameFiles.length).toFixed(1)}\u79D2\uFF09` });
+        frameContent.push({ type: "image_url", image_url: { url: await this.visionImage(join6(frames, f)) } }, { type: "text", text: `\u53C2\u8003\u89C6\u9891\u7B2C${gi + 1}\u5E27\uFF08\u4EE3\u8868\u5E27\uFF0C\u7EA6\u7B2C${((gi + 1 - 0.5) * seconds / frameFiles.length).toFixed(1)}\u79D2\uFF09` });
       }
       const instruction = (round, lintFeedback2) => `\u4F60\u662F OpenMotion \u539F\u751F\u89C6\u9891\u5DE5\u7A0B\u5E08\u3002\u4EFB\u52A1\uFF1A\u628A\u7206\u6B3E\u53C2\u8003\u89C6\u9891\u91CD\u5236\u6210\u7528\u6237\u81EA\u5DF1\u7684\u5E7F\u544A\u3002\u53C2\u8003\u89C6\u9891\u62BD\u5E27\u89C1\u9644\u56FE\uFF08${repIdx.length} \u5F20\u5747\u5300\u91C7\u6837\u4EE3\u8868\u5E27\uFF0C\u5171 ${frameFiles.length} \u5E27\uFF0C\u603B\u65F6\u957F\u7EA6 ${seconds.toFixed(1)} \u79D2\uFF09\u3002\u3010\u5B8C\u6574\u955C\u5934\u6E05\u5355\uFF08\u9010\u5E27\u9884\u63CF\u8FF0\uFF0C\u662F\u590D\u523B\u955C\u5934\u987A\u5E8F/\u65F6\u957F/\u6587\u5B57/\u914D\u8272\u7684\u552F\u4E00\u4F9D\u636E\uFF0C\u5FC5\u987B\u4E25\u683C\u8986\u76D6\u6BCF\u4E00\u6761\uFF09\u3011
 ${shotList.join("\n")}
@@ -4101,8 +4825,8 @@ ${lintFeedback2 ? `\u4E0A\u4E00\u8F6E lint/\u5BFC\u51FA\u8BCA\u65AD\uFF08\u5FC5\
       if (ex.state === "completed") {
         const file = ex.file;
         if (!file) throw new Error("\u5BFC\u51FA\u5B8C\u6210\u4F46\u672A\u8FD4\u56DE\u6587\u4EF6\u8DEF\u5F84");
-        const out = join5(dir, "replicate.mp4");
-        await copyFile(join5(client.dataDir, file), out);
+        const out = join6(dir, "replicate.mp4");
+        await copyFile2(join6(client.dataDir, file), out);
         await chmod(out, 384);
         return { done: true, videoPath: out, exportJob: ex };
       }
@@ -4227,8 +4951,8 @@ ${lintFeedback2 ? `\u4E0A\u4E00\u8F6E lint/\u5BFC\u51FA\u8BCA\u65AD\uFF08\u5FC5\
         }
         if (amp < 0.4) issues.push(`\u6253\u51FB@${t.toFixed(2)}s \u590D\u523B\u7247\u7F3A\u8FC7\u51B2/\u963B\u5C3C\u9707\u8361\uFF08\u8D28\u5FC3\u632F\u5E45${amp.toFixed(2)}px@90\uFF09\uFF1A\u6309\u51B2\u51FB\u53C2\u6570\u8868\u8865 #cam \u963B\u5C3C shake + back.out \u8FC7\u51B2`);
       }
-      const probe = JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "json", outPath], { signal })).toString());
-      const fr = probe.streams?.[0]?.r_frame_rate || "0/1";
+      const probe2 = JSON.parse((await runMedia(r.ffprobe, ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "json", outPath], { signal })).toString());
+      const fr = probe2.streams?.[0]?.r_frame_rate || "0/1";
       const [fa, fb] = fr.split("/").map(Number);
       const fpsOut = fb ? fa / fb : fa;
       if (Math.abs(fpsOut - refFps) > 1) issues.push(`\u5E27\u7387\u4E0D\u7B26\uFF1A\u590D\u523B${fpsOut}fps vs \u53C2\u8003${refFps}fps\uFF1A\u6839 data-fps \u6539\u4E3A ${refFps}`);
@@ -4247,13 +4971,13 @@ ${issues.join("\n")}` : "";
     const product = refs.find((x) => x.id === (bindings.productReferenceId || job.input?.productReferenceId)) || refs.find((x) => ["product-views", "product-detail", "product-kit"].includes(x.referenceRole));
     if (!presenter && !product) return { status: "skipped", checks: {}, issues: [], reason: "\u6CA1\u6709\u4EBA\u7269\u6216\u5546\u54C1\u53C2\u8003\u56FE\uFF0C\u8DF3\u8FC7\u6210\u7247\u5185\u5BB9\u4E00\u81F4\u6027\u6838\u5BF9" };
     const duration = Number(job.nativeKeptDuration || job.input?.durationSec || 0) || 0;
-    const dir = this.directory(c, job), framesDir = join5(dir, "content-check");
-    await mkdir2(framesDir, { recursive: true, mode: 448 });
+    const dir = this.directory(c, job), framesDir = join6(dir, "content-check");
+    await mkdir3(framesDir, { recursive: true, mode: 448 });
     const r = await this.runtime();
     const frames = [];
     await Promise.all([0.1, 0.5, 0.9].map(async (pct, index) => {
       const at = Math.max(0, Number((duration * pct).toFixed(2)));
-      const out = join5(framesDir, `frame-${index + 1}.jpg`);
+      const out = join6(framesDir, `frame-${index + 1}.jpg`);
       await runMedia(r.ffmpeg, ["-v", "error", "-y", "-ss", String(at), "-i", videoPath, "-frames:v", "1", "-vf", "scale=720:-2", out], { signal, timeoutMs: 6e4 });
       frames.push({ at, path: out });
     }));
@@ -4277,7 +5001,7 @@ ${issues.join("\n")}` : "";
   // 不让增强步骤降低可用性；原始稿基础闸门 FAIL 仍然硬停。
   async promptGate(c, job, signal) {
     const gate = this.runtimeFile("gate-video-prompt.mjs");
-    if (!existsSync3(gate)) throw new Error("\u63D2\u4EF6\u5185\u7F6E\u63D0\u793A\u8BCD\u95F8\u95E8\u7F3A\u5931\uFF0C\u8BF7\u91CD\u65B0\u5B89\u88C5 universal \u5305");
+    if (!existsSync4(gate)) throw new Error("\u63D2\u4EF6\u5185\u7F6E\u63D0\u793A\u8BCD\u95F8\u95E8\u7F3A\u5931\uFF0C\u8BF7\u91CD\u65B0\u5B89\u88C5 universal \u5305");
     const isWan3 = /wan3/i.test(c.video.model || "");
     const scenes = Array.isArray(job.plan?.scenes) ? job.plan.scenes : [];
     const hasDialogue = scenes.some((s) => String(s.dialogue || "").trim());
@@ -4285,10 +5009,10 @@ ${issues.join("\n")}` : "";
     const baseFlags = [...single ? ["--single-person"] : []];
     const dir = this.directory(c, job);
     const runGate = async (path2, flags) => {
-      const { execFile: execFile2 } = await import("node:child_process");
-      const { promisify: promisify2 } = await import("node:util");
+      const { execFile: execFile3 } = await import("node:child_process");
+      const { promisify: promisify3 } = await import("node:util");
       try {
-        await promisify2(execFile2)(process.execPath, [gate, path2, ...flags], { signal, maxBuffer: 16 * 1024 * 1024 });
+        await promisify3(execFile3)(process.execPath, [gate, path2, ...flags], { signal, maxBuffer: 16 * 1024 * 1024 });
       } catch (e) {
         const detail = String(e.stderr || e.stdout || e.message || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 12).join("\uFF1B");
         throw new Error((detail || "\u95F8\u95E8\u6267\u884C\u5931\u8D25").slice(0, 900));
@@ -4329,8 +5053,8 @@ ${issues.join("\n")}` : "";
       }
     }
     if (isWan3 && job.wan3Prompt && /\[Plot Summary\]/.test(job.wan3Prompt) && /\[Negative Prompts\]/.test(job.wan3Prompt)) {
-      const strictPath = join5(dir, "wan3-prompt-final.txt");
-      await writeFile4(strictPath, job.wan3Prompt);
+      const strictPath = join6(dir, "wan3-prompt-final.txt");
+      await writeFile5(strictPath, job.wan3Prompt);
       const flags = ["--strict", ...hasDialogue ? ["--lipsync"] : [], ...baseFlags];
       try {
         await runGate(strictPath, flags);
@@ -4348,8 +5072,8 @@ ${issues.join("\n")}` : "";
       const lengthErrs = wan3PromptLengthErrors(final, job.input?.replicatePrompt ? WAN3_PROMPT_LEAN_LIMIT : void 0);
       if (lengthErrs.length) throw new Error("\u63D0\u793A\u8BCD\u957F\u5EA6\u95F8\u95E8 FAIL\uFF1A" + lengthErrs.join("\uFF1B"));
     }
-    const path = join5(dir, "prompt-final.txt");
-    await writeFile4(path, final);
+    const path = join6(dir, "prompt-final.txt");
+    await writeFile5(path, final);
     await runGate(path, baseFlags);
     job.promptGateUsed = "basic";
     return { mode: job.promptGateUsed };
@@ -4361,25 +5085,25 @@ ${issues.join("\n")}` : "";
     const spoken = scenes.filter((s) => String(s.dialogue || "").trim());
     if (!spoken.length) return { skipped: "\u65E0\u5BF9\u767D" };
     if (spoken.length !== scenes.length) return { skipped: `\u4EC5 ${spoken.length}/${scenes.length} \u955C\u6709\u5BF9\u767D\uFF0C\u9010\u7A97\u8BED\u68C0\u4E0D\u9002\u7528` };
-    if (!videoPath || !existsSync3(videoPath)) return { skipped: "\u7F3A\u5C11\u6210\u7247\u6587\u4EF6" };
+    if (!videoPath || !existsSync4(videoPath)) return { skipped: "\u7F3A\u5C11\u6210\u7247\u6587\u4EF6" };
     const gate = this.runtimeFile("gate-dialogue.mjs");
-    if (!existsSync3(gate)) return { skipped: "\u63D2\u4EF6\u5185\u7F6E\u53F0\u8BCD\u95F8\u95E8\u7F3A\u5931" };
+    if (!existsSync4(gate)) return { skipped: "\u63D2\u4EF6\u5185\u7F6E\u53F0\u8BCD\u95F8\u95E8\u7F3A\u5931" };
     const r = await this.runtime();
     const dir = this.directory(c, job);
-    const scriptPath = join5(dir, "script.json");
-    await writeFile4(scriptPath, JSON.stringify({ lines: scenes.map((s, i) => ({ shot: i + 1, text: String(s.dialogue).trim() })) }, null, 2));
-    const probe = await this.probe(videoPath, signal, c.runtime).catch(() => null);
-    const actual = Number(probe?.format?.duration) || Number(job.input.durationSec) || 0;
+    const scriptPath = join6(dir, "script.json");
+    await writeFile5(scriptPath, JSON.stringify({ lines: scenes.map((s, i) => ({ shot: i + 1, text: String(s.dialogue).trim() })) }, null, 2));
+    const probe2 = await this.probe(videoPath, signal, c.runtime).catch(() => null);
+    const actual = Number(probe2?.format?.duration) || Number(job.input.durationSec) || 0;
     const plannedEnds = scenes.map((s) => Number(s.end)).slice(0, -1);
     const bounds = [0, ...plannedEnds, Math.max((plannedEnds.at(-1) || 0) + 0.05, actual || (plannedEnds.at(-1) || 0) + 0.05)];
-    const reportPath = join5(dir, "dialogue-report.json");
+    const reportPath = join6(dir, "dialogue-report.json");
     try {
-      await runMedia(process.execPath, [gate, videoPath, scriptPath, bounds.join(","), "--lang", String(job.input.language || "zh").split("-")[0], "--report", reportPath], { signal, env: { ...process.env, CLIPFORGE_FFMPEG: r.ffmpeg, CLIPFORGE_FFPROBE: r.ffprobe, CLIPFORGE_REPLICATE_LIVE_URL: pathToFileURL(fileURLToPath(new URL("./replicate-live.mjs", import.meta.url))).href } });
+      await runMedia(process.execPath, [gate, videoPath, scriptPath, bounds.join(","), "--lang", String(job.input.language || "zh").split("-")[0], "--report", reportPath], { signal, env: { ...process.env, CLIPFORGE_FFMPEG: r.ffmpeg, CLIPFORGE_FFPROBE: r.ffprobe, CLIPFORGE_REPLICATE_LIVE_URL: pathToFileURL(fileURLToPath2(new URL("./replicate-live.mjs", import.meta.url))).href } });
     } catch (e) {
-      if (existsSync3(reportPath)) return { report: JSON.parse(readFileSync(reportPath, "utf8")) };
+      if (existsSync4(reportPath)) return { report: JSON.parse(readFileSync2(reportPath, "utf8")) };
       return { infraError: String(e.message || e).slice(0, 400) };
     }
-    const report = existsSync3(reportPath) ? JSON.parse(readFileSync(reportPath, "utf8")) : null;
+    const report = existsSync4(reportPath) ? JSON.parse(readFileSync2(reportPath, "utf8")) : null;
     if (report) job.dialogueTranscript = { chunks: Array.isArray(report.fullFilm?.chunks) ? report.fullFilm.chunks : null, language: String(job.input.language || "zh").split("-")[0], source: "dialogue_gate" };
     return report ? { report } : { skipped: "\u8BED\u68C0\u672A\u4EA7\u51FA\u62A5\u544A" };
   }
@@ -4399,12 +5123,12 @@ ${issues.join("\n")}` : "";
     const media = [];
     for (const image of job.images) media.push({ type: "reference_image", url: await this.dataImage(image.path) });
     if (job.sceneFrame) {
-      if (job.images.length + 1 !== job.sceneFrame.imageIndex || !existsSync3(job.sceneFrame.path)) throw new Error("\u573A\u666F\u53C2\u8003\u56FE\u7F16\u53F7\u4E0E\u53C2\u8003\u56FE\u6570\u91CF\u4E0D\u4E00\u81F4\u6216\u6587\u4EF6\u7F3A\u5931\uFF0C\u63D0\u793A\u8BCD [Image N] \u6620\u5C04\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u521B\u5EFA\u4EFB\u52A1");
+      if (job.images.length + 1 !== job.sceneFrame.imageIndex || !existsSync4(job.sceneFrame.path)) throw new Error("\u573A\u666F\u53C2\u8003\u56FE\u7F16\u53F7\u4E0E\u53C2\u8003\u56FE\u6570\u91CF\u4E0D\u4E00\u81F4\u6216\u6587\u4EF6\u7F3A\u5931\uFF0C\u63D0\u793A\u8BCD [Image N] \u6620\u5C04\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u521B\u5EFA\u4EFB\u52A1");
       media.push({ type: "reference_image", url: await this.dataImage(job.sceneFrame.path) });
     }
     if (job.referenceVideoUrl) media.push({ type: "reference_video", url: job.referenceVideoUrl });
     const ossResolve = job.referenceVideoUrl && job.referenceVideoUrl.startsWith("oss://");
-    const res = await this.fetch(c.video.baseUrl.replace(/\/$/, "") + (c.video.endpoint || "/services/aigc/video-generation/video-synthesis"), { method: "POST", headers: { Authorization: `Bearer ${c.video.apiKey}`, "Content-Type": "application/json", "X-DashScope-Async": "enable", ...ossResolve ? { "X-DashScope-OssResourceResolve": "enable" } : {} }, redirect: "error", ...requestOptions2(c.video, signal), body: JSON.stringify({ model: c.video.model, input: { prompt: job.wan3Prompt || job.nativePrompt, media }, parameters: { ...parameters, ...job.input.adMode === "replicate" ? { audio: true, resolution: c.preferences?.videoResolution || "720P", prompt_extend: false } : {}, ...job.videoRatio ? { ratio: job.videoRatio } : {} } }) });
+    const res = await this.fetch(c.video.baseUrl.replace(/\/$/, "") + (c.video.endpoint || "/services/aigc/video-generation/video-synthesis"), { method: "POST", headers: { Authorization: `Bearer ${c.video.apiKey}`, "Content-Type": "application/json", "X-DashScope-Async": "enable", ...ossResolve ? { "X-DashScope-OssResourceResolve": "enable" } : {} }, redirect: "error", ...requestOptions3(c.video, signal), body: JSON.stringify({ model: c.video.model, input: { prompt: job.wan3Prompt || job.nativePrompt, media }, parameters: { ...parameters, ...job.input.adMode === "replicate" ? { audio: true, resolution: c.preferences?.videoResolution || "720P", prompt_extend: false } : {}, ...job.videoRatio ? { ratio: job.videoRatio } : {} } }) });
     if (!res.ok) throw new Error(`\u89C6\u9891\u63D0\u4EA4\u63A5\u53E3 HTTP ${res.status}\uFF1B\u8BF7\u68C0\u67E5\u914D\u7F6E\uFF0C\u672A\u81EA\u52A8\u91CD\u8BD5`);
     const data = await res.json();
     if (!data.output?.task_id) throw new Error("\u89C6\u9891\u63A5\u53E3\u672A\u8FD4\u56DE\u4EFB\u52A1\u56DE\u6267\uFF0C\u4E0D\u81EA\u52A8\u91CD\u8BD5");
@@ -4415,7 +5139,7 @@ ${issues.join("\n")}` : "";
     signal = timedSignal2(signal, runtime.pollTimeoutMs);
     while (true) {
       signal.throwIfAborted();
-      const res = await this.fetch(c.video.baseUrl.replace(/\/$/, "") + (c.video.pollEndpoint || "/tasks/{id}").replace("{id}", encodeURIComponent(taskId)), { headers: { Authorization: `Bearer ${c.video.apiKey}` }, redirect: "error", ...requestOptions2(c.video, signal, "pollRequestTimeoutMs") });
+      const res = await this.fetch(c.video.baseUrl.replace(/\/$/, "") + (c.video.pollEndpoint || "/tasks/{id}").replace("{id}", encodeURIComponent(taskId)), { headers: { Authorization: `Bearer ${c.video.apiKey}` }, redirect: "error", ...requestOptions3(c.video, signal, "pollRequestTimeoutMs") });
       if (!res.ok) throw new Error(`\u89C6\u9891\u67E5\u8BE2\u63A5\u53E3 HTTP ${res.status}`);
       const data = await res.json();
       if (data.output?.task_status === "SUCCEEDED") {
@@ -4428,15 +5152,15 @@ ${issues.join("\n")}` : "";
     }
   }
   async saveVideo(c, job, url, signal) {
-    const response = await this.download(url, { ...requestOptions2(c.video, signal, "downloadTimeoutMs") });
+    const response = await this.download(url, { ...requestOptions3(c.video, signal, "downloadTimeoutMs") });
     if (!response.ok || !response.body || Number(response.headers.get("content-length")) > 1024 * MB2) throw new Error("\u89C6\u9891\u6587\u4EF6\u4E0D\u53EF\u7528\u6216\u8FC7\u5927");
-    const path = join5(this.directory(c, job), "native.mp4"), tmp = path + ".tmp";
+    const path = join6(this.directory(c, job), "native.mp4"), tmp = path + ".tmp";
     let total = 0;
-    await pipeline(Readable.fromWeb(response.body), new Transform({ transform(chunk, encoding, callback) {
+    await pipeline2(Readable2.fromWeb(response.body), new Transform({ transform(chunk, encoding, callback) {
       total += chunk.length;
       callback(total > 1024 * MB2 ? new Error("\u89C6\u9891\u8D85\u8FC7 1 GB") : null, chunk);
-    } }), createWriteStream(tmp, { mode: 384 }), { signal });
-    await rename(tmp, path);
+    } }), createWriteStream2(tmp, { mode: 384 }), { signal });
+    await rename2(tmp, path);
     return path;
   }
   async probe(path, signal, runtime) {
@@ -4465,7 +5189,7 @@ ${issues.join("\n")}` : "";
         chunks = job.dialogueTranscript.chunks.map((x) => ({ start: Number(x[0]), end: Number(x[1]), text: String(x[2] || "") })).filter((x) => Number.isFinite(x.start) && Number.isFinite(x.end) && x.end > x.start);
       }
       if (!chunks) {
-        const out = (await runMedia(process.execPath, [this.runtimeFile("transcribe-local.mjs"), path], { signal, env: { ...process.env, ASR_MODEL: "onnx-community/whisper-small_timestamped", ASR_LANG: String(job.input.language || "zh").split("-")[0], ASR_TIMESTAMPS: "1", CLIPFORGE_FFMPEG: r.ffmpeg, NODE_PATH: [r.directory ? join5(r.directory, "node_modules") : "", process.env.NODE_PATH || ""].filter(Boolean).join(process.platform === "win32" ? ";" : ":") } })).toString();
+        const out = (await runMedia(process.execPath, [this.runtimeFile("transcribe-local.mjs"), path], { signal, env: { ...process.env, ASR_MODEL: "onnx-community/whisper-small_timestamped", ASR_LANG: String(job.input.language || "zh").split("-")[0], ASR_TIMESTAMPS: "1", CLIPFORGE_FFMPEG: r.ffmpeg, NODE_PATH: [r.directory ? join6(r.directory, "node_modules") : "", process.env.NODE_PATH || ""].filter(Boolean).join(process.platform === "win32" ? ";" : ":") } })).toString();
         const m = out.match(/^CHUNKS .*? (\[.*\])$/m);
         if (!m) return fallback;
         chunks = JSON.parse(m[1]).map(([start, end, text]) => ({ start: Number(start), end: Number(end), text: String(text || "") })).filter((x) => Number.isFinite(x.start) && Number.isFinite(x.end) && x.end > x.start);
@@ -4512,7 +5236,7 @@ ${issues.join("\n")}` : "";
   }
   async compose(c, job, { subtitles = job.input.subtitles, bgmPath } = {}, signal) {
     const r = await this.runtime();
-    const dir = this.directory(c, job), name = `final-${randomUUID2()}.mp4`, path = join5(dir, name);
+    const dir = this.directory(c, job), name = `final-${randomUUID2()}.mp4`, path = join6(dir, name);
     const args = ["-v", "error", "-y", "-i", job.nativeVideoPath];
     let filter;
     if (subtitles && job.plan.scenes.some((s) => String(s.dialogue || "").trim())) {
@@ -4525,7 +5249,7 @@ ${issues.join("\n")}` : "";
 ${time(cue.start)} --> ${time(cue.end)}
 ${cue.text}
 `).join("\n");
-      await writeFile4(join5(dir, "subtitles.srt"), text);
+      await writeFile5(join6(dir, "subtitles.srt"), text);
       filter = "subtitles=filename=subtitles.srt:force_style='FontName=Noto Sans CJK SC,FontSize=9,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=1.2,Shadow=0,MarginV=18,Alignment=2'";
     }
     const nativeProbe = await this.probe(job.nativeVideoPath, signal, c.runtime), hasAudio = nativeProbe.streams?.some((s) => s.codec_type === "audio");
