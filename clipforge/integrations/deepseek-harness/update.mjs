@@ -41,8 +41,9 @@ export function updateStatus(packument, current) {
 }
 
 // The profile a copy belongs to is read from where Harness installed it: <home>/profiles/<name>/node_modules/...
+// Separators are normalised, because a Windows path arrives with backslashes.
 export function installLocation(moduleUrl = import.meta.url) {
-  const file = (moduleUrl.startsWith('file:') ? fileURLToPath(moduleUrl) : String(moduleUrl));
+  const file = (moduleUrl.startsWith('file:') ? fileURLToPath(moduleUrl) : String(moduleUrl)).replace(/\\/g, '/');
   const match = /\/profiles\/([A-Za-z0-9_-]{1,64})\/node_modules\//.exec(file);
   return match ? { profile: match[1], profileDir: file.slice(0, match.index + '/profiles/'.length) + match[1] } : null;
 }
@@ -172,7 +173,7 @@ export class Updater {
   async install(version, { isBusy = () => false } = {}) {
     if (!parseVersion(version)) throw new Error('版本号格式不正确');
     if (this.operation) return this.snapshot();
-    if (!this.location) throw new Error(`当前副本不在 Harness 的 profile 目录中，无法在线更新`);
+    if (!this.location) throw new Error(`当前副本（${dirname(this.moduleUrl.startsWith('file:') ? fileURLToPath(this.moduleUrl) : this.moduleUrl)}）不在 Harness 的 profile 目录中，无法在线更新`);
     if (await isBusy()) throw new Error('有任务正在生成，等任务结束后再更新插件');
     const registry = normalizeRegistry(this.registry());
     if (!(await readPackument(registry, { fetchImpl: this.fetchImpl })).versions?.[version]) throw new Error(`插件源上没有 ${version} 这个版本`);
