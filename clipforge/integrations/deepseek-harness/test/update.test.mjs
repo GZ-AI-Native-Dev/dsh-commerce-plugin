@@ -222,7 +222,7 @@ test('the new version is downloaded and checked whole while the old one keeps ru
   assert.deepEqual([done.state, done.target, done.restart, done.acknowledged, done.message], ['succeeded', '0.8.61', false, false, '']);
   assert.deepEqual(done.steps, ['checking', 'downloading', 'installing']);
   assert.equal(done.manualCommand, undefined);
-  assert.deepEqual(live.calls, [[archiveOf(live.packages, '0.8.61'), { saveExact: true, enabled: true, registry: REGISTRY }]], 'nothing is installed before the archive is on disk');
+  assert.deepEqual(live.calls, [[archiveOf(live.packages, '0.8.61'), { saveExact: true, enabled: true }]], 'nothing is installed before the archive is on disk, and no registry is named for the file on disk');
   assert.equal(await readFile(archiveOf(live.packages, '0.8.61'), 'utf8'), 'the archive of 0.8.61');
   assert.equal((await live.updater.check()).current, '0.8.61', 'the next check reads the version that was installed');
 
@@ -238,12 +238,34 @@ test('under HMR, where a running copy is installed over only once it is removed,
   assert.deepEqual([done.state, done.restart], ['succeeded', false]);
   assert.deepEqual(done.steps, ['checking', 'downloading', 'installing', 'removing', 'installing']);
   assert.deepEqual(swap.calls, [
-    [archiveOf(swap.packages, '0.8.61'), { saveExact: true, enabled: true, registry: REGISTRY }],
+    [archiveOf(swap.packages, '0.8.61'), { saveExact: true, enabled: true }],
     ['pnpm', 'install', '--prefer-offline', '--frozen-lockfile', `--registry=${REGISTRY}`],
     ['remove', 'dsh-clipforge-commerce'],
-    [archiveOf(swap.packages, '0.8.61'), { saveExact: true, enabled: true, registry: REGISTRY }],
+    [archiveOf(swap.packages, '0.8.61'), { saveExact: true, enabled: true }],
   ]);
   assert.equal(swap.calls.every(([spec]) => typeof spec === 'string' && !spec.includes('\\')), true, 'the archive is named the way pnpm reads a path on every platform');
+});
+
+const NOT_FOUND = { changed: false, application: 'failed', stage: 'install', target: 'dsh-clipforge-commerce', error: { code: 'operation-error', diagnostic: 'Progress: resolved 1\nERR_PNPM_FETCH_404 GET https://registry.npmmirror.com/dsh-clipforge-commerce: Not Found - 404' } };
+const OTHER_NOT_FOUND = { changed: false, application: 'failed', stage: 'install', target: 'dsh-clipforge-commerce', error: { code: 'operation-error', diagnostic: 'ERR_PNPM_FETCH_404 GET https://registry.example/plugins/registry/@xmanrui%2Fdsh-im: Not Found - 404' } };
+
+test('a profile that does not answer for the file on disk gets the plugin\'s own registry named next; one that answers for neither reports the last refusal', async () => {
+  const alone = await managed([NOT_FOUND, APPLIED]);
+  await alone.updater.install('0.8.61');
+  const done = await alone.updater.operation;
+  assert.deepEqual([done.state, done.message], ['succeeded', '']);
+  assert.deepEqual(done.steps, ['checking', 'downloading', 'installing'], 'a second attempt is not a second step');
+  assert.deepEqual(alone.calls, [
+    [archiveOf(alone.packages, '0.8.61'), { saveExact: true, enabled: true }],
+    [archiveOf(alone.packages, '0.8.61'), { saveExact: true, enabled: true, registry: REGISTRY }],
+  ]);
+
+  const mixed = await managed([NOT_FOUND, OTHER_NOT_FOUND]);
+  await mixed.updater.install('0.8.61');
+  await mixed.updater.operation;
+  assert.deepEqual(mixed.calls.map(([, options]) => options.registry), [undefined, REGISTRY]);
+  assert.equal((await mixed.updater.status()).message, `Harness 未能安装 0.8.61，0.8.60 未被改动：${failureLine(OTHER_NOT_FOUND.error.diagnostic)}`);
+  assert.equal(JSON.parse(await readFile(join(mixed.dir, 'package.json'), 'utf8')).version, '0.8.60', 'the installed copy is not replaced');
 });
 
 test('a removal Harness cannot finish leaves the old version installed and switched back on, and says why', async () => {
@@ -284,6 +306,7 @@ test('an archive that cannot be fetched or that fails its check is never install
 test('when the removed copy cannot be replaced it is installed again from the archive kept for it, and the copy that loads in its place reports why, once', async () => {
   const { updater, calls, profileDir, packages, moduleUrl } = await managed([ALREADY,
     { changed: false, application: 'failed', stage: 'install', target: 'dsh-clipforge-commerce', error: { code: 'operation-error', diagnostic: 'Progress: resolved 1\nERR_PNPM_FETCH_404 GET https://registry.example/x.tgz: File not found - 404\nProgress: done' } },
+    { changed: false, application: 'failed', stage: 'install', target: 'dsh-clipforge-commerce', error: { code: 'operation-error', diagnostic: 'ERR_PNPM_FETCH_404 GET https://registry.example/y.tgz: File not found - 404' } },
     APPLIED]);
   await mkdir(packages, { recursive: true });
   await writeFile(archiveOf(packages, '0.8.60'), 'the archive of 0.8.60');
@@ -291,14 +314,19 @@ test('when the removed copy cannot be replaced it is installed again from the ar
   const reloaded = new Updater({ registry: REGISTRY, moduleUrl, fetchImpl: serving() });
   await updater.install('0.8.61');
   const done = await updater.operation;
-  assert.equal(done.message, 'Harness 未能安装 0.8.61：ERR_PNPM_FETCH_404 GET https://registry.example/x.tgz: File not found - 404；已恢复到 0.8.60');
+  assert.equal(done.message, 'Harness 未能安装 0.8.61：ERR_PNPM_FETCH_404 GET https://registry.example/y.tgz: File not found - 404；已恢复到 0.8.60');
   assert.deepEqual(done.steps, ['checking', 'downloading', 'installing', 'removing', 'installing', 'restoring']);
-  assert.equal(calls.at(-1)[0], archiveOf(packages, '0.8.60'), 'the copy goes back from the file kept for it');
+  const registryOf = call => call[0] === 'pnpm' ? call.find(arg => String(arg).startsWith('--registry='))?.slice('--registry='.length) : call[1]?.registry;
+  assert.deepEqual(calls.map(call => [String(call[0]).slice(-21), registryOf(call)]), [
+    ['-0.8.61-universal.tgz', undefined], ['pnpm', REGISTRY], ['remove', undefined],
+    ['-0.8.61-universal.tgz', undefined], ['-0.8.61-universal.tgz', REGISTRY],
+    ['-0.8.60-universal.tgz', undefined],
+  ], 'the copy goes back from the file kept for it, again with no registry named first');
   assert.equal(JSON.parse(await readFile(join(profileDir, 'node_modules', 'dsh-clipforge-commerce', 'package.json'), 'utf8')).version, '0.8.60');
   await reloaded.notice;
   assert.equal(reloaded.state.state, 'idle');
   assert.equal((await reloaded.status()).state, 'failed');
-  assert.deepEqual([reloaded.state.target, reloaded.state.message], ['0.8.61', 'Harness 未能安装 0.8.61：ERR_PNPM_FETCH_404 GET https://registry.example/x.tgz: File not found - 404；已恢复到 0.8.60']);
+  assert.deepEqual([reloaded.state.target, reloaded.state.message], ['0.8.61', 'Harness 未能安装 0.8.61：ERR_PNPM_FETCH_404 GET https://registry.example/y.tgz: File not found - 404；已恢复到 0.8.60']);
   assert.equal((await readdir(profileDir)).includes('.dsh-clipforge-commerce-update.json'), false, 'the outcome is reported once');
   const again = new Updater({ registry: REGISTRY, moduleUrl, fetchImpl: serving() });
   await again.notice;
@@ -306,13 +334,15 @@ test('when the removed copy cannot be replaced it is installed again from the ar
 });
 
 test('a copy with no archive kept for it is put back from the registry under the version it had', async () => {
-  const { updater, calls } = await managed([ALREADY, { changed: false, application: 'failed', stage: 'install', error: { code: 'operation-error', diagnostic: 'ERR_PNPM_TARBALL_INTEGRITY' } }, APPLIED]);
+  const { updater, calls } = await managed([ALREADY, { changed: false, application: 'failed', stage: 'install', error: { code: 'operation-error', diagnostic: 'ERR_PNPM_TARBALL_INTEGRITY' } },
+    { changed: false, application: 'failed', stage: 'install', error: { code: 'operation-error', diagnostic: 'ERR_PNPM_TARBALL_INTEGRITY' } }, APPLIED]);
   await updater.install('0.8.61');
   assert.equal((await updater.operation).message, 'Harness 未能安装 0.8.61：ERR_PNPM_TARBALL_INTEGRITY；已恢复到 0.8.60');
   assert.equal(calls.at(-1)[0], 'dsh-clipforge-commerce@0.8.60');
   assert.equal(calls.at(-1)[1].registry, REGISTRY);
 
   const lost = await managed([ALREADY, { changed: false, application: 'failed', stage: 'install', error: { code: 'operation-error', diagnostic: 'ERR_PNPM_TARBALL_INTEGRITY' } },
+    { changed: false, application: 'failed', stage: 'install', error: { code: 'operation-error', diagnostic: 'ERR_PNPM_TARBALL_INTEGRITY' } },
     { changed: false, application: 'failed', stage: 'install', error: { code: 'operation-error', diagnostic: 'ERR_PNPM_NO_MATCHING_VERSION' } }]);
   await lost.updater.install('0.8.61');
   const state = await lost.updater.operation;
