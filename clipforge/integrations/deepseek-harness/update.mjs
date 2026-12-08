@@ -333,11 +333,19 @@ export class Updater {
     const previous = [bundle?.version, this.state.from].find(parseVersion) || null;
     const old = previous || '旧版本';
     const options = { saveExact: true, enabled: bundle ? bundle.enabled !== false : true };
-    // The registry is named even for the file on disk: pnpm still reads the package's entry there before it installs.
-    const install = () => settled(() => manager.installBundle(archive.split(sep).join('/'), { ...options, registry }));
+    const local = archive.split(sep).join('/');
+    // pnpm reads every plugin of the profile from the one registry a command names, so a profile that also holds
+    // plugins from other registries only answers for the registry Harness is configured with. The file on disk is
+    // installed there first; a profile that holds this plugin alone may need its own registry.
+    const install = async (spec, fromFile) => {
+      const attempt = extra => settled(() => manager.installBundle(spec, { ...options, ...extra }));
+      if (!fromFile) return attempt({ registry });
+      const plain = await attempt({});
+      return SUCCEEDED.includes(plain.application) || plain.error?.code === 'already-installed' ? plain : attempt({ registry });
+    };
     const done = result => SUCCEEDED.includes(result.application) ? { code: 0, restart: result.application === 'restart-required' } : null;
     step('installing');
-    let result = await install();
+    let result = await install(local, true);
     const applied = done(result);
     if (applied) return applied;
     if (result.error?.code !== 'already-installed' || typeof manager.removeBundle !== 'function') {
@@ -352,14 +360,14 @@ export class Updater {
       throw new UpdateFailure(`Harness 未能停止 ${old}，插件未被改动：${installCause(removal)}`);
     }
     step('installing');
-    result = await install();
+    result = await install(local, true);
     const swapped = done(result);
     if (swapped) return swapped;
     step('restoring');
     const kept = previous ? join(dir, `${PACKAGE_NAME}-${previous}-universal.tgz`) : null;
     const source = kept && await digestOf(kept).then(() => kept, () => null);
     const previousSpec = source || (previous ? `${PACKAGE_NAME}@${previous}` : null);
-    const back = previousSpec ? await settled(() => manager.installBundle(previousSpec.split(sep).join('/'), { ...options, registry })) : { application: 'failed' };
+    const back = previousSpec ? await install(previousSpec.split(sep).join('/'), Boolean(source)) : { application: 'failed' };
     if (!SUCCEEDED.includes(back.application)) {
       throw new UpdateFailure(`Harness 未能安装 ${version}，${old} 也未能恢复。请在 Harness 的「插件」页选择「添加插件」，用本地安装包重新安装：${archive}`, true);
     }
