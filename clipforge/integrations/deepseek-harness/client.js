@@ -60,12 +60,13 @@ window.__ModuleLoader__.load({
 .cf-eyebrow{font-size:10px;letter-spacing:.16em;font-weight:600;color:var(--faint);margin-bottom:4px}
 .cf h2{margin:0;font-size:34px;line-height:1.15;letter-spacing:-.03em;font-weight:600;color:var(--strong)}
 .cf header p{margin:4px 0 0;font-size:13px;color:var(--muted)}
-.cf-update{margin-left:auto;flex:none;text-align:right}
+.cf header>div:first-child{min-width:0}
+.cf-update{margin-left:auto;flex:none;max-width:min(100%,560px);min-width:0;text-align:right}
 .cf .cf-update-btn{white-space:nowrap}
 .cf .cf-update-btn[data-state=available]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px transparent}
 .cf .cf-update-btn[data-state=available]:hover:not(:disabled){background:var(--accent);color:#fff}
 .cf .cf-update-btn[data-state=done]{background:var(--accent-soft);color:var(--accent)}
-.cf-update-note{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.cf-update-note{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;text-align:left}
 .cf-update-note[data-kind=error]{color:#c2410c}
 .cf-update-note code{display:block;margin-top:4px;padding:6px 8px;border-radius:6px;background:var(--tile);color:var(--ink);font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;user-select:text}
 .cf-layout{display:grid;gap:22px}
@@ -653,7 +654,15 @@ window.__ModuleLoader__.load({
       const [snap, setSnap] = React.useState(null);
       const [phase, setPhase] = React.useState('loading');
       const [error, setError] = React.useState('');
-      const accept = next => { setSnap(next); if (next.state === 'installing') setPhase('installing'); else if (next.state === 'succeeded') setPhase('done'); else if (next.state === 'failed') { setPhase('failed'); setError(next.message); } else setPhase('idle'); };
+      // Under HMR the Host replaces the plugin while the page polls, and the new copy answers `idle` with no operation: that is the update having landed without a restart.
+      // The poll callback outlives renders, so the version being installed is kept in a ref.
+      const installing = React.useRef('');
+      const accept = next => {
+        if (next.target) installing.current = next.target;
+        const landed = phase === 'installing' && next.state === 'idle' && installing.current && next.current === installing.current;
+        setSnap(landed ? { ...next, target: installing.current } : next);
+        if (next.state === 'installing') setPhase('installing'); else if (next.state === 'succeeded' || landed) setPhase('done'); else if (next.state === 'failed') { setPhase('failed'); setError(next.message); } else setPhase('idle');
+      };
       React.useEffect(() => {
         let live = true;
         rpc(UPDATE_ENDPOINT, { action: 'check' }).then(next => { if (live) accept(next); }, failure => { if (live) { setPhase('error'); setError(failure?.message || '暂时无法检查更新'); } });
@@ -663,15 +672,15 @@ window.__ModuleLoader__.load({
         if (phase !== 'installing' || typeof setInterval !== 'function') return;
         let live = true;
         const timer = setInterval(() => rpc(UPDATE_ENDPOINT, { action: 'status' }).then(next => { if (live && next.state !== 'installing') accept(next); }, () => {}), 3000);
-        return () => { live = false; clearInterval(timer); };
+        return () => { live = false; clearInterval(timer); installing.current = ''; };
       }, [phase]);
       const version = snap?.current || '';
-      const shown = { loading: '…', idle: version ? `v${version} · 检查更新` : '检查更新', error: '重试检查', done: snap?.target ? `已更新到 ${snap.target}` : '已更新', failed: snap?.target ? `重试更新到 ${snap.target}` : '重试更新', installing: '正在安装…', available: `更新到 ${snap?.latest}` };
+      const shown = { loading: '…', idle: version ? `v${version} · 检查更新` : '检查更新', error: '重试检查', done: snap?.target ? (snap.restart ? `已安装 ${snap.target}` : `已更新到 ${snap.target}`) : '已更新', failed: snap?.target ? `重试更新到 ${snap.target}` : '重试更新', installing: '正在安装…', available: `更新到 ${snap?.latest}` };
       const available = phase === 'idle' && snap?.hasUpdate && snap.latest;
       const state = available ? 'available' : phase === 'done' ? 'done' : undefined;
       const published = available && snap.publishedAt ? ` · 发布于 ${snap.publishedAt.slice(0, 10)}` : '';
       const note = phase === 'installing' ? `正在下载并安装 ${snap?.target || ''}，请不要关闭 Harness。`
-        : phase === 'done' ? `已安装 ${snap.target}。如果这里仍显示旧版本，请重启 Harness。`
+        : phase === 'done' ? (snap.restart ? `已安装 ${snap.target}，重启 Harness 后生效。` : `已更新到 ${snap.target}，无需重启。如果这里仍显示旧版本，请重启 Harness。`)
         : available ? `有新版本 ${snap.latest}${published}，安装包约 480 MB。` : '';
       const click = async () => {
         if (available) {
@@ -681,7 +690,7 @@ window.__ModuleLoader__.load({
           return;
         }
         setPhase('loading'); setError('');
-        try { accept(await rpc(UPDATE_ENDPOINT, { action: 'check' })); } catch (failure) { setPhase('error'); setError(failure?.message || '暂时无法检查更新'); }
+        try { accept(await rpc(UPDATE_ENDPOINT, { action: 'check', fresh: true })); } catch (failure) { setPhase('error'); setError(failure?.message || '暂时无法检查更新'); }
       };
       return h('div', { className: 'cf-update' },
         h('button', { type: 'button', className: 'cf-update-btn', 'data-state': state, disabled: phase === 'loading' || phase === 'installing' || phase === 'done', title: available ? '从插件源下载并安装新版本' : '检查插件是否有新版本', onClick: click }, shown[state ?? phase]),
@@ -990,7 +999,7 @@ body[data-ds-dark-theme] .cfp{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;--cfp-
 .cf-detail-update .cf-update-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cf-detail-update .cf-update-btn[data-state=available],.cf-detail-update .cf-update-btn[data-state=done]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px transparent}
 .cf-detail-update .cf-update-btn[data-state=available]:hover:not(:disabled){background:var(--accent);color:#fff}
-.cf-detail-update .cf-update-note{margin:0;max-width:380px;font-size:12px;color:var(--muted)}
+.cf-detail-update .cf-update-note{margin:0;max-width:380px;overflow-wrap:anywhere;font-size:12px;color:var(--muted)}
 .cf-detail-update .cf-update-note[data-kind=error]{color:#c2410c}
 .cf-detail-update .cf-update-note code{display:block;margin-top:4px;padding:6px 8px;border-radius:6px;background:var(--tile);color:var(--ink);font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;user-select:text}
 body[data-ds-dark-theme] .cf-detail-update{--card:#2a2b31;--ink:#e6e7ea;--muted:#a3a6ae;--line:#3a3b42;--accent:#7d9bff;--accent-soft:#24335f;--tile:#30313a}

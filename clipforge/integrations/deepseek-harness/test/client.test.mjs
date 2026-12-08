@@ -7,7 +7,7 @@ import { preferenceDefaults } from '../preferences.mjs';
 async function panel({ reject = false, writable = true, feed, feedError, detail, noSidebar = false, rpcImpl } = {}) {
   let plugin, component, cursor = 0;
   const registeredSlots=[], rpcCalls=[], opened=[], tabTypes=[], hookStates=[], effects=[];
-  const hooks = [], calls = [], timers = [], windowEvents = new Map(), documentEvents = new Map();
+  const hooks = [], calls = [], timers = [], intervals = [], windowEvents = new Map(), documentEvents = new Map();
   const state = { status: 'ready', value: { ...preferenceDefaults }, writable, revision: 'rev-1' };
   const scope = {
     getSnapshot: () => state, subscribe: () => () => {},
@@ -37,6 +37,8 @@ async function panel({ reject = false, writable = true, feed, feedError, detail,
     // Manual timers: a test fires the poll and timeout callbacks itself instead of waiting real seconds.
     setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
     clearTimeout: id => { if (timers[id - 1]) timers[id - 1].fn = null; },
+    setInterval: (fn, ms) => { intervals.push({ fn, ms }); return intervals.length; },
+    clearInterval: id => { if (intervals[id - 1]) intervals[id - 1].fn = null; },
   });
   const components = new Map();
   const rpc = async (channel, endpoint, payload, signal) => {
@@ -73,7 +75,7 @@ async function panel({ reject = false, writable = true, feed, feedError, detail,
     assert.ok(node, name);
     return node;
   };
-  return { render, draw, nodes, control, calls, state, registeredSlots, rpcCalls, opened, tabTypes, components, timers, windowEvents, documentEvents };
+  return { render, draw, nodes, control, calls, state, registeredSlots, rpcCalls, opened, tabTypes, components, timers, intervals, windowEvents, documentEvents };
 }
 test('while a job waits for a paid approval the asking step is held, not done; wan3_compile maps to the script node', async () => {
   const now = Date.now(), fixture = progressFixture(now);
@@ -589,6 +591,50 @@ test('when the registry cannot be reached the header says so and lets the check 
   const update = nodes(render(), 'div').find(node => node.props.className === 'cf-update');
   assert.equal(nodes(update, 'button')[0].children[0], '重试检查');
   assert.equal(nodes(update, 'p')[0].children[0], '插件源返回 HTTP 503');
+});
+
+test('a click asks the registry afresh, while opening the page is content with the cached answer', async () => {
+  const { render, nodes, rpcCalls } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: async ({ endpoint, payload, call }) => {
+    if (endpoint !== 'clipforge-commerce/update') return { ok: true, value: { jobs: [], total: 0, truncated: false } };
+    return call === 1 ? { ok: true, value: { state: 'failed', target: '0.8.61', message: 'pnpm 结束后安装的仍是 0.8.60', current: '0.8.60', latest: '0.8.61', hasUpdate: true } }
+      : { ok: true, value: { state: 'idle', current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' } };
+  } });
+  render(); await settled(); await settled();
+  await nodes(render(), 'div').find(node => node.props.className === 'cf-update').children[0].props.onClick(); await settled(); await settled();
+  const checks = rpcCalls.filter(call => call.endpoint === 'clipforge-commerce/update').map(call => call.payload);
+  assert.deepEqual(checks.map(call => JSON.stringify(call)), ['{"action":"check"}', '{"action":"check","fresh":true}']);
+  assert.equal(nodes(render(), 'div').find(node => node.props.className === 'cf-update').children[0].children[0], 'v0.8.61 · 检查更新');
+});
+
+test('under HMR the new copy answers the next poll, and the page settles on it without asking for a restart', async () => {
+  const { render, nodes, intervals } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: async ({ endpoint, payload }) => {
+    if (endpoint !== 'clipforge-commerce/update') return { ok: true, value: { jobs: [], total: 0, truncated: false } };
+    if (payload.action === 'check') return { ok: true, value: { state: 'idle', current: '0.8.60', latest: '0.8.61', hasUpdate: true, message: '' } };
+    if (payload.action === 'install') return { ok: true, value: { state: 'installing', target: '0.8.61', current: '0.8.60', latest: '0.8.61', hasUpdate: true, message: '' } };
+    return { ok: true, value: { state: 'idle', current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' } };
+  } });
+  render(); await settled(); await settled();
+  const control = () => nodes(render(), 'div').find(node => node.props.className === 'cf-update');
+  await nodes(control(), 'button')[0].props.onClick(); await settled();
+  assert.equal(nodes(control(), 'button')[0].children[0], '正在安装…');
+  const poll = intervals.filter(interval => interval.fn).at(-1);
+  assert.equal(poll.ms, 3000);
+  poll.fn(); await settled();
+  assert.equal(nodes(control(), 'button')[0].children[0], '已更新到 0.8.61');
+  assert.equal(nodes(control(), 'p')[0].children[0], '已更新到 0.8.61，无需重启。如果这里仍显示旧版本，请重启 Harness。');
+});
+
+test('when the new version waits for a restart the page says so', async () => {
+  const { render, nodes } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: async ({ endpoint, payload }) => {
+    if (endpoint !== 'clipforge-commerce/update') return { ok: true, value: { jobs: [], total: 0, truncated: false } };
+    if (payload.action === 'check') return { ok: true, value: { state: 'idle', current: '0.8.60', latest: '0.8.61', hasUpdate: true, message: '' } };
+    return { ok: true, value: { state: 'succeeded', target: '0.8.61', restart: true, current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' } };
+  } });
+  render(); await settled(); await settled();
+  await nodes(render(), 'div').find(node => node.props.className === 'cf-update').children[0].props.onClick(); await settled(); await settled();
+  const control = nodes(render(), 'div').find(node => node.props.className === 'cf-update');
+  assert.equal(nodes(control, 'button')[0].children[0], '已安装 0.8.61');
+  assert.equal(nodes(control, 'p')[0].children[0], '已安装 0.8.61，重启 Harness 后生效。');
 });
 
 test('dashboard charts up to twelve recent task durations as dense steps', async () => {
