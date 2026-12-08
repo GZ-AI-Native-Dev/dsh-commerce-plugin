@@ -169,173 +169,184 @@ test('the static registry lists each installable release with its digests and a 
   } finally { await rm(dist, { recursive: true, force: true }); }
 });
 
-// Harness's plugin manager as the Host of 0.2.2+ exposes it: `updateBundle` installs with the Host's own package
-// manager (the bundled pnpm of the Desktop app included) and reports how the new version was applied.
-async function managed(updateBundle, services = pluginManager => ({ pluginManager })) {
-  const { profileDir, dir, moduleUrl } = await installed();
-  const runs = [];
-  const servicesOf = () => {
-    const pluginManager = {
-      installed: [],
-      updateBundle: async (...args) => {
-        runs.push(args);
-        return updateBundle(...args, async version => writeFile(join(dir, 'package.json'), JSON.stringify({ name: 'dsh-clipforge-commerce', version })));
-      },
-      cancelInstall: async () => ({ status: 'not-running' }),
-    };
-    return services(pluginManager);
-  };
-  const updater = new Updater({ registry: 'https://registry.example/plugins/registry', moduleUrl, fetchImpl: jsonFetch(), services: servicesOf,
-    runner: async () => { throw new Error('the command line is not used while the plugin manager is there'); } });
-  return { updater, runs, profileDir, manager: () => servicesOf().pluginManager };
-}
-
-test('with Harness\'s plugin manager the update is delegated to it, and under HMR the new version is live at once', async () => {
-  const applied = change => ({ changed: true, application: 'applied', stage: 'enable', target: 'dsh-clipforge-commerce@0.8.61', version: '0.8.61' });
-  const { updater, runs } = await managed(async (name, version, { registry, requestId }, write) => {
-    assert.equal(typeof requestId, 'string');
-    await write(version);
-    return { from: '0.8.60', to: version, step: 'install', result: applied() };
-  });
-  await updater.install('0.8.61');
-  const done = await updater.operation;
-  assert.equal(done.state, 'succeeded'); assert.equal(done.target, '0.8.61'); assert.equal(done.restart, false);
-  assert.equal(done.manualCommand, undefined);
-  assert.deepEqual(runs, [['dsh-clipforge-commerce', '0.8.61', { registry: 'https://registry.example/plugins/registry', requestId: runs[0][2].requestId }]]);
-  assert.equal((await updater.check()).current, '0.8.61', 'the next check reads the version the manager installed');
-});
-
-test('a profile without HMR is told the new version waits for a restart', async () => {
-  const { updater } = await managed(async (name, version, options, write) => {
-    await write(version);
-    return { from: '0.8.60', to: version, step: 'install', result: { changed: true, application: 'restart-required', restartReason: 'no-hmr', stage: 'install', target: 'dsh-clipforge-commerce@0.8.61', version } };
-  });
-  await updater.install('0.8.61');
-  assert.equal((await updater.operation).restart, true);
-});
-
-test('a failed update reports the manager\'s reason, whether the old version was put back, and the command to run by hand', async () => {
-  const { updater } = await managed(async () => ({ from: '0.8.60', to: '0.8.61', step: 'install',
-    result: { changed: false, application: 'failed', stage: 'install', target: 'dsh-clipforge-commerce@0.8.61', error: { code: 'operation-error' },
-      packageResult: { exitCode: 1, output: 'Progress: done\nERR_PNPM_TARBALL_INTEGRITY Got unexpected checksum' } },
-    restore: { changed: true, application: 'applied', stage: 'enable', target: 'dsh-clipforge-commerce@0.8.60' } }));
-  await updater.install('0.8.61');
-  const state = await updater.operation;
-  assert.equal(state.state, 'failed');
-  assert.equal(state.message, 'Harness 插件管理器未能完成安装：ERR_PNPM_TARBALL_INTEGRITY Got unexpected checksum；已装回 0.8.60');
-  assert.equal(state.manualCommand, 'dsh plugin --profile web add -w dsh-clipforge-commerce@0.8.61 --registry https://registry.example/plugins/registry --fetch-timeout 900000');
-
-  const refused = await managed(async () => ({ from: '0.8.60', to: '0.8.61', step: 'check',
-    result: { changed: false, application: 'failed', stage: 'install', target: 'dsh-clipforge-commerce', error: { code: 'incompatible-version', diagnostic: 'requires dsh >=0.3.0' } } }));
-  await refused.updater.install('0.8.61');
-  assert.equal((await refused.updater.operation).message, 'Harness 插件管理器未能完成安装：requires dsh >=0.3.0');
-
-  // Under HMR the manager removes the old version first; when it cannot put it back (it asks the registry of the
-  // process that installed the copy, and a copy installed before this start has none) the plugin does it itself.
-  const reinstalled = [];
-  const lost = await managed(async () => ({ from: '0.8.60', to: '0.8.61', step: 'install',
-    result: { changed: false, application: 'failed', stage: 'install', target: 'dsh-clipforge-commerce@0.8.61', error: { code: 'operation-error' }, packageResult: { exitCode: 1, output: 'ERR_PNPM_TARBALL_INTEGRITY' } },
-    restore: { changed: false, application: 'failed', stage: 'install', target: 'dsh-clipforge-commerce@0.8.60', error: { code: 'operation-error' } } }),
-  manager => ({ pluginManager: { ...manager, installBundle: async (...args) => { reinstalled.push(args); return { changed: true, application: 'applied', stage: 'enable', target: 'dsh-clipforge-commerce@0.8.60' }; } } }));
-  await lost.updater.install('0.8.61');
-  assert.equal((await lost.updater.operation).message, 'Harness 插件管理器未能完成安装：ERR_PNPM_TARBALL_INTEGRITY；已装回 0.8.60');
-  assert.deepEqual(reinstalled, [['dsh-clipforge-commerce@0.8.60', { registry: 'https://registry.example/plugins/registry', enabled: true, saveExact: true }]]);
-
-  const cancelled = await managed(async () => ({ from: '0.8.60', to: '0.8.61', step: 'install',
-    result: { changed: false, application: 'cancelled', stage: 'install', target: 'dsh-clipforge-commerce@0.8.61', error: { code: 'operation-error' } } }));
-  await cancelled.updater.install('0.8.61');
-  assert.equal((await cancelled.updater.operation).message, '安装被取消：operation-error');
-});
-
-const REFUSED = { changed: false, application: 'failed', stage: 'install', target: 'dsh-clipforge-commerce', error: { code: 'invalid-spec', diagnostic: 'dsh-clipforge-commerce is installed neither from a registry under its own name nor from a Git commit' } };
+const REGISTRY = 'https://registry.example/plugins/registry';
+const TARBALL = Buffer.from('the archive of 0.8.61');
+const INTEGRITY = `sha512-${createHash('sha512').update(TARBALL).digest('base64')}`;
+const PACKED = { 'dist-tags': { latest: '0.8.61' }, versions: { '0.8.60': {}, '0.8.61': { dist: { tarball: `${REGISTRY}/dsh-clipforge-commerce-0.8.61-universal.tgz`, integrity: INTEGRITY } } } };
 const APPLIED = { changed: true, application: 'applied', stage: 'enable', target: 'dsh-clipforge-commerce@0.8.61', version: '0.8.61' };
-const ARCHIVE = 'file:/opt/pkgs/dsh-clipforge-commerce-0.8.60-universal.tgz';
+const RESTART = { changed: true, application: 'restart-required', restartReason: 'no-hmr', stage: 'install', target: 'dsh-clipforge-commerce@0.8.61', version: '0.8.61' };
+const ALREADY = { changed: false, application: 'failed', stage: 'install', target: 'dsh-clipforge-commerce', error: { code: 'already-installed', diagnostic: 'is already a dependency' } };
+const REMOVED = { changed: true, application: 'applied', stage: 'remove', target: 'dsh-clipforge-commerce' };
+const REFUSED = { changed: false, application: 'failed', stage: 'install', target: 'dsh-clipforge-commerce', error: { code: 'invalid-spec', diagnostic: 'dsh-clipforge-commerce is installed neither from a registry under its own name nor from a Git commit' } };
 
-// A copy installed from an archive is refused by `updateBundle`; it is installed over where the Host allows that.
-async function archiveCopy(results, { source = ARCHIVE, removable = true } = {}) {
-  const { moduleUrl, dir, profileDir } = await installed();
-  const calls = [];
-  const pluginManager = {
-    listBundles: async () => [{ name: 'dsh-clipforge-commerce', installed: true, removable, enabled: true, version: '0.8.60', source, availability: 'profile' }],
-    updateBundle: async () => ({ from: '0.8.60', to: '0.8.61', step: 'check', result: REFUSED }),
-    installBundle: async (...args) => {
-      calls.push(args);
-      await writeFile(join(dir, 'package.json'), JSON.stringify({ name: 'dsh-clipforge-commerce', version: '0.8.61' }));
-      return results[Math.min(calls.length - 1, results.length - 1)];
-    },
-    removeBundle: async name => { calls.push(['remove', name]); return { changed: true, application: 'applied', stage: 'remove', target: name }; },
-  };
-  const updater = new Updater({ registry: 'https://registry.example/plugins/registry', moduleUrl, fetchImpl: jsonFetch(), services: { pluginManager },
-    runner: async () => { throw new Error('the command line is not used while the plugin manager is there'); } });
-  return { updater, calls, moduleUrl, profileDir, dir };
+// The registry as a fetch sees it: the packument as JSON, the archive as a stream of bytes.
+function serving(doc = PACKED, { bytes = TARBALL, status = 200 } = {}) {
+  return async url => url.endsWith('.tgz')
+    ? { ok: status === 200, status, headers: { get: () => String(bytes.length) }, body: ReadableStream.from([bytes]) }
+    : { ok: true, status: 200, json: async () => doc };
 }
 
-test('a copy installed from an archive is installed over from the registry, and waits for a restart where it must', async () => {
-  const { updater, calls } = await archiveCopy([{ changed: true, application: 'restart-required', restartReason: 'no-hmr', stage: 'install', target: 'dsh-clipforge-commerce@0.8.61', version: '0.8.61' }]);
-  await updater.install('0.8.61');
-  const done = await updater.operation;
-  assert.equal(done.state, 'succeeded'); assert.equal(done.restart, true);
-  assert.deepEqual(calls, [['dsh-clipforge-commerce@0.8.61', { registry: 'https://registry.example/plugins/registry', saveExact: true, enabled: true }]]);
-});
-
-test('under HMR, where a running copy is installed over only once it is removed, the archive copy is removed and installed again', async () => {
-  const { updater, calls } = await archiveCopy([{ changed: false, application: 'failed', stage: 'install', target: 'dsh-clipforge-commerce@0.8.61', error: { code: 'already-installed' } }, APPLIED]);
-  await updater.install('0.8.61');
-  const done = await updater.operation;
-  assert.equal(done.state, 'succeeded'); assert.equal(done.restart, false);
-  assert.deepEqual(calls, [
-    ['dsh-clipforge-commerce@0.8.61', { registry: 'https://registry.example/plugins/registry', saveExact: true, enabled: true }],
-    ['remove', 'dsh-clipforge-commerce'],
-    ['dsh-clipforge-commerce@0.8.61', { registry: 'https://registry.example/plugins/registry', saveExact: true, enabled: true }],
-  ]);
-});
-
-test('when the removed archive copy cannot be replaced it is installed again from its archive, and the copy that loads reports why', async () => {
+// Harness's plugin manager as the Host of 0.2.2+ exposes it, with a copy of 0.8.60 from `source` installed. Each
+// install answers the next entry of `results`; one that succeeds writes that version where the copy is installed.
+async function managed(results, { source = 'dsh-clipforge-commerce@0.8.60', fetchImpl = serving() } = {}) {
+  const { profileDir, dir, moduleUrl } = await installed();
+  const calls = [];
   let installs = 0;
-  const { updater, calls, moduleUrl, profileDir } = await archiveCopy(APPLIED, { source: ARCHIVE });
-  const manager = updater.services.pluginManager;
-  manager.installBundle = async (...args) => {
-    calls.push(args);
-    installs += 1;
-    if (installs === 1) return { changed: false, application: 'failed', stage: 'install', target: 'dsh-clipforge-commerce@0.8.61', error: { code: 'already-installed' } };
-    if (installs === 2) return { changed: false, application: 'failed', stage: 'install', target: 'dsh-clipforge-commerce@0.8.61', error: { code: 'operation-error', diagnostic: 'Progress: resolved 1\nERR_PNPM_FETCH_404 GET https://registry.example/x.tgz: File not found - 404\nProgress: done' } };
-    await writeFile(join(dirname(fileURLToPath(moduleUrl)), 'package.json'), JSON.stringify({ name: 'dsh-clipforge-commerce', version: '0.8.60' }));
-    return APPLIED;
+  const pluginManager = {
+    listBundles: async () => [{ name: 'dsh-clipforge-commerce', installed: true, removable: true, enabled: true, version: '0.8.60', source, availability: 'profile' }],
+    installBundle: async (spec, options) => {
+      calls.push([spec, options]);
+      const result = results[Math.min(installs, results.length - 1)];
+      installs += 1;
+      if (['applied', 'restart-required'].includes(result.application)) {
+        await writeFile(join(dir, 'package.json'), JSON.stringify({ name: 'dsh-clipforge-commerce', version: String(spec).match(/\d+\.\d+\.\d+/u)[0] }));
+      }
+      return result;
+    },
+    removeBundle: async name => { calls.push(['remove', name]); return REMOVED; },
+    setBundleEnabled: async (name, enabled) => { calls.push(['enable', name, enabled]); return { ...APPLIED, target: `${name}@0.8.60` }; },
+    runPnpm: async args => { calls.push(['pnpm', ...args]); return { exitCode: 0 }; },
   };
-  const reloaded = new Updater({ registry: 'https://registry.example/plugins/registry', moduleUrl, fetchImpl: jsonFetch() });
+  const updater = new Updater({ registry: REGISTRY, moduleUrl, fetchImpl, services: { pluginManager },
+    runner: async () => { throw new Error('the command line is not used while the plugin manager is there'); } });
+  return { updater, calls, profileDir, dir, moduleUrl, packages: join(profileDir, '..', '..', 'clipforge-packages') };
+}
+const archiveOf = (packages, version) => join(packages, `dsh-clipforge-commerce-${version}-universal.tgz`);
+
+test('the new version is downloaded and checked whole while the old one keeps running, then installed from the file on disk', async () => {
+  const live = await managed([APPLIED]);
+  let progress = 0;
+  live.updater.fetchImpl = serving(PACKED);
+  await live.updater.install('0.8.61');
+  const done = await live.updater.operation;
+  assert.deepEqual([done.state, done.target, done.restart, done.acknowledged, done.message], ['succeeded', '0.8.61', false, false, '']);
+  assert.deepEqual(done.steps, ['checking', 'downloading', 'installing']);
+  assert.equal(done.manualCommand, undefined);
+  assert.deepEqual(live.calls, [[archiveOf(live.packages, '0.8.61'), { saveExact: true, enabled: true, registry: REGISTRY }]], 'nothing is installed before the archive is on disk');
+  assert.equal(await readFile(archiveOf(live.packages, '0.8.61'), 'utf8'), 'the archive of 0.8.61');
+  assert.equal((await live.updater.check()).current, '0.8.61', 'the next check reads the version that was installed');
+
+  const restart = await managed([RESTART]);
+  await restart.updater.install('0.8.61');
+  assert.equal((await restart.updater.operation).restart, true, 'a profile without HMR is told the new version waits for a restart');
+});
+
+test('under HMR, where a running copy is installed over only once it is removed, the lockfile is checked against the plugin\'s registry, then the old one is removed and the new one installed', async () => {
+  const swap = await managed([ALREADY, APPLIED]);
+  await swap.updater.install('0.8.61');
+  const done = await swap.updater.operation;
+  assert.deepEqual([done.state, done.restart], ['succeeded', false]);
+  assert.deepEqual(done.steps, ['checking', 'downloading', 'installing', 'removing', 'installing']);
+  assert.deepEqual(swap.calls, [
+    [archiveOf(swap.packages, '0.8.61'), { saveExact: true, enabled: true, registry: REGISTRY }],
+    ['pnpm', 'install', '--prefer-offline', '--frozen-lockfile', `--registry=${REGISTRY}`],
+    ['remove', 'dsh-clipforge-commerce'],
+    [archiveOf(swap.packages, '0.8.61'), { saveExact: true, enabled: true, registry: REGISTRY }],
+  ]);
+  assert.equal(swap.calls.every(([spec]) => typeof spec === 'string' && !spec.includes('\\')), true, 'the archive is named the way pnpm reads a path on every platform');
+});
+
+test('a removal Harness cannot finish leaves the old version installed and switched back on, and says why', async () => {
+  const stuck = await managed([ALREADY]);
+  stuck.updater.services.pluginManager.removeBundle = async () => ({ changed: false, application: 'failed', stage: 'remove', error: { code: 'operation-error', diagnostic: 'ERR_PNPM_META_FETCH_404 GET https://registry.npmjs.org/dsh-clipforge-commerce: Not Found - 404' } });
+  await stuck.updater.install('0.8.61');
+  const state = await stuck.updater.operation;
+  assert.deepEqual([state.state, state.broken], ['failed', false]);
+  assert.equal(state.message, 'Harness 未能停止 0.8.60，插件未被改动：ERR_PNPM_META_FETCH_404 GET https://registry.npmjs.org/dsh-clipforge-commerce: Not Found - 404');
+  assert.deepEqual(stuck.calls.slice(-1), [['enable', 'dsh-clipforge-commerce', true]], 'the copy that was stopped is switched on again');
+  assert.equal(JSON.parse(await readFile(join(stuck.dir, 'package.json'), 'utf8')).version, '0.8.60');
+
+  const bare = await managed([REFUSED]);
+  await bare.updater.install('0.8.61');
+  assert.equal((await bare.updater.operation).message, 'Harness 未能安装 0.8.61，0.8.60 未被改动：dsh-clipforge-commerce is installed neither from a registry under its own name nor from a Git commit');
+
+  const noRemoval = await managed([ALREADY]);
+  delete noRemoval.updater.services.pluginManager.removeBundle;
+  delete noRemoval.updater.services.pluginManager.setBundleEnabled;
+  await noRemoval.updater.install('0.8.61');
+  assert.equal((await noRemoval.updater.operation).message, 'Harness 未能安装 0.8.61，0.8.60 未被改动：is already a dependency');
+  assert.equal(noRemoval.calls.some(call => call[0] === 'remove'), false);
+});
+
+test('an archive that cannot be fetched or that fails its check is never installed', async () => {
+  const missing = await managed([APPLIED], { fetchImpl: serving(PACKED, { status: 404 }) });
+  await missing.updater.install('0.8.61');
+  assert.equal((await missing.updater.operation).message, '下载安装包失败：HTTP 404');
+  assert.deepEqual(missing.calls, []);
+
+  const tampered = await managed([APPLIED], { fetchImpl: serving(PACKED, { bytes: Buffer.from('another archive') }) });
+  await tampered.updater.install('0.8.61');
+  assert.equal((await tampered.updater.operation).message, '下载的安装包与插件源公布的校验值不一致');
+  assert.deepEqual(tampered.calls, []);
+  assert.deepEqual((await readdir(tampered.packages)).filter(name => name.includes('0.8.61')), [], 'a file that failed its check is not kept');
+});
+
+test('when the removed copy cannot be replaced it is installed again from the archive kept for it, and the copy that loads in its place reports why, once', async () => {
+  const { updater, calls, profileDir, packages, moduleUrl } = await managed([ALREADY,
+    { changed: false, application: 'failed', stage: 'install', target: 'dsh-clipforge-commerce', error: { code: 'operation-error', diagnostic: 'Progress: resolved 1\nERR_PNPM_FETCH_404 GET https://registry.example/x.tgz: File not found - 404\nProgress: done' } },
+    APPLIED]);
+  await mkdir(packages, { recursive: true });
+  await writeFile(archiveOf(packages, '0.8.60'), 'the archive of 0.8.60');
+  // The copy that loads in place of the removed one is a fresh Updater, and it can load before the outcome is written.
+  const reloaded = new Updater({ registry: REGISTRY, moduleUrl, fetchImpl: serving() });
   await updater.install('0.8.61');
-  assert.equal((await updater.operation).message, 'Harness 插件管理器未能完成安装：ERR_PNPM_FETCH_404 GET https://registry.example/x.tgz: File not found - 404；已装回 0.8.60');
-  assert.equal(calls.at(-1)[0], ARCHIVE, 'the copy goes back where it came from');
-  // The copy that loads again is a fresh Updater, and under HMR it loads before the outcome is written: it reads
-  // the outcome with its next status, once.
+  const done = await updater.operation;
+  assert.equal(done.message, 'Harness 未能安装 0.8.61：ERR_PNPM_FETCH_404 GET https://registry.example/x.tgz: File not found - 404；已恢复到 0.8.60');
+  assert.deepEqual(done.steps, ['checking', 'downloading', 'installing', 'removing', 'installing', 'restoring']);
+  assert.equal(calls.at(-1)[0], archiveOf(packages, '0.8.60'), 'the copy goes back from the file kept for it');
+  assert.equal(JSON.parse(await readFile(join(profileDir, 'node_modules', 'dsh-clipforge-commerce', 'package.json'), 'utf8')).version, '0.8.60');
   await reloaded.notice;
   assert.equal(reloaded.state.state, 'idle');
   assert.equal((await reloaded.status()).state, 'failed');
-  assert.deepEqual([reloaded.state.state, reloaded.state.target, reloaded.state.message], ['failed', '0.8.61', 'Harness 插件管理器未能完成安装：ERR_PNPM_FETCH_404 GET https://registry.example/x.tgz: File not found - 404；已装回 0.8.60']);
+  assert.deepEqual([reloaded.state.target, reloaded.state.message], ['0.8.61', 'Harness 未能安装 0.8.61：ERR_PNPM_FETCH_404 GET https://registry.example/x.tgz: File not found - 404；已恢复到 0.8.60']);
   assert.equal((await readdir(profileDir)).includes('.dsh-clipforge-commerce-update.json'), false, 'the outcome is reported once');
-  const again = new Updater({ registry: 'https://registry.example/plugins/registry', moduleUrl, fetchImpl: jsonFetch() });
+  const again = new Updater({ registry: REGISTRY, moduleUrl, fetchImpl: serving() });
   await again.notice;
   assert.equal(again.state.state, 'idle');
 });
 
-test('a copy the manager cannot replace at all still falls back to the command line, and says so where there is none', async () => {
-  const missingSource = await archiveCopy([APPLIED]);
-  missingSource.updater.services.pluginManager.listBundles = async () => [{ name: 'dsh-clipforge-commerce', installed: true, removable: true, enabled: true, version: '0.8.60', availability: 'profile' }];
-  missingSource.updater.services.pluginManager.installBundle = async () => { throw new Error('must not be called'); };
-  missingSource.updater.runner = async () => {
-    await writeFile(join(missingSource.dir, 'package.json'), JSON.stringify({ name: 'dsh-clipforge-commerce', version: '0.8.61' }));
-    return { code: 0, output: 'Done' };
-  };
-  await missingSource.updater.install('0.8.61');
-  assert.equal((await missingSource.updater.operation).state, 'succeeded');
+test('a copy with no archive kept for it is put back from the registry under the version it had', async () => {
+  const { updater, calls } = await managed([ALREADY, { changed: false, application: 'failed', stage: 'install', error: { code: 'operation-error', diagnostic: 'ERR_PNPM_TARBALL_INTEGRITY' } }, APPLIED]);
+  await updater.install('0.8.61');
+  assert.equal((await updater.operation).message, 'Harness 未能安装 0.8.61：ERR_PNPM_TARBALL_INTEGRITY；已恢复到 0.8.60');
+  assert.equal(calls.at(-1)[0], 'dsh-clipforge-commerce@0.8.60');
+  assert.equal(calls.at(-1)[1].registry, REGISTRY);
 
-  const managedOnly = await archiveCopy([APPLIED]);
-  managedOnly.updater.services.pluginManager.listBundles = async () => [{ name: 'dsh-clipforge-commerce', installed: true, removable: true, enabled: true, version: '0.8.60', availability: 'profile' }];
-  managedOnly.updater.runner = async () => ({ notFound: true, output: '', code: 1 });
-  await managedOnly.updater.install('0.8.61');
-  assert.match((await managedOnly.updater.operation).message, /Harness 无法替换当前这份安装，也找不到 dsh 命令行/);
+  const lost = await managed([ALREADY, { changed: false, application: 'failed', stage: 'install', error: { code: 'operation-error', diagnostic: 'ERR_PNPM_TARBALL_INTEGRITY' } },
+    { changed: false, application: 'failed', stage: 'install', error: { code: 'operation-error', diagnostic: 'ERR_PNPM_NO_MATCHING_VERSION' } }]);
+  await lost.updater.install('0.8.61');
+  const state = await lost.updater.operation;
+  assert.equal(state.broken, true);
+  assert.match(state.message, /^Harness 未能安装 0\.8\.61，0\.8\.60 也未能恢复。请在 Harness 的「插件」页选择「添加插件」，用本地安装包重新安装：.*dsh-clipforge-commerce-0\.8\.61-universal\.tgz$/);
+});
 
-  const { moduleUrl, dir, profileDir } = await installed();
+test('the copy that loads in place of one an update removed follows the update until it ends, and drops one another process left unfinished', async () => {
+  const { profileDir, moduleUrl } = await installed();
+  const record = join(profileDir, '.dsh-clipforge-commerce-update.json');
+  await writeFile(record, JSON.stringify({ state: 'installing', target: '0.8.61', from: '0.8.60', step: 'installing', steps: ['checking', 'downloading', 'removing', 'installing'], pid: process.pid }));
+  const reloaded = new Updater({ registry: REGISTRY, moduleUrl, fetchImpl: serving() });
+  await reloaded.notice;
+  assert.deepEqual([reloaded.state.state, reloaded.state.step, reloaded.state.pid], ['installing', 'installing', undefined]);
+  assert.equal((await readdir(profileDir)).includes('.dsh-clipforge-commerce-update.json'), true, 'an update still running is read again');
+  await writeFile(record, JSON.stringify({ state: 'succeeded', target: '0.8.61', from: '0.8.60', restart: false, acknowledged: false, steps: ['checking', 'downloading', 'removing', 'installing'], pid: process.pid }));
+  const done = await reloaded.status();
+  assert.deepEqual([done.state, done.target, done.acknowledged, done.restart], ['succeeded', '0.8.61', false, false]);
+  assert.equal((await readdir(profileDir)).includes('.dsh-clipforge-commerce-update.json'), false, 'the outcome is reported once');
+  assert.equal((await reloaded.acknowledge()).acknowledged, true);
+
+  await writeFile(record, JSON.stringify({ state: 'installing', target: '0.8.61', pid: 0 }));
+  const next = new Updater({ registry: REGISTRY, moduleUrl, fetchImpl: serving() });
+  await next.notice;
+  assert.equal(next.state.state, 'idle');
+  assert.equal((await readdir(profileDir)).includes('.dsh-clipforge-commerce-update.json'), false);
+
+  const direct = new Updater({ registry: REGISTRY, moduleUrl, fetchImpl: serving() });
+  await writeFile(record, JSON.stringify({ state: 'succeeded', target: '0.8.61', acknowledged: false, steps: ['checking'], pid: 0 }));
+  assert.equal((await direct.status()).state, 'succeeded', 'an outcome written after this copy loaded is read by its next status');
+});
+
+test('without the plugin manager the update runs Harness\'s own plugin command in the profile directory', async () => {
+  const { moduleUrl, dir } = await installed();
   const runs = [];
   const updater = new Updater({ registry: 'https://registry.example', moduleUrl, fetchImpl: jsonFetch(), argv1: '/opt/app/node_modules/@deepseek-ai/dsh/lib/bin.js', env: {},
     runner: async (command, args) => {
@@ -345,7 +356,8 @@ test('a copy the manager cannot replace at all still falls back to the command l
       return { code: 0, output: 'Done' };
     } });
   await updater.install('0.8.61');
-  assert.equal((await updater.operation).state, 'succeeded');
+  const done = await updater.operation;
+  assert.equal(done.state, 'succeeded');
   assert.deepEqual(runs, [['/opt/app/node_modules/@deepseek-ai/dsh/lib/bin.js', 'plugin', '--profile', 'web', 'add', '-w', 'dsh-clipforge-commerce@0.8.61', '--registry', 'https://registry.example', '--fetch-timeout', '900000']]);
 
   const old = new Updater({ registry: 'https://registry.example', moduleUrl, fetchImpl: jsonFetch(), argv1: '/opt/app/node_modules/@deepseek-ai/dsh/lib/bin.js', env: {},

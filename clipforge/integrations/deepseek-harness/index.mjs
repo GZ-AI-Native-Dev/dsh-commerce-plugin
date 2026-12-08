@@ -93,6 +93,7 @@ export const updateResponse = (request, updater, isBusy) => rpcReply(request, UP
   if (action === 'check') return payload?.fresh === true ? updater.check({ maxAgeMs: 0 }) : updater.check();
   if (action === 'install') return updater.install(String(payload?.version || ''), { isBusy });
   if (action === 'status') return updater.status();
+  if (action === 'ack') return updater.acknowledge();
   throw new Error('未知的更新操作');
 });
 export const jobsFeedResponse = (request, listJobs) => rpcReply(request, JOBS_FEED_ENDPOINT, () => listJobs());
