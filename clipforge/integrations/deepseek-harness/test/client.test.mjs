@@ -291,8 +291,11 @@ test('the plugin page under DSH\'s Plugins app carries the update control beside
   const button = nodes(page({ kind: 'bundle', pkg }), 'button')[0];
   assert.equal(button.children[0], '更新到 0.8.62'); assert.equal(button.props['data-state'], 'available');
   await button.props.onClick(); await settled();
+  const go = nodes(page({ kind: 'bundle', pkg }), 'button').find(node => node.children[0] === '更新');
+  assert.ok(go, 'the button opens the dialog of the update, which confirms it before anything is installed');
+  await go.props.onClick(); await settled();
   assert.equal(rpcCalls.at(-1).endpoint, 'clipforge-commerce/update'); assert.equal(rpcCalls.at(-1).payload.action, 'install'); assert.equal(rpcCalls.at(-1).payload.version, '0.8.62');
-  assert.equal(nodes(page({ kind: 'bundle', pkg }), 'button')[0].children[0], '正在安装…');
+  assert.equal(nodes(page({ kind: 'bundle', pkg }), 'button')[0].children[0], '正在更新到 0.8.62…');
 });
 test('Harness panel saves typed select values atomically with a revision fence', async () => {
  const { render, nodes, control, calls, state } = await panel();
@@ -538,51 +541,100 @@ test('dashboard renders real job records from the Harness connection instead of 
   assert.equal(rpcCalls.filter(call => call.endpoint === 'clipforge-commerce/jobs').length, 1, 'a running job keeps the feed polling');
 });
 
-test('the header offers a newer version from the plugin registry and installs it through the Host', async () => {
-  const { render, nodes, rpcCalls } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: async ({ endpoint, payload }) => {
-    if (endpoint !== 'clipforge-commerce/update') return { ok: true, value: { jobs: [], total: 0, truncated: false } };
-    if (payload.action === 'check') return { ok: true, value: { state: 'idle', current: '0.8.60', latest: '0.8.61', hasUpdate: true, publishedAt: '2026-12-06T02:00:00.000Z', message: '' } };
-    if (payload.action === 'install') return { ok: true, value: { state: 'installing', target: '0.8.61', current: '0.8.60', latest: '0.8.61', hasUpdate: true, message: '' } };
-    return { ok: true, value: { state: 'succeeded', target: '0.8.61', current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' } };
-  } });
+const updateParts = (nodes, tree) => {
+  const control = nodes(tree, 'div').find(node => node.props.className === 'cf-update');
+  const dialog = nodes(tree, 'div').find(node => node.props.className === 'cf-upd');
+  return {
+    control, dialog,
+    button: nodes(control, 'button')[0], note: nodes(control, 'p')[0],
+    title: dialog && nodes(dialog, 'h3')[0].children[0],
+    foot: dialog ? nodes(nodes(dialog, 'div').find(node => node.props.className === 'cf-upd-foot'), 'button') : [],
+    steps: dialog ? nodes(dialog, 'li').map(node => [node.children[1].children[0], node.props['data-state']]) : [],
+    text: dialog ? nodes(dialog, 'p').map(node => node.children[0]).filter(Boolean) : [],
+  };
+};
+const IDLE = { state: 'idle', current: '0.8.60', latest: '0.8.61', hasUpdate: true, publishedAt: '2026-12-06T02:00:00.000Z', message: '', registry: 'https://registry.example/plugins/registry' };
+const RUNNING = { state: 'installing', target: '0.8.61', from: '0.8.60', current: '0.8.60', latest: '0.8.61', hasUpdate: true, message: '' };
+const updateRpc = answers => async ({ endpoint, payload }) => endpoint !== 'clipforge-commerce/update' ? { ok: true, value: { jobs: [], total: 0, truncated: false } } : { ok: true, value: answers(payload) };
+
+test('the header offers a newer version from the plugin registry; the dialog confirms it, follows the steps, and can be left to run in the background', async () => {
+  let current = { ...IDLE };
+  const acked = [];
+  const { render, nodes, rpcCalls, intervals } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(payload => {
+    if (payload.action === 'check') return current;
+    if (payload.action === 'install') { current = { ...RUNNING, step: 'downloading', steps: ['checking', 'downloading'], received: 250, total: 1000 }; return current; }
+    if (payload.action === 'ack') { acked.push(payload.action); current = { ...current, acknowledged: true }; return current; }
+    current = { ...current, step: 'installing', steps: ['checking', 'downloading', 'installing'], received: 0, total: 0 };
+    return current;
+  }) });
   render(); await settled(); await settled();
-  let button = render().children.find(node => node?.props?.className === 'cf')?.children.find(node => node?.tag === 'header').children.find(node => node?.props?.className === 'cf-update');
-  let update = nodes(button, 'button')[0], note = nodes(button, 'p')[0];
-  assert.equal(update.children[0], '更新到 0.8.61'); assert.equal(update.props['data-state'], 'available');
-  assert.equal(note.children[0], '有新版本 0.8.61 · 发布于 2026-12-06，安装包约 480 MB。');
-  await update.props.onClick(); await settled();
-  update = nodes(render(), 'button').find(node => node.props.className === 'cf-update-btn');
-  assert.equal(update.children[0], '正在安装…'); assert.equal(update.props.disabled, true);
-  // The Host finishes while the page polls: the button settles on the installed version.
-  await update.props.onClick?.(); // disabled: no handler runs
-  const settle = await panel({ feed: { jobs: [], total: 0, truncated: false } });
-  assert.ok(settle, 'a later mount shows the installed version');
+  const view = () => updateParts(nodes, render());
+  assert.equal(view().button.children[0], '更新到 0.8.61'); assert.equal(view().button.props['data-state'], 'available');
+  assert.equal(view().note, undefined, 'the details are in the dialog, not under the button');
+  assert.equal(view().dialog, undefined);
+  await view().button.props.onClick(); await settled();
+  assert.equal(rpcCalls.filter(call => call.endpoint === 'clipforge-commerce/update').length, 1, 'opening the dialog asks the Host for nothing');
+  assert.equal(view().title, '更新电商广告插件');
+  assert.deepEqual(view().text, ['0.8.60 → 0.8.61', '新版本（约 480 MB）会先完整下载并校验，期间可以照常使用；随后插件会短暂停止并切换到新版本。安装失败时会保留或重新安装 0.8.60。']);
+  assert.equal(nodes(view().dialog, 'div').find(node => node.props.className === 'cf-upd-row').children[1].children[0], 'https://registry.example/plugins/registry');
+  assert.deepEqual(view().foot.map(node => node.children[0]), ['取消', '更新']);
+  await view().foot[1].props.onClick(); await settled(); await settled();
+  assert.equal(rpcCalls.at(-1).payload.action, 'install'); assert.equal(rpcCalls.at(-1).payload.version, '0.8.61');
+  assert.equal(view().title, '正在更新到 0.8.61');
+  assert.deepEqual(view().steps, [['检查 0.8.61', 'done'], ['下载 0.8.61（25%）', 'running']]);
+  assert.deepEqual(view().foot.map(node => node.children[0]), ['后台运行']);
+  await view().foot[0].props.onClick(); await settled();
+  assert.equal(view().dialog, undefined, 'the dialog closes');
+  assert.equal(view().button.children[0], '正在更新到 0.8.61…');
+  assert.equal(view().note.children[0], '正在更新到 0.8.61，可以继续使用 Harness。');
+  await view().button.props.onClick(); await settled();
+  assert.ok(view().dialog, 'the button opens the dialog again while the update goes on');
+  assert.equal(intervals.filter(interval => interval.fn).at(-1).ms, 2000);
+  current = { state: 'succeeded', target: '0.8.61', from: '0.8.60', restart: false, acknowledged: false, steps: ['checking', 'downloading', 'installing'], current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' };
+  intervals.filter(interval => interval.fn).at(-1).fn(); await settled(); await settled();
+  assert.equal(view().title, '已更新到 0.8.61');
+  assert.deepEqual(view().steps.map(step => step[1]), ['done', 'done', 'done']);
+  assert.equal(view().text.at(-1), '新版本已经开始运行。');
+  assert.deepEqual(view().foot.map(node => node.children[0]), ['完成']);
+  await view().foot[0].props.onClick(); await settled(); await settled();
+  assert.equal(view().dialog, undefined);
+  assert.deepEqual(acked, ['ack']);
+  assert.equal(view().button.children[0], '已更新到 0.8.61');
 });
 
-test('a failed install keeps the reason and the command to run by hand, and its retry installs', async () => {
-  const command = 'dsh plugin --profile web add dsh-clipforge-commerce@0.8.61 --registry https://example.com/plugins/registry';
-  const installed = [];
-  const { render, nodes } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: async ({ endpoint, payload }) => {
-    if (endpoint !== 'clipforge-commerce/update') return { ok: true, value: { jobs: [], total: 0, truncated: false } };
-    if (payload.action === 'install') {
-      installed.push(payload.version);
-      return { ok: true, value: { state: 'installing', target: payload.version, current: '0.8.60', latest: '0.8.61', hasUpdate: true, message: '' } };
-    }
-    return { ok: true, value: { state: 'failed', target: '0.8.61', message: 'pnpm 结束后安装的仍是 0.8.60', current: '0.8.60', latest: '0.8.61', hasUpdate: true, manualCommand: command } };
-  } });
+test('a copy that loads in place of one an update took away shows that update still going on, without opening anything', async () => {
+  let snapshot = { ...RUNNING, step: 'removing', steps: ['checking', 'downloading', 'installing', 'removing'], acknowledged: true };
+  const { render, nodes } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(() => snapshot) });
   render(); await settled(); await settled();
-  const update = nodes(render(), 'div').find(node => node.props.className === 'cf-update');
-  assert.equal(nodes(update, 'button')[0].children[0], '重试更新到 0.8.61');
-  const note = nodes(update, 'p')[0];
-  assert.equal(note.props['data-kind'], 'error');
-  assert.equal(note.children[0], 'pnpm 结束后安装的仍是 0.8.60');
-  assert.equal(nodes(note, 'code')[0].children[0], command);
-  // The Host keeps reporting the failure until the next install, so a retry installs instead of checking again.
-  await nodes(update, 'button')[0].props.onClick(); await settled(); await settled();
+  const view = () => updateParts(nodes, render());
+  assert.equal(view().dialog, undefined);
+  assert.equal(view().button.children[0], '正在更新到 0.8.61…');
+  await view().button.props.onClick(); await settled();
+  assert.deepEqual(view().steps, [['检查 0.8.61', 'done'], ['下载 0.8.61', 'done'], ['安装 0.8.61', 'done'], ['停止并移除 0.8.60', 'running']]);
+  assert.equal(view().button.props.disabled, true, 'a second update does not start while one is running');
+});
+
+test('a failed install keeps the reason in its dialog, where the retry installs', async () => {
+  const installed = [];
+  const failed = { state: 'failed', target: '0.8.61', from: '0.8.60', message: 'Harness 未能安装 0.8.61：ERR_PNPM_FETCH_404；已恢复到 0.8.60', steps: ['checking', 'downloading', 'installing'], current: '0.8.60', latest: '0.8.61', hasUpdate: true, broken: false };
+  const { render, nodes } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(payload => {
+    if (payload.action === 'install') { installed.push(payload.version); return { ...RUNNING, step: 'installing', steps: ['checking', 'installing'] }; }
+    return failed;
+  }) });
+  render(); await settled(); await settled();
+  const view = () => updateParts(nodes, render());
+  assert.equal(view().button.children[0], '重试更新到 0.8.61');
+  assert.equal(view().note.props['data-kind'], 'error');
+  assert.equal(view().note.children[0], 'Harness 未能安装 0.8.61：ERR_PNPM_FETCH_404；已恢复到 0.8.60');
+  // The Host keeps reporting the failure until the next install, so the retry installs instead of checking again.
+  await view().button.props.onClick(); await settled();
+  assert.equal(view().title, '未能更新到 0.8.61');
+  assert.deepEqual(view().steps.map(step => step[1]), ['done', 'done', 'failed']);
+  assert.deepEqual(view().foot.map(node => node.children[0]), ['关闭', '重试']);
+  await view().foot[1].props.onClick(); await settled(); await settled();
   assert.deepEqual(installed, ['0.8.61']);
-  const again = nodes(render(), 'div').find(node => node.props.className === 'cf-update');
-  assert.equal(nodes(again, 'button')[0].children[0], '正在安装…');
-  assert.equal(nodes(again, 'p')[0].props['data-kind'], undefined);
+  assert.equal(view().title, '正在更新到 0.8.61');
+  assert.equal(nodes(view().control, 'p').length, 0);
 });
 
 test('when the registry cannot be reached the header says so and lets the check run again', async () => {
@@ -597,47 +649,52 @@ test('when the registry cannot be reached the header says so and lets the check 
 });
 
 test('a click asks the registry afresh, while opening the page is content with the cached answer', async () => {
-  const { render, nodes, rpcCalls } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: async ({ endpoint, payload, call }) => {
-    if (endpoint !== 'clipforge-commerce/update') return { ok: true, value: { jobs: [], total: 0, truncated: false } };
-    return call === 1 ? { ok: true, value: { state: 'failed', target: '0.8.61', message: 'pnpm 结束后安装的仍是 0.8.60', current: '0.8.60', latest: '0.8.61', hasUpdate: true } }
-      : { ok: true, value: { state: 'idle', current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' } };
-  } });
+  let current = '0.8.60';
+  const { render, nodes, rpcCalls } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(payload => {
+    if (payload.fresh) current = '0.8.61';
+    return { state: 'idle', current, latest: current, hasUpdate: false, message: '' };
+  }) });
   render(); await settled(); await settled();
-  await nodes(render(), 'div').find(node => node.props.className === 'cf-update').children[0].props.onClick(); await settled(); await settled();
+  const button = () => nodes(render(), 'div').find(node => node.props.className === 'cf-update').children[0];
+  assert.equal(button().children[0], 'v0.8.60 · 检查更新');
+  await button().props.onClick(); await settled(); await settled();
   const checks = rpcCalls.filter(call => call.endpoint === 'clipforge-commerce/update').map(call => call.payload);
   assert.deepEqual(checks.map(call => JSON.stringify(call)), ['{"action":"check"}', '{"action":"check","fresh":true}']);
-  assert.equal(nodes(render(), 'div').find(node => node.props.className === 'cf-update').children[0].children[0], 'v0.8.61 · 检查更新');
+  assert.equal(button().children[0], 'v0.8.61 · 检查更新');
 });
 
-test('under HMR the new copy answers the next poll, and the page settles on it without asking for a restart', async () => {
-  const { render, nodes, intervals } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: async ({ endpoint, payload }) => {
-    if (endpoint !== 'clipforge-commerce/update') return { ok: true, value: { jobs: [], total: 0, truncated: false } };
-    if (payload.action === 'check') return { ok: true, value: { state: 'idle', current: '0.8.60', latest: '0.8.61', hasUpdate: true, message: '' } };
-    if (payload.action === 'install') return { ok: true, value: { state: 'installing', target: '0.8.61', current: '0.8.60', latest: '0.8.61', hasUpdate: true, message: '' } };
-    return { ok: true, value: { state: 'idle', current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' } };
-  } });
+test('under HMR the new copy answers the next poll, and the dialog settles on the outcome without asking for a restart', async () => {
+  const landed = { state: 'idle', current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' };
+  const { render, nodes, intervals } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(payload => payload.action === 'check' ? IDLE : payload.action === 'install' ? RUNNING
+    : payload.action === 'ack' ? { state: 'succeeded', target: '0.8.61', from: '0.8.60', restart: false, acknowledged: true, steps: ['checking'], current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' } : landed) });
   render(); await settled(); await settled();
-  const control = () => nodes(render(), 'div').find(node => node.props.className === 'cf-update');
-  await nodes(control(), 'button')[0].props.onClick(); await settled();
-  assert.equal(nodes(control(), 'button')[0].children[0], '正在安装…');
-  const poll = intervals.filter(interval => interval.fn).at(-1);
-  assert.equal(poll.ms, 3000);
-  poll.fn(); await settled();
-  assert.equal(nodes(control(), 'button')[0].children[0], '已更新到 0.8.61');
-  assert.equal(nodes(control(), 'p')[0].children[0], '已更新到 0.8.61，无需重启。如果这里仍显示旧版本，请重启 Harness。');
+  const view = () => updateParts(nodes, render());
+  await view().button.props.onClick(); await settled();
+  await view().foot[1].props.onClick(); await settled();
+  assert.equal(view().button.children[0], '正在更新到 0.8.61…');
+  intervals.filter(interval => interval.fn).at(-1).fn(); await settled(); await settled();
+  assert.equal(view().button.children[0], '已更新到 0.8.61');
+  assert.equal(view().title, '已更新到 0.8.61');
+  assert.equal(view().text.at(-1), '新版本已经开始运行。');
+  await view().foot[0].props.onClick(); await settled(); await settled();
+  assert.equal(view().note.children[0], '已更新到 0.8.61。');
 });
 
-test('when the new version waits for a restart the page says so', async () => {
-  const { render, nodes } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: async ({ endpoint, payload }) => {
-    if (endpoint !== 'clipforge-commerce/update') return { ok: true, value: { jobs: [], total: 0, truncated: false } };
-    if (payload.action === 'check') return { ok: true, value: { state: 'idle', current: '0.8.60', latest: '0.8.61', hasUpdate: true, message: '' } };
-    return { ok: true, value: { state: 'succeeded', target: '0.8.61', restart: true, current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' } };
-  } });
+test('when the new version waits for a restart the dialog and the page say so', async () => {
+  const { render, nodes, intervals } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(payload => payload.action === 'check' ? IDLE
+    : payload.action === 'install' ? RUNNING : payload.action === 'ack' ? { state: 'succeeded', target: '0.8.61', from: '0.8.60', restart: true, acknowledged: true, steps: ['checking', 'downloading', 'installing'], current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' }
+      : { state: 'succeeded', target: '0.8.61', from: '0.8.60', restart: true, acknowledged: false, steps: ['checking', 'downloading', 'installing'], current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' }) });
   render(); await settled(); await settled();
-  await nodes(render(), 'div').find(node => node.props.className === 'cf-update').children[0].props.onClick(); await settled(); await settled();
-  const control = nodes(render(), 'div').find(node => node.props.className === 'cf-update');
-  assert.equal(nodes(control, 'button')[0].children[0], '已安装 0.8.61');
-  assert.equal(nodes(control, 'p')[0].children[0], '已安装 0.8.61，重启 Harness 后生效。');
+  const view = () => updateParts(nodes, render());
+  await view().button.props.onClick(); await settled();
+  await view().foot[1].props.onClick(); await settled();
+  view();
+  intervals.filter(interval => interval.fn).at(-1).fn(); await settled(); await settled();
+  assert.equal(view().button.children[0], '已安装 0.8.61，重启后生效');
+  assert.equal(view().title, '已更新到 0.8.61');
+  assert.equal(view().text.at(-1), '已安装 0.8.61，重启 Harness 后生效。');
+  await view().foot[0].props.onClick(); await settled(); await settled();
+  assert.equal(view().note.children[0], '已安装 0.8.61，重启 Harness 后生效。');
 });
 
 test('dashboard charts up to twelve recent task durations as dense steps', async () => {

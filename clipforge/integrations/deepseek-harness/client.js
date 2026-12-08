@@ -650,18 +650,48 @@ window.__ModuleLoader__.load({
     }
     // Version and update: one look at the plugin registry when the page opens, the install itself run by the Host.
     const UPDATE_ENDPOINT = 'clipforge-commerce/update';
+    const UPDATE_STEPS = { checking: '检查版本', downloading: '下载新版本', installing: '安装新版本', removing: '停止并移除旧版本', restoring: '恢复旧版本' };
+    const UPDATE_DIALOG_STYLES = `
+.cf-upd{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:#0b102080;color:var(--ink,#1a1d26)}
+.cf-upd-box{width:min(460px,100%);background:var(--card,#fff);border-radius:14px;box-shadow:0 18px 50px #0b102040;overflow:hidden;font:13px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.cf-upd-body{padding:22px 22px 8px}
+.cf-upd-body h3{margin:0;font-size:17px;font-weight:650}
+.cf-upd-ver{margin:4px 0 0;font-size:12.5px;color:var(--muted,#6b7280)}
+.cf-upd-row{display:flex;gap:12px;margin:14px 0 0;padding:10px 12px;border-radius:10px;background:var(--tile,#f4f5f8);font-size:12.5px}
+.cf-upd-row span:first-child{flex:none;color:var(--muted,#6b7280)}
+.cf-upd-row span:last-child{overflow-wrap:anywhere;user-select:text}
+.cf-upd-text{margin:14px 0 0;font-size:12.5px;color:var(--muted,#6b7280)}
+.cf-upd-steps{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.cf-upd-step{display:flex;align-items:center;gap:10px;font-size:12.5px}
+.cf-upd-step[data-state=pending]{color:var(--muted,#6b7280)}
+.cf-upd-step[data-state=failed]{color:#c2410c}
+.cf-upd-mark{flex:none;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;font-size:11px}
+.cf-upd-mark svg{width:18px;height:18px}
+.cf-upd-step[data-state=running] .cf-upd-mark{border:2px solid var(--accent,#2563eb);border-right-color:transparent;border-radius:50%;animation:cf-upd-spin .8s linear infinite}
+@keyframes cf-upd-spin{to{transform:rotate(360deg)}}
+.cf-upd-icon{width:30px;height:30px;margin-bottom:10px}
+.cf-upd-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 22px 20px}
+.cf-upd-foot button{font:inherit;font-size:13px;height:34px;padding:0 18px;border-radius:9px;cursor:pointer;border:1px solid var(--line,#e3e5ea);background:var(--card,#fff);color:var(--ink,#1a1d26)}
+.cf-upd-foot button:hover{background:var(--tile,#f4f5f8)}
+.cf-upd-foot button[data-kind=primary]{background:var(--accent,#2563eb);border-color:transparent;color:#fff}
+.cf-upd-foot button[data-kind=primary]:hover{filter:brightness(1.08);background:var(--accent,#2563eb)}
+`;
     function UpdateControl({ rpc }) {
       const [snap, setSnap] = React.useState(null);
       const [phase, setPhase] = React.useState('loading');
       const [error, setError] = React.useState('');
+      // The update runs on the Host: closing its dialog only hides it, and the button keeps showing how it is going.
+      const [open, setOpen] = React.useState(false);
       // Under HMR the Host replaces the plugin while the page polls, and the new copy answers `idle` with no operation: that is the update having landed without a restart.
       // The poll callback outlives renders, so the version being installed is kept in a ref.
       const installing = React.useRef('');
       const accept = next => {
         if (next.target) installing.current = next.target;
         const landed = phase === 'installing' && next.state === 'idle' && installing.current && next.current === installing.current;
-        setSnap(landed ? { ...next, target: installing.current } : next);
-        if (next.state === 'installing') setPhase('installing'); else if (next.state === 'succeeded' || landed) setPhase('done'); else if (next.state === 'failed') { setPhase('failed'); setError(next.message); } else setPhase('idle');
+        const merged = landed ? { ...next, state: 'succeeded', target: installing.current } : next;
+        setSnap(merged);
+        if (merged.state === 'succeeded' && merged.acknowledged === false) setOpen(true);
+        if (merged.state === 'installing') setPhase('installing'); else if (merged.state === 'succeeded') setPhase('done'); else if (merged.state === 'failed') { setPhase('failed'); setError(merged.message); } else setPhase('idle');
       };
       React.useEffect(() => {
         let live = true;
@@ -671,32 +701,69 @@ window.__ModuleLoader__.load({
       React.useEffect(() => {
         if (phase !== 'installing' || typeof setInterval !== 'function') return;
         let live = true;
-        const timer = setInterval(() => rpc(UPDATE_ENDPOINT, { action: 'status' }).then(next => { if (live && next.state !== 'installing') accept(next); }, () => {}), 3000);
-        return () => { live = false; clearInterval(timer); installing.current = ''; };
+        const timer = setInterval(() => rpc(UPDATE_ENDPOINT, { action: 'status' }).then(next => { if (live) accept(next); }, () => {}), 2000);
+        return () => { live = false; clearInterval(timer); };
       }, [phase]);
       const version = snap?.current || '';
-      const shown = { loading: '…', idle: version ? `v${version} · 检查更新` : '检查更新', error: '重试检查', done: snap?.target ? (snap.restart ? `已安装 ${snap.target}` : `已更新到 ${snap.target}`) : '已更新', failed: snap?.target ? `重试更新到 ${snap.target}` : '重试更新', installing: '正在安装…', available: `更新到 ${snap?.latest}` };
-      const available = phase === 'idle' && snap?.hasUpdate && snap.latest;
-      const state = available ? 'available' : phase === 'done' ? 'done' : undefined;
-      const published = available && snap.publishedAt ? ` · 发布于 ${snap.publishedAt.slice(0, 10)}` : '';
-      const note = phase === 'installing' ? `正在下载并安装 ${snap?.target || ''}，请不要关闭 Harness。`
-        : phase === 'done' ? (snap.restart ? `已安装 ${snap.target}，重启 Harness 后生效。` : `已更新到 ${snap.target}，无需重启。如果这里仍显示旧版本，请重启 Harness。`)
-        : available ? `有新版本 ${snap.latest}${published}，安装包约 480 MB。` : '';
-      // After a failure the Host keeps reporting it until the next install, so the retry goes straight to the install.
-      const click = async () => {
-        if (available || (phase === 'failed' && snap?.latest)) {
-          setPhase('installing'); setError('');
-          try { accept(await rpc(UPDATE_ENDPOINT, { action: 'install', version: snap.latest })); }
-          catch (failure) { setPhase('error'); setError(failure?.message || '无法开始更新'); }
-          return;
-        }
-        setPhase('loading'); setError('');
-        try { accept(await rpc(UPDATE_ENDPOINT, { action: 'check', fresh: true })); } catch (failure) { setPhase('error'); setError(failure?.message || '暂时无法检查更新'); }
+      const busy = phase === 'installing';
+      const available = phase === 'idle' && snap?.hasUpdate && snap?.latest;
+      const state = busy ? 'installing' : available ? 'available' : phase === 'done' ? 'done' : phase === 'failed' ? 'failed' : undefined;
+      const shown = { loading: '…', idle: version ? `v${version} · 检查更新` : '检查更新', error: '重试检查', done: snap?.restart ? `已安装 ${snap?.target}，重启后生效` : `已更新到 ${snap?.target}`, failed: snap?.target ? `重试更新到 ${snap?.target}` : '重试更新', installing: `正在更新到 ${snap?.target || ''}…`, available: `更新到 ${snap?.latest}` };
+      const start = async version => {
+        setPhase('installing'); setError('');
+        try { accept(await rpc(UPDATE_ENDPOINT, { action: 'install', version })); }
+        catch (failure) { setPhase('error'); setError(failure?.message || '无法开始更新'); }
       };
+      const click = () => {
+        if (available || phase === 'done' || phase === 'failed' || busy) { setOpen(true); return; }
+        setPhase('loading'); setError('');
+        rpc(UPDATE_ENDPOINT, { action: 'check', fresh: true }).then(accept, failure => { setPhase('error'); setError(failure?.message || '暂时无法检查更新'); });
+      };
+      const note = busy ? `正在更新到 ${snap?.target || ''}，可以继续使用 Harness。`
+        : phase === 'done' && !open ? (snap.restart ? `已安装 ${snap?.target}，重启 Harness 后生效。` : `已更新到 ${snap?.target}。`) : '';
       return h('div', { className: 'cf-update' },
-        h('button', { type: 'button', className: 'cf-update-btn', 'data-state': state, disabled: phase === 'loading' || phase === 'installing' || phase === 'done', title: available ? '从插件源下载并安装新版本' : '检查插件是否有新版本', onClick: click }, shown[state ?? phase]),
-        (note || error) && h('p', { role: 'status', className: 'cf-update-note', 'data-kind': error ? 'error' : undefined }, error || note,
-          error && snap?.manualCommand ? h('code', null, snap.manualCommand) : null));
+        h('button', { type: 'button', className: 'cf-update-btn', 'data-state': state, disabled: phase === 'loading' || busy, title: available ? '先下载新版本，再切换到它' : busy ? '查看更新进度' : '检查插件是否有新版本', onClick: click }, shown[state ?? phase]),
+        (note || error) && !open && h('p', { role: 'status', className: 'cf-update-note', 'data-kind': error && phase !== 'done' ? 'error' : undefined }, error && phase !== 'done' ? error : note),
+        open ? h(UpdateDialog, { snap, phase, error, onClose: () => setOpen(false), onStart: () => start(snap?.latest), onAck: async () => {
+          setOpen(false);
+          try { accept(await rpc(UPDATE_ENDPOINT, { action: 'ack' })); } catch {}
+        } }) : null);
+    }
+    // The same three moments as the update dialog of Harness's own Plugins page: what will change, what is being
+    // done, and how it ended.
+    function UpdateDialog({ snap, phase, error, onClose, onStart, onAck }) {
+      const kind = phase === 'installing' ? 'running' : phase === 'done' ? 'done' : phase === 'failed' ? 'failed' : 'confirm';
+      const from = snap?.from || snap?.current || '';
+      const to = snap?.target || snap?.latest || '';
+      const steps = (snap?.steps || []).map((name, index, all) => {
+        const label = { checking: `检查 ${to}`, downloading: `下载 ${to}`, installing: `安装 ${to}`, removing: `停止并移除 ${from}`, restoring: `重新安装 ${from}` }[name] || UPDATE_STEPS[name] || name;
+        const percent = name === 'downloading' && snap.total > 0 && snap.received > 0 ? `（${Math.min(100, Math.floor(snap.received / snap.total * 100))}%）` : '';
+        const state = kind === 'failed' && index === all.length - 1 ? 'failed' : index < all.length - 1 || kind !== 'running' ? 'done' : 'running';
+        return { label: label + percent, state };
+      });
+      const title = { confirm: '更新电商广告插件', running: `正在更新到 ${to}`, done: `已更新到 ${to}`, failed: `未能更新到 ${to}` }[kind];
+      const icon = state => h('span', { className: 'cf-upd-mark', 'aria-hidden': 'true' },
+        state === 'done' ? h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' }, h('path', { d: 'M4 12.5l5 5L20 6.5' }))
+          : state === 'failed' ? h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round' }, h('path', { d: 'M7 7l10 10M17 7L7 17' })) : null);
+      const outcome = kind === 'done' ? { color: '#16a34a', path: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12.5l2.8 2.8L16.5 9' }
+        : { color: '#c2410c', path: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 8.5l7 7M15.5 8.5l-7 7' };
+      return h('div', { className: 'cf-upd', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, onClick: event => { if (event.target === event.currentTarget && kind !== 'confirm') onClose(); } },
+        h('style', null, UPDATE_DIALOG_STYLES),
+        h('div', { className: 'cf-upd-box' },
+          h('div', { className: 'cf-upd-body' },
+            (kind === 'done' || kind === 'failed') && h('svg', { className: 'cf-upd-icon', viewBox: '0 0 24 24', fill: 'none', stroke: outcome.color, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }, h('path', { d: outcome.path })),
+            h('h3', null, title),
+            kind === 'confirm' ? h('p', { className: 'cf-upd-ver' }, `${from} → ${to}`) : null,
+            kind === 'confirm' && snap?.registry ? h('div', { className: 'cf-upd-row' }, h('span', null, '安装来源'), h('span', null, snap.registry)) : null,
+            kind === 'confirm' ? h('p', { className: 'cf-upd-text' }, `新版本（约 480 MB）会先完整下载并校验，期间可以照常使用；随后插件会短暂停止并切换到新版本。安装失败时会保留或重新安装 ${from}。`) : null,
+            steps.length ? h('ol', { className: 'cf-upd-steps' }, steps.map(step => h('li', { key: step.label, className: 'cf-upd-step', 'data-state': step.state }, icon(step.state), h('span', null, step.label)))) : null,
+            kind === 'done' ? h('p', { className: 'cf-upd-text' }, snap?.restart ? `已安装 ${to}，重启 Harness 后生效。` : '新版本已经开始运行。') : null,
+            kind === 'failed' ? h('p', { className: 'cf-upd-text', role: 'alert' }, error || '更新没有完成。') : null),
+          h('div', { className: 'cf-upd-foot' },
+            kind === 'confirm' ? [h('button', { key: 'cancel', type: 'button', onClick: onClose }, '取消'), h('button', { key: 'go', type: 'button', 'data-kind': 'primary', onClick: onStart }, '更新')] : null,
+            kind === 'running' ? h('button', { type: 'button', onClick: onClose }, '后台运行') : null,
+            kind === 'done' ? h('button', { type: 'button', 'data-kind': 'primary', onClick: onAck }, '完成') : null,
+            kind === 'failed' ? [h('button', { key: 'close', type: 'button', onClick: onClose }, '关闭'), h('button', { key: 'retry', type: 'button', 'data-kind': 'primary', onClick: onStart }, '重试')] : null)));
     }
     // DSH's Plugins app renders this entry at the head of the plugin's own page, beside its switch and uninstall.
     // Only the page of this bundle, or of one of its rows, gets the control; other pages get nothing.
