@@ -4,7 +4,7 @@ import s from '@deepseek-ai/schemastery';
 import { Preferences } from './preferences.mjs';
 import { resolveConfig } from './config.mjs';
 import { CommerceJobs, toolDefinitions } from './jobs.mjs';
-import { Updater, DEFAULT_REGISTRY } from './update.mjs';
+import { Updater, DEFAULT_REGISTRY, pickService } from './update.mjs';
 export const name = 'dsh-clipforge-commerce';
 export const Config = s.object({
   ...Object.fromEntries(['image','imageTranslation','review','video'].flatMap(prefix => ['Provider','Protocol','Model','BaseUrl','Endpoint','ApiKeyEnv','EnvFile','OptionsJson','RuntimeJson'].map(suffix => [prefix+suffix, s.string().volatile()]))),
@@ -30,7 +30,15 @@ export function apply(ctx, config = {}) {
   };
   let jobs, publishFile;
   // The update channel is operational configuration: the profile's registryUrl, else the environment.
-  const updater = new Updater({ registry: () => currentConfig().registryUrl || process.env.CLIPFORGE_REGISTRY_URL || DEFAULT_REGISTRY });
+  // Inside the Desktop app the install goes through the app's own package-manager services.
+  const updater = new Updater({
+    registry: () => currentConfig().registryUrl || process.env.CLIPFORGE_REGISTRY_URL || DEFAULT_REGISTRY,
+    services: () => ({
+      desktopProfiles: pickService(ctx, 'desktopProfiles'),
+      desktopPnpm: pickService(ctx, 'desktopPnpm'),
+      desktopPnpmBootstrap: pickService(ctx, 'desktopPnpmBootstrap'),
+    }),
+  });
   ctx.inject(['settings'], child => {
     if (typeof child.settings.configure === 'function') {
       child.effect(() => child.settings.configure({ auto: false }, ctx.fiber));
