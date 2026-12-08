@@ -30,14 +30,10 @@ export function apply(ctx, config = {}) {
   };
   let jobs, publishFile;
   // The update channel is operational configuration: the profile's registryUrl, else the environment.
-  // Inside the Desktop app the install goes through the app's own package-manager services.
+  // The install itself is run by Harness's own plugin manager, which the Desktop app provides as well.
   const updater = new Updater({
     registry: () => currentConfig().registryUrl || process.env.CLIPFORGE_REGISTRY_URL || DEFAULT_REGISTRY,
-    services: () => ({
-      desktopProfiles: pickService(ctx, 'desktopProfiles'),
-      desktopPnpm: pickService(ctx, 'desktopPnpm'),
-      desktopPnpmBootstrap: pickService(ctx, 'desktopPnpmBootstrap'),
-    }),
+    services: () => ({ pluginManager: pickService(ctx, 'pluginManager') }),
   });
   ctx.inject(['settings'], child => {
     if (typeof child.settings.configure === 'function') {
@@ -93,7 +89,8 @@ async function rpcReply(request, endpoint, handle) {
 }
 export const updateResponse = (request, updater, isBusy) => rpcReply(request, UPDATE_ENDPOINT, payload => {
   const action = payload?.action;
-  if (action === 'check') return updater.check();
+  // A click asks the registry afresh; the check on page mount is content with the cached answer.
+  if (action === 'check') return payload?.fresh === true ? updater.check({ maxAgeMs: 0 }) : updater.check();
   if (action === 'install') return updater.install(String(payload?.version || ''), { isBusy });
   if (action === 'status') return updater.status();
   throw new Error('未知的更新操作');
