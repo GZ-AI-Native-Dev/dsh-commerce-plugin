@@ -676,6 +676,13 @@ window.__ModuleLoader__.load({
         (note || error) && h('p', { role: 'status', className: 'cf-update-note', 'data-kind': error ? 'error' : undefined }, error || note,
           error && snap?.manualCommand ? h('code', null, snap.manualCommand) : null));
     }
+    // DSH's Plugins app renders this entry at the head of the plugin's own page, beside its switch and uninstall.
+    // Only the page of this bundle, or of one of its rows, gets the control; other pages get nothing.
+    function DetailUpdate({ subject, rpc }) {
+      const mine = (subject?.kind === 'bundle' || subject?.kind === 'row') && subject.pkg?.name === 'dsh-clipforge-commerce';
+      if (!mine) return null;
+      return h('div', { className: 'cf-detail-update' }, h('style', null, detailStyles), h(UpdateControl, { rpc }));
+    }
     function useClock(enabled) {
       const [now, setNow] = React.useState(Date.now());
       React.useEffect(() => { if (!enabled || typeof setInterval !== 'function') return; const id = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(id); }, [enabled]);
@@ -959,6 +966,25 @@ body[data-ds-dark-theme] .cfp-tool{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;-
 body[data-ds-dark-theme] .cfp{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;--cfp-bad-ink:#ff8f6b;--cfp-live:#6b86ff;--cfp-live-ink:#93a9ff}
 @media(prefers-reduced-motion:reduce){.cfp *,.cfp-mark .cfp-spin,.cfp-skeleton span,.cfp-pill[data-pulse]:before,.cfp-fresh:before,.cfp-node[data-state=active]:after,.cfp-breathe{animation:none!important;transition:none!important}}
 `;
+    // The control on DSH's own plugin page carries its own rules: the panel stylesheet is not mounted there, and it
+    // sits in the page head beside the page's own buttons.
+    const detailStyles = `
+.cf-detail-update{--card:#fff;--ink:#1f2025;--muted:#6f727b;--line:#ececef;--accent:#3a64e4;--accent-soft:#e9effc;--tile:#f3f4f6;display:flex;align-items:center;gap:10px;box-sizing:border-box;font:12px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+.cf-detail-update *{box-sizing:border-box}
+.cf-detail-update .cf-update-btn{font:inherit;font-size:12px;font-weight:550;border:0;border-radius:8px;background:var(--card);color:var(--ink);height:28px;padding:0 12px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);transition:background .15s,box-shadow .15s,transform .12s;white-space:nowrap}
+.cf-detail-update .cf-update-btn:hover:not(:disabled){background:var(--tile)}
+.cf-detail-update .cf-update-btn:active:not(:disabled){transform:translateY(1px)}
+.cf-detail-update .cf-update-btn:disabled{opacity:.45;cursor:default}
+.cf-detail-update .cf-update-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cf-detail-update .cf-update-btn[data-state=available],.cf-detail-update .cf-update-btn[data-state=done]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px transparent}
+.cf-detail-update .cf-update-btn[data-state=available]:hover:not(:disabled){background:var(--accent);color:#fff}
+.cf-detail-update .cf-update-note{margin:0;max-width:380px;font-size:12px;color:var(--muted)}
+.cf-detail-update .cf-update-note[data-kind=error]{color:#c2410c}
+.cf-detail-update .cf-update-note code{display:block;margin-top:4px;padding:6px 8px;border-radius:6px;background:var(--tile);color:var(--ink);font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;user-select:text}
+body[data-ds-dark-theme] .cf-detail-update{--card:#2a2b31;--ink:#e6e7ea;--muted:#a3a6ae;--line:#3a3b42;--accent:#7d9bff;--accent-soft:#24335f;--tile:#30313a}
+body[data-ds-dark-theme] .cf-detail-update .cf-update-note[data-kind=error]{color:#ff8f6b}
+@media(prefers-reduced-motion:reduce){.cf-detail-update *{transition:none!important}}
+`;
     return {
       inject: ['slots', 'configForms'],
       apply(ctx) {
@@ -992,6 +1018,11 @@ body[data-ds-dark-theme] .cfp{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;--cfp-
             toolCtx.slots.inject('tool.call.toolview', () => toolCtx.slots.register({ name: 'tool.call.toolview', key: toolName }, () => h(ToolProgress, { feed, reveal, toolName })));
           }
         });
+        // The Host's own version check asks the registry the profile is configured for and does not know the plugin
+        // source, so the plugin's page gets its update control from the plugin itself.
+        ctx.inject(['slots'], slotCtx => slotCtx.slots.inject('plugins.detail.actions', () => slotCtx.slots.register({
+          name: 'plugins.detail.actions', id: 'clipforge-commerce',
+        }, ({ subject }) => h(DetailUpdate, { subject, rpc }))));
       },
     };
   },

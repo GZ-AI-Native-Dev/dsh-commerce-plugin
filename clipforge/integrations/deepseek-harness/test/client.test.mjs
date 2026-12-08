@@ -266,11 +266,31 @@ test('without the right-sidebar service the tool cards still register and the op
   assert.match(JSON.stringify(card()), /保温杯 · 等待确认费用/);
   assert.doesNotThrow(() => card().children.at(-1).props.onClick());
 });
-test('plugin manager remains a single native row with only its enable switch',async()=>{
+test('plugin manager keeps its rows free of configuration sections; only the update control sits on the plugin page',async()=>{
  const {registeredSlots}=await panel();
  assert.ok(registeredSlots.includes('main[clipforge-commerce]'));
  assert.ok(registeredSlots.includes('sidebar.panellist'));
- for(const forbidden of ['plugins.item','settings.section','plugins.detail.actions'])assert.ok(!registeredSlots.includes(forbidden),forbidden);
+ for(const forbidden of ['plugins.item','settings.section','plugins.detail.badge','plugins.detail.section'])assert.ok(!registeredSlots.includes(forbidden),forbidden);
+});
+test('the plugin page under DSH\'s Plugins app carries the update control beside uninstall, for this bundle only', async () => {
+  const pkg = { name: 'dsh-clipforge-commerce', version: '0.8.61', installed: true, availability: 'profile', official: false, enabled: true, rows: [] };
+  const installed = { jobs: [], total: 0, truncated: false };
+  const { draw, nodes, rpcCalls } = await panel({ feed: installed, rpcImpl: async ({ endpoint, payload }) => {
+    if (endpoint !== 'clipforge-commerce/update') return { ok: true, value: installed };
+    if (payload.action === 'install') return { ok: true, value: { state: 'installing', target: '0.8.62', current: '0.8.61', latest: '0.8.62', hasUpdate: true, message: '' } };
+    return { ok: true, value: { state: 'idle', current: '0.8.61', latest: '0.8.62', hasUpdate: true, publishedAt: '2026-12-07T02:00:00.000Z', message: '' } };
+  } });
+  const page = subject => draw('plugins.detail.actions[]', { subject });
+  assert.equal(page({ kind: 'item', id: 'agent' }), null, 'an official plugin\'s page gets nothing');
+  assert.equal(page({ kind: 'bundle', pkg: { ...pkg, name: 'dsh-im' } }), null, 'another bundle\'s page gets nothing');
+  assert.equal(nodes(page({ kind: 'row', pkg, row: { rowId: 'clipforge-commerce', moduleName: 'dsh-clipforge-commerce', enabled: true } }), 'button').length, 1);
+  assert.ok(nodes(page({ kind: 'bundle', pkg }), 'style').some(node => /\.cf-detail-update \.cf-update-btn\{/.test(node.children[0])), 'the control brings its own rules: the panel stylesheet is not on this page');
+  await settled(); await settled();
+  const button = nodes(page({ kind: 'bundle', pkg }), 'button')[0];
+  assert.equal(button.children[0], '更新到 0.8.62'); assert.equal(button.props['data-state'], 'available');
+  await button.props.onClick(); await settled();
+  assert.equal(rpcCalls.at(-1).endpoint, 'clipforge-commerce/update'); assert.equal(rpcCalls.at(-1).payload.action, 'install'); assert.equal(rpcCalls.at(-1).payload.version, '0.8.62');
+  assert.equal(nodes(page({ kind: 'bundle', pkg }), 'button')[0].children[0], '正在安装…');
 });
 test('Harness panel saves typed select values atomically with a revision fence', async () => {
  const { render, nodes, control, calls, state } = await panel();
