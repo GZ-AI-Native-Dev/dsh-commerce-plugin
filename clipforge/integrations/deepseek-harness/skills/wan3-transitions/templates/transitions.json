@@ -7,7 +7,9 @@
     "continuity": "same palm, same sweep direction and speed; the frame is fully covered at the cut",
     "condition": "at least two consecutive frames are completely blocked by the palm, with nothing of the first scene visible",
     "dialogue": "her line finishes one pause before the sweep starts, no syllable is cut",
-    "audio": ""
+    "audio": "",
+    "occluder": "the open left palm passes 15cm in front of the lens",
+    "coverage": 2
   },
   {
     "at": 7,
