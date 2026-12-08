@@ -682,8 +682,9 @@ window.__ModuleLoader__.load({
       const note = phase === 'installing' ? `正在下载并安装 ${snap?.target || ''}，请不要关闭 Harness。`
         : phase === 'done' ? (snap.restart ? `已安装 ${snap.target}，重启 Harness 后生效。` : `已更新到 ${snap.target}，无需重启。如果这里仍显示旧版本，请重启 Harness。`)
         : available ? `有新版本 ${snap.latest}${published}，安装包约 480 MB。` : '';
+      // After a failure the Host keeps reporting it until the next install, so the retry goes straight to the install.
       const click = async () => {
-        if (available) {
+        if (available || (phase === 'failed' && snap?.latest)) {
           setPhase('installing'); setError('');
           try { accept(await rpc(UPDATE_ENDPOINT, { action: 'install', version: snap.latest })); }
           catch (failure) { setPhase('error'); setError(failure?.message || '无法开始更新'); }
