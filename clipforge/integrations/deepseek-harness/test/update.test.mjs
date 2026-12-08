@@ -26,6 +26,13 @@ test('the profile a copy belongs to is read from where Harness installed it', ()
   assert.equal(installLocation(pathToFileURL('/root/video-make/clipforge/integrations/deepseek-harness/index.mjs').href), null, 'a source checkout has no profile to update');
 });
 
+test('a copy installed on Windows resolves its profile the same way', () => {
+  const expected = { profile: 'web', profileDir: 'C:/Users/u/.dsh/profiles/web' };
+  assert.deepEqual(installLocation('C:\\Users\\u\\.dsh\\profiles\\web\\node_modules\\dsh-clipforge-commerce\\index.mjs'), expected);
+  assert.deepEqual(installLocation('C:\\Users\\u\\.dsh\\profiles\\web\\node_modules\\.pnpm\\dsh-clipforge-commerce@0.8.60\\node_modules\\dsh-clipforge-commerce\\index.mjs'), expected);
+  assert.equal(installLocation('C:\\src\\deepseek-harness\\index.mjs'), null, 'a source checkout on Windows has no profile to update');
+});
+
 test('the Harness launcher of this process is used first, then a dsh on PATH, the explicit one before both', () => {
   const bin = '/opt/app/node_modules/@deepseek-ai/dsh/lib/bin.js';
   assert.deepEqual(launcherCandidates(bin, {}), [{ command: process.execPath, args: [bin], shell: false }, { command: 'dsh', args: [], shell: false }]);
@@ -91,7 +98,7 @@ test('the update runs Harness\'s own plugin command in the profile directory and
   assert.equal(done.state, 'succeeded'); assert.equal(done.message, ''); assert.equal(done.manualCommand, undefined);
   assert.equal(runs.length, 1);
   assert.equal(runs[0].command, process.execPath);
-  assert.deepEqual(runs[0].args, ['/opt/app/node_modules/@deepseek-ai/dsh/lib/bin.js', 'plugin', '--profile', 'web', 'add', '-w', 'dsh-clipforge-commerce@0.8.61', '--registry', 'https://registry.example/plugins/registry', ]);
+  assert.deepEqual(runs[0].args, ['/opt/app/node_modules/@deepseek-ai/dsh/lib/bin.js', 'plugin', '--profile', 'web', 'add', '-w', 'dsh-clipforge-commerce@0.8.61', '--registry', 'https://registry.example/plugins/registry']);
   assert.equal(runs[0].options.cwd, profileDir);
   assert.equal((await updater.check()).hasUpdate, false, 'the next check reads the installed version');
   assert.equal((await updater.check()).current, '0.8.61');
@@ -99,7 +106,7 @@ test('the update runs Harness\'s own plugin command in the profile directory and
 
 test('a refused, failed or unfindable install reports why and how to finish by hand', async () => {
   const source = new Updater({ registry: 'https://registry.example', moduleUrl: pathToFileURL('/src/index.mjs').href, fetchImpl: jsonFetch() });
-  await assert.rejects(source.install('0.8.61'), /不在 Harness 的 profile 目录中/);
+  await assert.rejects(source.install('0.8.61'), error => /不在 Harness 的 profile 目录中/.test(error.message) && error.message.includes('/src'));
   const { moduleUrl, dir, profileDir } = await installed();
   assert.equal(manualCommand({ profile: 'desktop' }, '0.8.61', DEFAULT_REGISTRY).includes('--profile desktop'), true, 'the desktop manual command targets the app profile');
   const updater = new Updater({ registry: 'https://registry.example', moduleUrl, fetchImpl: jsonFetch(), env: {} });
@@ -185,7 +192,7 @@ test('inside the Desktop app the install runs through the app package-manager se
   const updater = new Updater({ registry: 'https://registry.example/plugins/registry', moduleUrl, fetchImpl: jsonFetch(), services });
   assert.equal((await updater.install('0.8.61')).state, 'installing');
   assert.equal((await updater.operation).state, 'succeeded');
-  assert.deepEqual(calls[0].args, ['add', '-w', '--save-exact', 'dsh-clipforge-commerce@0.8.61', '--registry=https://registry.example/plugins/registry', ]);
+  assert.deepEqual(calls[0].args, ['add', '-w', '--save-exact', 'dsh-clipforge-commerce@0.8.61', '--registry=https://registry.example/plugins/registry']);
   assert.equal(calls[0].cwd, profileDir);
   assert.equal((await updater.check()).current, '0.8.61');
 });
