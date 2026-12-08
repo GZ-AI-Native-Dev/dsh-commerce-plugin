@@ -8,6 +8,8 @@ import { DEFAULT_BASE, PACKAGE_NAME, parseVersion, compareVersions } from './reg
 
 export const DEFAULT_REGISTRY = `${DEFAULT_BASE}/registry`;
 const INSTALL_TIMEOUT_MS = 30 * 60 * 1000;
+// pnpm aborts a tarball download 60s after it starts; the archive is 478MB, which a slow link cannot deliver in that time.
+const FETCH_TIMEOUT_MS = 15 * 60 * 1000;
 const REGISTRY_URL = /^https?:\/\/[^\s&|;<>"'`$(){}[\]]+$/;
 
 export function normalizeRegistry(value) {
@@ -69,7 +71,7 @@ export function failureLine(output) {
 }
 
 export function manualCommand(location, version, registry) {
-  return location ? `dsh plugin --profile ${location.profile} add -w ${PACKAGE_NAME}@${version} --registry ${registry}` : '';
+  return location ? `dsh plugin --profile ${location.profile} add -w ${PACKAGE_NAME}@${version} --registry ${registry} --fetch-timeout ${FETCH_TIMEOUT_MS}` : '';
 }
 
 // The Desktop app manages its own profile and never puts a `dsh` on PATH; its package manager is
@@ -184,7 +186,7 @@ export class Updater {
 
   async run(version, registry) {
     const { profileDir, profile } = this.location;
-    const args = ['plugin', '--profile', profile, 'add', '-w', `${PACKAGE_NAME}@${version}`, '--registry', registry];
+    const args = ['plugin', '--profile', profile, 'add', '-w', `${PACKAGE_NAME}@${version}`, '--registry', registry, '--fetch-timeout', String(FETCH_TIMEOUT_MS)];
     try {
       let last;
       const desktop = await desktopExecutor(
@@ -215,7 +217,7 @@ export class Updater {
   // Desktop's package manager returns stream objects like the Host's own executors do; drain bounded
   // output and translate the outcome into the same shape the CLI runner produces.
   runDesktop(desktop, version, registry, profileDir) {
-    const args = ['add', '-w', '--save-exact', `${PACKAGE_NAME}@${version}`, `--registry=${registry}`];
+    const args = ['add', '-w', '--save-exact', `${PACKAGE_NAME}@${version}`, `--registry=${registry}`, `--fetch-timeout=${FETCH_TIMEOUT_MS}`];
     return new Promise((resolvePromise) => {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), INSTALL_TIMEOUT_MS);
