@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { DEFAULT_REGISTRY, Updater, failureLine, installLocation, launcherCandidates, manualCommand, normalizeRegistry, readPackument, updateStatus } from '../update.mjs';
+import { DEFAULT_REGISTRY, Updater, desktopExecutor, failureLine, installLocation, launcherCandidates, manualCommand, normalizeRegistry, pickService, readPackument, updateStatus } from '../update.mjs';
 import { buildIndex, buildRegistry, compareVersions, parseVersion } from '../registry.mjs';
 
 const PACKUMENT = { 'dist-tags': { latest: '0.8.61' }, time: { '0.8.60': '2026-12-04T09:52:20.443Z', '0.8.61': '2026-12-06T02:00:00.000Z' }, versions: { '0.8.60': {}, '0.8.61': {} } };
@@ -31,8 +31,23 @@ test('the Harness launcher of this process is used first, then a dsh on PATH, th
   assert.deepEqual(launcherCandidates(bin, {}), [{ command: process.execPath, args: [bin], shell: false }, { command: 'dsh', args: [], shell: false }]);
   assert.deepEqual(launcherCandidates(undefined, { CLIPFORGE_DSH_BIN: '/tools/dsh.js' }).map(c => c.args[0]).slice(0, 1), ['/tools/dsh.js']);
   assert.equal(launcherCandidates('/usr/local/bin/dsh', {}).length, 1, 'an unrelated argv[1] is never executed');
-  assert.equal(manualCommand({ profile: 'web' }, '0.8.61', DEFAULT_REGISTRY), `dsh plugin --profile web add dsh-clipforge-commerce@0.8.61 --registry ${DEFAULT_REGISTRY}`);
+  assert.equal(manualCommand({ profile: 'web' }, '0.8.61', DEFAULT_REGISTRY), `dsh plugin --profile web add -w dsh-clipforge-commerce@0.8.61 --registry ${DEFAULT_REGISTRY}`);
   assert.equal(manualCommand(null, '0.8.61', DEFAULT_REGISTRY), '');
+});
+
+test('a manifest that is empty, truncated or missing leaves the version unknown instead of a failing read', async () => {
+  const { dir, moduleUrl } = await installed();
+  const updater = new Updater({ registry: 'https://registry.example', moduleUrl, fetchImpl: jsonFetch(), env: {} });
+  assert.equal(await updater.current, '0.8.60');
+  for (const content of ['', '{"name":"dsh-clipforge-commerce","version":', '{}']) {
+    await writeFile(join(dir, 'package.json'), content);
+    assert.equal(await updater.readCurrent(), null, JSON.stringify(content));
+  }
+  await rm(join(dir, 'package.json'));
+  assert.equal(await updater.readCurrent(), null);
+  await writeFile(join(dir, 'package.json'), JSON.stringify({ name: 'dsh-clipforge-commerce', version: '0.8.62' }));
+  assert.equal(await updater.readCurrent(), '0.8.62');
+  assert.equal(updateStatus(PACKUMENT, null).hasUpdate, false, 'with the installed version unknown no update is offered');
 });
 
 test('a newer latest is an update; the same, an older or a malformed one is none', () => {
@@ -76,7 +91,7 @@ test('the update runs Harness\'s own plugin command in the profile directory and
   assert.equal(done.state, 'succeeded'); assert.equal(done.message, ''); assert.equal(done.manualCommand, undefined);
   assert.equal(runs.length, 1);
   assert.equal(runs[0].command, process.execPath);
-  assert.deepEqual(runs[0].args, ['/opt/app/node_modules/@deepseek-ai/dsh/lib/bin.js', 'plugin', '--profile', 'web', 'add', 'dsh-clipforge-commerce@0.8.61', '--registry', 'https://registry.example/plugins/registry']);
+  assert.deepEqual(runs[0].args, ['/opt/app/node_modules/@deepseek-ai/dsh/lib/bin.js', 'plugin', '--profile', 'web', 'add', '-w', 'dsh-clipforge-commerce@0.8.61', '--registry', 'https://registry.example/plugins/registry', ]);
   assert.equal(runs[0].options.cwd, profileDir);
   assert.equal((await updater.check()).hasUpdate, false, 'the next check reads the installed version');
   assert.equal((await updater.check()).current, '0.8.61');
@@ -85,11 +100,8 @@ test('the update runs Harness\'s own plugin command in the profile directory and
 test('a refused, failed or unfindable install reports why and how to finish by hand', async () => {
   const source = new Updater({ registry: 'https://registry.example', moduleUrl: pathToFileURL('/src/index.mjs').href, fetchImpl: jsonFetch() });
   await assert.rejects(source.install('0.8.61'), /不在 Harness 的 profile 目录中/);
-  const { moduleUrl, dir } = await installed();
-  await mkdir(join(dir, '..', '..', '..', 'desktop', 'node_modules'), { recursive: true });
-  const desktop = new Updater({ registry: 'https://registry.example', moduleUrl: pathToFileURL(join(dir, '..', '..', '..', 'desktop', 'node_modules', 'dsh-clipforge-commerce', 'index.mjs')).href, fetchImpl: jsonFetch() });
-  assert.equal(desktop.location.profile, 'desktop');
-  await assert.rejects(desktop.install('0.8.61'), /桌面应用的 profile/);
+  const { moduleUrl, dir, profileDir } = await installed();
+  assert.equal(manualCommand({ profile: 'desktop' }, '0.8.61', DEFAULT_REGISTRY).includes('--profile desktop'), true, 'the desktop manual command targets the app profile');
   const updater = new Updater({ registry: 'https://registry.example', moduleUrl, fetchImpl: jsonFetch(), env: {} });
   await assert.rejects(updater.install('0.9.0'), /插件源上没有 0.9.0/);
   await assert.rejects(updater.install('latest; rm -rf /'), /版本号格式不正确/);
@@ -100,7 +112,7 @@ test('a refused, failed or unfindable install reports why and how to finish by h
   const state = await failed.operation;
   assert.equal(state.state, 'failed');
   assert.equal(state.message, 'ERR_PNPM_FETCH_404 GET https://registry.example/x: File not found - 404');
-  assert.equal(state.manualCommand, 'dsh plugin --profile web add dsh-clipforge-commerce@0.8.61 --registry https://registry.example');
+  assert.equal(state.manualCommand, 'dsh plugin --profile web add -w dsh-clipforge-commerce@0.8.61 --registry https://registry.example');
   await updater.install('0.8.61');
   const missing = await updater.operation;
   assert.match(missing.message, /没有找到 Harness 命令行与 pnpm/);
@@ -148,4 +160,65 @@ test('the static registry lists each installable release with its digests and a 
     assert.deepEqual([...files.keys()], ['registry/dsh-clipforge-commerce', 'index.json']);
     assert.equal((await readdir(dist)).includes('none'), false);
   } finally { await rm(dist, { recursive: true, force: true }); }
+});
+
+test('inside the Desktop app the install runs through the app package-manager services, like dsh-im', async () => {
+  const { home, profileDir, dir, moduleUrl } = await installed();
+  const packageDir = join(home, 'desktop-package');
+  await mkdir(join(packageDir, 'lib'), { recursive: true });
+  await writeFile(join(packageDir, 'package.json'), JSON.stringify({ name: 'dsh-plugin-desktop' }));
+  const bootPath = join(packageDir, 'lib', 'desktop-cli.js');
+  await writeFile(bootPath, 'console.log("dsh")');
+  const calls = [];
+  const services = () => ({
+    desktopProfiles: { current: { name: 'web', dir: profileDir } },
+    desktopPnpm: {
+      run: async () => { throw new Error('not used'); },
+      runPlugin: async (args, cwd) => {
+        calls.push({ args, cwd });
+        await writeFile(join(dir, 'package.json'), JSON.stringify({ name: 'dsh-clipforge-commerce', version: '0.8.61' }));
+        return { exitCode: 0, signal: null };
+      },
+    },
+    desktopPnpmBootstrap: { activeProfileName: 'web', activeProfileDir: profileDir, appExecutable: process.execPath, dshBootstrapPath: bootPath },
+  });
+  const updater = new Updater({ registry: 'https://registry.example/plugins/registry', moduleUrl, fetchImpl: jsonFetch(), services });
+  assert.equal((await updater.install('0.8.61')).state, 'installing');
+  assert.equal((await updater.operation).state, 'succeeded');
+  assert.deepEqual(calls[0].args, ['add', '-w', '--save-exact', 'dsh-clipforge-commerce@0.8.61', '--registry=https://registry.example/plugins/registry', ]);
+  assert.equal(calls[0].cwd, profileDir);
+  assert.equal((await updater.check()).current, '0.8.61');
+});
+
+test('a Desktop executor that does not match the running app refuses with a manual command', async () => {
+  const { home, profileDir, moduleUrl } = await installed();
+  const electron = '37.0.0';
+  assert.equal(await desktopExecutor({}, { profile: 'web', profileDir, version: '0.8.61', registry: DEFAULT_REGISTRY }), null, 'without desktop services a plain Harness keeps the CLI path');
+  const refused = await desktopExecutor({}, { profile: 'web', profileDir, version: '0.8.61', registry: DEFAULT_REGISTRY, electron }).catch(e => e);
+  assert.match(refused?.message, /缺少桌面包管理服务/, 'an Electron runtime without its services is a broken desktop, not a CLI host');
+  for (const [why, services] of [
+    ['缺少桌面包管理服务', () => ({ desktopPnpmBootstrap: {} })],
+    ['当前桌面 profile 是 other', () => ({ desktopProfiles: { current: { name: 'other', dir: profileDir } }, desktopPnpm: { run: () => {}, runPlugin: () => {} }, desktopPnpmBootstrap: {} })],
+    ['插件安装目录与桌面 profile 不一致', () => ({ desktopProfiles: { current: { name: 'web', dir: join(home, 'elsewhere') } }, desktopPnpm: { run: () => {}, runPlugin: () => {} }, desktopPnpmBootstrap: {} })],
+    ['桌面执行器与当前应用不一致', () => ({ desktopProfiles: { current: { name: 'web', dir: profileDir } }, desktopPnpm: { run: () => {}, runPlugin: () => {} }, desktopPnpmBootstrap: { activeProfileName: 'web', activeProfileDir: profileDir, appExecutable: join(home, 'other-app') } })],
+    ['缺少桌面命令行引导', () => ({ desktopProfiles: { current: { name: 'web', dir: profileDir } }, desktopPnpm: { run: () => {}, runPlugin: () => {} }, desktopPnpmBootstrap: { activeProfileName: 'web', activeProfileDir: profileDir, appExecutable: process.execPath } })],
+  ]) {
+    const error = await desktopExecutor(services(), { profile: 'web', profileDir, version: '0.8.61', registry: DEFAULT_REGISTRY, electron }).catch(e => e);
+    assert.match(error?.message, new RegExp(why.replaceAll(/[()]/g, '\\$&')), why);
+    assert.match(error.message, /dsh plugin --profile web add -w dsh-clipforge-commerce@0\.8\.61/);
+    assert.equal(typeof error.manualCommand, 'string');
+  }
+  const updater = new Updater({ registry: 'https://registry.example', moduleUrl, fetchImpl: jsonFetch(), electron, services: () => ({}) });
+  await updater.install('0.8.61');
+  assert.match((await updater.operation).message, /桌面端暂时无法自动更新（缺少桌面包管理服务）/);
+  await updater.install('0.8.61');
+  const mismatched = new Updater({ registry: 'https://registry.example', moduleUrl, fetchImpl: jsonFetch(), services: () => ({ desktopPnpm: {} }) });
+  await mismatched.install('0.8.61');
+  assert.match((await mismatched.operation).message, /桌面端暂时无法自动更新/);
+});
+
+test('pickService reads Cordis optional services the way the Host exposes them', () => {
+  assert.equal(pickService({ get: name => name === 'desktopPnpm' ? 'svc' : undefined }, 'desktopPnpm'), 'svc');
+  assert.equal(pickService({ desktopProfiles: 'plain' }, 'desktopProfiles'), 'plain');
+  assert.equal(pickService({ get: () => { throw new Error('not ready'); } }, 'desktopPnpm'), undefined);
 });
