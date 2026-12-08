@@ -18,7 +18,7 @@ test('showInput 校验条数、路径、时长、文案与音频',()=>{
  assert.throws(()=>showInput({showVideos:videos,showLabels:['a','b','c','d']}),/文案/);
  assert.throws(()=>showInput({showVideos:videos,showLabels:['字'.repeat(25)]}),/文案/);
  assert.throws(()=>showInput({showVideos:videos,showAudio:'loud'}),/keep 或 mute/);
- assert.deepEqual(showInput({showVideos:videos,showLabels:[' 甲 ','']}),{showVideos:videos,showClipSeconds:4,showLabels:['甲'],showAudio:'keep',showIntro:true});
+ assert.deepEqual(showInput({showVideos:videos,showLabels:[' 甲 ','']}),{showVideos:videos,showClipSeconds:4,showLabels:['甲'],showAudio:'keep',showIntro:true,showStyle:'transitions',showCartoons:[]});
 });
 
 test('planShow 时长等于片头加各条之和，切点数比条数少一且相邻不重复',()=>{
