@@ -1,0 +1,87 @@
+{
+  "job": "street-doc-v15（纯文生视频，无参考图，手持街头纪录片）",
+  "date": "2026-12-07",
+  "mode": "单次 wan3 请求 20s；media: none（0 张参考图）；无调色、无字幕、无音乐、无旁白",
+  "prompt": {
+    "file": "pipeline/single-v15.txt",
+    "sha256": "3f137589f0796b4d6036fd042b70b746aa17b683170c71f135387f42b22543d9",
+    "chars": 4488
+  },
+  "model": {
+    "name": "wan3.0-video-prime",
+    "resolution": "720P",
+    "ratio": "9:16",
+    "audio": true,
+    "promptExtend": false,
+    "requests": 1,
+    "billedSeconds": 20,
+    "taskId": "8baf1c03-1c55-48ab-9e4c-805690a2aa6b"
+  },
+  "style": "手持 POV、自然微晃、真实人流、红灯笼老街、快切纪录片节奏",
+  "beats": [
+    {
+      "t": "0-5s",
+      "note": "老街行走：红灯笼、玩偶摊、木门脸、路人、摩托"
+    },
+    {
+      "t": "5-10s",
+      "note": "手持近景：冰茶+杯壁水珠、手指标摊位、红色玩偶"
+    },
+    {
+      "t": "10-15s",
+      "note": "台阶上穿毛衣的小狗、打伞走远的人"
+    },
+    {
+      "t": "15-20s",
+      "note": "窄巷树光、长凳上的人、餐车蒸汽，仰拍檐间天光"
+    }
+  ],
+  "transitions": [
+    {
+      "at": 5.0,
+      "type": "handheld whip pan",
+      "note": "甩镜运动模糊接镜"
+    },
+    {
+      "at": 10.0,
+      "type": "hand wipe",
+      "note": "手掌盖满画面 → 手移开露出小狗，切换干净"
+    },
+    {
+      "at": 15.0,
+      "type": "handheld whip pan",
+      "note": "向左甩入窄巷"
+    }
+  ],
+  "output": {
+    "file": "outputs/final-v15.mp4",
+    "sha256": "e4cbb9b00e7a53fb6b4805e663616e083caf3d95c5bf2e72482c6ef3706704f4",
+    "bytes": 68696844,
+    "durationSec": 20.039,
+    "resolution": "720x1280",
+    "fps": 30
+  },
+  "quality": {
+    "frameInspection": {
+      "wipe": "9.8-10.0s 手掌边缘到边缘盖满，10.15s 起移开，10.35s 小狗场景已就位",
+      "whip": "5.05-5.2s 出现同方向运动模糊",
+      "faces": "无人物正脸特写、无人对镜头说话",
+      "product": "无商品、无品牌植入"
+    }
+  },
+  "issues": [
+    {
+      "severity": "minor",
+      "time": "全片",
+      "issue": "街景招牌含可读中文店招（环境真实感），非植入",
+      "disposition": "accepted"
+    },
+    {
+      "severity": "info",
+      "time": "全片",
+      "issue": "无台词，未做语检",
+      "disposition": "n/a"
+    }
+  ],
+  "reproducibility": "wan3 未返回 seed，不声称可复现"
+}

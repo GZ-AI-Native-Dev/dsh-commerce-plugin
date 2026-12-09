@@ -1,0 +1,20 @@
+{
+  "shot": "full-v16",
+  "model": "wan3.0-video-prime",
+  "submittedAt": "2026-12-07T03:54:43.329Z",
+  "status": "done",
+  "parameters": {
+    "resolution": "720P",
+    "duration": 20,
+    "ratio": "9:16",
+    "audio": true,
+    "prompt_extend": false
+  },
+  "assets": [],
+  "promptSha256": "c2049494f42cbfc88542c060f356235975cae39030558a51e9fabc36aef1c926",
+  "taskId": "a9f764ff-87ab-4bd6-b7f7-59a9d50987ed",
+  "file": "/root/video-make/krea2-edit/ninja-blender-zh-v1/pipeline/clips/full-v16.mp4",
+  "bytes": 72169181,
+  "sha256": "d790878b320af9ea6d9402b90814b3375584027c89d2648050be735eff7c5416",
+  "finishedAt": "2026-12-07T03:56:44.749Z"
+}

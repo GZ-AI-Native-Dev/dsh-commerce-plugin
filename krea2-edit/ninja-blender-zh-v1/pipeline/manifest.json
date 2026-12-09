@@ -1,0 +1,63 @@
+{
+  "model": "wan3.0-video-prime",
+  "ratio": "9:16",
+  "resolution": "720P",
+  "shots": [
+    {
+      "id": "s1",
+      "duration": 4,
+      "file": "shot1-pour-milk.txt",
+      "note": "牛奶倒到注入线下，瓶子放下"
+    },
+    {
+      "id": "s2",
+      "duration": 4,
+      "file": "shot2-berries.txt",
+      "note": "俯拍圆心；草莓倒完，碗移出画面，末帧只留圆形杯口"
+    },
+    {
+      "id": "s3",
+      "duration": 4,
+      "file": "shot3-lid.txt",
+      "note": "俯拍同一圆心的盖子落下→拧紧→机位升起见脸"
+    },
+    {
+      "id": "s4",
+      "duration": 4,
+      "file": "shot4-blend.txt",
+      "note": "按键→漩涡→急速推进到满幅粉色"
+    },
+    {
+      "id": "s5",
+      "duration": 5,
+      "file": "shot5-pour.txt",
+      "note": "满幅粉色→拉出→倒进杯子"
+    }
+  ],
+  "transitions": [
+    {
+      "at": 4.0,
+      "pair": "s1→s2",
+      "type": "clean hard cut",
+      "note": "状态锁：牛奶液面与瓶子位置一致"
+    },
+    {
+      "at": 8.0,
+      "pair": "s2→s3",
+      "type": "graphic match",
+      "note": "圆形杯口 → 同尺寸同位置圆形盖子（同构图替换）"
+    },
+    {
+      "at": 12.0,
+      "pair": "s3→s4",
+      "type": "clean hard cut",
+      "note": "手从盖子下移到按钮，同轴"
+    },
+    {
+      "at": 16.0,
+      "pair": "s4→s5",
+      "type": "whip zoom",
+      "note": "满幅粉色 → 满幅粉色后拉出（连续变焦）"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+Handheld street-documentary vlog, vertical 9:16, ONE continuous 20-second generation, first-person point of view. The camera is the person: no face is ever featured, no presenter looks into the lens, no brand, no logo, no product, no on-screen text, no stickers, no captions - clean footage only.
+
+STYLE: real handheld phone footage with natural micro-shake and small reframes, documentary rhythm, late-afternoon sun, saturated warm colour, deep shadows, real crowds and street clutter. Auto-exposure breathing is welcome; no dolly moves, no gimbal smoothness.
+
+LOCATION A, 0.0-6.5s: an old pedestrian street in a Chinese hillside town - red lanterns overhead, wooden shopfronts, souvenir and snack stalls, potted plants, worn stone paving. The camera walks forward at eye level, weaving slightly, people passing on both sides, a scooter crossing far ahead.
+
+LOCATION B, 6.5-13.0s: the same street further along - a small dog in a knitted sweater on stone steps, a couple walking away under a black umbrella, hanging red decorations swinging in the breeze.
+
+LOCATION C, 13.0-20.0s: the lane narrows into shade, dappled tree light on the pavement, two people on a wooden bench, steam rising from a food cart; the camera tilts up through the eaves toward the bright sky.
+
+PEOPLE: ordinary passers-by of different ages, casually dressed, moving naturally, never looking at the camera, no one held in focus, no single protagonist.
+
+PHYSICS: hands keep contact with what they hold, cloth and hair move with the walk, shadows follow one consistent sun direction, nothing appears, disappears or duplicates between frames.
+
+[Plot Summary]
+1. 0.00-6.50 sec: the camera walks forward down the old street under the red lanterns, passing stalls and painted signboards, bobbing with each step. FRAMING: eye-level handheld wide, deep street perspective. A warm female Chinese voice-over, off-camera, says: "老街的下午，风从巷口吹过来。"
+2. 6.50-13.00 sec: the walk continues past a small dog on the steps and a couple under a black umbrella, red decorations overhead, people crossing in front of the lens. FRAMING: handheld medium shots at eye level, quick natural reframes. The same off-camera voice says: "一杯冰茶，走到哪算哪。"
+3. 13.00-20.00 sec: the lane narrows into shade, dappled light, two people on a bench, steam from a food cart; the camera tilts up through the eaves to the bright sky. FRAMING: handheld medium then a slow tilt up, sun flare through the leaves. The same off-camera voice says: "天色慢下来，我也慢下来。"
+
+[Audio Style]
+One warm female Chinese voice-over, off-camera, calm and close, as if speaking into the phone; underneath it, real street ambience recorded on the phone - distant chatter, footsteps, a scooter, shop noise, birds. No music, no added effects. The speaker is never shown; the voice is narration only.
+
+[Camera & Core Constraints]
+Handheld first-person camera throughout, eye-level, never on a tripod, never a smooth drone move. Every shot is a continuous walking or turning movement. No one looks at the camera. No faces held in close-up. Natural daylight only. Clean plates: no text, no graphics, no stickers anywhere in frame.
+
+[Transitions & Cuts]
+- Cut 1 at 6.50s: HAND WIPE. OUT a hand rises past the lens and completely covers the frame for two frames; IN the hand clears downward and the street further along is already there.
+- Cut 2 at 13.00s: HANDHELD WHIP PAN. OUT the camera swings left past a lantern until the frame smears into horizontal blur; IN the smear clears in the shaded lane.
+- No other transitions; within each beat the camera keeps moving.
+
+[Negative Prompts]
+face close-up, person looking at camera, presenter, talking to camera, lip sync, product, brand, logo, subtitle, caption, text overlay, sticker, emoji, watermark, gimbal smoothness, drone shot, cinematic dolly, tripod, studio lighting, staged pose, empty street, cartoon, 3D render, plastic waxy skin, extra fingers, finger clipping, objects teleporting, duplicated people, warped architecture, morphing transition

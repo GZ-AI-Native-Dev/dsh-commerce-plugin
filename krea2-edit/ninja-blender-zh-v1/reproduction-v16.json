@@ -1,0 +1,80 @@
+{
+  "job": "street-doc-v16（A 干净素材 + B 后期成片）",
+  "date": "2026-12-07",
+  "pipeline": "A: wan3 单次 20s 纯文生视频（0 参考图，画外旁白）+ B: post/post.mjs 加字幕/标题/角标/切点闪白",
+  "model": {
+    "name": "wan3.0-video-prime",
+    "resolution": "720P",
+    "ratio": "9:16",
+    "audio": true,
+    "promptExtend": false,
+    "requests": 1,
+    "billedSeconds": 20,
+    "taskId": "a9f764ff-87ab-4bd6-b7f7-59a9d50987ed"
+  },
+  "prompt": {
+    "file": "pipeline/single-v16.txt",
+    "sha256": "c2049494f42cbfc88542c060f356235975cae39030558a51e9fabc36aef1c926",
+    "chars": 3995
+  },
+  "post": {
+    "config": "post/config-v16.json",
+    "script": "post/post.mjs",
+    "font": "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+    "reencode": "libx264 crf16 preset slow, bt709 tags, no grading"
+  },
+  "outputs": {
+    "cleanPlate": {
+      "file": "outputs/final-v16.mp4",
+      "sha256": "d790878b320af9ea6d9402b90814b3375584027c89d2648050be735eff7c5416",
+      "bytes": 72169181
+    },
+    "finished": {
+      "file": "outputs/final-v16-post.mp4",
+      "sha256": "a59427abec55f903180e5b79948e69c81a76f2b9508216ff1238b4d4f0bc9908",
+      "bytes": 34194971
+    }
+  },
+  "structure": [
+    {
+      "t": "0-6.5s",
+      "note": "老街行走：红灯笼、木门脸、摊位；6.5s 前手掌盖满画面（手挡接镜）"
+    },
+    {
+      "t": "6.5-13s",
+      "note": "石阶上的小狗、打伞情侣、头顶红饰；13.0s 甩镜进窄巷"
+    },
+    {
+      "t": "13-20s",
+      "note": "斑驳树光、长凳上的人、餐车蒸汽，仰拍檐间天光"
+    }
+  ],
+  "voiceOver": [
+    "老街的下午，风从巷口吹过来。",
+    "一杯冰茶，走到哪算哪。",
+    "天色慢下来，我也慢下来。"
+  ],
+  "overlay": {
+    "title": "老街 · 下午（0.5-3.6s）",
+    "corner": "Bmy | 记录街头的一天",
+    "captions": 3,
+    "cutFlash": "6.5s / 13.0s 各一帧白色 10% 闪"
+  },
+  "quality": {
+    "dialogueGate": {
+      "perWindow": 1.0,
+      "fullFilmRecall": 1.0,
+      "fullFilmPrecision": 1.0,
+      "result": "PASS"
+    }
+  },
+  "issues": [
+    {
+      "severity": "info",
+      "time": "全片",
+      "issue": "街景招牌含可读中文店招，属环境真实感，非植入",
+      "disposition": "accepted"
+    }
+  ],
+  "reproducibility": "wan3 未返回 seed，不声称可复现"
+}

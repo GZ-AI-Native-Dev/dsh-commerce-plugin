@@ -1,0 +1,9 @@
+{
+  "model": "wan3.0-video-prime",
+  "ratio": "9:16",
+  "resolution": "720P",
+  "media": "none",
+  "shots": [
+    { "id": "full-v15", "duration": 20, "file": "single-v15.txt", "note": "街头手持纪录片：四段街景，甩镜+手挡接镜，无参考图" }
+  ]
+}

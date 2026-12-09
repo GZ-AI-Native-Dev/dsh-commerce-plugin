@@ -1,0 +1,85 @@
+{
+  "job": "ninja-blender-zh-v10（一次请求出整片；视线匹配 + 圆形转场）",
+  "date": "2026-12-07",
+  "mode": "单次 wan3 请求 20s；脱离插件；无调色、无字幕、无 BGM",
+  "prompt": {
+    "file": "pipeline/single-v10.txt",
+    "sha256": "81d7088e35235c91c99e2ac7923ed185ed1703b137eaf7f0194eed26934fdef0",
+    "chars": 6992
+  },
+  "materials": {
+    "inputs/1-character.png": "2cc610e68968712923f992656f0b8cd52d9d0cf5a4a0b68badcef971a3e59426",
+    "inputs/2-product.png": "5388f73c9baf1cd1c146a91da2cb3ce7578869b3ad3c22928f168cc88343f653"
+  },
+  "model": {
+    "name": "wan3.0-video-prime",
+    "resolution": "720P",
+    "ratio": "9:16",
+    "audio": true,
+    "promptExtend": false,
+    "requests": 1,
+    "billedSeconds": 20,
+    "taskId": "6ab5b041-d994-40fe-85e6-3a7624f595d5"
+  },
+  "transitions": [
+    {
+      "at": 3.8,
+      "type": "eyeline match",
+      "note": "她低头看杯 → 切到她所见：俯拍杯口奶流打刀片"
+    },
+    {
+      "at": 7.6,
+      "type": "hard cut",
+      "note": "状态匹配：草莓堆满杯口 → 盖子落下"
+    },
+    {
+      "at": 11.4,
+      "type": "hard cut",
+      "note": "同轴：手掌在盖 → 手指在按钮"
+    },
+    {
+      "at": 16.0,
+      "type": "circular",
+      "note": "主杯圆口(粉色) → 同尺寸同位置圆=玻璃杯口，果昔倒入填满"
+    }
+  ],
+  "output": {
+    "file": "outputs/final-v10.mp4",
+    "sha256": "b41baac8604903acbd534ebaf91f6773f4b5ab01262d2792931d0c89e56276b8",
+    "bytes": 20046910,
+    "durationSec": 20.039,
+    "resolution": "720x1280",
+    "fps": 30
+  },
+  "quality": {
+    "dialogueGate": {
+      "perWindow": 1.0,
+      "fullFilmRecall": 0.98,
+      "fullFilmPrecision": 0.98,
+      "result": "PASS",
+      "pronunciationRisk": true
+    },
+    "frameInspection": {
+      "eyeline": "3.70s 眼神落向杯中 → 3.85s 俯拍杯口奶流，切点成立",
+      "circular": "15.8s 俯拍主杯圆口(粉) → 15.95s 同尺寸圆=空玻璃杯口 → 16.3s 起果昔注入填圆",
+      "lid": "14.5-14.8s 手动揭盖可见，之后盖子留在台面左侧全程可见，无凭空消失",
+      "stateChain": "牛奶液面只增不减；草莓 7.4s 后堆至杯口；12s 后为粉色果昔；玻璃杯 16.2s 起只增不减",
+      "duplicates": "全片仅一台破壁机、一只主杯、一只玻璃杯，无随行杯、无第二台设备"
+    }
+  },
+  "issues": [
+    {
+      "severity": "info",
+      "time": "全片",
+      "issue": "ASR 同音字（果西/按过吸档/不節快）须人耳复听",
+      "disposition": "pronunciationRisk:true"
+    },
+    {
+      "severity": "minor",
+      "time": "14.8-15.9s",
+      "issue": "揭盖后俯拍静置约 1 秒，节奏略停",
+      "disposition": "可选后续压缩"
+    }
+  ],
+  "reproducibility": "wan3 未返回 seed，不声称可复现"
+}

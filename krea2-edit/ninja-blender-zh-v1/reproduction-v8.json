@@ -1,0 +1,156 @@
+{
+  "job": "ninja-blender-zh-v8（脱离插件：分镜独立生成 + 剪辑层构图匹配）",
+  "date": "2026-12-07",
+  "mode": "5 次独立 wan3 请求，每镜 4/4/4/4/5 秒；ffmpeg -c copy 无损拼接；无调色、无后期混音",
+  "whyDetached": "插件 commerce 路径强制「每镜机位固定」「相邻镜头景别一近一远」「单次生成」，与参考片里的构图匹配/连续变焦互斥",
+  "materials": {
+    "inputs/1-character.png": {
+      "sha256": "2cc610e68968712923f992656f0b8cd52d9d0cf5a4a0b68badcef971a3e59426"
+    },
+    "inputs/2-product.png": {
+      "sha256": "5388f73c9baf1cd1c146a91da2cb3ce7578869b3ad3c22928f168cc88343f653"
+    }
+  },
+  "model": {
+    "name": "wan3.0-video-prime",
+    "resolution": "720P",
+    "ratio": "9:16",
+    "audio": true,
+    "promptExtend": false,
+    "requests": 5,
+    "billedSeconds": 21
+  },
+  "shots": [
+    {
+      "id": "s1",
+      "promptFile": "pipeline/s1-*.txt",
+      "promptSha256": "46653ec99ee687f9868b9cd7121a8a70d7da77dd8589cf54e9a855adfb9c3236",
+      "taskId": "e7ab07dc-8fb1-49c5-8b50-caccf32595fe",
+      "duration": 4.04,
+      "file": "pipeline/clips/s1.mp4",
+      "sha256": "003a2ca3b7cffb13842852bf149d579f724e38098bd52c74555271aded60004a",
+      "bytes": 3364104
+    },
+    {
+      "id": "s2",
+      "promptFile": "pipeline/s2-*.txt",
+      "promptSha256": "2972f22b94a0ebf470d85743ec498d5c6754480c1f53904177175a9fb622e6a4",
+      "taskId": "77c3db6e-b1e9-42b2-92b4-f6e4d2c086aa",
+      "duration": 4.04,
+      "file": "pipeline/clips/s2.mp4",
+      "sha256": "554fd65a02b183304e6def5926946388a87379cacb5a07787ae8cac4db39a400",
+      "bytes": 4961521
+    },
+    {
+      "id": "s3",
+      "promptFile": "pipeline/s3-*.txt",
+      "promptSha256": "a46707a9f4087da5fcfe5d1c06515c87fcda53c6739343c8d5030e93f9768806",
+      "taskId": "7b008f8b-ef97-4c74-8cb7-73caa6190151",
+      "duration": 4.04,
+      "file": "pipeline/clips/s3.mp4",
+      "sha256": "037bfd0b84741db5bfca4c622dcfb7aa494a5b8b1eb7266e332970ade30e9600",
+      "bytes": 4323226
+    },
+    {
+      "id": "s4",
+      "promptFile": "pipeline/s4-*.txt",
+      "promptSha256": "04d035d6bb5d4a20599ff70e20880a13005b3babad144d421bc197d4b7863e98",
+      "taskId": "752fcbda-6c2e-45ce-8f06-49e1a68599ac",
+      "duration": 4.04,
+      "file": "pipeline/clips/s4.mp4",
+      "sha256": "7d3b6ddbe73ac1a538ceb3b77b491126225397f6513a771d862948d39f84f28a",
+      "bytes": 3877577
+    },
+    {
+      "id": "s5",
+      "promptFile": "pipeline/s5-*.txt",
+      "promptSha256": "748853e812c1b26d5279198e95bbef8e377ad0223c5a51f1b4530236fdc74426",
+      "taskId": "2566d4a3-fbfa-4951-bcc4-c630af9b792c",
+      "duration": 5.038,
+      "file": "pipeline/clips/s5.mp4",
+      "sha256": "4254d6b5b318bfd0dc17ac7df44b1254d7aa0e86c7fa113a8a24dd915e7dcb8c",
+      "bytes": 5210102
+    }
+  ],
+  "bounds": [
+    0,
+    4.04,
+    8.08,
+    12.12,
+    16.16,
+    21.198
+  ],
+  "transitions": [
+    {
+      "at": 4.04,
+      "pair": "s1→s2",
+      "type": "clean hard cut",
+      "note": "牛奶液面与瓶子位置一致"
+    },
+    {
+      "at": 8.08,
+      "pair": "s2→s3",
+      "type": "graphic match",
+      "note": "俯拍圆形杯口 → 同尺寸圆形盖子砸下封口"
+    },
+    {
+      "at": 12.12,
+      "pair": "s3→s4",
+      "type": "clean hard cut",
+      "note": "同轴，手从盖子下移到按钮"
+    },
+    {
+      "at": 16.16,
+      "pair": "s4→s5",
+      "type": "whip zoom",
+      "note": "满幅粉 → 满幅粉后急速拉出"
+    }
+  ],
+  "output": {
+    "file": "outputs/final-v8.mp4",
+    "sha256": "7607e097d0c2d97e805127444537499b4a5226393c6a11f9aebd87606c2bc192",
+    "bytes": 21725749,
+    "durationSec": 21.221,
+    "resolution": "720x1280",
+    "fps": 30,
+    "subtitles": false,
+    "bgm": false
+  },
+  "quality": {
+    "dialogueGate": {
+      "perWindow": 1.0,
+      "fullFilmRecall": 0.98,
+      "fullFilmPrecision": 0.98,
+      "result": "PASS",
+      "pronunciationRisk": true
+    },
+    "continuityGate": {
+      "script": "pipeline/continuity.mjs",
+      "cuts": 4,
+      "confirmed": true,
+      "waived": [
+        {
+          "cut": 2,
+          "item": "level",
+          "reason": "用户确认接受：s2 尾帧草莓堆到杯口、s3 首帧果料下沉"
+        }
+      ],
+      "pairs": "pipeline/continuity/pairs.png"
+    }
+  },
+  "issues": [
+    {
+      "severity": "major",
+      "time": "切点2 (8.08s)",
+      "issue": "s2 尾帧草莓堆到杯口，s3 首帧果料下沉，装量不一致",
+      "disposition": "用户确认不修，delivered_with_issues"
+    },
+    {
+      "severity": "info",
+      "time": "全片",
+      "issue": "ASR 同音字（果西/按过吸档/不节快）须人耳复听",
+      "disposition": "pronunciationRisk:true"
+    }
+  ],
+  "reproducibility": "wan3 未返回 seed，不声称可复现；重需同 SHA-256 素材 + 同提示词重新计费生成"
+}

@@ -1,0 +1,80 @@
+{
+  "video": "krea2-edit/ninja-blender-zh-v1/outputs/final-v16.mp4",
+  "scriptFile": "krea2-edit/ninja-blender-zh-v1/script-v16-check.json",
+  "bounds": [
+    0,
+    6.5,
+    13,
+    20
+  ],
+  "language": "zh",
+  "videoDuration": 20,
+  "audioDuration": 20.039002,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 6.5,
+      "line": "老街的下午，风从巷口吹过来。",
+      "heard": 12,
+      "matched": 12,
+      "expected": 12,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 2,
+      "t0": 6.5,
+      "t1": 13,
+      "line": "一杯冰茶，走到哪算哪。",
+      "heard": 9,
+      "matched": 9,
+      "expected": 9,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 3,
+      "t0": 13,
+      "t1": 20,
+      "line": "天色慢下来，我也慢下来。",
+      "heard": 10,
+      "matched": 10,
+      "expected": 10,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    }
+  ],
+  "fullFilm": {
+    "heard": 31,
+    "chunks": [
+      [
+        0,
+        4.6,
+        "老街的下午,風從巷口吹過來"
+      ],
+      [
+        7.2,
+        10.8,
+        "一杯冰茶,走到哪兒算哪兒"
+      ],
+      [
+        15,
+        19,
+        "天色慢下來,我也慢下來"
+      ]
+    ],
+    "matched": 31,
+    "expected": 31,
+    "recall": 1,
+    "precision": 1,
+    "pass": true,
+    "pronunciationRisk": false
+  },
+  "windowAttributionIssues": [],
+  "errors": [],
+  "pass": true
+}
