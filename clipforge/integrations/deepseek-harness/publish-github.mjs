@@ -22,6 +22,8 @@ const gh = (args, options) => run('gh', args, options);
 const ossutil = (args, options) => run('ossutil64', [OSS_ENDPOINT, ...args], options);
 const repositoryAddress = `https://github.com/${repository}`;
 const versionOf = tag => /^v(\d+\.\d+\.\d+)$/.exec(tag)?.[1];
+// The pull requests live in the source repository, while the release page belongs to the install repository.
+const pullRepository = () => new URL(source.repository.url.replace(/^git\+/, '')).pathname.slice(1).replace(/\.git$/, '');
 
 // What a package needs at run time: its required dependencies, and the optional ones it can run without when the
 // platform leaves them out.
@@ -105,9 +107,9 @@ async function publishTree(payload, stage, version, treeOnly) {
   console.log(`${repositoryAddress} 默认分支已更新为 ${version}（${run('git', ['rev-parse', '--short', 'HEAD'], { cwd: clone, capture: true })}）`);
 }
 
-// The notes list this version's record from the README as a What's Changed list, then one download row per system,
-// then how to install it. Each system's component archive rides on the release page as an asset, beside its digests.
-async function publishRelease(payload, version, changes) {
+// The notes list this version's pull requests as a What's Changed list, then one download row per system, then how
+// to install it. Each system's component archive rides on the release page as an asset, beside its digests.
+async function publishRelease(payload, version, changes, pullRequests) {
   const tag = `v${version}`;
   const tags = gh(['release', 'list', '--repo', repository, '--json', 'tagName', '--jq', '.[].tagName', '--limit', '100'], { capture: true }).split('\n');
   const previous = tags.filter(name => versionOf(name) && compareVersions(version, versionOf(name)) > 0).sort((a, b) => compareVersions(versionOf(b), versionOf(a)))[0];
@@ -116,7 +118,7 @@ async function publishRelease(payload, version, changes) {
     ...Object.values(manifest.targets).map(target => join(payload, 'native-assets', target.archive.name)),
     join(payload, 'native-assets', manifest.checksums),
   ];
-  const notes = releaseNotes({ repository, tag, changes, manifest, previous });
+  const notes = releaseNotes({ repository, pullRepository: pullRepository(), tag, changes, pullRequests, manifest, previous });
   if (tags.includes(tag)) {
     gh(['release', 'edit', '--repo', repository, tag, '--notes', notes]);
     for (const asset of gh(['release', 'view', '--repo', repository, tag, '--json', 'assets', '--jq', '.assets[].name'], { capture: true }).split('\n').filter(Boolean))
@@ -159,6 +161,13 @@ const treeOnlyFlag = arguments_.indexOf('--tree-only');
 if (treeOnlyFlag !== -1 && arguments_[treeOnlyFlag + 1] === undefined) throw new Error('--tree-only needs a directory');
 const dist = resolve(arguments_[0] === undefined || arguments_[0] === '--tree-only' ? '/root/video-make/dist' : arguments_[0]);
 const treeOnly = treeOnlyFlag === -1 ? undefined : resolve(arguments_[treeOnlyFlag + 1]);
+// A version is published from the pull request that carried it: `--pr <number>`, once per pull request.
+const pullNumbers = arguments_.flatMap((value, index) => value === '--pr' ? [arguments_[index + 1]] : []);
+if (pullNumbers.some(value => !/^\d+$/.test(value ?? ''))) throw new Error('--pr needs a pull request number');
+const pullRequests = pullNumbers.map(value => {
+  const [title, author] = gh(['api', `repos/${pullRepository()}/pulls/${value}`, '--jq', '[.title, .user.login] | @tsv'], { capture: true }).split('\t');
+  return { number: Number(value), title, author };
+});
 const archive = join(dist, `${PACKAGE_NAME}-${source.version}-universal.tgz`);
 await stat(archive);
 await stat(`${archive}.sha256`);
@@ -172,7 +181,7 @@ try {
   if (!record) throw new Error(`README.md has no record for ${source.version}`);
   await publishTree(payload, stage, source.version, treeOnly);
   if (treeOnly === undefined) {
-    await publishRelease(payload, source.version, record.split(/(?<=。)/).filter(Boolean));
+    await publishRelease(payload, source.version, record.split(/(?<=。)/).filter(Boolean), pullRequests);
     await prune();
   }
 } finally {

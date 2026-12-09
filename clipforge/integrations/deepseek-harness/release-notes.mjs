@@ -1,5 +1,6 @@
-// The release page carries a What's Changed list, then one download row per system. Every component archive is a
-// release asset named `<package>_<version>_<os>_<arch>.tar.gz`, beside one text file that lists their digests.
+// The release page follows the usual release convention: a What's Changed list of the pull requests that made the
+// version, then one download row per system. Every component archive is a release asset named
+// `<package>_<version>_<os>_<arch>.tar.gz`, beside one text file that lists their digests.
 import { DEFAULT_BASE, PACKAGE_NAME } from './registry.mjs';
 
 const SYSTEM = { darwin: 'macOS', win32: 'Windows', linux: 'Linux' };
@@ -15,12 +16,18 @@ export function downloadRows(manifest, { repository, tag }) {
     .map(target => `| ${SYSTEM[target.platform]} | ${architecture(target.platform, target.arch)} | [\`${target.name}\`](https://github.com/${repository}/releases/download/${tag}/${target.name}) |`);
 }
 
-export function releaseNotes({ repository, tag, changes, manifest, previous }) {
+// A version names the pull request that carried it; without one, the version record from the README stands in.
+export function changeLines({ pullRepository, changes, pullRequests = [] }) {
+  if (pullRequests.length) return pullRequests.map(pull => `* [PR] ${pull.title} by @${pull.author} in https://github.com/${pullRepository}/pull/${pull.number}`);
+  return changes.map(change => `* ${change}`);
+}
+
+export function releaseNotes({ repository, pullRepository, tag, changes, pullRequests, manifest, previous }) {
   const checksums = manifest.checksums;
   return [
-    '## What\'s Changed', ...changes.map(change => `- ${change}`), '',
+    '## What\'s Changed', ...changeLines({ pullRepository, changes, pullRequests }), '',
     '## 组件下载', '',
-    'FFmpeg 和图片处理组件按系统分开打包，文件名写明版本、系统和架构。从仓库地址安装的插件第一次使用时，只下载自己系统的那一个包；同样的文件也在插件源上。', '',
+    'FFmpeg 和图片处理组件按系统分开打包，文件名写明版本、系统和架构。从仓库地址安装和从插件源安装的插件，安装文件里都已带上全部系统的组件，第一次使用不需要下载；发布页这几份同样的文件可以直接下载。', '',
     '| 系统 | 架构 | 文件 |', '| --- | --- | --- |', ...downloadRows(manifest, { repository, tag }), '',
     `校验值：[\`${checksums}\`](https://github.com/${repository}/releases/download/${tag}/${checksums})`, '',
     '## 安装 / 更新', '',
