@@ -747,11 +747,15 @@ test('when the registry cannot be reached the button says so when it is asked to
   render(); await quiet();
   const update = nodes(render(), 'div').find(node => node.props.className === 'cf-update');
   const button = nodes(update, 'button')[0];
+  const buttonText = () => nodes(render(), 'div').find(node => node.props.className === 'cf-update').children[0].children[0];
   assert.equal(button.children[0], '检查更新', 'an unreachable source leaves nothing under the button');
   assert.equal(nodes(update, 'p').length, 0);
   const checks = nodes(render(), 'button').length;
   await button.props.onClick(); await quiet();
-  assert.equal(nodes(render(), 'div').find(node => node.props.className === 'cf-update').children[0].children[0], '无法检查更新', 'a check the button was asked for says that it could not be made');
+  const tip = () => nodes(render(), 'div').find(node => node.props.className === 'cf-update-tip');
+  assert.equal(buttonText(), '检查更新', 'the button stays as it is');
+  assert.equal(tip().children[0], '无法检查更新：插件源返回 HTTP 503', 'a check the button was asked for is answered in a note under the button');
+  assert.equal(tip().props['data-kind'], 'error');
   assert.ok(checks >= 1);
 });
 
@@ -767,9 +771,12 @@ test('a click asks the registry afresh, while opening the page is content with t
   await button().props.onClick(); await quiet();
   const checks = rpcCalls.filter(call => call.endpoint === 'clipforge-commerce/update').map(call => call.payload);
   assert.deepEqual(checks.map(call => JSON.stringify(call)), ['{"action":"check"}', '{"action":"check","fresh":true}']);
-  assert.equal(button().children[0], '已是最新版本');
+  assert.equal(button().children[0], '检查更新');
+  const tip = () => nodes(render(), 'div').find(node => node.props.className === 'cf-update-tip');
+  assert.equal(tip().children[0], '已经是最新版本：0.8.61', 'what the check found is said in a note beside the button');
+  assert.equal(tip().props['data-kind'], undefined);
   for (const timer of timers) timer.fn?.();
-  assert.equal(button().children[0], '检查更新', 'and goes back to what it is');
+  assert.equal(tip(), undefined, 'and the note goes away by itself');
 });
 
 test('under HMR the new copy answers the next poll, and the dialog settles on the outcome without asking for a restart', async () => {
