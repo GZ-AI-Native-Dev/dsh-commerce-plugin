@@ -2,7 +2,7 @@
 // The default branch of the repository becomes the install tree of this version, so that adding the repository
 // address installs the newest version. The release v<version> carries the universal package and the native assets
 // that such an install downloads by digest; the same assets go to the plugin source, which is tried first.
-import { cp, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,13 +21,50 @@ const ossutil = (args, options) => run('ossutil64', [OSS_ENDPOINT, ...args], opt
 const repositoryAddress = `https://github.com/${repository}`;
 const versionOf = tag => /^v(\d+\.\d+\.\d+)$/.exec(tag)?.[1];
 
-async function publishTree(payload, source, stage, version) {
+// What a package needs at run time: its required dependencies, and the optional ones it can run without when the
+// platform leaves them out.
+async function runtimeDependencies(directory) {
+  const manifest = JSON.parse(await readFile(join(directory, 'package.json'), 'utf8'));
+  return Object.entries({ ...manifest.optionalDependencies, ...manifest.dependencies })
+    .map(([name, spec]) => ({ name, optional: manifest.optionalDependencies?.[name] === spec }));
+}
+
+// The runtime dependencies sit packed in the tree, beside the plugin, as they do in the archive: an installation
+// then asks no package registry. Harness stages some installs against an address that is not npm's, where every
+// registry download answers 404.
+async function copyRuntimeDependencies(payload, tree, meta) {
+  const modules = join(payload, 'node_modules');
+  const packed = new Set(RUNTIME_DEPENDENCIES);
+  for (const name of RUNTIME_DEPENDENCIES) {
+    const closure = [name];
+    for (let index = 0; index < closure.length; index++) {
+      const directory = join(modules, closure[index]);
+      if (!await stat(directory).catch(() => undefined)) throw new Error(`${closure[index]} is not packed beside the plugin`);
+      for (const dependency of await runtimeDependencies(directory)) {
+        if (closure.includes(dependency.name)) continue;
+        const present = await stat(join(modules, dependency.name)).catch(() => undefined);
+        if (!present && dependency.optional) continue;
+        if (!present) throw new Error(`${closure[index]} needs ${dependency.name}, which is not packed`);
+        closure.push(dependency.name);
+      }
+    }
+    for (const dependency of closure) packed.add(dependency);
+  }
+  meta.bundledDependencies = [...packed].sort();
+  for (const name of packed) {
+    const target = join(tree, 'node_modules', name);
+    await mkdir(dirname(target), { recursive: true });
+    await cp(join(modules, name), target, { recursive: true, dereference: true });
+  }
+}
+
+async function publishTree(payload, stage, version, treeOnly) {
   const tree = join(stage, 'tree');
   const excluded = new Set(['node_modules', 'native-assets'].map(name => join(payload, name)));
   await cp(payload, tree, { recursive: true, filter: path => !excluded.has(path) });
   const meta = JSON.parse(await readFile(join(tree, 'package.json'), 'utf8'));
-  for (const name of RUNTIME_DEPENDENCIES) if (!source.dependencies?.[name]) throw new Error(`The source manifest declares no ${name}`);
-  meta.dependencies = Object.fromEntries(RUNTIME_DEPENDENCIES.map(name => [name, source.dependencies[name]]));
+  meta.files = meta.files.filter(path => path !== 'native-assets');
+  await copyRuntimeDependencies(payload, tree, meta);
   meta.files = meta.files.filter(path => path !== 'native-assets');
   if (Object.keys(meta.scripts ?? {}).some(name => /^(pre|post)?install$|^prepare$/.test(name))) throw new Error('The manifest runs a script on install');
   await writeFileJson(join(tree, 'package.json'), meta);
@@ -43,7 +80,14 @@ async function publishTree(payload, source, stage, version) {
     '## 插件说明', '', pluginReadme,
   ].join('\n'));
   await writeFileText(join(tree, '.gitattributes'), '* -text\n');
-  await writeFileText(join(tree, '.gitignore'), '/node_modules/\n/native-assets/\n');
+  await writeFileText(join(tree, '.gitignore'), '/native-assets/\n');
+  if (treeOnly !== undefined) {
+    await rm(treeOnly, { recursive: true, force: true });
+    await mkdir(dirname(treeOnly), { recursive: true });
+    await rename(tree, treeOnly);
+    console.log(`安装文件已生成在 ${treeOnly}`);
+    return;
+  }
   const clone = join(stage, 'repo');
   run('git', ['clone', '--quiet', '--depth', '1', `${repositoryAddress}.git`, clone]);
   const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: clone, encoding: 'utf8' }).split('\0').filter(Boolean);
@@ -99,7 +143,11 @@ const writeFileText = (path, text) => writeFile(path, text.endsWith('\n') ? text
 const writeFileJson = (path, value) => writeFileText(path, JSON.stringify(value, null, 2));
 
 const source = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
-const dist = resolve(process.argv[2] || '/root/video-make/dist');
+const arguments_ = process.argv.slice(2);
+const treeOnlyFlag = arguments_.indexOf('--tree-only');
+if (treeOnlyFlag !== -1 && arguments_[treeOnlyFlag + 1] === undefined) throw new Error('--tree-only needs a directory');
+const dist = resolve(arguments_[0] === undefined || arguments_[0] === '--tree-only' ? '/root/video-make/dist' : arguments_[0]);
+const treeOnly = treeOnlyFlag === -1 ? undefined : resolve(arguments_[treeOnlyFlag + 1]);
 const archive = join(dist, `${PACKAGE_NAME}-${source.version}-universal.tgz`);
 await stat(archive);
 await stat(`${archive}.sha256`);
@@ -109,9 +157,11 @@ try {
   const payload = join(stage, 'package');
   const published = JSON.parse(await readFile(join(payload, 'package.json'), 'utf8'));
   if (published.version !== source.version) throw new Error(`${basename(archive)} is version ${published.version}, the source is ${source.version}`);
-  await publishTree(payload, source, stage, source.version);
-  await publishRelease(payload, archive, source.version);
-  await prune();
+  await publishTree(payload, stage, source.version, treeOnly);
+  if (treeOnly === undefined) {
+    await publishRelease(payload, archive, source.version);
+    await prune();
+  }
 } finally {
   await rm(stage, { recursive: true, force: true });
 }
