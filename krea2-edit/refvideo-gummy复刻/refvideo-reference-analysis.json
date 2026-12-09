@@ -1,0 +1,9 @@
+{
+  "environment": "Indoor living room with warm ambient lighting, floor lamp on right, sofa and coffee table in background (t=0.5–4.8); abrupt transition to abstract dark gray smoke-like blur (t=5.4), then soft-focus skin-toned gradient (t=5.9–6.9); outdoor park setting with green grass, trees, bright overcast sky (t=7.4–14.4)",
+  "clothing": "White ribbed crop tank top, no outer layer (t=0.5–4.8); after transition, same white tank top + light beige open button-up shirt worn over it (t=7.4–14.4)",
+  "product": "Transparent plastic bottle with golden-yellow softgels inside; white cap; white label with black text: 'VITALITY LABS' (small V logo above), 'PREMIUM OMEGA-3', '120 SOFTGELS', 'MADE IN USA'; visible consistently at t=0.5, 2.5, 4.8, 7.4, 9.5, 12.5, 14.4",
+  "camera": "Medium close-up, static eye-level shot indoors (t=0.5–4.8); abrupt cut to full-frame abstract blur (t=5.4); then soft-focus macro-like transitions (t=5.9–6.9); re-establishes medium close-up outdoors, slightly low-angle, handheld slight movement (t=7.4–14.4)",
+  "transition_5_to_7": "Hard cut followed by rapid motion blur/cover transition: t=5.4 is near-black abstract texture (likely hand or cloth covering lens), t=5.9–6.4 show diagonal skin-toned streaks (hand moving across lens), t=6.9 is uniform soft gradient — indicates a deliberate hand-wipe transition from indoor to outdoor scene, not fade or叠化",
+  "gestures": "t=0.5–4.8: Right hand holds bottle steadily in front of chest, left hand occasionally gestures near face; t=5.4–6.9: No visible person — inferred hand movement causing transition; t=7.4–9.5: Bottle held in left hand, right hand points toward self (t=9.5) and opens palm; t=12.5: Right hand raises index finger (emphasizing point); t=14.4: Left hand brings bottle forward for close-up display, fingers curled around base",
+  "person_count": "[1,1,1,1,0,0,0,0,1,1,1] — single person in all visible frames; no split-screen used"
+}

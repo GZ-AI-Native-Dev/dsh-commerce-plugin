@@ -209,6 +209,8 @@ krea2-edit/*-face-crop-check.json
 krea2-edit/*-reference-analysis.json
 krea2-edit/*-request-body.json
 krea2-edit/gummy-repro-v3/
+# 任务内临时建的 Python 虚拟环境（如 openmotion-fx/.venv-matte）不入库
+krea2-edit/**/.venv*/
 # 本地生图临时输出（qwen image serving，未追踪防误提交）
 *_serving_output_*.png
 # 本地诊断截屏（持续新增，统一忽略）
