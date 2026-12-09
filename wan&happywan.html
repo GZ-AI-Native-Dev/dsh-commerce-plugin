@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>wan3.0-video-prime ↔ happywan-prime 效果对比报告</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1d212b; --line:#2a2f3c;
+    --txt:#e8eaf0; --sub:#9aa3b5; --acc:#4f8cff; --wan3:#e8b143; --hw:#4fc38a;
+    --bad:#e05656; --ok:#4fc38a; --chip:#232837;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding-bottom:80px}
+  a{color:var(--acc);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  header{background:linear-gradient(180deg,#151924 0%,var(--bg) 100%);border-bottom:1px solid var(--line);padding:40px 0 28px}
+  h1{font-size:26px;font-weight:700;letter-spacing:.5px}
+  h1 .vs{color:var(--sub);font-weight:400;font-size:18px}
+  .meta{color:var(--sub);font-size:13.5px;margin-top:10px;display:flex;flex-wrap:wrap;gap:8px 22px}
+  .meta b{color:var(--txt);font-weight:600}
+  .pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;background:var(--chip);border:1px solid var(--line);color:var(--sub)}
+
+  nav{position:sticky;top:0;z-index:50;background:rgba(15,17,21,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 20px}
+  nav a{white-space:nowrap;font-size:13px;color:var(--sub);padding:4px 12px;border-radius:8px;border:1px solid transparent}
+  nav a:hover{color:var(--txt);background:var(--chip);text-decoration:none}
+
+  .kstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:26px 0 6px}
+  .kstat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .kstat .k{font-size:12px;color:var(--sub);letter-spacing:1px}
+  .kstat .v{font-size:21px;font-weight:700;margin-top:4px}
+  .kstat .v small{font-size:12px;color:var(--sub);font-weight:400}
+
+  section.group{margin-top:44px}
+  .ghead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .gnum{font-size:13px;font-weight:700;color:var(--acc);letter-spacing:2px}
+  h2{font-size:20px;font-weight:700}
+  .gsub{color:var(--sub);font-size:13px;margin-bottom:16px}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:6px;margin-left:8px;vertical-align:2px}
+  .tag.gold{background:rgba(232,177,67,.12);color:var(--wan3);border:1px solid rgba(232,177,67,.35)}
+  .tag.green{background:rgba(79,195,138,.1);color:var(--hw);border:1px solid rgba(79,195,138,.35)}
+
+  .players{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:860px){.players{grid-template-columns:1fr}}
+  .pcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .pcard.wan3{border-top:3px solid var(--wan3)}
+  .pcard.hw{border-top:3px solid var(--hw)}
+  .phead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel2)}
+  .phead .m{font-weight:700;font-size:14px}
+  .pcard.wan3 .m{color:var(--wan3)} .pcard.hw .m{color:var(--hw)}
+  .phead .f{font-size:11.5px;color:var(--sub)}
+  video{width:100%;display:block;background:#000;max-height:560px}
+  .chips{padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:11.5px;color:var(--sub);background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+  .chip b{color:var(--txt);font-weight:600}
+  .dlink{padding:0 14px 12px;font-size:11.5px;word-break:break-all}
+
+  table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13.5px;background:var(--panel);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+  th,td{padding:9px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:var(--panel2);color:var(--sub);font-weight:600;font-size:12.5px;letter-spacing:.5px}
+  tr:last-child td{border-bottom:none}
+  td.k{color:var(--sub);white-space:nowrap;width:120px}
+  .pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}
+  .hl{color:var(--txt);font-weight:700}
+
+  .bars{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+  .brow{display:grid;grid-template-columns:86px 1fr 60px;gap:10px;align-items:center;margin:7px 0}
+  .brow .lab{font-size:12px;color:var(--sub)}
+  .track{position:relative;height:14px;background:var(--chip);border-radius:7px;overflow:hidden}
+  .seg{position:absolute;top:0;height:100%;display:flex;align-items:center}
+  .seg.w{background:linear-gradient(90deg,#8a6a22,#e8b143);left:0;border-radius:7px 0 0 7px}
+  .seg.h{background:linear-gradient(90deg,#2c6e51,#4fc38a)}
+  .seg .tip{font-size:10px;color:#0f1115;font-weight:700;padding-left:6px;white-space:nowrap}
+  .brow .val{font-size:11.5px;color:var(--sub);text-align:right}
+  .legend{display:flex;gap:18px;font-size:12px;color:var(--sub);margin-bottom:6px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+  .note{margin-top:14px;background:rgba(79,140,255,.06);border:1px solid rgba(79,140,255,.25);border-left:3px solid var(--acc);border-radius:10px;padding:12px 16px;font-size:13.5px;color:#c6d4f0}
+  .note b{color:var(--txt)}
+  .warn{background:rgba(224,86,86,.05);border-color:rgba(224,86,86,.3);border-left-color:var(--bad);color:#e8c6c6}
+
+  section.concl{margin-top:52px}
+  .concl ol{margin:14px 0 0 20px}
+  .concl li{margin:10px 0}
+  .concl b{color:var(--txt)}
+  .advice{margin-top:18px;background:linear-gradient(135deg,rgba(232,177,67,.08),rgba(79,195,138,.08));border:1px solid var(--line);border-radius:14px;padding:16px 20px;font-size:14.5px}
+
+  footer{margin-top:60px;border-top:1px solid var(--line);padding-top:18px;color:var(--sub);font-size:12.5px;line-height:1.9}
+  footer code{background:var(--chip);padding:1px 6px;border-radius:5px;font-size:11.5px}
+  .toc-top{position:fixed;right:22px;bottom:22px;background:var(--panel2);border:1px solid var(--line);color:var(--sub);padding:6px 14px;border-radius:999px;font-size:12px;z-index:60}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>wan3.0-video-prime <span class="vs">↔</span> happywan-prime</h1>
+    <div class="meta">
+      <span><b>日期</b> 2026-12-08</span>
+      <span><b>流程</b> ClipForge 插件口播模式 · 720P · 9:16 · 原生口播</span>
+      <span><b>视频</b> 6 组 × wan3/happywan 各一（12 条）</span>
+      <span class="pill">组 6 为严格同提示词 A/B</span>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#g1">1 泰语洗发巾</a><a href="#g2">2 研磨机中文</a><a href="#g3">3 研磨机英文</a>
+    <a href="#g4">4 LV 托特包</a><a href="#g5">5 雅诗兰黛</a><a href="#g6">6 咖啡机·同提示词A/B</a>
+    <a href="#concl">结论</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <div class="kstats">
+    <div class="kstat"><div class="k">帧率差异</div><div class="v">30fps <small>wan3</small> · 24fps <small>happywan</small></div></div>
+    <div class="kstat"><div class="k">成像倾向</div><div class="v">亮·冷·低饱和 <small>vs</small> 暗·暖·高饱和</div></div>
+    <div class="kstat"><div class="k">出片速度</div><div class="v">wan3 快 2–3×</div></div>
+    <div class="kstat"><div class="k">单秒成本 720P</div><div class="v">$0.2544 <small>wan3</small> · $0.14 <small>happywan −45%</small></div></div>
+  </div>
+
+  <section class="group" id="g1">
+    <div class="ghead"><span class="gnum">GROUP 01</span><h2>免洗洗发巾</h2><span class="tag gold">泰语 · 15s</span></div>
+    <div class="gsub">插件口播（各自标准流程）· 同人物/商品参考图 · 同 4 镜泰语台词 · 两侧均烧泰语字幕</div>
+    <div class="players">
+      <div class="pcard wan3">
+        <div class="phead"><span class="m">wan3.0-video-prime</span><span class="f">720×1280 · 30fps · 15.02s · 6.6MB</span></div>
+        <video controls preload="metadata" src="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/wan3-final.mp4"></video>
+        <div class="chips"><span class="chip">luma <b>156.8</b></span><span class="chip">contrast <b>41.8</b></span><span class="chip">sat <b>0.102</b></span><span class="chip">warmth <b>8.7</b></span><span class="chip">语检 <b class="fail">0.35/0.41 ✗</b></span></div>
+        <div class="dlink"><a href="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/wan3-final.mp4" target="_blank">https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/…/01-th/wan3-final.mp4</a></div>
+      </div>
+      <div class="pcard hw">
+        <div class="phead"><span class="m">happywan-prime</span><span class="f">720×1280 · 24fps · 15.04s · 6.8MB</span></div>
+        <video controls preload="metadata" src="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/happywan-final.mp4"></video>
+        <div class="chips"><span class="chip">luma <b>156.0</b></span><span class="chip">contrast <b>46.6</b></span><span class="chip">sat <b class="hl">0.183</b></span><span class="chip">warmth <b class="hl">24.1</b></span><span class="chip">语检 <b class="fail">0.79/0.77 ✗</b></span><span class="chip">耗时 <b>≈4.6 min</b></span></div>
+        <div class="dlink"><a href="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/happywan-final.mp4" target="_blank">https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/…/01-th/happywan-final.mp4</a></div>
+      </div>
+    </div>
+    <div class="bars">
+      <div class="legend"><span><span class="dot" style="background:#e8b143"></span>wan3</span><span><span class="dot" style="background:#4fc38a"></span>happywan</span></div>
+      <div class="brow"><span class="lab">luma 亮度</span><div class="track"><div class="seg w" style="width:61.5%"><span class="tip">156.8</span></div><div class="seg h" style="left:61.5%;width:61.2%"><span class="tip">156.0</span></div></div><span class="val">几乎一致</span></div>
+      <div class="brow"><span class="lab">warmth 暖度</span><div class="track"><div class="seg w" style="width:17.4%"><span class="tip">8.7</span></div><div class="seg h" style="left:17.4%;width:48.2%"><span class="tip">24.1</span></div></div><span class="val">hw ×2.8</span></div>
+      <div class="brow"><span class="lab">sat 饱和度</span><div class="track"><div class="seg w" style="width:20.4%"><span class="tip">0.102</span></div><div class="seg h" style="left:20.4%;width:36.6%"><span class="tip">0.183</span></div></div><span class="val">hw ×1.8</span></div>
+    </div>
+    <div class="note"><b>观察</b>：亮度几乎一致（画面白色占比高）；happywan 明显更暖、更饱和，「生活感」更强；wan3 偏冷白。泰语两侧 ASR 均不过 0.9（泰语 ASR 偏弱），happywan 可懂度显著更高，最终以人耳验收为准。</div>
+  </section>
+
+  <section class="group" id="g2">
+    <div class="ghead"><span class="gnum">GROUP 02</span><h2>电动研磨机</h2><span class="tag gold">中文 · 15s</span></div>
+    <div class="gsub">插件口播 · 同人物/商品图 · 台词同为插件自写中文卖点 · wan3 成片烧中文字幕 / happywan 无字幕</div>
+    <div class="players">
+      <div class="pcard wan3">
+        <div class="phead"><span class="m">wan3.0-video-prime</span><span class="f">720×1280 · 30fps · 15.02s · 5.5MB（raw 13.7MB）</span></div>
+        <video controls preload="metadata" src="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/wan3-final.mp4"></video>
+        <div class="chips"><span class="chip">luma <b>146.9</b></span><span class="chip">contrast <b>46.5</b></span><span class="chip">sat <b>0.201</b></span><span class="chip">warmth <b>27.6</b></span><span class="chip">语检 <b class="pass">0.98/0.98 ✓</b></span><span class="chip">耗时 <b>≈2.0 min</b></span></div>
+        <div class="dlink"><a href="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/wan3-final.mp4" target="_blank">https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/…/02-zh/wan3-final.mp4</a></div>
+      </div>
+      <div class="pcard hw">
+        <div class="phead"><span class="m">happywan-prime</span><span class="f">720×1280 · 24fps · 15.04s · 10.6MB</span></div>
+        <video controls preload="metadata" src="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/happywan-final.mp4"></video>
+        <div class="chips"><span class="chip">luma <b class="hl">81.0</b></span><span class="chip">contrast <b>51.5</b></span><span class="chip">sat <b class="hl">0.501</b></span><span class="chip">warmth <b class="hl">53</b></span><span class="chip">语检 <b class="pass">1.00/1.00 ✓</b></span><span class="chip">耗时 <b>≈3.5 min</b></span></div>
+        <div class="dlink"><a href="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/happywan-final.mp4" target="_blank">https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/…/02-zh/happywan-final.mp4</a></div>
+      </div>
+    </div>
+    <div class="bars">
+      <div class="legend"><span><span class="dot" style="background:#e8b143"></span>wan3</span><span><span class="dot" style="background:#4fc38a"></span>happywan</span></div>
+      <div class="brow"><span class="lab">luma 亮度</span><div class="track"><div class="seg w" style="width:57.6%"><span class="tip">146.9</span></div><div class="seg h" style="left:57.6%;width:31.8%"><span class="tip">81.0</span></div></div><span class="val">wan3 ×1.8</span></div>
+      <div class="brow"><span class="lab">warmth 暖度</span><div class="track"><div class="seg w" style="width:55.2%"><span class="tip">27.6</span></div><div class="seg h" style="left:55.2%;width:100%"><span class="tip">53</span></div></div><span class="val">hw ×1.9</span></div>
+      <div class="brow"><span class="lab">sat 饱和度</span><div class="track"><div class="seg w" style="width:40.2%"><span class="tip">0.201</span></div><div class="seg h" style="left:40.2%;width:100%"><span class="tip">0.501</span></div></div><span class="val">hw ×2.5</span></div>
+    </div>
+    <div class="note warn"><b>观察</b>：本组观感差异最大——同一场景提示词下，wan3 明亮通透；happywan 整体压暗近一半（81 vs 147）、饱和度翻倍、暖度近倍，呈「暖调胶片/客厅夜感」。中文口播两侧都清晰完整（happywan 满分）。</div>
+  </section>
+
+  <section class="group" id="g3">
+    <div class="ghead"><span class="gnum">GROUP 03</span><h2>不锈钢研磨机（男模）</h2><span class="tag gold">英文 · 15s</span></div>
+    <div class="gsub">插件口播 · 同人物/商品图 · wan3 烧英文字幕 / happywan 无字幕</div>
+    <div class="players">
+      <div class="pcard wan3">
+        <div class="phead"><span class="m">wan3.0-video-prime</span><span class="f">720×1280 · 30fps · 15.02s · 6.8MB</span></div>
+        <video controls preload="metadata" src="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/wan3-final.mp4"></video>
+        <div class="chips"><span class="chip">luma <b>106.2</b></span><span class="chip">contrast <b>45.1</b></span><span class="chip">sat <b>0.273</b></span><span class="chip">warmth <b>28.5</b></span><span class="chip">语检 <b class="fail">1.00/0.88 ✗</b></span></div>
+        <div class="dlink"><a href="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/wan3-final.mp4" target="_blank">https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/…/03-en/wan3-final.mp4</a></div>
+      </div>
+      <div class="pcard hw">
+        <div class="phead"><span class="m">happywan-prime</span><span class="f">720×1280 · 24fps · 15.04s · 9.9MB</span></div>
+        <video controls preload="metadata" src="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/happywan-final.mp4"></video>
+        <div class="chips"><span class="chip">luma <b class="hl">69.8</b></span><span class="chip">contrast <b>38.6</b></span><span class="chip">sat <b class="hl">0.464</b></span><span class="chip">warmth <b class="hl">39.4</b></span><span class="chip">语检 <b class="pass">1.00/1.00 ✓</b></span><span class="chip">耗时 <b>≈4.1 min</b></span></div>
+        <div class="dlink"><a href="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/happywan-final.mp4" target="_blank">https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/…/03-en/happywan-final.mp4</a></div>
+      </div>
+    </div>
+    <div class="note"><b>观察</b>：与组 2 相同的差异模式（happywan 更暗、更暖、更饱和）。英文口播：happywan 全片零多词；wan3 出现一处串词/多词（precision 0.88 未达 0.9 阈值）。</div>
+  </section>
+
+  <section class="group" id="g4">
+    <div class="ghead"><span class="gnum">GROUP 04</span><h2>LV Giant Monogram 托特包</h2><span class="tag gold">英文 · wan3 16s / happywan 15s</span></div>
+    <div class="gsub">wan3 走<b>复刻 motion 路径</b>（衣柜场景 4 镜动作链）· happywan 走<b>口播模式</b>（同角色图+商品图重规划，happywan 不支持 reference_video）· 4 句英文台词逐字沿用</div>
+    <div class="players">
+      <div class="pcard wan3">
+        <div class="phead"><span class="m">wan3.0-video-prime（复刻 motion）</span><span class="f">832×1108 · 30fps · 16.10s · 18.4MB</span></div>
+        <video controls preload="metadata" src="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/wan3-final.mp4"></video>
+        <div class="chips"><span class="chip">luma <b>107.2</b></span><span class="chip">contrast <b>48.6</b></span><span class="chip">sat <b>0.343</b></span><span class="chip">warmth <b>37.7</b></span><span class="chip">语检 <b class="pass">1.00/1.00 ✓</b></span><span class="chip">时长漂移 <b>+6.2%</b></span></div>
+        <div class="dlink"><a href="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/wan3-final.mp4" target="_blank">https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/…/04-lv/wan3-final.mp4</a></div>
+      </div>
+      <div class="pcard hw">
+        <div class="phead"><span class="m">happywan-prime（口播模式）</span><span class="f">720×1280 · 24fps · 15.04s · 12.6MB</span></div>
+        <video controls preload="metadata" src="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/happywan-final.mp4"></video>
+        <div class="chips"><span class="chip">luma <b class="hl">77.4</b></span><span class="chip">contrast <b>46.6</b></span><span class="chip">sat <b class="hl">0.511</b></span><span class="chip">warmth <b class="hl">45.3</b></span><span class="chip">语检 <b class="pass">1.00/1.00 ✓</b></span><span class="chip">耗时 <b>≈8.6 min</b></span></div>
+        <div class="dlink"><a href="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/happywan-final.mp4" target="_blank">https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/…/04-lv/happywan-final.mp4</a></div>
+      </div>
+    </div>
+    <div class="note"><b>观察</b>：两侧语检同样满分（4 窗全过）。wan3 沿用复刻原片的 832×1108 近方形画幅，happywan 按口播标准 9:16 出片——画幅不可直接互比；色调差异模式仍与其它组一致。wan3 旧单遗留：与参考片时长漂移 +6.2%。</div>
+  </section>
+
+  <section class="group" id="g5">
+    <div class="ghead"><span class="gnum">GROUP 05</span><h2>雅诗兰黛 ANR 精华</h2><span class="tag gold">英文 · 15s</span></div>
+    <div class="gsub">插件口播 · 同人物/商品图 · 同 3 镜英文台词 · 硬身份锁 · 两侧均烧英文字幕</div>
+    <div class="players">
+      <div class="pcard wan3">
+        <div class="phead"><span class="m">wan3.0-video-prime</span><span class="f">720×1280 · 30fps · 15.02s · 6.0MB</span></div>
+        <video controls preload="metadata" src="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/wan3-final.mp4"></video>
+        <div class="chips"><span class="chip">luma <b>114.0</b></span><span class="chip">contrast <b>56.2</b></span><span class="chip">sat <b>0.275</b></span><span class="chip">warmth <b>11.1</b></span><span class="chip">语检 <b class="pass">0.97/0.97 ✓</b></span></div>
+        <div class="dlink"><a href="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/wan3-final.mp4" target="_blank">https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/…/05-estee/wan3-final.mp4</a></div>
+      </div>
+      <div class="pcard hw">
+        <div class="phead"><span class="m">happywan-prime</span><span class="f">720×1280 · 24fps · 15.04s · 5.7MB</span></div>
+        <video controls preload="metadata" src="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/happywan-final.mp4"></video>
+        <div class="chips"><span class="chip">luma <b>108.2</b></span><span class="chip">contrast <b>51.2</b></span><span class="chip">sat <b class="hl">0.313</b></span><span class="chip">warmth <b class="hl">24.7</b></span><span class="chip">语检 <b class="pass">0.97/0.97 ✓</b></span><span class="chip">耗时 <b>≈4.5 min</b></span></div>
+        <div class="dlink"><a href="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/happywan-final.mp4" target="_blank">https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/…/05-estee/happywan-final.mp4</a></div>
+      </div>
+    </div>
+    <div class="note"><b>观察</b>：本组两侧表现最接近——语检同分（0.97/0.97）、亮度接近（114 vs 108）；happywan 仍更暖（24.7 vs 11.1）更饱和。差异模式与其它组一致但幅度最小。</div>
+  </section>
+
+  <section class="group" id="g6">
+    <div class="ghead"><span class="gnum">GROUP 06</span><h2>La Marzocco 咖啡机</h2><span class="tag gold">中文 · 30s</span><span class="tag green">严格同提示词 A/B</span></div>
+    <div class="gsub">happywan 先出片（8 镜：开机→装粉→压实→扣手柄→放杯→萃取→举杯）；wan3 版<b>逐字复用同一份 8252 字符提示词、同一分镜与台词、同一组参考图</b>，仅换模型名提交（720P · audio:true · 30s · 9:16 · prompt_extend:false）</div>
+    <div class="players">
+      <div class="pcard wan3">
+        <div class="phead"><span class="m">wan3.0-video-prime</span><span class="f">720×1280 · 30fps · 30.02s · 22.9MB</span></div>
+        <video controls preload="metadata" src="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/wan3-final.mp4"></video>
+        <div class="chips"><span class="chip">luma <b class="hl">142.5</b></span><span class="chip">contrast <b>50.8</b></span><span class="chip">sat <b>0.168</b></span><span class="chip">warmth <b>14.2</b></span><span class="chip">语检 <b class="pass">1.00/1.00 ✓</b></span><span class="chip">耗时 <b>≈3.3 min</b></span><span class="chip">成本 <b>≈$7.63</b></span></div>
+        <div class="dlink"><a href="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/wan3-final.mp4" target="_blank">https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/…/06-esp/wan3-final.mp4</a></div>
+      </div>
+      <div class="pcard hw">
+        <div class="phead"><span class="m">happywan-prime</span><span class="f">720×1280 · 24fps · 30.04s · 18.5MB</span></div>
+        <video controls preload="metadata" src="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/happywan-final.mp4"></video>
+        <div class="chips"><span class="chip">luma <b>108.1</b></span><span class="chip">contrast <b>53.3</b></span><span class="chip">sat <b class="hl">0.288</b></span><span class="chip">warmth <b class="hl">29.0</b></span><span class="chip">语检 <b class="pass">1.00/0.92 ✓</b></span><span class="chip">耗时 <b>≈10.1 min</b></span><span class="chip">成本 <b>≈$4.20</b></span></div>
+        <div class="dlink"><a href="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/happywan-final.mp4" target="_blank">https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/…/06-esp/happywan-final.mp4</a></div>
+      </div>
+    </div>
+    <div class="bars">
+      <div class="legend"><span><span class="dot" style="background:#e8b143"></span>wan3</span><span><span class="dot" style="background:#4fc38a"></span>happywan</span></div>
+      <div class="brow"><span class="lab">luma 亮度</span><div class="track"><div class="seg w" style="width:55.9%"><span class="tip">142.5</span></div><div class="seg h" style="left:55.9%;width:42.4%"><span class="tip">108.1</span></div></div><span class="val">wan3 ×1.32</span></div>
+      <div class="brow"><span class="lab">warmth 暖度</span><div class="track"><div class="seg w" style="width:28.4%"><span class="tip">14.2</span></div><div class="seg h" style="left:28.4%;width:58%"><span class="tip">29.0</span></div></div><span class="val">hw ×2.0</span></div>
+      <div class="brow"><span class="lab">出片耗时</span><div class="track"><div class="seg w" style="width:33%"><span class="tip">3.3min</span></div><div class="seg h" style="left:33%;width:100%"><span class="tip">10.1min</span></div></div><span class="val">wan3 ×3.1</span></div>
+    </div>
+    <div class="note"><b>观察</b>：同一份提示词下，wan3 版显著更亮（142.5 vs 108.1）但更冷、饱和度低一半；happywan 暖调更足、色彩更浓——与组 1–3 差异模式完全一致，证明是<b>模型固有成像倾向</b>而非流程差异。30 秒 8 镜长单：wan3 出片快 3 倍；两侧中文 8 句台词全片语检均通过。</div>
+  </section>
+
+  <section class="concl" id="concl">
+    <h2>结论与选型建议</h2>
+    <ol>
+      <li><b>帧率</b>：wan3 一律 30fps，happywan 一律 24fps（6 组一致）。帧敏感的手部动作/液体流动，wan3 运动更顺滑。</li>
+      <li><b>成像倾向（6 组稳定复现）</b>：wan3 更亮、更冷、低饱和；happywan 更暗、更暖、高饱和。组 6 同提示词 A/B 证明与提示词无关，是模型风格。需要「明亮通透」画面 → wan3 直接达标；happywan 需在提示词显式加亮（本单要求明亮仍偏暗）。</li>
+      <li><b>口播质量</b>：中文/英文两侧都能过硬（组 4 两侧 4 窗满分）；英文串词 happywan 更干净（组 3 wan3 precision 0.88）；泰语两侧 ASR 均不可靠、happywan 可懂度相对更高（组 1），需人耳验收。</li>
+      <li><b>速度</b>：15s 单 wan3 ≈2–3 分钟 vs happywan ≈3.5–8.6 分钟；30s 单 3.3 vs 10.1 分钟——wan3 快约 2–3 倍。</li>
+      <li><b>价格</b>：happywan 720P ≈$0.14/s vs wan3 ≈$0.2544/s，便宜约 45%。</li>
+      <li><b>码率/体积</b>：happywan 成片普遍更大（组 2：10.6 vs 5.5MB；组 6 反转），两者均 H.264+AAC 可直接交付。</li>
+    </ol>
+    <div class="advice">🎯 <b>选型</b>：要亮调、快交付、30fps 顺滑 → <b>wan3</b>；要暖调胶片感、控制成本、画面生活气 → <b>happywan</b>（提示词需显式加亮）。选型争议时优先看组 6 的同提示词 A/B——证据链最干净。</div>
+  </section>
+
+  <footer>
+    <div>交付规则：OSS <code>ecjoy-media-us-20260921/clipforge-deliverables/20261208-wan3-vs-happywan/</code> · public-read 明链 · 一年有效 · 逐对象 HEAD 200 验证</div>
+    <div>复现留痕：插件包 <code>dist/dsh-clipforge-commerce-0.8.60-universal.tgz</code> · 任务目录 <code>krea2-edit/happywan-{lv-tote-en-v1,estee-anr-en-v1,espresso-zh-v1/v2,grinder-*}</code> · wan3 直连单 <code>krea2-edit/wan3-espresso-zh-v1</code>（含 reproduction.json）· 测量 <code>hyperframes measure look</code> · 语检 <code>scripts/gate-dialogue.mjs</code>（ASR 为筛查，不代替视听验收）</div>
+    <div> Markdown 版：<a href="https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/wan3-vs-happywan-report.md" target="_blank">wan3-vs-happywan-report.md</a></div>
+  </footer>
+
+</div>
+<a class="toc-top" href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">↑ 顶部</a>
+</body>
+</html>

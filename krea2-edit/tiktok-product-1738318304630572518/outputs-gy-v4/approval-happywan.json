@@ -1,0 +1,14 @@
+{
+  "jobId": "dryshampoo-th-plugin-happywan-15s-v3b",
+  "pendingApproval": {
+    "key": "video:bba4b20a22dd2ecd8a66a33651fe64c1f27dc552ce628f9e76a01e44f6fc7e2d",
+    "kind": "video",
+    "model": "happywan-prime",
+    "purpose": "生成视频（含原生口播与口型）；确认本次提交次数、时长与费用",
+    "requests": 1,
+    "billedSeconds": 15,
+    "promptHash": "6f3dfc49a75a5168e6df9c99f3c4898d63cabb227ace49a35009cc677c77cef4",
+    "id": "video:bba4b20a22dd2ecd8a66a33651fe64c1f27dc552ce628f9e76a01e44f6fc7e2d",
+    "estimatedCost": "当前未配置可核实单价，费用未知；须向用户明确说明后逐次确认"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "jobId": "dryshampoo-th-plugin-happywan-15s-v3b",
+  "engine": "clipforge plugin 0.8.60 standalone CommerceJobs",
+  "model": "happywan-prime",
+  "provider": "dashscope-intl",
+  "mode": "commerce 口播（手写全文 replicatePrompt 路径，复用 v1 已评审内容）",
+  "deliveredAt": "2026-12-08T01:55Z",
+  "artifact": {
+    "path": "outputs-gy-v4/happywan-final-th.mp4",
+    "sha256": "45c66a3a3f73dd8ac252b506939cca57f2185d37c0ff76144570622714435333",
+    "durationSec": 15.041667,
+    "resolution": "720x1280",
+    "codecs": "h264 + aac（烧录字幕）"
+  },
+  "inputs": {
+    "presenter": "inputs/presenter-turnaround.png",
+    "product": "inputs/product-gy.png",
+    "prompt": "outputs-gy-v4/prompt-happywan-v3.txt",
+    "script": "outputs-gy-v4/script-happywan-v3.json",
+    "bounds": [0, 2, 4, 6, 9, 11, 13, 15]
+  },
+  "shots": 7,
+  "language": "th-TH",
+  "quality": {
+    "stage": "finished_with_issues",
+    "dialogueGate": "FAIL（全片 recall 0.79 / precision 0.77，须≥0.9）",
+    "pronunciationRisk": true,
+    "asrNote": "逐镜 ASR 原文与台词逐词对应，差异全为泰语同音异拼（ผ้า→พา、แห้ง→แห่ง、ซอง→สอง、แมตต์→แม็ก 等），疑似 ASR 拼字匹配压分而非念错，需人工听检",
+    "report": "outputs-gy-v4/dialogue-report-happywan-v3b.json"
+  },
+  "reproducible": false,
+  "reproducibleReason": "happywan-prime 未提供 seed，不声称可复现"
+}
