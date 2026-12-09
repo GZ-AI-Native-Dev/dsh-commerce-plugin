@@ -62,12 +62,12 @@ async function copyRuntimeDependencies(payload, tree, meta) {
 
 async function publishTree(payload, stage, version, treeOnly) {
   const tree = join(stage, 'tree');
-  const excluded = new Set(['node_modules', 'native-assets'].map(name => join(payload, name)));
+  // The repository install carries every system's components beside the plugin, so a first use reads them from disk
+  // instead of downloading. Only the dependency tree is replaced by the runtime closure copied below.
+  const excluded = new Set(['node_modules'].map(name => join(payload, name)));
   await cp(payload, tree, { recursive: true, filter: path => !excluded.has(path) });
   const meta = JSON.parse(await readFile(join(tree, 'package.json'), 'utf8'));
-  meta.files = meta.files.filter(path => path !== 'native-assets');
   await copyRuntimeDependencies(payload, tree, meta);
-  meta.files = meta.files.filter(path => path !== 'native-assets');
   if (Object.keys(meta.scripts ?? {}).some(name => /^(pre|post)?install$|^prepare$/.test(name))) throw new Error('The manifest runs a script on install');
   await writeFileJson(join(tree, 'package.json'), meta);
   const pluginReadme = await readFile(join(tree, 'README.md'), 'utf8');
@@ -77,7 +77,7 @@ async function publishTree(payload, stage, version, treeOnly) {
     '## 安装', '',
     `1. 打开 Harness 的「插件」页，点「添加插件」。`,
     `2. 输入本仓库地址并确认：${repositoryAddress}`, '',
-    '仓库的默认分支始终是最新版本，输入仓库地址安装的就是最新版。安装包不附带 FFmpeg 和图片处理组件，第一次使用时插件会自动下载并校验。', '',
+    '仓库的默认分支始终是最新版本，输入仓库地址安装的就是最新版。安装文件里已带 FFmpeg 和图片处理组件（macOS Intel、macOS Apple 芯片、Windows x64、Linux x64、Linux arm64 各一份），第一次使用不需要下载。', '',
     '也可以用命令行按包名从插件源安装或更新：', '',
     '```sh',
     `dsh plugin --profile web add ${PACKAGE_NAME}@latest --registry ${DEFAULT_BASE}/registry`,
@@ -86,7 +86,6 @@ async function publishTree(payload, stage, version, treeOnly) {
     '## 插件说明', '', pluginReadme,
   ].join('\n'));
   await writeFileText(join(tree, '.gitattributes'), '* -text\n');
-  await writeFileText(join(tree, '.gitignore'), '/native-assets/\n');
   if (treeOnly !== undefined) {
     await rm(treeOnly, { recursive: true, force: true });
     await mkdir(dirname(treeOnly), { recursive: true });
