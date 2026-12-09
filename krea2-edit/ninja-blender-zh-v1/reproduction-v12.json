@@ -1,0 +1,95 @@
+{
+  "job": "ninja-blender-zh-v12（草莓园 → 蓝莓园 → 厨房；两处手势转场）",
+  "date": "2026-12-07",
+  "mode": "单次 wan3 请求 20s；脱离插件；无调色、无字幕、无 BGM",
+  "prompt": {
+    "file": "pipeline/single-v12.txt",
+    "sha256": "06838a7eb160fa52b1867ebe562426ed61ce3fa79ea8af61f6da5775884be981",
+    "chars": 6648
+  },
+  "materials": {
+    "inputs/1-character.png": "2cc610e68968712923f992656f0b8cd52d9d0cf5a4a0b68badcef971a3e59426",
+    "inputs/2-product.png": "5388f73c9baf1cd1c146a91da2cb3ce7578869b3ad3c22928f168cc88343f653"
+  },
+  "model": {
+    "name": "wan3.0-video-prime",
+    "resolution": "720P",
+    "ratio": "9:16",
+    "audio": true,
+    "promptExtend": false,
+    "requests": 1,
+    "billedSeconds": 20,
+    "taskId": "ad388233-bd6d-401e-989b-9c84ed085134"
+  },
+  "scenes": [
+    {
+      "name": "草莓园",
+      "t0": 0.0,
+      "t1": 6.0,
+      "line": "现摘的草莓，新鲜看得见。"
+    },
+    {
+      "name": "蓝莓园",
+      "t0": 6.0,
+      "t1": 11.5,
+      "line": "再摘一把蓝莓，果味更浓。"
+    },
+    {
+      "name": "厨房",
+      "t0": 11.5,
+      "t1": 20.0,
+      "line": "草莓蓝莓加牛奶，搅一杯。/ 绵密不结块，倒出来直接喝。"
+    }
+  ],
+  "transitions": [
+    {
+      "at": 6.0,
+      "type": "hand gesture wipe",
+      "note": "手掌带草莓盖满镜头 ≥3 帧 → 同一只手移开露出蓝莓园，草莓仍在手里"
+    },
+    {
+      "at": 11.5,
+      "type": "hand gesture wipe",
+      "note": "手掌带蓝莓盖满镜头 ≥3 帧 → 同一只手移开露出厨房，蓝莓仍在手里"
+    }
+  ],
+  "output": {
+    "file": "outputs/final-v12.mp4",
+    "sha256": "f49fad0919060393986c27bed90ff76ca63c83115cbe9f82fa909025024a8869",
+    "bytes": 22983745,
+    "durationSec": 20.039,
+    "resolution": "720x1280",
+    "fps": 30
+  },
+  "quality": {
+    "dialogueGate": {
+      "perWindow": 1.0,
+      "fullFilmRecall": 0.98,
+      "fullFilmPrecision": 0.98,
+      "result": "PASS",
+      "pronunciationRisk": true
+    },
+    "frameInspection": {
+      "sceneChange": "0-6s 草莓园（左晨光/低矮植株）→ 6-11.5s 蓝莓园（顶光/灌木）→ 11.5-20s 厨房（窗光/橡木台面），三处环境明确不同",
+      "gestureWipe": "5.8-6.05s 手掌满幅 → 6.4s 露出蓝莓园；11.3-11.55s 手掌满幅 → 12.0s 露出厨房",
+      "handCarry": "草莓随同一只手进入蓝莓园并放入篮子；蓝莓随同一只手进入厨房并落入主杯",
+      "lid": "17.5s 揭盖动作可见，之后盖子在左手/台面可见，无凭空消失",
+      "duplicates": "全片仅一台破壁机、一只主杯、一只玻璃杯，无随行杯"
+    }
+  },
+  "issues": [
+    {
+      "severity": "info",
+      "time": "全片",
+      "issue": "ASR 同音字（兰莓/不结快）须人耳复听",
+      "disposition": "pronunciationRisk:true"
+    },
+    {
+      "severity": "minor",
+      "time": "15.0-16.5s",
+      "issue": "落盖到出粉色仅约 1.5s，搅打过程偏快",
+      "disposition": "可选后续放慢"
+    }
+  ],
+  "reproducibility": "wan3 未返回 seed，不声称可复现"
+}

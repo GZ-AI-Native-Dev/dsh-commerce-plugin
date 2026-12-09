@@ -1,0 +1,77 @@
+{
+  "generatedAt": "2026-12-07T02:38:23.972Z",
+  "confirmed": true,
+  "items": [
+    "contents",
+    "level",
+    "props",
+    "hands",
+    "light",
+    "framing"
+  ],
+  "cuts": [
+    {
+      "cut": 1,
+      "pair": "s1→s2",
+      "plannedBy": "clean hard cut",
+      "expect": "状态锁：牛奶液面与瓶子位置一致",
+      "check": {
+        "contents": true,
+        "level": true,
+        "props": true,
+        "hands": true,
+        "light": true,
+        "framing": true
+      },
+      "ok": true
+    },
+    {
+      "cut": 2,
+      "pair": "s2→s3",
+      "plannedBy": "graphic match",
+      "expect": "圆形杯口 → 同尺寸同位置圆形盖子（同构图替换）",
+      "check": {
+        "contents": true,
+        "level": false,
+        "props": true,
+        "hands": true,
+        "light": true,
+        "framing": true
+      },
+      "ok": false,
+      "waived": true,
+      "waiverReason": "用户确认接受：s2 尾帧草莓堆到杯口、s3 首帧果料下沉，装量不一致"
+    },
+    {
+      "cut": 3,
+      "pair": "s3→s4",
+      "plannedBy": "clean hard cut",
+      "expect": "手从盖子下移到按钮，同轴",
+      "check": {
+        "contents": true,
+        "level": true,
+        "props": true,
+        "hands": true,
+        "light": true,
+        "framing": true
+      },
+      "ok": true
+    },
+    {
+      "cut": 4,
+      "pair": "s4→s5",
+      "plannedBy": "whip zoom",
+      "expect": "满幅粉色 → 满幅粉色后拉出（连续变焦）",
+      "check": {
+        "contents": true,
+        "level": true,
+        "props": true,
+        "hands": true,
+        "light": true,
+        "framing": true
+      },
+      "ok": true
+    }
+  ],
+  "confirmedAt": "2026-12-07T02:38:22.654Z"
+}

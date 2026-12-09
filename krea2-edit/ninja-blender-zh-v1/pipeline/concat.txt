@@ -1,0 +1,5 @@
+file '/root/video-make/krea2-edit/ninja-blender-zh-v1/pipeline/clips/s1.mp4'
+file '/root/video-make/krea2-edit/ninja-blender-zh-v1/pipeline/clips/s2.mp4'
+file '/root/video-make/krea2-edit/ninja-blender-zh-v1/pipeline/clips/s3.mp4'
+file '/root/video-make/krea2-edit/ninja-blender-zh-v1/pipeline/clips/s4.mp4'
+file '/root/video-make/krea2-edit/ninja-blender-zh-v1/pipeline/clips/s5.mp4'

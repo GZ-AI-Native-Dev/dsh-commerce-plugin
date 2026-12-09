@@ -1,0 +1,12 @@
+{
+  "video": "outputs/final-v17-base.mp4",
+  "out": "outputs/final-v17.mp4",
+  "corner": { "left": "Bmy", "right": "记录街头的一天" },
+  "title": { "text": "老街 · 下午", "t0": 3.6, "t1": 6.8 },
+  "captions": [
+    { "text": "老街的下午，风从巷口吹过来。", "t0": 4.1, "t1": 8.6 },
+    { "text": "一杯冰茶，走到哪算哪。", "t0": 10.4, "t1": 15.0 },
+    { "text": "天色慢下来，我也慢下来。", "t0": 17.2, "t1": 21.8 }
+  ],
+  "punches": [9.7, 16.2]
+}

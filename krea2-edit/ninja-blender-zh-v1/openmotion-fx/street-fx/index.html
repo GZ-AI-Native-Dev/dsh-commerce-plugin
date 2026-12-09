@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>老街漫步 · 特效演示 v4</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Noto Sans CJK SC"; src: local("Noto Sans CJK SC"); }
+      @font-face { font-family: "Noto Sans CJK HK"; src: local("Noto Sans CJK HK"); }
+      @font-face { font-family: "Droid Sans Fallback"; src: local("Droid Sans Fallback"); }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; width: 720px; height: 1280px; overflow: hidden; background: #000; }
+      #street {
+        position: relative; width: 720px; height: 1280px; overflow: hidden; background: #000;
+        font-family: "Noto Sans CJK SC", "Noto Sans CJK HK", "Droid Sans Fallback", sans-serif;
+      }
+      #stage { position: absolute; inset: 0; transform-origin: 50% 50%; }
+      .layer { position: absolute; inset: 0; }
+      .layer video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      #blurLayer { filter: blur(18px) saturate(1.4) brightness(0.55); opacity: 0; }
+      .echo { opacity: 0; pointer-events: none; }
+      #whip { position: absolute; inset: 0; filter: url(#hblur); }
+      #glow { position: absolute; inset: 0; }
+      #dots {
+        position: absolute; inset: 0;
+        -webkit-mask-image: radial-gradient(circle, #000 var(--r, 30px), transparent calc(var(--r, 30px) + 1px));
+        mask-image: radial-gradient(circle, #000 var(--r, 30px), transparent calc(var(--r, 30px) + 1px));
+        -webkit-mask-size: 40px 40px; mask-size: 40px 40px;
+        -webkit-mask-position: 0 0; mask-position: 0 0;
+      }
+      #mainWrap { position: absolute; inset: 0; }
+
+      /* cut holds + deck + heart reveal */
+      #holdB, #holdC, .deck, #heartReveal, #cutLantern, #nextScene { opacity: 0; }
+      #holdC, #cutLantern { width: 100%; height: 100%; object-fit: cover; }
+      .shards { position: absolute; opacity: 0; }
+      .shards img { position: absolute; display: block; transform-origin: 50% 50%; }
+      #cutShards { inset: 0; }
+      #lanternShards { left: 0; top: 0; width: 199px; height: 284px; transform-origin: 50% 50%; }
+      #bloom {
+        position: absolute; left: 0; top: 0; width: 700px; height: 700px; margin: -350px 0 0 -350px; border-radius: 50%;
+        opacity: 0; pointer-events: none; mix-blend-mode: screen;
+        background: radial-gradient(circle, rgba(255, 248, 225, 0.95) 0%, rgba(255, 200, 100, 0.65) 28%, rgba(255, 140, 40, 0) 65%);
+      }
+      .deck { overflow: hidden; outline: 3px solid rgba(255, 255, 255, 0.85); }
+      #heartReveal { position: absolute; inset: 0;
+        -webkit-mask-image: var(--heart); mask-image: var(--heart);
+        -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+        -webkit-mask-position: 50% 50%; mask-position: 50% 50%;
+        -webkit-mask-size: var(--hs) var(--hs); mask-size: var(--hs) var(--hs);
+      }
+
+      /* skewed sign band */
+      #band { position: absolute; left: -15%; width: 130%; top: 44%; height: 190px; opacity: 0; }
+      #bandIn {
+        position: absolute; inset: 0; transform: skewX(-22deg); overflow: hidden;
+        background: linear-gradient(90deg, rgba(255, 236, 200, 0), rgba(255, 240, 214, 0.9) 22%, rgba(255, 240, 214, 0.9) 78%, rgba(255, 236, 200, 0));
+        display: flex; align-items: center; justify-content: center;
+      }
+      #bandIn span {
+        font-size: 96px; font-weight: 900; letter-spacing: 10px; color: #a8161b;
+        text-shadow: 0 0 18px rgba(255, 255, 255, 0.9), 0 6px 0 rgba(120, 10, 20, 0.35);
+        transform: skewX(22deg); white-space: nowrap;
+      }
+
+      /* sky replacement */
+      #sky { position: absolute; inset: 0; clip-path: inset(0% 0% 58% 100%); }
+      #skyFill {
+        position: absolute; inset: 0;
+        background: linear-gradient(#2f6fc4 0%, #8fc3f0 45%, #ffe3b0 50%, #ff8a4c 72%, #e23c2a 100%);
+        background-size: 100% 200%; background-position: 50% 0%;
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
+      }
+      #clouds { position: absolute; inset: 0; opacity: 0.9; }
+      .cloud { position: absolute; border-radius: 999px; background: rgba(255, 255, 255, 0.92); filter: blur(2px); }
+      #sun {
+        position: absolute; left: 470px; top: 70px; width: 230px; height: 230px; border-radius: 50%; opacity: 0;
+        background: radial-gradient(circle at 50% 40%, #ffd9a0 0%, #ff7a3a 55%, #e0301e 100%);
+        box-shadow: 0 0 70px rgba(255, 120, 60, 0.85), 0 0 160px rgba(255, 90, 40, 0.5);
+      }
+      .bird { position: absolute; opacity: 0; }
+
+      /* ghost cutout dissolve */
+      #ghost {
+        position: absolute; inset: 0; opacity: 0;
+        filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 44px rgba(255, 210, 140, 0.7));
+      }
+      #ghostIn {
+        position: absolute; inset: 0;
+        -webkit-mask-image: radial-gradient(ellipse 44% 38% at 50% 48%, #000 58%, transparent 100%);
+        mask-image: radial-gradient(ellipse 44% 38% at 50% 48%, #000 58%, transparent 100%);
+      }
+      #ghostIn video { filter: brightness(1.12) contrast(1.3) saturate(1.15); }
+
+      /* light streaks */
+      #streaks { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; }
+      .streak {
+        position: absolute; left: -20%; width: 140%; height: 22px; border-radius: 999px; opacity: 0;
+        background: linear-gradient(90deg, rgba(255, 140, 40, 0) 0%, rgba(255, 170, 60, 0.95) 30%, rgba(255, 245, 210, 1) 50%, rgba(255, 130, 40, 0.95) 70%, rgba(255, 140, 40, 0) 100%);
+        filter: blur(5px); transform-origin: 50% 50%;
+      }
+
+      #flash {
+        position: absolute; inset: 0; opacity: 0; pointer-events: none;
+        background: radial-gradient(circle at 55% 45%, rgba(255,236,190,0.95) 0%, rgba(255,170,80,0.55) 35%, rgba(255,120,40,0) 70%);
+        mix-blend-mode: screen;
+      }
+      #particles { position: absolute; inset: 0; pointer-events: none; }
+      .p { position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-radius: 50%; opacity: 0; will-change: transform, opacity; }
+      .sticker { position: absolute; left: 0; top: 0; opacity: 0; transform-origin: 50% 50%; }
+      .echoEyes { position: absolute; left: 0; top: 0; opacity: 0; transform-origin: 50% 50%; }
+      #tag {
+        padding: 14px 30px; border-radius: 999px; font-size: 40px; font-weight: 700; letter-spacing: 4px;
+        color: #fff; background: linear-gradient(135deg, #c8161d, #e63946);
+        border: 3px solid #ffd166; box-shadow: 0 0 24px rgba(255, 120, 60, 0.55), 0 10px 30px rgba(0,0,0,0.35);
+        white-space: nowrap;
+      }
+      #tag i { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: #ffd166; margin-right: 14px; vertical-align: middle; box-shadow: 0 0 12px #ffd166; }
+    </style>
+  </head>
+  <body>
+    <main id="street" data-composition-id="street" data-start="0" data-duration="19.6" data-width="720" data-height="1280" data-fps="30">
+      <svg width="0" height="0" style="position:absolute">
+        <filter id="hblur" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+          <feGaussianBlur id="hblurBlur" stdDeviation="0 0" />
+        </filter>
+        <symbol id="eyesLine" viewBox="0 0 220 120" overflow="visible">
+          <g fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round">
+            <ellipse cx="65" cy="60" rx="48" ry="50" />
+            <ellipse cx="155" cy="60" rx="48" ry="50" />
+            <circle cx="76" cy="66" r="17" />
+            <circle cx="166" cy="66" r="17" />
+          </g>
+        </symbol>
+        <symbol id="birdSym" viewBox="0 0 40 16">
+          <path d="M2 12 Q11 2 20 11 Q29 2 38 12" fill="none" stroke="#2a1a10" stroke-width="3.5" stroke-linecap="round" />
+        </symbol>
+      </svg>
+
+      <div id="stage">
+        <div class="layer" id="blurLayer">
+          <video class="clip" id="video1" data-start="0" data-media-start="0.2" data-duration="19.6" muted playsinline preload="auto" src="assets/street.mp4"></video>
+        </div>
+
+        <!-- hold frames under the cut transitions -->
+        <div class="layer" id="holdB">
+          <video class="clip" id="holdBVideo" data-start="12.6" data-media-start="12.1" data-duration="0.6" muted playsinline preload="auto" src="assets/street.mp4"></video>
+        </div>
+        <img id="holdC" class="layer" src="assets/freeze_13.75.jpg" alt="" />
+
+        <div id="mainWrap">
+          <div class="layer" id="mainLayer">
+            <div id="whip">
+              <div id="glow">
+              <div id="dots">
+                <video id="mainVideo" class="clip" data-start="0" data-media-start="0.2" data-duration="19.6" muted playsinline preload="auto" src="assets/street.mp4"></video>
+              </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- skewed card deck: incoming shot stacked from the right -->
+        <div class="layer deck" id="deck1"><video class="clip" id="deckVideo1" data-start="12.6" data-media-start="13.0" data-duration="1.1" muted playsinline preload="auto" src="assets/street.mp4"></video></div>
+        <div class="layer deck" id="deck2"><video class="clip" id="deckVideo2" data-start="12.6" data-media-start="13.0" data-duration="1.1" muted playsinline preload="auto" src="assets/street.mp4"></video></div>
+        <div class="layer deck" id="deck3"><video class="clip" id="deckVideo3" data-start="12.6" data-media-start="13.0" data-duration="1.1" muted playsinline preload="auto" src="assets/street.mp4"></video></div>
+
+        <!-- heart-mask reveal of the tea house -->
+        <div class="layer" id="heartReveal">
+          <video class="clip" id="teaVideo" data-start="13.6" data-media-start="13.8" data-duration="0.7" muted playsinline preload="auto" src="assets/street.mp4"></video>
+        </div>
+
+        <div class="layer echo" id="echo1"><video class="clip" id="video2" data-start="6.9667" data-media-start="0.2" data-duration="12.63" muted playsinline preload="auto" src="assets/street.mp4"></video></div>
+        <div class="layer echo" id="echo2"><video class="clip" id="video3" data-start="7.0333" data-media-start="0.2" data-duration="12.57" muted playsinline preload="auto" src="assets/street.mp4"></video></div>
+        <div class="layer echo" id="echo3"><video class="clip" id="video4" data-start="7.1" data-media-start="0.2" data-duration="12.5" muted playsinline preload="auto" src="assets/street.mp4"></video></div>
+
+        <!-- real cutout (rembg) persisting across the cut -->
+        <img id="cutLantern" class="layer" src="assets/lantern-cut.png" alt="" />
+        <div class="shards" id="cutShards" data-ox="512" data-oy="451">
+          <img src="assets/shards/cut_0.png" width="90" height="91" style="left:404px;top:826px" data-cx="445" data-cy="878" alt="" />
+          <img src="assets/shards/cut_1.png" width="90" height="121" style="left:346px;top:722px" data-cx="396" data-cy="782" alt="" />
+          <img src="assets/shards/cut_2.png" width="125" height="97" style="left:347px;top:908px" data-cx="417" data-cy="960" alt="" />
+          <img src="assets/shards/cut_3.png" width="92" height="119" style="left:450px;top:777px" data-cx="504" data-cy="834" alt="" />
+          <img src="assets/shards/cut_4.png" width="109" height="110" style="left:430px;top:721px" data-cx="472" data-cy="769" alt="" />
+          <img src="assets/shards/cut_5.png" width="95" height="124" style="left:447px;top:880px" data-cx="499" data-cy="938" alt="" />
+          <img src="assets/shards/cut_6.png" width="69" height="126" style="left:343px;top:818px" data-cx="373" data-cy="879" alt="" />
+          <img src="assets/shards/cut_7.png" width="187" height="133" style="left:350px;top:471px" data-cx="441" data-cy="548" alt="" />
+          <img src="assets/shards/cut_8.png" width="134" height="162" style="left:434px;top:0px" data-cx="512" data-cy="70" alt="" />
+          <img src="assets/shards/cut_9.png" width="185" height="198" style="left:535px;top:434px" data-cx="670" data-cy="531" alt="" />
+          <img src="assets/shards/cut_10.png" width="165" height="203" style="left:555px;top:287px" data-cx="642" data-cy="374" alt="" />
+          <img src="assets/shards/cut_11.png" width="142" height="181" style="left:578px;top:137px" data-cx="662" data-cy="236" alt="" />
+          <img src="assets/shards/cut_12.png" width="207" height="152" style="left:360px;top:133px" data-cx="460" data-cy="198" alt="" />
+          <img src="assets/shards/cut_13.png" width="192" height="158" style="left:368px;top:243px" data-cx="446" data-cy="331" alt="" />
+          <img src="assets/shards/cut_14.png" width="178" height="203" style="left:439px;top:362px" data-cx="539" data-cy="459" alt="" />
+          <img src="assets/shards/cut_15.png" width="129" height="180" style="left:359px;top:0px" data-cx="410" data-cy="81" alt="" />
+          <img src="assets/shards/cut_16.png" width="134" height="181" style="left:350px;top:372px" data-cx="411" data-cy="456" alt="" />
+        </div>
+
+        <!-- next scene, dissolved in from the faded previous shot -->
+        <div class="layer" id="nextScene">
+          <video class="clip" id="nextVideo" data-start="15.4" data-media-start="1.6" data-duration="4.2" muted playsinline preload="auto" src="assets/street.mp4"></video>
+        </div>
+
+        <!-- ghost cutout dissolve -->
+        <div id="ghost"><div id="ghostIn">
+          <video class="clip" id="ghostVideo" data-start="3.5" data-media-start="13.0" data-duration="0.6" muted playsinline preload="auto" src="assets/street.mp4"></video>
+        </div></div>
+
+        <!-- sky replacement -->
+        <div id="sky">
+          <div id="skyFill"></div>
+          <div id="clouds">
+            <div class="cloud" style="left:60px;top:120px;width:220px;height:54px"></div>
+            <div class="cloud" style="left:200px;top:150px;width:160px;height:44px"></div>
+            <div class="cloud" style="left:430px;top:90px;width:260px;height:60px"></div>
+            <div class="cloud" style="left:520px;top:130px;width:150px;height:40px"></div>
+          </div>
+          <div id="sun"></div>
+          <svg class="bird" id="bird1" width="60" height="24" viewBox="0 0 40 16"><use href="#birdSym"/></svg>
+          <svg class="bird" id="bird2" width="44" height="18" viewBox="0 0 40 16"><use href="#birdSym"/></svg>
+          <svg class="bird" id="bird3" width="36" height="14" viewBox="0 0 40 16"><use href="#birdSym"/></svg>
+          <svg class="bird" id="bird4" width="52" height="20" viewBox="0 0 40 16"><use href="#birdSym"/></svg>
+          <svg class="bird" id="bird5" width="30" height="12" viewBox="0 0 40 16"><use href="#birdSym"/></svg>
+        </div>
+
+        <!-- skewed sign band -->
+        <div id="band"><div id="bandIn"><span>所城里 · 老街</span></div></div>
+
+        <img id="lantern" class="sticker" src="assets/lantern-sticker.png" width="199" height="284" alt="" />
+        <div class="shards" id="lanternShards" data-ox="99" data-oy="142">
+          <img src="assets/shards/sticker_0.png" width="108" height="111" style="left:7px;top:173px" data-cx="70" data-cy="236" alt="" />
+          <img src="assets/shards/sticker_1.png" width="85" height="97" style="left:55px;top:78px" data-cx="98" data-cy="125" alt="" />
+          <img src="assets/shards/sticker_2.png" width="90" height="109" style="left:1px;top:13px" data-cx="41" data-cy="74" alt="" />
+          <img src="assets/shards/sticker_3.png" width="100" height="118" style="left:98px;top:166px" data-cx="143" data-cy="224" alt="" />
+          <img src="assets/shards/sticker_4.png" width="91" height="100" style="left:108px;top:99px" data-cx="162" data-cy="150" alt="" />
+          <img src="assets/shards/sticker_5.png" width="107" height="83" style="left:38px;top:0px" data-cx="93" data-cy="32" alt="" />
+          <img src="assets/shards/sticker_6.png" width="86" height="118" style="left:0px;top:113px" data-cx="33" data-cy="167" alt="" />
+          <img src="assets/shards/sticker_7.png" width="88" height="100" style="left:111px;top:19px" data-cx="161" data-cy="68" alt="" />
+        </div>
+
+        <svg id="eyes" class="sticker" width="270" height="147" viewBox="0 0 220 120">
+          <g id="eyesGroup">
+            <ellipse cx="65" cy="60" rx="48" ry="50" fill="#fff" stroke="#1b1b1b" stroke-width="7" />
+            <ellipse cx="155" cy="60" rx="48" ry="50" fill="#fff" stroke="#1b1b1b" stroke-width="7" />
+            <circle id="pupilL" cx="76" cy="66" r="17" fill="#1b1b1b" />
+            <circle id="pupilR" cx="166" cy="66" r="17" fill="#1b1b1b" />
+            <circle cx="82" cy="58" r="5" fill="#fff" />
+            <circle cx="172" cy="58" r="5" fill="#fff" />
+          </g>
+        </svg>
+        <svg class="echoEyes" id="eyesE1" width="270" height="147" viewBox="0 0 220 120"><use href="#eyesLine"/></svg>
+        <svg class="echoEyes" id="eyesE2" width="270" height="147" viewBox="0 0 220 120"><use href="#eyesLine"/></svg>
+        <svg class="echoEyes" id="eyesE3" width="270" height="147" viewBox="0 0 220 120"><use href="#eyesLine"/></svg>
+        <svg class="echoEyes" id="eyesE4" width="270" height="147" viewBox="0 0 220 120"><use href="#eyesLine"/></svg>
+
+        <div id="tag" class="sticker"><i></i>老街漫步</div>
+        <div id="streaks">
+          <div class="streak" id="streak1" style="top:200px;height:26px"></div>
+          <div class="streak" id="streak2" style="top:330px;height:16px"></div>
+          <div class="streak" id="streak3" style="top:470px;height:34px"></div>
+          <div class="streak" id="streak4" style="top:560px;height:14px"></div>
+        </div>
+        <div id="particles"></div>
+        <div id="bloom"></div>
+        <div id="flash"></div>
+      </div>
+      <audio class="clip" id="audio6" data-start="0" data-media-start="0.2" data-duration="19.6" data-track-index="1" data-volume="1" src="assets/voice.m4a"></audio>
+    </main>
+    <script>
+      (() => {
+        const rnd = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647)(12345);
+        const IR = { immediateRender: false };
+        const street = document.getElementById('street');
+        street.style.setProperty('--heart', "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 88 C20 66 4 48 4 30 C4 14 16 4 30 4 C40 4 47 9 50 16 C53 9 60 4 70 4 C84 4 96 14 96 30 C96 48 80 66 50 88 Z' fill='black'/></svg>\")");
+        street.style.setProperty('--hs', '2%');
+
+        // DOM particles (seek-safe: no canvas callbacks)
+        const host = document.getElementById('particles');
+        const bursts = {
+          lantern: { cx: 280, cy: 560, n: 70, colors: ['#ffd166', '#ff9f1c', '#ff4d4d', '#fff3b0'] },
+          cut:    { cx: 442, cy: 869, n: 80, colors: ['#ffd166', '#ff9f1c', '#ff4d4d', '#fff3b0'] },
+          cutTop: { cx: 535, cy: 330, n: 70, colors: ['#ffd166', '#ff9f1c', '#ff4d4d', '#fff3b0'] },
+          dots:   { cx: 360, cy: 640, n: 90, colors: ['#ff3b3b', '#ffd166', '#ff8c42', '#b3001b'] },
+        };
+        const parts = [];
+        for (const [key, b] of Object.entries(bursts)) {
+          for (let i = 0; i < b.n; i++) {
+            const el = document.createElement('div');
+            el.className = 'p';
+            el.style.background = b.colors[i % b.colors.length];
+            const size = 6 + rnd() * 12;
+            el.style.width = size + 'px'; el.style.height = size + 'px';
+            if (rnd() < 0.35) { el.style.borderRadius = '2px'; }
+            host.appendChild(el);
+            const ang = rnd() * Math.PI * 2;
+            const dist = 120 + rnd() * 520;
+            parts.push({ key, el, sx: b.cx + (rnd() - 0.5) * 60, sy: b.cy + (rnd() - 0.5) * 60, ex: b.cx + Math.cos(ang) * dist, ey: b.cy + Math.sin(ang) * dist * 0.8 + 260 * rnd(), rot: (rnd() - 0.5) * 720, delay: rnd() * 0.18, dur: 0.45 + rnd() * 0.35, size });
+          }
+        }
+
+        const tl = gsap.timeline({ paused: true });
+        const GLOW = 'drop-shadow(0 0 16px #ffd166) drop-shadow(0 0 36px rgba(255,140,40,0.9))';
+
+        // shards: ignite, fly outward from the object centre, fade while moving
+        const shatter = (sel, t0, o) => {
+          const box = document.querySelector(sel);
+          const ox = +box.dataset.ox, oy = +box.dataset.oy;
+          const imgs = box.querySelectorAll('img');
+          imgs.forEach(im => {
+            const cx = +im.dataset.cx - ox, cy = +im.dataset.cy - oy;
+            const len = Math.hypot(cx, cy) || 1;
+            const ang = Math.atan2(cy, cx) + (rnd() - 0.5) * 0.8;
+            const reach = len * o.push + o.dist * (0.5 + rnd());
+            const dx = Math.cos(ang) * reach;
+            const dy = Math.sin(ang) * reach + o.drop * rnd();
+            const ts = t0 + rnd() * 0.1;
+            tl.set(im, { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, filter: 'brightness(2.4) saturate(1.5) blur(0px)' }, t0);
+            tl.to(im, { keyframes: [
+              { x: dx * 0.55, y: dy * 0.45, rotation: o.spin * (rnd() - 0.5) * 0.6, filter: 'brightness(1.3) saturate(1.2) blur(0px)', duration: o.dur * 0.45, ease: 'power2.out' },
+              { x: dx, y: dy, rotation: o.spin * (rnd() - 0.5), opacity: 0, scale: 0.8, filter: 'brightness(0.5) saturate(0.8) blur(6px)', duration: o.dur * 0.55, ease: 'power1.in' },
+            ], ...IR }, ts);
+          });
+          tl.set(sel, { opacity: 0, filter: 'none' }, t0 + o.dur + 0.14);
+        };
+        const bloom = (x, y, t, peak) => {
+          tl.set('#bloom', { x, y, opacity: 0, scale: 0.5 }, t);
+          tl.to('#bloom', { opacity: peak, scale: 1, duration: 0.07, ease: 'power2.out' }, t);
+          tl.to('#bloom', { opacity: 0, scale: 1.6, duration: 0.4, ease: 'power2.in', ...IR }, t + 0.07);
+        };
+
+        // A. opening push-in settle + ending push-in
+        tl.fromTo('#stage', { scale: 1.14 }, { scale: 1, duration: 1.5, ease: 'power2.out' }, 0);
+        tl.to('#stage', { scale: 1.09, duration: 2.4, ease: 'sine.inOut' }, 17.2);
+
+        // A2. title tag
+        tl.set('#tag', { opacity: 1, x: 96, y: 980, scale: 0 }, 0.3);
+        tl.to('#tag', { scale: 1.12, duration: 0.34, ease: 'back.out(2.6)' }, 0.3);
+        tl.to('#tag', { scale: 1, duration: 0.2, ease: 'power2.out' }, 0.64);
+        tl.to('#tag', { rotation: 2, duration: 0.4, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 0.85);
+        tl.to('#tag', { y: 940, opacity: 0, duration: 0.28, ease: 'power2.in' }, 1.05);
+
+        // B. skewed sign band wipe (in from bottom edge, out through top edge)
+        tl.set('#band', { opacity: 1 }, 1.35);
+        tl.fromTo('#band', { y: 70, clipPath: 'inset(100% 0% 0% 0%)' }, { y: 0, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.32, ease: 'power3.out', ...IR }, 1.35);
+        tl.to('#band', { clipPath: 'inset(0% 0% 100% 0%)', y: -50, duration: 0.28, ease: 'power3.in' }, 2.0);
+        tl.set('#band', { opacity: 0 }, 2.3);
+
+        // C. sky replacement slides in as a rectangle, turns into sunset with sun + birds
+        tl.to('#sky', { clipPath: 'inset(0% 0% 58% 0%)', duration: 0.4, ease: 'power3.out' }, 2.3);
+        tl.to('#skyFill', { backgroundPosition: '50% 100%', duration: 0.45, ease: 'power2.inOut' }, 2.7);
+        tl.to('#clouds', { opacity: 0, duration: 0.4 }, 2.75);
+        tl.fromTo('#sun', { y: 170, scale: 0.5, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.5, ease: 'power2.out', ...IR }, 2.7);
+        [['#bird1', 0, 150, 1.0], ['#bird2', 0.12, 210, 0.8], ['#bird3', 0.22, 110, 0.6], ['#bird4', 0.3, 250, 0.9], ['#bird5', 0.4, 180, 0.5]].forEach(([sel, d, y, s]) => {
+          tl.fromTo(sel, { x: -120, y, scale: s, opacity: 0 }, { x: 760, opacity: 1, duration: 0.9, ease: 'none', ...IR }, 2.8 + d);
+          tl.to(sel, { opacity: 0, duration: 0.2 }, 3.5 + d);
+        });
+        tl.to('#sun', { opacity: 0, duration: 0.3 }, 3.25);
+        tl.to('#sky', { clipPath: 'inset(0% 0% 58% 100%)', duration: 0.35, ease: 'power3.in' }, 3.25);
+
+        // D. ghost cutout dissolve (later moment stacked over the current shot, white edge glow)
+        tl.fromTo('#ghost', { opacity: 0, scale: 1.06 }, { opacity: 0.8, scale: 1, duration: 0.3, ease: 'power2.out', ...IR }, 3.5);
+        tl.to('#ghost', { opacity: 0, scale: 0.97, duration: 0.25, ease: 'power2.in' }, 3.8);
+
+        // E. eyes: pop in, stacked echo scale burst, collapse, then smeared away by the whip
+        const EYES_X = 150, EYES_Y = 330;
+        tl.set('#eyes', { opacity: 1, x: EYES_X, y: EYES_Y, scale: 0, rotation: -12, filter: 'none' }, 4.1);
+        tl.to('#eyes', { scale: 1.15, rotation: 4, duration: 0.34, ease: 'back.out(2.4)' }, 4.1);
+        tl.to('#eyes', { scale: 1, rotation: 0, duration: 0.22, ease: 'power2.out' }, 4.44);
+        ['#eyesE1', '#eyesE2', '#eyesE3', '#eyesE4'].forEach((sel, i) => {
+          const target = 1.22 + i * 0.24;
+          tl.set(sel, { x: EYES_X, y: EYES_Y, scale: 1, rotation: 0 }, 4.5);
+          tl.fromTo(sel, { opacity: 0, scale: 1 }, { opacity: 0.9, scale: target, duration: 0.2, ease: 'power2.out', ...IR }, 4.5 + i * 0.07);
+          tl.to(sel, { opacity: 0, scale: target + 0.25, duration: 0.22, ease: 'power3.in', ...IR }, 4.78 + i * 0.02);
+        });
+        tl.to('#eyes', { scale: 0.9, duration: 0.1, ease: 'power2.in' }, 4.8);
+        tl.to('#eyes', { scale: 1, duration: 0.16, ease: 'back.out(3)' }, 4.9);
+
+        // F. light-streak whip: eyes smeared away, horizontal blur + glow, streaks sweep
+        tl.to('#eyes', { x: EYES_X + 520, opacity: 0, filter: 'blur(18px)', scale: 0.6, duration: 0.3, ease: 'power3.in' }, 5.1);
+        tl.to('#hblurBlur', { attr: { stdDeviation: '70 0' }, duration: 0.2, ease: 'power2.in' }, 5.1);
+        tl.to('#hblurBlur', { attr: { stdDeviation: '0 0' }, duration: 0.45, ease: 'power2.out' }, 5.36);
+        tl.fromTo('#glow', { filter: 'brightness(1)' }, { filter: 'brightness(1.35)', duration: 0.2, ease: 'power2.in', ...IR }, 5.1);
+        tl.to('#glow', { filter: 'brightness(1)', duration: 0.45, ease: 'power2.out' }, 5.36);
+        ['#streak1', '#streak2', '#streak3', '#streak4'].forEach((sel, i) => {
+          const d = i * 0.05;
+          tl.fromTo(sel, { x: -500, scaleX: 0.3, opacity: 0 }, { x: 0, scaleX: 1, opacity: 1, duration: 0.18, ease: 'power2.out', ...IR }, 5.08 + d);
+          tl.to(sel, { x: 620, scaleX: 1.5, opacity: 0, duration: 0.28, ease: 'power2.in', ...IR }, 5.3 + d);
+        });
+
+        // G. lantern sticker: pop in where the eyes left, persist across the hand cut, shrink to corner
+        tl.set('#lantern', { opacity: 1, x: 470, y: 250, scale: 0, rotation: -20, filter: 'none' }, 5.65);
+        tl.to('#lantern', { scale: 1.18, rotation: 6, duration: 0.32, ease: 'back.out(2.2)' }, 5.65);
+        tl.to('#lantern', { scale: 1, rotation: 0, duration: 0.22, ease: 'power2.out' }, 5.97);
+        tl.to('#lantern', { rotation: 7, duration: 0.6, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 6.2);
+        tl.to('#lantern', { y: 258, duration: 0.6, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 6.2);
+        tl.to('#lantern', { x: 640, y: 70, scale: 0.12, rotation: -30, opacity: 0, duration: 0.4, ease: 'power3.in' }, 7.4);
+        tl.set('#lantern', { filter: 'none', rotation: 0 }, 7.85);
+
+        // H. echo trail on walking people (ghost stacking)
+        const echoes = ['#echo1', '#echo2', '#echo3'];
+        echoes.forEach((sel, i) => {
+          const op = [0.42, 0.3, 0.18][i];
+          const off = (i + 1) * 7;
+          tl.fromTo(sel, { opacity: 0, xPercent: 0, yPercent: 0 }, { opacity: op, xPercent: -off * 0.18, yPercent: off * 0.12, duration: 0.18, ease: 'power2.out', ...IR }, 7.0);
+          tl.to(sel, { opacity: 0, duration: 0.28, ease: 'power2.in' }, 7.4);
+          tl.to(sel, { xPercent: 0, yPercent: 0, duration: 0 }, 7.7);
+        });
+
+        // I. dot dissolve + particle burst
+        tl.set('#blurLayer', { opacity: 1 }, 8.6);
+        tl.to('#dots', { '--r': '2px', duration: 0.3, ease: 'power2.in' }, 8.6);
+        tl.set('#dots', { '--r': '30px' }, 9.15);
+        tl.set('#blurLayer', { opacity: 0 }, 9.15);
+        for (const p of parts.filter(p => p.key === 'dots')) {
+          const t0 = 8.65 + p.delay;
+          tl.fromTo(p.el, { x: p.sx, y: p.sy, opacity: 1, scale: 1, rotation: 0 }, { x: p.ex, y: p.ey, rotation: p.rot, duration: p.dur, ease: 'power2.out', ...IR }, t0);
+          tl.to(p.el, { opacity: 0, scale: 0.2, duration: p.dur * 0.6, ease: 'power1.in', ...IR }, t0 + p.dur * 0.4);
+        }
+
+        // J. lantern returns oversized, glows, shatters into shards; the old shot fades out under the debris
+        tl.set('#lantern', { opacity: 1, x: 180, y: 420, scale: 0, rotation: 15, filter: 'none' }, 10.6);
+        tl.to('#lantern', { scale: 1.7, rotation: -5, duration: 0.36, ease: 'back.out(2.0)' }, 10.6);
+        tl.to('#lantern', { scale: 1.4, rotation: 0, duration: 0.25, ease: 'power2.out' }, 10.96);
+        tl.to('#lantern', { rotation: 5, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 11.25);
+        tl.to('#lantern', { filter: GLOW, scale: 1.55, duration: 0.16, ease: 'power2.out' }, 12.25);
+        tl.set('#lantern', { opacity: 0, filter: 'none', rotation: 0 }, 12.42);
+        tl.set('#lanternShards', { opacity: 1, x: 180, y: 420, scale: 1.55, rotation: 0, filter: GLOW + ' brightness(1.3)' }, 12.42);
+        shatter('#lanternShards', 12.42, { dist: 300, push: 1.8, drop: 140, spin: 220, dur: 0.46 });
+        bloom(280, 560, 12.42, 0.9);
+        tl.to('#mainWrap', { filter: 'brightness(0.62) saturate(0.75) blur(4px)', duration: 0.18, ease: 'power2.out' }, 12.42);
+        for (const p of parts.filter(p => p.key === 'lantern')) {
+          const t0 = 12.42 + p.delay;
+          tl.fromTo(p.el, { x: p.sx, y: p.sy, opacity: 1, scale: 1, rotation: 0 }, { x: p.ex, y: p.ey, rotation: p.rot, duration: p.dur, ease: 'power2.out', ...IR }, t0);
+          tl.to(p.el, { opacity: 0, scale: 0.2, duration: p.dur * 0.6, ease: 'power1.in', ...IR }, t0 + p.dur * 0.4);
+        }
+
+        // K. cut 12.6: hold last umbrella frames, incoming lantern shot enters as a stacked skewed deck
+        tl.set('#holdB', { opacity: 1, filter: 'brightness(0.68) saturate(0.8) blur(4px)' }, 12.6);
+        tl.set('#mainWrap', { opacity: 0, filter: 'none' }, 12.6);
+        tl.to('#holdB', { filter: 'brightness(0.4) saturate(0.65) blur(10px)', duration: 0.4, ease: 'power2.inOut' }, 12.6);
+        [['#deck1', 0], ['#deck2', 1], ['#deck3', 2]].forEach(([sel, i]) => {
+          const sx = 980 + i * 140, sy = -260 - i * 90;
+          const tx = -22 * i, ty = -14 * i;
+          tl.set(sel, { opacity: 0, x: sx, y: sy, skewX: -18, scale: 0.96 }, 12.6);
+          tl.to(sel, { opacity: 1, duration: 0.08 }, 12.6 + i * 0.06);
+          tl.to(sel, { x: tx, y: ty, duration: 0.34, ease: 'power3.out' }, 12.6 + i * 0.06);
+          tl.to(sel, { x: 0, y: 0, skewX: 0, scale: 1, duration: 0.2, ease: 'power2.inOut' }, 12.95);
+        });
+        tl.set(['#deck2', '#deck3', '#holdB'], { opacity: 0 }, 13.16);
+        tl.set('#deck1', { opacity: 0 }, 13.6);
+
+        // L. cut 13.6: heart mask reveals the tea house, warm flash
+        tl.set('#holdC', { opacity: 1 }, 13.6);
+        tl.set('#mainWrap', { opacity: 0 }, 13.6);
+        tl.set('#heartReveal', { opacity: 1 }, 13.6);
+        tl.fromTo('#heartReveal', { '--hs': '2%' }, { '--hs': '170%', duration: 0.5, ease: 'power2.inOut', ...IR }, 13.6);
+        tl.set('#heartReveal', { opacity: 0 }, 14.3);
+        tl.set('#mainWrap', { opacity: 1 }, 14.3);
+        tl.set('#holdC', { opacity: 0 }, 14.3);
+        tl.to('#flash', { opacity: 0.85, duration: 0.16, ease: 'power2.out' }, 13.6);
+        tl.to('#flash', { opacity: 0, duration: 0.5, ease: 'power2.in' }, 13.76);
+
+        // L2. cutout lanterns persist on top of the tea house, then shatter; the faded tea house dissolves into the next shot
+        tl.set('#cutLantern', { opacity: 1, rotation: 0, filter: 'none', scale: 1 }, 13.6);
+        tl.to('#cutLantern', { rotation: 1.5, duration: 0.3, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 14.35);
+        tl.to('#cutLantern', { filter: GLOW, duration: 0.16, ease: 'power2.out' }, 14.95);
+        tl.set('#cutLantern', { opacity: 0, filter: 'none', rotation: 0 }, 15.12);
+        tl.set('#cutShards', { opacity: 1, filter: GLOW + ' brightness(1.3)' }, 15.12);
+        shatter('#cutShards', 15.12, { dist: 380, push: 1.3, drop: 160, spin: 220, dur: 0.5 });
+        bloom(535, 330, 15.12, 0.8);
+        bloom(442, 869, 15.14, 0.7);
+        tl.to('#mainWrap', { filter: 'brightness(0.64) saturate(0.75) blur(5px)', duration: 0.28, ease: 'power2.out' }, 15.12);
+        tl.fromTo('#nextScene', { opacity: 0, filter: 'brightness(0.55) saturate(0.7) blur(6px)' }, { opacity: 1, duration: 0.45, ease: 'power1.inOut', ...IR }, 15.4);
+        tl.to('#nextScene', { filter: 'none', duration: 0.5, ease: 'power2.inOut', ...IR }, 15.42);
+        tl.set('#mainWrap', { opacity: 0, filter: 'none' }, 15.85);
+        for (const p of parts.filter(p => p.key === 'cut' || p.key === 'cutTop')) {
+          const t0 = 15.12 + p.delay;
+          tl.fromTo(p.el, { x: p.sx, y: p.sy, opacity: 1, scale: 1, rotation: 0 }, { x: p.ex, y: p.ey, rotation: p.rot, duration: p.dur, ease: 'power2.out', ...IR }, t0);
+          tl.to(p.el, { opacity: 0, scale: 0.2, duration: p.dur * 0.6, ease: 'power1.in', ...IR }, t0 + p.dur * 0.4);
+        }
+
+        // M. eyes sticker second pass on the new shot: blink, look, exit
+        tl.set('#eyes', { opacity: 1, x: 70, y: 300, scale: 0, rotation: -12, filter: 'none' }, 15.6);
+        tl.to('#eyes', { scale: 1.15, rotation: 4, duration: 0.34, ease: 'back.out(2.4)' }, 15.6);
+        tl.to('#eyes', { scale: 1, rotation: 0, duration: 0.22, ease: 'power2.out' }, 15.94);
+        tl.to('#eyesGroup', { scaleY: 0.08, transformOrigin: '50% 50%', duration: 0.09, ease: 'power2.in' }, 16.5);
+        tl.to('#eyesGroup', { scaleY: 1, duration: 0.1, ease: 'power2.out' }, 16.6);
+        tl.to('#eyesGroup', { scaleY: 0.08, duration: 0.09, ease: 'power2.in' }, 16.9);
+        tl.to('#eyesGroup', { scaleY: 1, duration: 0.1, ease: 'power2.out' }, 17.0);
+        tl.to('#pupilL', { attr: { cx: 60, cy: 72 }, duration: 0.2, ease: 'sine.inOut' }, 17.2);
+        tl.to('#pupilR', { attr: { cx: 150, cy: 72 }, duration: 0.2, ease: 'sine.inOut' }, 17.2);
+        tl.to('#eyes', { filter: 'drop-shadow(0 0 16px #fff) drop-shadow(0 0 32px rgba(255,209,102,0.9))', scale: 1.1, duration: 0.14 }, 17.46);
+        tl.to('#eyes', { scale: 0.04, rotation: -30, opacity: 0, duration: 0.22, ease: 'power3.in' }, 17.6);
+        tl.set('#eyes', { filter: 'none', rotation: 0 }, 17.9);
+
+        window.__timelines = { street: tl };
+      })();
+    </script>
+  </body>
+</html>

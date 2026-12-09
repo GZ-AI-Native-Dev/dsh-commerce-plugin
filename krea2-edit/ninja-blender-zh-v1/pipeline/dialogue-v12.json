@@ -1,0 +1,98 @@
+{
+  "video": "krea2-edit/ninja-blender-zh-v1/outputs/final-v12.mp4",
+  "scriptFile": "krea2-edit/ninja-blender-zh-v1/script-v12-check.json",
+  "bounds": [
+    0,
+    6,
+    11.5,
+    15.5,
+    20
+  ],
+  "language": "zh",
+  "videoDuration": 20,
+  "audioDuration": 20.039002,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 6,
+      "line": "现摘的草莓，新鲜看得见。",
+      "heard": 10,
+      "matched": 10,
+      "expected": 10,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 2,
+      "t0": 6,
+      "t1": 11.5,
+      "line": "再摘一把蓝莓，果味更浓。",
+      "heard": 10,
+      "matched": 10,
+      "expected": 10,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 3,
+      "t0": 11.5,
+      "t1": 15.5,
+      "line": "草莓蓝莓加牛奶，搅一杯。",
+      "heard": 10,
+      "matched": 10,
+      "expected": 10,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 4,
+      "t0": 15.5,
+      "t1": 20,
+      "line": "绵密不结块，倒出来直接喝。",
+      "heard": 11,
+      "matched": 11,
+      "expected": 11,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    }
+  ],
+  "fullFilm": {
+    "heard": 41,
+    "chunks": [
+      [
+        0,
+        5.12,
+        "现在的草莓新鲜看得见"
+      ],
+      [
+        5.12,
+        10.4,
+        "再摘一把蓝莓果味更浓"
+      ],
+      [
+        10.4,
+        13.96,
+        "草莓蓝莓加牛奶搅一杯"
+      ],
+      [
+        13.96,
+        20.08,
+        "绵密不结块倒出来直接喝"
+      ]
+    ],
+    "matched": 40,
+    "expected": 41,
+    "recall": 0.975609756097561,
+    "precision": 0.975609756097561,
+    "pass": true,
+    "pronunciationRisk": true
+  },
+  "windowAttributionIssues": [],
+  "errors": [],
+  "pass": true
+}

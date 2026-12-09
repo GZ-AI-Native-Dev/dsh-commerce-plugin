@@ -1,0 +1,29 @@
+{
+  "shot": "s2",
+  "model": "wan3.0-video-prime",
+  "submittedAt": "2026-12-07T02:12:03.322Z",
+  "status": "done",
+  "parameters": {
+    "resolution": "720P",
+    "duration": 4,
+    "ratio": "9:16",
+    "audio": true,
+    "prompt_extend": false
+  },
+  "assets": [
+    {
+      "role": "Image 1 presenter",
+      "sha256": "2cc610e68968712923f992656f0b8cd52d9d0cf5a4a0b68badcef971a3e59426"
+    },
+    {
+      "role": "Image 2 product",
+      "sha256": "5388f73c9baf1cd1c146a91da2cb3ce7578869b3ad3c22928f168cc88343f653"
+    }
+  ],
+  "promptSha256": "360060a113611942288ec0153cf0df0ec523357fc9a2c440a7bbcca543ce2bd1",
+  "taskId": "6d2815b0-d34c-4b16-b0cf-85efce44e6a7",
+  "file": "/root/video-make/krea2-edit/ninja-blender-zh-v1/pipeline/clips/s2.mp4",
+  "bytes": 4742944,
+  "sha256": "6fa3037f83972b61dbbcc274783c22127ceff854798f0dbc0e5f846c6630c538",
+  "finishedAt": "2026-12-07T02:13:41.355Z"
+}

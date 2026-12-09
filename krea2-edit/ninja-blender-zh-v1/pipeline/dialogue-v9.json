@@ -1,0 +1,121 @@
+{
+  "video": "krea2-edit/ninja-blender-zh-v1/outputs/final-v9.mp4",
+  "scriptFile": "krea2-edit/ninja-blender-zh-v1/script.json",
+  "bounds": [
+    0,
+    3.8,
+    7.6,
+    11.4,
+    16,
+    20.039
+  ],
+  "language": "zh",
+  "videoDuration": 20,
+  "audioDuration": 20.039002,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 3.8,
+      "line": "绵密果昔，先倒牛奶。",
+      "heard": 8,
+      "matched": 8,
+      "expected": 8,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 2,
+      "t0": 3.8,
+      "t1": 7.6,
+      "line": "冻草莓多放几颗，果味才足。",
+      "heard": 11,
+      "matched": 11,
+      "expected": 11,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 3,
+      "t0": 7.6,
+      "t1": 11.4,
+      "line": "盖子对准，一拧就锁紧。",
+      "heard": 9,
+      "matched": 9,
+      "expected": 9,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 4,
+      "t0": 11.4,
+      "t1": 16,
+      "line": "按果昔档，质地它自己调。",
+      "heard": 10,
+      "matched": 10,
+      "expected": 10,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    },
+    {
+      "shot": 5,
+      "t0": 16,
+      "t1": 20.039,
+      "line": "绵密不结块，倒出来直接喝。",
+      "heard": 11,
+      "matched": 11,
+      "expected": 11,
+      "recall": 1,
+      "precision": 1,
+      "pass": true
+    }
+  ],
+  "fullFilm": {
+    "heard": 49,
+    "chunks": [
+      [
+        0,
+        3,
+        "綿密果膝先倒牛奶"
+      ],
+      [
+        4,
+        6,
+        "凍草莓多放幾顆"
+      ],
+      [
+        6,
+        8,
+        "果味才足"
+      ],
+      [
+        8,
+        11,
+        "蓋子對準一凝就鎖緊"
+      ],
+      [
+        11,
+        15,
+        "按果膝擋置地它自己調"
+      ],
+      [
+        17,
+        20,
+        "綿密不節快倒出來直接喝"
+      ]
+    ],
+    "matched": 48,
+    "expected": 49,
+    "recall": 0.9795918367346939,
+    "precision": 0.9795918367346939,
+    "pass": true,
+    "pronunciationRisk": true
+  },
+  "windowAttributionIssues": [],
+  "errors": [],
+  "pass": true
+}

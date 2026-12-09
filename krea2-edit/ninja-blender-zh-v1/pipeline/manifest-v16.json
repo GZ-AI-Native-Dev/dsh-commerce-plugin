@@ -1,0 +1,9 @@
+{
+  "model": "wan3.0-video-prime",
+  "ratio": "9:16",
+  "resolution": "720P",
+  "media": "none",
+  "shots": [
+    { "id": "full-v16", "duration": 20, "file": "single-v16.txt", "note": "街头手持纪录片（干净素材+旁白），供后期加字幕/角标" }
+  ]
+}

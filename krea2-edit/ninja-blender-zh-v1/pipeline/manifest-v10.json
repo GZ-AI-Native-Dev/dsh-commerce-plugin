@@ -1,0 +1,8 @@
+{
+  "model": "wan3.0-video-prime",
+  "ratio": "9:16",
+  "resolution": "720P",
+  "shots": [
+    { "id": "full-v10", "duration": 20, "file": "single-v10.txt", "note": "整片一次生成：5 拍 + 2 个设计转场" }
+  ]
+}

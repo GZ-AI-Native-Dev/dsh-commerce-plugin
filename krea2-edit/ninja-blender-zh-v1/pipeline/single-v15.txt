@@ -1,0 +1,36 @@
+Handheld street-documentary vlog, vertical 9:16, ONE continuous 20-second generation, first-person point of view. The camera is the person: no face is ever featured, no presenter looks into the lens, no brand, no logo, no product, no on-screen text.
+
+STYLE: real handheld phone footage with natural micro-shake and small reframes, fast documentary rhythm, sunlit afternoon, saturated warm colour, deep shadows, real crowds and real street clutter. Auto-exposure breathing is welcome; no cinematic dolly moves, no gimbal smoothness.
+
+LOCATION A, 0.0-5.0s: an old pedestrian street in a Chinese hillside town - red lanterns strung overhead, wooden shopfronts with painted signs, souvenir stalls with plush toys and stickers, potted plants, stone steps. The camera walks forward at eye level, weaving slightly, people passing on both sides.
+
+LOCATION B, 5.0-10.0s: the same street, a close handheld shot of a hand holding a tall iced tea with condensation, a paper sticker in the other hand, a blurred friend's hand pointing at a stall, red heart-shaped balloons bobbing behind.
+
+LOCATION C, 10.0-15.0s: further along the street - a small dog in a knitted sweater sitting on stone steps, a couple walking away under a black umbrella, a row of hanging red decorations, bicycles leaning on a wall.
+
+LOCATION D, 15.0-20.0s: a shaded corner where the lane narrows, dappled tree light on the pavement, two people sitting on a wooden bench, steam from a food cart, then the camera tilts up toward the sky between the eaves.
+
+PEOPLE: ordinary passers-by of different ages, casually dressed, moving naturally, never looking at the camera, no one held in focus for long, no single protagonist.
+
+PHYSICS: hands keep contact with what they hold, liquids stay in the cup, cloth and hair move with the walk, shadows follow one consistent sun direction, nothing appears, disappears or duplicates between frames.
+
+[Plot Summary]
+1. 0.00-5.00 sec: the camera walks forward down the old street under the red lanterns, passing plush-toy stalls and painted signboards, slightly bobbing with each step, a scooter crossing far ahead. FRAMING: eye-level handheld wide, deep street perspective.
+2. 5.00-10.00 sec: the camera lifts a hand holding a tall iced tea into frame, condensation visible, the street soft behind it; a second hand points toward a stall and the balloons bob. FRAMING: handheld close-up on the cup, rack-focus from the cup to the street.
+3. 10.00-15.00 sec: the camera turns along the street to a small dog in a knitted sweater on stone steps, then past a couple walking away under a black umbrella, red decorations swinging overhead. FRAMING: handheld medium shots at eye level, quick natural reframes.
+4. 15.00-20.00 sec: the lane narrows into shade, dappled light, two people on a bench, steam rising from a food cart; the camera tilts up through the eaves to the bright sky. FRAMING: handheld medium then a slow tilt up, sun flare through the leaves.
+
+[Audio Style]
+Real street ambience recorded on the phone: distant chatter, footsteps, a scooter, shop noise, birds; no music, no added sound effects, no voice-over, no narration. Keep it dry and natural.
+
+[Camera & Core Constraints]
+Handheld first-person camera throughout, eye-level, never on a tripod, never a smooth drone move. Every shot is a continuous walking or turning movement. No one looks at the camera. No faces held in close-up. Natural daylight only.
+
+[Transitions & Cuts]
+- Cut 1 at 5.00s: HANDHELD WHIP PAN. OUT the camera whips right through the street until the frame smears into horizontal motion blur; IN the blur clears on the iced tea in hand. The whip direction stays the same across the cut.
+- Cut 2 at 10.00s: HAND WIPE. OUT a hand rises past the lens and completely covers the frame for two frames; IN the hand clears downward and the street with the dog is already there.
+- Cut 3 at 15.00s: HANDHELD WHIP PAN. OUT the camera swings left past a lantern until the frame smears; IN the smear clears in the shaded lane.
+- No other transitions; within each beat the camera keeps moving.
+
+[Negative Prompts]
+face close-up, person looking at camera, presenter, talking to camera, product, brand, logo, subtitle, caption, text overlay, watermark, gimbal smoothness, drone shot, cinematic dolly, tripod, studio lighting, staged pose, empty street, cartoon, 3D render, plastic waxy skin, extra fingers, finger clipping, objects teleporting, duplicated people, duplicated objects, warped architecture, morphing transition

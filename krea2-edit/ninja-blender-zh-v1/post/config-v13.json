@@ -1,0 +1,11 @@
+{
+  "video": "outputs/final-v13.mp4",
+  "out": "outputs/final-v13-post.mp4",
+  "corner": { "left": "Bmy", "right": "记录街头的一天" },
+  "captions": [
+    { "text": "街角的柠檬，还带着太阳的温度。", "t0": 0.8, "t1": 4.6 },
+    { "text": "切开的瞬间，夏天就醒了。", "t0": 7.2, "t1": 10.8 },
+    { "text": "气泡升起来，风也慢下来。", "t0": 13.6, "t1": 17.4 }
+  ],
+  "punches": [6.5, 13.0]
+}
