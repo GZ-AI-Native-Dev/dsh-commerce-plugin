@@ -61,8 +61,11 @@ window.__ModuleLoader__.load({
 .cf h2{margin:0;font-size:34px;line-height:1.15;letter-spacing:-.03em;font-weight:600;color:var(--strong)}
 .cf header p{margin:4px 0 0;font-size:13px;color:var(--muted)}
 .cf header>div:first-child{min-width:0}
-.cf-update{margin-left:auto;flex:none}
+.cf-update{margin-left:auto;flex:none;position:relative}
 .cf .cf-update-btn{white-space:nowrap}
+.cf-update-tip{position:absolute;top:100%;right:0;z-index:5;margin-top:8px;padding:6px 10px;border-radius:8px;background:var(--card,#fff);color:var(--ink,#1f2025);box-shadow:0 6px 20px #0b102026,inset 0 0 0 1px var(--line,#ececef);font-size:12px;line-height:1.5;white-space:nowrap}
+.cf-update-tip[data-kind=error]{color:#c2410c;white-space:normal;max-width:min(320px,60vw);overflow-wrap:anywhere}
+body[data-ds-dark-theme] .cf-update-tip[data-kind=error]{color:#ff8f6b}
 .cf-layout{display:grid;gap:22px}
 .cf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .cf-stat{padding:22px 26px;min-height:168px;display:flex;flex-direction:column;align-items:flex-start}
@@ -673,7 +676,7 @@ window.__ModuleLoader__.load({
     // The update as every place that shows it sees it together: one look when the first of them opens, one poll
     // while it installs, and one dialog. The dialog reports an outcome until it is dismissed, and not again after.
     function createUpdate(rpc) {
-      let state = { snap: null, phase: 'loading', error: '', open: false, found: '' };
+      let state = { snap: null, phase: 'loading', error: '', open: false, found: '', foundError: false };
       let target = '', chosen = '', timer = null, foundTimer = null, looked = false;
       const listeners = new Set();
       const notify = () => { for (const listener of [...listeners]) listener(); };
@@ -692,16 +695,17 @@ window.__ModuleLoader__.load({
         notify();
       }
       function check({ fresh = false, answer = false } = {}) {
-        state = { ...state, phase: 'loading', error: '', found: '' };
+        state = { ...state, phase: 'loading', error: '', found: '', foundError: false };
         notify();
-        // A check the button asked for says on the button what it found when there was nothing to open.
+        // A check the button asked for is answered in a small note under the button when there was nothing to open.
         const say = () => {
-          const found = state.phase === 'error' ? '无法检查更新' : state.phase === 'idle' && !state.snap?.hasUpdate ? '已是最新版本' : '';
+          const latest = state.phase === 'idle' && !state.snap?.hasUpdate;
+          const found = state.phase === 'error' ? `无法检查更新：${state.error}` : latest ? (state.snap?.current ? `已经是最新版本：${state.snap.current}` : '已经是最新版本') : '';
           if (!answer || !found || state.open) return;
-          state = { ...state, found };
+          state = { ...state, found, foundError: state.phase === 'error' };
           notify();
           if (foundTimer !== null) clearTimeout(foundTimer);
-          foundTimer = setTimeout(() => { foundTimer = null; state = { ...state, found: '' }; notify(); }, 2500);
+          foundTimer = setTimeout(() => { foundTimer = null; state = { ...state, found: '', foundError: false }; notify(); }, 3000);
         };
         return rpc(UPDATE_ENDPOINT, fresh ? { action: 'check', fresh: true } : { action: 'check' }).then(next => {
           accept(next);
@@ -741,7 +745,7 @@ window.__ModuleLoader__.load({
     // finds; how the plugin stands is in the dialog and in the Versions section, not in text around the button.
     // `dialog` is off where the Versions section below draws the page's one dialog.
     function CheckButton({ update, className, style, dialog = true }) {
-      const { snap, phase, error, open, found } = useUpdate(update);
+      const { snap, phase, error, open, found, foundError } = useUpdate(update);
       const busy = phase === 'installing';
       const click = async () => {
         if (busy || phase === 'failed') { update.open(); return; }
@@ -750,7 +754,8 @@ window.__ModuleLoader__.load({
       };
       return h('div', { className }, ...style ? [style] : [],
         h('button', { type: 'button', className: 'cf-update-btn', disabled: phase === 'loading', title: busy ? '查看更新进度' : '检查插件是否有新版本', onClick: click },
-          busy ? `正在更新到 ${snap?.target || ''}…` : phase === 'loading' ? '正在检查…' : found || '检查更新'),
+          busy ? `正在更新到 ${snap?.target || ''}…` : phase === 'loading' ? '正在检查…' : '检查更新'),
+        found && !open ? h('div', { className: 'cf-update-tip', role: 'status', 'data-kind': foundError ? 'error' : undefined }, found) : null,
         ...(open && dialog ? [h(UpdateDialog, { snap, phase, error, pick: update.chosen(), onClose: update.close, onStart: () => update.start(update.chosen() || snap?.latest), onAck: () => { update.close(); update.ack().then(() => update.check({ fresh: true })); } })] : []));
     }
     function UpdateControl({ update }) { return h(CheckButton, { update, className: 'cf-update' }); }
