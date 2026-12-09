@@ -490,7 +490,7 @@ import { randomUUID as randomUUID2, createHash as createHash2 } from "node:crypt
 import { spawn as spawn2 } from "node:child_process";
 import { setTimeout as delay2 } from "node:timers/promises";
 import { prepareNativeRuntime } from "./native-runtime.mjs";
-import { readSeed, readLocal, selectLessons, renderLessons } from "./rsi/lessons.mjs";
+import { readSeed, readLocal, selectLessons, renderLessons, renderConstraints } from "./rsi/lessons.mjs";
 
 // agent-browser.mjs
 import { resolveRuntimeOptions, timedSignal } from "./runtime-options.mjs";
@@ -3580,9 +3580,12 @@ Additional negative prompts: ${EXTRA_NEGATIVES}.`;
     const plan = job.plan;
     if (!plan) throw new Error("\u7F3A\u5C11\u5DF2\u5BA1\u6838\u7684\u5206\u955C\u8868\uFF0C\u65E0\u6CD5\u7F16\u8BD1 wan3 \u4E94\u6BB5\u5F0F\u63D0\u793A\u8BCD");
     const p = { ...job.input, ...job.preparedReferenceBindings };
+    const lessons = selectLessons([await readSeed(), await readLocal(c.jobsDir)], `${p.requirements || ""} ${p.packagingLock || ""} ${JSON.stringify(job.product || {})} ${p.adMode || ""} ${(plan.scenes || []).map((s) => `${s.action || ""} ${s.framing || ""}`).join(" ")}`);
+    if (lessons.length) job.lessonsApplied = [.../* @__PURE__ */ new Set([...job.lessonsApplied || [], ...lessons.map((x) => x.id)])];
+    const lessonNegatives = [...new Set(lessons.flatMap((l) => (l.negatives || []).map((x) => String(x).trim().toLowerCase()).filter(Boolean)))];
     const realism = HASSELBLAD_STYLE.replace(" (never brightened/airbrushed/beauty-filtered)", "").replace("; NOT plastic/waxy/porcelain skin, NOT CG-smooth surfaces, NOT over-sharpened, NOT render-like uniform lighting.", "; not over-sharpened.");
     const light = LIGHT_REALISM.replace("exposure matching the reference film measured level", "exposure").replace("walls/bedding", "walls and fabrics").replace(", no flood-filled bright ambient, no HDR over-lit look, no blown highlights", "");
-    return compileWan3Prompt(plan, job.images || job.imageReferences || [], p.language || "en-US", p.packagingLock || "", p.voice || "", p.presenterReferenceId, p.productReferenceId, p.adMode || "commerce", { realism, light, physics: `${GENERIC_PHYSICS} ${BODY_MECHANICS}.`, extraNegatives: EXTRA_NEGATIVES });
+    return compileWan3Prompt(plan, job.images || job.imageReferences || [], p.language || "en-US", p.packagingLock || "", p.voice || "", p.presenterReferenceId, p.productReferenceId, p.adMode || "commerce", { realism, light, physics: `${GENERIC_PHYSICS} ${BODY_MECHANICS}. ${renderConstraints(lessons)}`.trim(), extraNegatives: lessonNegatives.length ? `${EXTRA_NEGATIVES}, ${lessonNegatives.join(", ")}` : EXTRA_NEGATIVES });
   }
   // 台词质量闸：口播与复刻共用。逐句评（通顺、画面一致、得体、围绕商品），另评全片整体的逻辑与美感；任一低于 4 分视为不合格。
   // 画面一致只在调用方给出本镜画面时评（口播传分镜动作；复刻传手写分镜的 actions）。
@@ -3957,13 +3960,16 @@ ${prompt}` }];
       const speechBudget = dialogueSpanPlan(bounds, p.language);
       job.speechBudget = speechBudget;
       const budgetText = speechBudget.map((x) => `\u5B8C\u6574\u53E5${x.utterance} \u8DE8\u955C\u5934S${x.startShot}\u2013S${x.endShot}\uFF0C\u76EE\u6807${x.targetChars}${x.unit}\uFF08${x.window}s\uFF1B\u4E0A\u9650${x.ceilingChars}${x.unit}\uFF09`).join("\u3001");
+      const lessons = selectLessons([await readSeed(), await readLocal(c.jobsDir)], `${p.requirements ?? ""} ${JSON.stringify(job.product || {})} ${p.adMode ?? ""} ${writtenScene ? JSON.stringify(writtenScene) : ""}`);
+      if (lessons.length) job.lessonsApplied = lessons.map((x) => x.id);
+      const lessonConstraints = renderConstraints(lessons);
       const scriptAsk = `\u4F60\u662F\u5E26\u8D27\u53E3\u64AD\u7F16\u5267\u3002\u628A\u5546\u54C1\u5356\u70B9\u8F6C\u5316\u4E3A\u7528\u6237\u53EF\u611F\u77E5\u7684\u5229\u76CA\u70B9\uFF08\u4E0D\u8BF4\u53C2\u6570\u8BF4\u4F53\u9A8C\u3001\u53E3\u8BED\u5316\uFF09\u3002\u8BED\u8A00 ${p.language}\u3002
 ${dialogueReviewBrief(classifyProductTone(String(job.product?.title || p.productName || ""), String(job.product?.description || "")))}
 \u4E0D\u8981\u6BCF\u955C\u4E00\u53E5\u77ED\u8BCD\uFF1B\u5199\u6210 ${speechBudget.length} \u53E5\u5B8C\u6574\u81EA\u7136\u53E3\u8BED\uFF0C\u6BCF\u53E5\u8DE8\u8D8A\u6307\u5B9A\u7684\u591A\u4E2A\u753B\u9762\u5207\u70B9\uFF0C\u5207\u70B9\u5904\u4E0D\u5F97\u91CD\u65B0\u8D77\u97F3\u3002\u4E2D\u6587\u22483\u5B57/\u79D2\u3001\u82F1\u6587\u22482\u8BCD/\u79D2\uFF1B\u786C\u4E0A\u9650\u4E2D\u65875\u5B57/\u79D2\u3001\u82F1\u65872.8\u8BCD/\u79D2\u3002\u5B8C\u6574\u53E5\u9884\u7B97\uFF08\u4E0D\u542B\u6807\u70B9\uFF09\uFF1A${budgetText}\u3002\u9010\u53E5\u843D\u5728\u76EE\u6807\xB115%\u4E14\u4E0D\u8D85\u4E0A\u9650\uFF0C\u7EDD\u4E0D\u53C2\u8003\u539F\u7247\u5634\u90E8\u3001\u53F0\u8BCD\u6216\u539F\u58F0\u8282\u594F\u3002\u955C\u5934\u8868\uFF1A
 ${shotTable}
 \u5546\u54C1\uFF1A${JSON.stringify(job.product || {})}
 \u3010\u5546\u54C1\u9010\u5B57\u4E8B\u5B9E\u3011${JSON.stringify(productFacts || {})}
-\u3010\u6B63\u786E\u7528\u6CD5\u3011${usageNotes || "\u672A\u63D0\u4F9B"}\u3002\u53EA\u8F93\u51FA JSON {"sellingPoints":["..."],"utterances":[{"startShot":1,"endShot":3,"text":"\u5B8C\u6574\u53E5"}]}\uFF1BstartShot/endShot \u5FC5\u987B\u9010\u9879\u4E25\u683C\u7B49\u4E8E\u7ED9\u5B9A\u8DE8\u955C\u8303\u56F4\u3002`;
+\u3010\u6B63\u786E\u7528\u6CD5\u3011${usageNotes || "\u672A\u63D0\u4F9B"}${lessons.length ? renderLessons(lessons) : ""}\u3002\u53EA\u8F93\u51FA JSON {"sellingPoints":["..."],"utterances":[{"startShot":1,"endShot":3,"text":"\u5B8C\u6574\u53E5"}]}\uFF1BstartShot/endShot \u5FC5\u987B\u9010\u9879\u4E25\u683C\u7B49\u4E8E\u7ED9\u5B9A\u8DE8\u955C\u8303\u56F4\u3002`;
       const scriptPromise = (async () => {
         let writtenLines2 = null, writtenScript2 = null;
         if ((writtenScene || writtenPrompt != null) && p.replicateScript != null && String(p.replicateScript).trim() !== "") {
@@ -4131,7 +4137,7 @@ ${transitionSkill}` }];
           refMap = { person: p.presenterReferenceId || 1, product: p.productReferenceId || (p.outfitReferenceId ? 3 : 2), video: 1 };
           if (p.outfitReferenceId) refMap.outfit = p.outfitReferenceId;
           return buildReferenceVideoPrompt({ shots, language: p.language, product: job.product, presenter: p.presenter || job.presenter, outfit: p.outfitReferenceId ? p.outfitDescription || "" : "", outfitText: p.outfitReferenceId ? "" : p.outfitDescription || "", personOutfit, identityAnchors, keep, environment, camera, gestures, requirements: p.requirements, transitions, map: refMap, topology, actionTopology, interactionProps });
-        })() : buildSingleGenPrompt({ shots, language: p.language, product: job.product, presenter: p.presenter || job.presenter, requirements: p.requirements, transitions, environment, outfit, physics: (String(writtenScene?.physics || "").trim() + " " + GENERIC_PHYSICS).trim(), identityAnchors: writtenScene?.identityAnchors || identityAnchors, map: { person: p.presenterReferenceId || 1, product: p.productReferenceId || (p.outfitReferenceId ? 3 : 2), ...job.sceneFrame ? { scene: job.sceneFrame.imageIndex } : {} }, sceneImage: job.sceneFrame?.imageIndex });
+        })() : buildSingleGenPrompt({ shots, language: p.language, product: job.product, presenter: p.presenter || job.presenter, requirements: p.requirements, transitions, environment, outfit, physics: [String(writtenScene?.physics || "").trim(), GENERIC_PHYSICS, lessonConstraints].filter((x) => x && x.trim()).join(" "), identityAnchors: writtenScene?.identityAnchors || identityAnchors, map: { person: p.presenterReferenceId || 1, product: p.productReferenceId || (p.outfitReferenceId ? 3 : 2), ...job.sceneFrame ? { scene: job.sceneFrame.imageIndex } : {} }, sceneImage: job.sceneFrame?.imageIndex });
         if (writtenPrompt != null) {
           const le = wan3PromptLengthErrors(prompt, WAN3_PROMPT_LEAN_LIMIT);
           if (le.length) throw new Error("\u624B\u5199\u63D0\u793A\u8BCD\u957F\u5EA6\u95F8\u95E8 FAIL\uFF1A" + le.join("; "));
@@ -4166,6 +4172,9 @@ ${transitionSkill}` }];
           {
             const physicsClause = (String(writtenScene?.physics || "").trim() + " " + GENERIC_PHYSICS).trim();
             if (!/hinge pivot/.test(prompt) || !/remains visible in every/.test(prompt)) prompt = prompt.replace("[Plot Summary]", physicsClause + "\n\n[Plot Summary]");
+          }
+          {
+            if (lessonConstraints && !prompt.includes(lessonConstraints.slice(0, 60))) prompt = prompt.replace("[Plot Summary]", lessonConstraints + "\n\n[Plot Summary]");
           }
           if (job.sceneFrame && !prompt.includes(`[Image ${job.sceneFrame.imageIndex}] is the room set`)) prompt = prompt.replace("[Plot Summary]", SCENE_IMAGE_BINDING(job.sceneFrame.imageIndex) + "\n\n[Plot Summary]");
           if (!prompt.includes("NO ADDED OPENING")) prompt = prompt.replace("[Plot Summary]", NO_ADDED_OPENING + "\n\n[Plot Summary]");
