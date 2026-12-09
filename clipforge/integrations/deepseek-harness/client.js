@@ -61,14 +61,8 @@ window.__ModuleLoader__.load({
 .cf h2{margin:0;font-size:34px;line-height:1.15;letter-spacing:-.03em;font-weight:600;color:var(--strong)}
 .cf header p{margin:4px 0 0;font-size:13px;color:var(--muted)}
 .cf header>div:first-child{min-width:0}
-.cf-update{margin-left:auto;flex:none;max-width:min(100%,560px);min-width:0;text-align:right}
+.cf-update{margin-left:auto;flex:none}
 .cf .cf-update-btn{white-space:nowrap}
-.cf .cf-update-btn[data-state=available]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px transparent}
-.cf .cf-update-btn[data-state=available]:hover:not(:disabled){background:var(--accent);color:#fff}
-.cf .cf-update-btn[data-state=done]{background:var(--accent-soft);color:var(--accent)}
-.cf-update-note{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;text-align:left}
-.cf-update-note[data-kind=error]{color:#c2410c}
-.cf-update-note code{display:block;margin-top:4px;padding:6px 8px;border-radius:6px;background:var(--tile);color:var(--ink);font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;user-select:text}
 .cf-layout{display:grid;gap:22px}
 .cf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .cf-stat{padding:22px 26px;min-height:168px;display:flex;flex-direction:column;align-items:flex-start}
@@ -360,7 +354,7 @@ window.__ModuleLoader__.load({
               h('span', { className: 'cf-tpl-meta' }, Math.round(t.duration || 0) + ' 秒 · ' + (t.category || '爆款效果'))))),
           h('div', { className: 'cf-modal-foot' }, templates ? '共 ' + templates.length + ' 个爆款模板（来自 OpenMotion 模板库）' : '')));
     }
-    function Panel({ scope, jobFeed, rpc }) {
+    function Panel({ scope, jobFeed, rpc, update }) {
       const state = React.useSyncExternalStore(callback => scope.subscribe(callback), () => scope.getSnapshot());
       const [draft, setDraft] = React.useState({});
       const [revision, setRevision] = React.useState();
@@ -460,7 +454,7 @@ window.__ModuleLoader__.load({
         templateModal && h(TemplateModal, { openmotionUrl: value.openmotionUrl || 'http://localhost:4173', onClose: () => setTemplateModal(false), onSelect: t => { change('replicateTemplateId', t.id); setTemplateModal(false); } }),
         h('header', null, h('div', null, h('div', { className: 'cf-eyebrow' }, 'CLIPFORGE WORKSPACE'),
           h('h2', null, '创作概览'), h('p', null, '选择创作模式与成片偏好，模型连接统一由运行环境管理。')),
-          h(UpdateControl, { rpc })),
+          h(UpdateControl, { update })),
         !ready && h('p', { role: 'status', className: 'cf-banner' }, state.status === 'loading' ? '正在加载设置…' : '暂时无法加载插件设置，请检查 Harness 连接。'),
         ready && !state.writable && h('p', { role: 'status', className: 'cf-banner' }, '当前连接仅可查看设置，请在本机 Harness 中修改。'),
         h('fieldset', { disabled: !ready || !state.writable || saving },
@@ -676,65 +670,96 @@ window.__ModuleLoader__.load({
 .cf-upd-foot button[data-kind=primary]{background:var(--accent,#2563eb);border-color:transparent;color:#fff}
 .cf-upd-foot button[data-kind=primary]:hover{filter:brightness(1.08);background:var(--accent,#2563eb)}
 `;
-    function UpdateControl({ rpc }) {
-      const [snap, setSnap] = React.useState(null);
-      const [phase, setPhase] = React.useState('loading');
-      const [error, setError] = React.useState('');
-      // The update runs on the Host: closing its dialog only hides it, and the button keeps showing how it is going.
-      const [open, setOpen] = React.useState(false);
-      // Under HMR the Host replaces the plugin while the page polls, and the new copy answers `idle` with no operation: that is the update having landed without a restart.
-      // The poll callback outlives renders, so the version being installed is kept in a ref.
-      const installing = React.useRef('');
-      const accept = next => {
-        if (next.target) installing.current = next.target;
-        const landed = phase === 'installing' && next.state === 'idle' && installing.current && next.current === installing.current;
-        const merged = landed ? { ...next, state: 'succeeded', target: installing.current } : next;
-        setSnap(merged);
-        if (merged.state === 'succeeded' && merged.acknowledged === false) setOpen(true);
-        if (merged.state === 'installing') setPhase('installing'); else if (merged.state === 'succeeded') setPhase('done'); else if (merged.state === 'failed') { setPhase('failed'); setError(merged.message); } else setPhase('idle');
+    // The update as every place that shows it sees it together: one look when the first of them opens, one poll
+    // while it installs, and one dialog. The dialog reports an outcome until it is dismissed, and not again after.
+    function createUpdate(rpc) {
+      let state = { snap: null, phase: 'loading', error: '', open: false, found: '' };
+      let target = '', chosen = '', timer = null, foundTimer = null, looked = false;
+      const listeners = new Set();
+      const notify = () => { for (const listener of [...listeners]) listener(); };
+      // Under HMR the Host replaces the plugin while the page polls, and the new copy answers `idle` with no operation:
+      // that is the update having landed without a restart.
+      function accept(next) {
+        if (next.target) target = next.target;
+        const snap = state.phase === 'installing' && next.state === 'idle' && target && next.current === target ? { ...next, state: 'succeeded', target } : next;
+        const { phase, error } = snap.state === 'installing' ? { phase: 'installing', error: '' }
+          : snap.state === 'succeeded' ? { phase: 'done', error: '' }
+          : snap.state === 'failed' ? { phase: 'failed', error: snap.message }
+          : { phase: 'idle', error: '' };
+        state = { snap, phase, error, open: state.open || (snap.state === 'succeeded' && snap.acknowledged === false) };
+        if (phase === 'installing' && timer === null && typeof setInterval === 'function') timer = setInterval(() => { rpc(UPDATE_ENDPOINT, { action: 'status' }).then(accept, () => {}); }, 2000);
+        if (phase !== 'installing' && timer !== null) { clearInterval(timer); timer = null; }
+        notify();
+      }
+      function check({ fresh = false, answer = false } = {}) {
+        state = { ...state, phase: 'loading', error: '', found: '' };
+        notify();
+        // A check the button asked for says on the button what it found when there was nothing to open.
+        const say = () => {
+          const found = state.phase === 'error' ? '无法检查更新' : state.phase === 'idle' && !state.snap?.hasUpdate ? '已是最新版本' : '';
+          if (!answer || !found || state.open) return;
+          state = { ...state, found };
+          notify();
+          if (foundTimer !== null) clearTimeout(foundTimer);
+          foundTimer = setTimeout(() => { foundTimer = null; state = { ...state, found: '' }; notify(); }, 2500);
+        };
+        return rpc(UPDATE_ENDPOINT, fresh ? { action: 'check', fresh: true } : { action: 'check' }).then(next => {
+          accept(next);
+          say();
+        }, failure => {
+          state = { ...state, phase: 'error', error: failure?.message || '暂时无法检查更新' };
+          notify();
+          say();
+        });
+      }
+      const start = version => {
+        state = { ...state, phase: 'installing', error: '' };
+        notify();
+        return rpc(UPDATE_ENDPOINT, { action: 'install', version }).then(accept, failure => {
+          state = { ...state, phase: 'error', error: failure?.message || '无法开始更新' };
+          notify();
+        });
       };
-      React.useEffect(() => {
-        let live = true;
-        rpc(UPDATE_ENDPOINT, { action: 'check' }).then(next => { if (live) accept(next); }, failure => { if (live) { setPhase('error'); setError(failure?.message || '暂时无法检查更新'); } });
-        return () => { live = false; };
-      }, []);
-      React.useEffect(() => {
-        if (phase !== 'installing' || typeof setInterval !== 'function') return;
-        let live = true;
-        const timer = setInterval(() => rpc(UPDATE_ENDPOINT, { action: 'status' }).then(next => { if (live) accept(next); }, () => {}), 2000);
-        return () => { live = false; clearInterval(timer); };
-      }, [phase]);
-      const version = snap?.current || '';
-      const busy = phase === 'installing';
-      const available = phase === 'idle' && snap?.hasUpdate && snap?.latest;
-      const state = busy ? 'installing' : available ? 'available' : phase === 'done' ? 'done' : phase === 'failed' ? 'failed' : undefined;
-      const shown = { loading: '…', idle: version ? `v${version} · 检查更新` : '检查更新', error: '重试检查', done: snap?.restart ? `已安装 ${snap?.target}，重启后生效` : `已更新到 ${snap?.target}`, failed: snap?.target ? `重试更新到 ${snap?.target}` : '重试更新', installing: `正在更新到 ${snap?.target || ''}…`, available: `更新到 ${snap?.latest}` };
-      const start = async version => {
-        setPhase('installing'); setError('');
-        try { accept(await rpc(UPDATE_ENDPOINT, { action: 'install', version })); }
-        catch (failure) { setPhase('error'); setError(failure?.message || '无法开始更新'); }
-      };
-      const click = () => {
-        if (available || phase === 'done' || phase === 'failed' || busy) { setOpen(true); return; }
-        setPhase('loading'); setError('');
-        rpc(UPDATE_ENDPOINT, { action: 'check', fresh: true }).then(accept, failure => { setPhase('error'); setError(failure?.message || '暂时无法检查更新'); });
-      };
-      const note = busy ? `正在更新到 ${snap?.target || ''}，可以继续使用 Harness。`
-        : phase === 'done' && !open ? (snap.restart ? `已安装 ${snap?.target}，重启 Harness 后生效。` : `已更新到 ${snap?.target}。`) : '';
-      return h('div', { className: 'cf-update' },
-        h('button', { type: 'button', className: 'cf-update-btn', 'data-state': state, disabled: phase === 'loading' || busy, title: available ? '先下载新版本，再切换到它' : busy ? '查看更新进度' : '检查插件是否有新版本', onClick: click }, shown[state ?? phase]),
-        (note || error) && !open && h('p', { role: 'status', className: 'cf-update-note', 'data-kind': error && phase !== 'done' ? 'error' : undefined }, error && phase !== 'done' ? error : note),
-        open ? h(UpdateDialog, { snap, phase, error, onClose: () => setOpen(false), onStart: () => start(snap?.latest), onAck: async () => {
-          setOpen(false);
-          try { accept(await rpc(UPDATE_ENDPOINT, { action: 'ack' })); } catch {}
-        } }) : null);
+      const ack = () => rpc(UPDATE_ENDPOINT, { action: 'ack' }).then(accept, () => {});
+      return Object.freeze({
+        get: () => state,
+        subscribe(listener) {
+          listeners.add(listener);
+          if (!looked) { looked = true; check(); }
+          return () => { listeners.delete(listener); };
+        },
+        check, start, ack,
+        open: () => { chosen = ''; state = { ...state, open: true }; notify(); },
+        // A version chosen from the list is the one the dialog's update installs.
+        choose: version => { chosen = version; state = { ...state, open: true }; notify(); },
+        close: () => { chosen = ''; state = { ...state, open: false }; notify(); },
+        chosen: () => chosen,
+      });
     }
+    const useUpdate = update => React.useSyncExternalStore(update.subscribe, update.get);
+    // One button, on the panel's header and in the head of DSH's own plugin page. It looks again and opens what it
+    // finds; how the plugin stands is in the dialog and in the Versions section, not in text around the button.
+    // `dialog` is off where the Versions section below draws the page's one dialog.
+    function CheckButton({ update, className, style, dialog = true }) {
+      const { snap, phase, error, open, found } = useUpdate(update);
+      const busy = phase === 'installing';
+      const click = async () => {
+        if (busy || phase === 'failed') { update.open(); return; }
+        await update.check({ fresh: true, answer: true });
+        if (update.get().phase === 'idle' && update.get().snap?.hasUpdate) update.open();
+      };
+      return h('div', { className }, ...style ? [style] : [],
+        h('button', { type: 'button', className: 'cf-update-btn', disabled: phase === 'loading', title: busy ? '查看更新进度' : '检查插件是否有新版本', onClick: click },
+          busy ? `正在更新到 ${snap?.target || ''}…` : phase === 'loading' ? '正在检查…' : found || '检查更新'),
+        ...(open && dialog ? [h(UpdateDialog, { snap, phase, error, pick: update.chosen(), onClose: update.close, onStart: () => update.start(update.chosen() || snap?.latest), onAck: () => { update.close(); update.ack().then(() => update.check({ fresh: true })); } })] : []));
+    }
+    function UpdateControl({ update }) { return h(CheckButton, { update, className: 'cf-update' }); }
     // The same three moments as the update dialog of Harness's own Plugins page: what will change, what is being
     // done, and how it ended.
-    function UpdateDialog({ snap, phase, error, onClose, onStart, onAck }) {
+    function UpdateDialog({ snap, phase, error, pick, onClose, onStart, onAck }) {
       const kind = phase === 'installing' ? 'running' : phase === 'done' ? 'done' : phase === 'failed' ? 'failed' : 'confirm';
       const from = snap?.from || snap?.current || '';
-      const to = snap?.target || snap?.latest || '';
+      const to = kind === 'confirm' && pick ? pick : snap?.target || snap?.latest || '';
       const steps = (snap?.steps || []).map((name, index, all) => {
         const label = { checking: `检查 ${to}`, downloading: `下载 ${to}`, installing: `安装 ${to}`, removing: `停止并移除 ${from}`, restoring: `重新安装 ${from}` }[name] || UPDATE_STEPS[name] || name;
         const percent = name === 'downloading' && snap.total > 0 && snap.received > 0 ? `（${Math.min(100, Math.floor(snap.received / snap.total * 100))}%）` : '';
@@ -747,7 +772,8 @@ window.__ModuleLoader__.load({
           : state === 'failed' ? h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round' }, h('path', { d: 'M7 7l10 10M17 7L7 17' })) : null);
       const outcome = kind === 'done' ? { color: '#16a34a', path: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12.5l2.8 2.8L16.5 9' }
         : { color: '#c2410c', path: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 8.5l7 7M15.5 8.5l-7 7' };
-      return h('div', { className: 'cf-upd', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, onClick: event => { if (event.target === event.currentTarget && kind !== 'confirm') onClose(); } },
+      return h('div', { className: 'cf-upd', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, // Leaving a finished update by its backdrop dismisses it, as its only button does: it is not reported again.
+        onClick: event => { if (event.target === event.currentTarget && kind === 'done') onAck(); else if (event.target === event.currentTarget && kind !== 'confirm') onClose(); } },
         h('style', null, UPDATE_DIALOG_STYLES),
         h('div', { className: 'cf-upd-box' },
           h('div', { className: 'cf-upd-body' },
@@ -765,12 +791,127 @@ window.__ModuleLoader__.load({
             kind === 'done' ? h('button', { type: 'button', 'data-kind': 'primary', onClick: onAck }, '完成') : null,
             kind === 'failed' ? [h('button', { key: 'close', type: 'button', onClick: onClose }, '关闭'), h('button', { key: 'retry', type: 'button', 'data-kind': 'primary', onClick: onStart }, '重试')] : null)));
     }
-    // DSH's Plugins app renders this entry at the head of the plugin's own page, beside its switch and uninstall.
-    // Only the page of this bundle, or of one of its rows, gets the control; other pages get nothing.
-    function DetailUpdate({ subject, rpc }) {
+    const pad2 = value => String(value).padStart(2, '0');
+    // A release's publication day in the viewer's own calendar, and the time of day a check arrived.
+    const publishedDay = value => {
+      const day = value ? new Date(value) : null;
+      return day && !Number.isNaN(day.getTime()) ? `${day.getFullYear()}-${pad2(day.getMonth() + 1)}-${pad2(day.getDate())}` : null;
+    };
+    const checkedClock = value => {
+      const time = value ? new Date(value) : null;
+      return time && !Number.isNaN(time.getTime()) ? `${pad2(time.getHours())}:${pad2(time.getMinutes())}` : null;
+    };
+    const icon = (path, size = 14) => h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('path', { d: path }));
+    const GLYPHS = {
+      download: icon('M12 4v11m-5-5 5 5 5-5M5 20h14'),
+      check: icon('M4 12.5l5 5L20 6.5'),
+      cross: icon('M7 7l10 10M17 7L7 17'),
+      refresh: icon('M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5', 13),
+      chevron: icon('m6 9 6 6 6-6', 14),
+    };
+    const versionSectionStyles = `
+.cf-ver{--cfv-line:#e4e5ea;--cfv-tile:#f4f5f8;--cfv-ink:#1f2025;--cfv-muted:#7a7d87;--cfv-accent:#3a64e4;--cfv-ok:#16a34a;--cfv-bad:#dc2626;--cfv-tint:#eef1fd;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;margin:16px 0 0;color:var(--dsw-alias-label-primary,var(--cfv-ink));font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.cf-ver *{box-sizing:border-box}
+.cf-ver-head{display:flex;align-items:baseline;gap:10px}
+.cf-ver-head h4{margin:0;font-size:14px;line-height:20px;font-weight:500}
+.cf-ver-space{flex:1}
+.cf-ver-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;padding:0 10px;border:1px solid var(--dsw-alias-border-l1,var(--cfv-line));border-radius:8px;background:var(--dsw-alias-settings-card-fill,#fff);color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.cf-ver-btn:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,var(--cfv-tile))}
+.cf-ver-btn:disabled{opacity:.5;cursor:default}
+.cf-ver-btn[data-kind=ghost]{border-color:transparent;background:transparent;color:var(--dsw-alias-label-secondary,var(--cfv-muted))}
+.cf-ver-btn[data-kind=ghost]:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,var(--cfv-tile))}
+.cf-ver-btn:focus-visible,.cf-ver-summary:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,var(--cfv-accent));outline-offset:2px}
+.cf-ver-panel{overflow:hidden;border:.5px solid var(--dsw-alias-settings-card-stroke,var(--cfv-line));border-radius:var(--dsw-radius-xl,12px);background:var(--dsw-alias-settings-card-fill,#fff)}
+.cf-ver-summary{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 16px;border:0;background:transparent;color:inherit;font:inherit;text-align:left}
+button.cf-ver-summary{cursor:pointer}
+button.cf-ver-summary:hover{background:var(--dsw-alias-interactive-bg-hover,var(--cfv-tile))}
+.cf-ver-glyph{display:inline-flex;flex:none;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--dsw-alias-bg-module-platform,var(--cfv-tile));color:var(--dsw-alias-label-secondary,var(--cfv-muted))}
+.cf-ver-glyph[data-tone=info]{background:var(--dsw-alias-state-business-primary-soft,var(--cfv-tint));color:var(--dsw-alias-state-business-primary,var(--cfv-accent))}
+.cf-ver-glyph[data-tone=success]{background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#16a34a) 10%,transparent);color:var(--dsw-alias-state-success-primary,var(--cfv-ok))}
+.cf-ver-glyph[data-tone=error]{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#dc2626) 10%,transparent);color:var(--dsw-alias-state-error-primary,var(--cfv-bad))}
+.cf-ver-spin{width:16px;height:16px;border:2px solid var(--dsw-alias-state-business-primary,var(--cfv-accent));border-right-color:transparent;border-radius:50%;animation:cf-ver-rotate .8s linear infinite}
+@keyframes cf-ver-rotate{to{transform:rotate(360deg)}}
+.cf-ver-text{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
+.cf-ver-title{font-size:14px;line-height:20px;font-weight:500}
+.cf-ver-sub{font-size:12.5px;line-height:18px;color:var(--dsw-alias-label-tertiary,var(--cfv-muted));overflow-wrap:anywhere}
+.cf-ver-end{display:inline-flex;flex:none;align-items:center;gap:8px;font-size:12.5px;color:var(--dsw-alias-label-secondary,var(--cfv-muted))}
+.cf-ver-more{display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.cf-ver-more svg{transition:transform 160ms ease}
+.cf-ver-more[aria-expanded=true] svg{transform:rotate(180deg)}
+.cf-ver-body{padding:0 16px;border-top:.5px solid var(--dsw-alias-border-l2,var(--cfv-line))}
+.cf-ver-rows{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
+.cf-ver-row{display:grid;grid-template-columns:minmax(0,1fr) max-content 56px;align-items:center;gap:16px;min-height:28px;padding:12px 0;border-bottom:.5px solid var(--dsw-alias-border-l2,var(--cfv-line))}
+.cf-ver-row:last-child{border-bottom:0}
+.cf-ver-name{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cf-ver-number{font-family:var(--ds-font-family-code,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:13px;line-height:20px;font-weight:500;font-variant-numeric:tabular-nums}
+.cf-ver-tag{display:inline-flex;align-items:center;height:18px;padding:0 7px;border:1px solid var(--dsw-alias-border-l1,var(--cfv-line));border-radius:999px;font-size:10px;line-height:1;color:var(--dsw-alias-label-secondary,var(--cfv-muted))}
+.cf-ver-date{font-size:12.5px;line-height:18px;color:var(--dsw-alias-label-tertiary,var(--cfv-muted));font-variant-numeric:tabular-nums}
+.cf-ver-act{display:flex;justify-content:flex-end;min-width:56px}
+.cf-ver-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px 0;border-top:.5px solid var(--dsw-alias-border-l2,var(--cfv-line));font-size:12px;line-height:18px}
+.cf-ver-meta dl{display:inline-flex;align-items:center;gap:8px;margin:0}
+.cf-ver-meta dt{color:var(--dsw-alias-label-tertiary,var(--cfv-muted))}
+.cf-ver-meta dd{margin:0;color:var(--dsw-alias-label-secondary,var(--cfv-muted));font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body[data-ds-dark-theme] .cf-ver{--cfv-line:#3a3b42;--cfv-tile:#30313a;--cfv-ink:#e6e7ea;--cfv-muted:#a3a6ae;--cfv-accent:#7d9bff;--cfv-ok:#4ade80;--cfv-bad:#ff8f6b;--cfv-tint:#24335f}
+@media(prefers-reduced-motion:reduce){.cf-ver *{animation:none!important;transition:none!important}}
+`;
+    // DSH's Plugins app renders this entry at the head of the plugin's own page, beside its switch and uninstall: the
+    // page's own check for newer versions. How the plugin stands is written in the Versions section below.
+    function DetailCheck({ subject, update }) {
+      const mine = (subject?.kind === 'bundle') && subject.pkg?.name === 'dsh-clipforge-commerce';
+      return mine ? h(DetailCheckButton, { update }) : null;
+    }
+    function DetailCheckButton({ update }) { return h(CheckButton, { update, className: 'cf-detail-update', style: h('style', null, detailStyles), dialog: false }); }
+    // The Versions section of the plugin's own page, laid out like the ones DSH draws for plugins it updates itself:
+    // what the last check found, the newer versions, and where and when it looked. DSH's own section asks the
+    // registry the profile is configured for and does not know this plugin's source.
+    function DetailVersions({ subject, update }) {
       const mine = (subject?.kind === 'bundle' || subject?.kind === 'row') && subject.pkg?.name === 'dsh-clipforge-commerce';
-      if (!mine) return null;
-      return h('div', { className: 'cf-detail-update' }, h('style', null, detailStyles), h(UpdateControl, { rpc }));
+      return mine ? h(VersionSection, { update }) : null;
+    }
+    function VersionSection({ update }) {
+      const { snap, phase, error, open } = useUpdate(update);
+      const [expanded, setExpanded] = React.useState(false);
+      const current = snap?.current || '';
+      const busy = phase === 'installing';
+      const latest = phase === 'idle' && snap?.hasUpdate ? snap?.latest : null;
+      const releases = latest ? (snap.newer || []).filter(release => release.version !== current) : [];
+      const rows = latest ? (releases.length ? releases : [{ version: latest, publishedAt: snap.publishedAt }]) : [];
+      const summary = busy ? { tone: 'info', glyph: h('i', { className: 'cf-ver-spin', 'aria-hidden': 'true' }), title: `正在更新到 ${snap?.target || ''}…`, end: [h('button', { key: 'progress', type: 'button', className: 'cf-ver-btn', onClick: update.open }, '查看进度')] }
+        : phase === 'failed' ? { tone: 'error', glyph: GLYPHS.cross, title: `未能更新到 ${snap?.target || ''}`, sub: error, end: [h('button', { key: 'retry', type: 'button', className: 'cf-ver-btn', onClick: () => update.open() }, '重试')] }
+        : phase === 'error' ? { tone: 'error', glyph: GLYPHS.cross, title: '无法检查更新', sub: error, end: [h('button', { key: 'retry', type: 'button', className: 'cf-ver-btn', onClick: () => update.check({ fresh: true }) }, '重试')] }
+        : latest ? { tone: 'info', glyph: GLYPHS.download, title: `可更新到 ${latest}`,
+          sub: publishedDay(snap.publishedAt) ? `发布于 ${publishedDay(snap.publishedAt)}` : null,
+          end: [h('button', { key: 'update', type: 'button', className: 'cf-ver-btn', onClick: () => update.choose(latest) }, '更新'), ...rows.length > 1
+            ? [h('button', { key: 'more', type: 'button', className: 'cf-ver-more', 'aria-expanded': expanded, onClick: event => { event.stopPropagation(); setExpanded(!expanded); } }, rows.length, ' 个版本', GLYPHS.chevron)]
+            : []] }
+        : phase === 'loading' ? { tone: 'neutral', glyph: h('i', { className: 'cf-ver-spin', 'aria-hidden': 'true' }), title: '正在检查版本…' }
+        : { tone: 'success', glyph: GLYPHS.check, title: '已是最新版本', sub: checkedClock(snap?.checkedAt) ? `上次检查于 ${checkedClock(snap.checkedAt)}` : null };
+      const text = h('div', { className: 'cf-ver-text' }, h('span', { className: 'cf-ver-title' }, summary.title), summary.sub ? h('span', { className: 'cf-ver-sub' }, summary.sub) : null);
+      const checked = checkedClock(snap?.checkedAt);
+      let source = snap?.registry || '';
+      try { source = source ? new URL(source).host : ''; } catch { /* the address is shown as it is */ }
+      return h('section', { className: 'cf-ver', 'data-plugin-versions': '' }, h('style', null, versionSectionStyles),
+        h('div', { className: 'cf-ver-head' }, h('h4', null, '版本'), h('span', { className: 'cf-ver-space' }),
+          h('button', { type: 'button', className: 'cf-ver-btn', disabled: phase === 'loading' || busy, onClick: () => update.check({ fresh: true }) }, GLYPHS.refresh, '重新检查')),
+        h('div', { className: 'cf-ver-panel' },
+          rows.length > 1
+            ? h('button', { type: 'button', className: 'cf-ver-summary', 'aria-expanded': expanded, onClick: () => setExpanded(!expanded) },
+              h('span', { className: 'cf-ver-glyph', 'data-tone': summary.tone, 'aria-hidden': 'true' }, summary.glyph), text, h('span', { className: 'cf-ver-end' }, summary.end))
+            : h('div', { className: 'cf-ver-summary', role: 'status' },
+              h('span', { className: 'cf-ver-glyph', 'data-tone': summary.tone, 'aria-hidden': 'true' }, summary.glyph), text,
+              summary.end && summary.end.length ? h('span', { className: 'cf-ver-end' }, summary.end) : null),
+          expanded && rows.length ? h('div', { className: 'cf-ver-body' },
+            h('ul', { className: 'cf-ver-rows' },
+              rows.map(release => h('li', { key: release.version, className: 'cf-ver-row' },
+                h('div', { className: 'cf-ver-name' }, h('span', { className: 'cf-ver-number' }, release.version),
+                  release.version === latest ? h('span', { className: 'cf-ver-tag' }, '最新') : null),
+                publishedDay(release.publishedAt) ? h('span', { className: 'cf-ver-date' }, publishedDay(release.publishedAt)) : null,
+                h('span', { className: 'cf-ver-act' }, h('button', { type: 'button', className: 'cf-ver-btn', disabled: busy, onClick: () => update.choose(release.version) }, '更新')))),
+              h('li', { className: 'cf-ver-row' }, h('div', { className: 'cf-ver-name' }, h('span', { className: 'cf-ver-number' }, current || '—'), h('span', { className: 'cf-ver-tag' }, '已安装')))),
+            h('div', { className: 'cf-ver-meta' },
+              h('dl', null, h('dt', null, '安装源'), h('dd', null, source)),
+              checked ? h('dl', null, h('dt', null, '检查于'), h('dd', null, checked)) : null)) : null),
+        open ? h(UpdateDialog, { snap, phase, error, pick: update.chosen(), onClose: update.close, onStart: () => update.start(update.chosen() || snap?.latest), onAck: () => { update.close(); update.ack().then(() => update.check({ fresh: true })); } }) : null);
     }
     function useClock(enabled) {
       const [now, setNow] = React.useState(Date.now());
@@ -1065,13 +1206,7 @@ body[data-ds-dark-theme] .cfp{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;--cfp-
 .cf-detail-update .cf-update-btn:active:not(:disabled){transform:translateY(1px)}
 .cf-detail-update .cf-update-btn:disabled{opacity:.45;cursor:default}
 .cf-detail-update .cf-update-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.cf-detail-update .cf-update-btn[data-state=available],.cf-detail-update .cf-update-btn[data-state=done]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px transparent}
-.cf-detail-update .cf-update-btn[data-state=available]:hover:not(:disabled){background:var(--accent);color:#fff}
-.cf-detail-update .cf-update-note{margin:0;max-width:380px;overflow-wrap:anywhere;font-size:12px;color:var(--muted)}
-.cf-detail-update .cf-update-note[data-kind=error]{color:#c2410c}
-.cf-detail-update .cf-update-note code{display:block;margin-top:4px;padding:6px 8px;border-radius:6px;background:var(--tile);color:var(--ink);font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;user-select:text}
 body[data-ds-dark-theme] .cf-detail-update{--card:#2a2b31;--ink:#e6e7ea;--muted:#a3a6ae;--line:#3a3b42;--accent:#7d9bff;--accent-soft:#24335f;--tile:#30313a}
-body[data-ds-dark-theme] .cf-detail-update .cf-update-note[data-kind=error]{color:#ff8f6b}
 @media(prefers-reduced-motion:reduce){.cf-detail-update *{transition:none!important}}
 `;
     return {
@@ -1083,7 +1218,8 @@ body[data-ds-dark-theme] .cf-detail-update .cf-update-note[data-kind=error]{colo
         const rpc = createRpc(connection);
         const feed = createFeed(() => rpc('clipforge-commerce/jobs', null));
         const loadDetail = (jobId, signal) => rpc('clipforge-commerce/job', { jobId }, signal);
-        const content = () => h('div', { style: { height: '100%', overflow: 'auto' } }, h(Panel, { scope, jobFeed: feed, rpc }));
+        const update = createUpdate(rpc);
+        const content = () => h('div', { style: { height: '100%', overflow: 'auto' } }, h(Panel, { scope, jobFeed: feed, rpc, update }));
         ctx.inject(['layout'], pageCtx => pageCtx.slots.inject('main', () => {
           const stopPage = pageCtx.slots.register({ name: 'main', key: 'clipforge-commerce' }, content);
           const stopSidebar = pageCtx.slots.inject('sidebar.panellist', () => pageCtx.slots.register({
@@ -1108,10 +1244,13 @@ body[data-ds-dark-theme] .cf-detail-update .cf-update-note[data-kind=error]{colo
           }
         });
         // The Host's own version check asks the registry the profile is configured for and does not know the plugin
-        // source, so the plugin's page gets its update control from the plugin itself.
+        // source, so the plugin's page gets its check and its Versions section from the plugin itself.
         ctx.inject(['slots'], slotCtx => slotCtx.slots.inject('plugins.detail.actions', () => slotCtx.slots.register({
           name: 'plugins.detail.actions', id: 'clipforge-commerce',
-        }, ({ subject }) => h(DetailUpdate, { subject, rpc }))));
+        }, ({ subject }) => h(DetailCheck, { subject, update }))));
+        ctx.inject(['slots'], slotCtx => slotCtx.slots.inject('plugins.detail.section', () => slotCtx.slots.register({
+          name: 'plugins.detail.section', id: 'clipforge-commerce',
+        }, ({ subject }) => h(DetailVersions, { subject, update }))));
       },
     };
   },
