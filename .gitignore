@@ -68,6 +68,8 @@ integrations/deepseek-harness/*.tgz
 *.mp4
 *.mov
 *.webm
+# 插件详情页的效果展示随安装包分发，需要入库
+!clipforge/integrations/deepseek-harness/showcase/*.mp4
 
 # 备份文件与备份目录
 *.bak

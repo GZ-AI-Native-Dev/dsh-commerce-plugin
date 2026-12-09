@@ -1193,11 +1193,134 @@ body[data-ds-dark-theme] .cfp{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;--cfp-
             toolCtx.slots.inject('tool.call.toolview', () => toolCtx.slots.register({ name: 'tool.call.toolview', key: toolName }, () => h(ToolProgress, { feed, reveal, toolName })));
           }
         });
+    // Effect showcase on the plugin's own detail page: each card plays while the pointer rests on it.
+    const SHOWCASE_GROUPS = [
+      { id: 'talking', mode: '电商口播', note: '主播手持商品讲解卖点，原生口型', cards: [
+        { title: '咖啡机', clips: [{ name: 'talking-espresso', ratio: 9 / 16 }], meta: '30 秒' },
+        { title: '免洗洗发巾', clips: [{ name: 'talking-towel', ratio: 9 / 16 }], meta: '15 秒 · 带字幕' }] },
+      { id: 'remake', mode: '复刻爆款', note: '沿用原片的场景、光线和机位，换成新的商品和人物重拍', cards: [
+        { title: 'LV OnTheGo 托特包', clips: [{ name: 'lv-original', ratio: 676 / 900, tag: '原片' }, { name: 'lv-remake', ratio: 676 / 900, tag: '复刻成片' }] },
+        { title: '馋典贝 黄鱼酥', clips: [{ name: 'fish-original', ratio: 9 / 16, tag: '原片' }, { name: 'fish-remake', ratio: 9 / 16, tag: '复刻成片' }] }] },
+      { id: 'fashion', mode: '时尚广告', note: '街头时装构图与材质特写，无口播', cards: [
+        { title: '奶油色挂脖长裙', clips: [{ name: 'fashion-halter', ratio: 9 / 16 }], meta: '15 秒' }] },
+    ];
+    const showcaseStyles = `
+.cf-show{--cfs-line:#e4e5ea;--cfs-tile:#f6f7f9;--cfs-ink:#1f2025;--cfs-muted:#7a7d87;--cfs-accent:#3a64e4;--cfs-stage:#101216;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;margin:16px 0 0;color:var(--dsw-alias-label-primary,var(--cfs-ink));font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.cf-show *{box-sizing:border-box}
+.cf-show-head{display:flex;align-items:center;gap:10px}
+.cf-show-head h4{margin:0;font-size:14px;line-height:20px;font-weight:500}
+.cf-show-hint{font-size:12px;color:var(--cfs-muted)}
+.cf-show-sound{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--cfs-line);border-radius:8px;background:transparent;color:var(--cfs-ink);font-family:inherit;font-size:12px;line-height:1;cursor:pointer}
+.cf-show-sound:hover{border-color:var(--cfs-accent);color:var(--cfs-accent)}
+.cf-show-group{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:start;padding:14px 16px;border:1px solid var(--cfs-line);border-radius:12px;background:var(--cfs-tile)}
+.cf-show-mode{font-size:14px;line-height:20px;font-weight:600}
+.cf-show-note{margin-top:4px;font-size:12px;line-height:1.6;color:var(--cfs-muted)}
+.cf-show-cards{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px}
+.cf-show-card{cursor:pointer;outline:none}
+.cf-show-card:focus-visible .cf-show-frame{outline:2px solid var(--cfs-accent);outline-offset:2px}
+.cf-show-frame{position:relative;border-radius:10px;overflow:hidden;background:var(--cfs-stage);box-shadow:0 1px 2px rgba(15,18,28,.08),0 6px 18px rgba(15,18,28,.10)}
+.cf-show-row{display:flex}
+.cf-show-stage{position:relative;flex:none;background:var(--cfs-stage)}
+.cf-show-stage video{display:block;width:100%;height:100%;object-fit:cover}
+.cf-show-tag{position:absolute;top:8px;left:8px;padding:1px 7px;border-radius:6px;background:rgba(12,14,20,.72);color:#fff;font-size:11px;line-height:18px}
+.cf-show-badge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:3px 9px;border-radius:999px;background:rgba(12,14,20,.78);color:#fff;font-size:11px;line-height:18px;white-space:nowrap}
+.cf-show-play{position:absolute;top:50%;left:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(12,14,20,.62);color:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .15s,transform .15s}
+.cf-show-play svg{width:18px;height:18px;margin-left:2px}
+.cf-show-card:hover .cf-show-play,.cf-show-card:focus-visible .cf-show-play{opacity:0;transform:scale(1.12)}
+.cf-show-caption{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+.cf-show-title{font-size:12.5px;font-weight:500}
+.cf-show-meta{margin-left:auto;font-size:12px;color:var(--cfs-muted)}
+body[data-ds-dark-theme] .cf-show{--cfs-line:#3a3b42;--cfs-tile:#23242b;--cfs-ink:#e6e7ea;--cfs-muted:#a3a6ae;--cfs-accent:#7d9bff;--cfs-stage:#0b0c10}
+body[data-ds-dark-theme] .cf-show-frame{box-shadow:none}
+@media(max-width:720px){.cf-show-group{grid-template-columns:1fr}}
+`;
+    const showcaseCache = new Map();
+    const loadShowcase = (rpc, name) => {
+      if (!showcaseCache.has(name)) {
+        showcaseCache.set(name, rpc('clipforge-commerce/showcase', { name }).then(file => ({
+          url: URL.createObjectURL(new Blob([Uint8Array.from(atob(file.bytes), char => char.charCodeAt(0))], { type: file.type })),
+        })).catch(error => { showcaseCache.delete(name); throw error; }));
+      }
+      return showcaseCache.get(name);
+    };
+    function ShowcaseCard({ rpc, card, sound, onSoundBlocked, tall }) {
+      const videos = React.useRef([]);
+      const hovered = React.useRef(false);
+      const [state, setState] = React.useState(() => card.clips.map(() => ({ poster: null, loading: false, failed: false })));
+      const patch = (index, change) => setState(list => list.map((item, at) => at === index ? { ...item, ...change } : item));
+      React.useEffect(() => {
+        let live = true;
+        card.clips.forEach((clip, index) => loadShowcase(rpc, `${clip.name}.jpg`).then(
+          file => { if (live) patch(index, { poster: file.url }); },
+          () => { if (live) patch(index, { failed: true }); }));
+        return () => { live = false; };
+      }, []);
+      React.useEffect(() => { for (const video of videos.current) if (video) video.muted = !sound; }, [sound]);
+      const start = video => {
+        video.muted = !sound;
+        if (sound) video.play().catch(() => {
+          // Without a click the browser may refuse sound; the card then plays silently and says so.
+          video.muted = true;
+          video.play().catch(() => {});
+          onSoundBlocked();
+        });
+        else video.play().catch(() => {});
+      };
+      const play = async () => {
+        hovered.current = true;
+        await Promise.all(card.clips.map(async (clip, index) => {
+          if (videos.current[index]?.src) return;
+          patch(index, { loading: true });
+          try {
+            const file = await loadShowcase(rpc, `${clip.name}.mp4`);
+            if (videos.current[index]) videos.current[index].src = file.url;
+            patch(index, { loading: false, failed: false });
+          } catch { patch(index, { loading: false, failed: true }); }
+        }));
+        if (hovered.current) for (const video of videos.current) if (video?.src) start(video);
+      };
+      const stop = () => { hovered.current = false; for (const video of videos.current) video?.pause(); };
+      const ended = () => {
+        const list = videos.current.filter(video => video?.src);
+        if (!list.every(video => video.ended)) return;
+        for (const video of list) video.currentTime = 0;
+        if (hovered.current) for (const video of list) start(video);
+      };
+      const height = tall ? 352 : 236;
+      return h('div', { className: 'cf-show-card', tabIndex: 0, onPointerEnter: play, onPointerLeave: stop, onFocus: play, onBlur: stop,
+        'aria-label': `${card.title}，悬停或聚焦播放` },
+        h('div', { className: 'cf-show-frame' },
+          h('div', { className: 'cf-show-row' }, card.clips.map((clip, index) => h('div', { key: clip.name, className: 'cf-show-stage', style: { width: Math.round(height * clip.ratio), height } },
+            h('video', { ref: node => { videos.current[index] = node; }, poster: state[index].poster, preload: 'none', playsInline: true, muted: !sound, onEnded: ended }),
+            clip.tag ? h('span', { className: 'cf-show-tag' }, clip.tag) : null,
+            state[index].loading ? h('span', { className: 'cf-show-badge' }, '正在加载…') : null,
+            state[index].failed ? h('span', { className: 'cf-show-badge' }, '暂时无法播放') : null))),
+          !state.some(item => item.loading || item.failed) ? h('span', { className: 'cf-show-play', 'aria-hidden': 'true' },
+            h('svg', { viewBox: '0 0 24 24', fill: 'currentColor' }, h('path', { d: 'M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z' }))) : null),
+        h('div', { className: 'cf-show-caption' }, h('span', { className: 'cf-show-title' }, card.title), card.meta ? h('span', { className: 'cf-show-meta' }, card.meta) : null));
+    }
+    function DetailShowcase({ subject, rpc }) {
+      const mine = (subject?.kind === 'bundle' || subject?.kind === 'row') && subject.pkg?.name === 'dsh-clipforge-commerce';
+      return mine ? h(ShowcaseSection, { rpc }) : null;
+    }
+    function ShowcaseSection({ rpc }) {
+      const [sound, setSound] = React.useState(true);
+      return h('section', { className: 'cf-show', 'data-plugin-showcase': '' }, h('style', null, showcaseStyles),
+        h('div', { className: 'cf-show-head' }, h('h4', null, '效果展示'), h('span', { className: 'cf-show-hint' }, '鼠标悬停播放，移开暂停'),
+          h('button', { type: 'button', className: 'cf-show-sound', 'aria-pressed': sound, onClick: () => setSound(!sound) }, sound ? '声音：开' : '声音：关')),
+        SHOWCASE_GROUPS.map(group => h('div', { key: group.id, className: 'cf-show-group' },
+          h('div', null, h('div', { className: 'cf-show-mode' }, group.mode), h('div', { className: 'cf-show-note' }, group.note)),
+          h('div', { className: 'cf-show-cards' }, group.cards.map(card =>
+            h(ShowcaseCard, { key: card.title, rpc, card, sound, tall: group.id !== 'remake', onSoundBlocked: () => setSound(false) }))))));
+    }
         // The Host's own version check asks the registry the profile is configured for and does not know the plugin
         // source, so the plugin's page gets its check and its Versions section from the plugin itself.
         ctx.inject(['slots'], slotCtx => slotCtx.slots.inject('plugins.detail.section', () => slotCtx.slots.register({
           name: 'plugins.detail.section', id: 'clipforge-commerce',
         }, ({ subject }) => h(DetailVersions, { subject, update }))));
+        ctx.inject(['slots'], slotCtx => slotCtx.slots.inject('plugins.detail.section', () => slotCtx.slots.register({
+          name: 'plugins.detail.section', id: 'clipforge-showcase', order: -10,
+        }, ({ subject }) => h(DetailShowcase, { subject, rpc }))));
       },
     };
   },
