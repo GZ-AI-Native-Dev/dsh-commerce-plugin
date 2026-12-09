@@ -1,4 +1,0 @@
-[gate] 提示词文件不存在: /dev/stdin
-ERROR Error: re-optimized prompt failed gate; job not touched
-    at file:///root/video-make/krea2-edit/tiktok-product-1738318304630572518/reoptimize-v4.mjs:26:32
-EXIT=1
