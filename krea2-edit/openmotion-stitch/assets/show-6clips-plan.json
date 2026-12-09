@@ -1,0 +1,539 @@
+{
+  "width": 720,
+  "height": 1280,
+  "fps": 30,
+  "intro": 2.4,
+  "duration": 26.45,
+  "clips": [
+    {
+      "index": 0,
+      "start": 0,
+      "end": 4,
+      "seconds": 4,
+      "lead": 0,
+      "tail": 0.5,
+      "mediaStart": 0,
+      "window": {
+        "dataStart": 2.4,
+        "dataMediaStart": 0,
+        "dataDuration": 4.5
+      },
+      "file": "assets/a1.mp4",
+      "label": "",
+      "subject": "",
+      "sky": false,
+      "motion": "high",
+      "sticker": {
+        "file": "assets/stk_1.png",
+        "x": 48,
+        "y": 257,
+        "w": 585,
+        "h": 1023,
+        "cx": 340.5,
+        "cy": 768.5
+      },
+      "shards": null,
+      "popAt": 0.2,
+      "pop": 0.2,
+      "lift": {
+        "x": -70,
+        "y": -200,
+        "scale": 0.78,
+        "rotation": -4
+      },
+      "lifted": {
+        "cx": 270.5,
+        "cy": 568.5,
+        "left": 42.35,
+        "top": 169.53,
+        "right": 498.65
+      },
+      "effects": [
+        {
+          "type": "pop",
+          "at": 0.2
+        },
+        {
+          "type": "lift",
+          "at": 0.7
+        },
+        {
+          "type": "eyes",
+          "at": 1.8
+        },
+        {
+          "type": "redglow",
+          "at": 1.3
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "start": 4,
+      "end": 8,
+      "seconds": 4,
+      "lead": 0,
+      "tail": 0.74,
+      "mediaStart": 0.6,
+      "window": {
+        "dataStart": 6.4,
+        "dataMediaStart": 0.6,
+        "dataDuration": 4.74
+      },
+      "file": "assets/a2.mp4",
+      "label": "",
+      "subject": "",
+      "sky": false,
+      "motion": "medium",
+      "sticker": {
+        "file": "assets/stk_2.png",
+        "x": 13,
+        "y": 77,
+        "w": 643,
+        "h": 1203,
+        "cx": 334.5,
+        "cy": 678.5
+      },
+      "shards": {
+        "pieces": [
+          {
+            "file": "assets/shards_2_0.png",
+            "x": 21,
+            "y": 668,
+            "w": 242,
+            "h": 258,
+            "cx": 134.07968167878957,
+            "cy": 794.9102820792255
+          },
+          {
+            "file": "assets/shards_2_1.png",
+            "x": 379,
+            "y": 770,
+            "w": 269,
+            "h": 272,
+            "cx": 541.633091019893,
+            "cy": 907.0584816959039
+          },
+          {
+            "file": "assets/shards_2_2.png",
+            "x": 280,
+            "y": 290,
+            "w": 298,
+            "h": 373,
+            "cx": 418.8444413678527,
+            "cy": 503.4345285892289
+          },
+          {
+            "file": "assets/shards_2_3.png",
+            "x": 95,
+            "y": 1023,
+            "w": 221,
+            "h": 257,
+            "cx": 187.59738467604154,
+            "cy": 1177.6390130109082
+          },
+          {
+            "file": "assets/shards_2_4.png",
+            "x": 262,
+            "y": 85,
+            "w": 217,
+            "h": 261,
+            "cx": 387.7210307792609,
+            "cy": 194.09175445218406
+          },
+          {
+            "file": "assets/shards_2_5.png",
+            "x": 204,
+            "y": 601,
+            "w": 318,
+            "h": 281,
+            "cx": 351.69254261517466,
+            "cy": 746.2667157616582
+          },
+          {
+            "file": "assets/shards_2_6.png",
+            "x": 392,
+            "y": 504,
+            "w": 246,
+            "h": 311,
+            "cx": 532.4389506050387,
+            "cy": 676.1547312041262
+          },
+          {
+            "file": "assets/shards_2_7.png",
+            "x": 201,
+            "y": 1019,
+            "w": 259,
+            "h": 261,
+            "cx": 339.11337586654514,
+            "cy": 1165.470848178529
+          },
+          {
+            "file": "assets/shards_2_8.png",
+            "x": 366,
+            "y": 985,
+            "w": 212,
+            "h": 295,
+            "cx": 489.1065428934073,
+            "cy": 1145.8266593663673
+          },
+          {
+            "file": "assets/shards_2_9.png",
+            "x": 47,
+            "y": 480,
+            "w": 241,
+            "h": 260,
+            "cx": 152.063076088921,
+            "cy": 622.8230616302187
+          },
+          {
+            "file": "assets/shards_2_10.png",
+            "x": 43,
+            "y": 812,
+            "w": 276,
+            "h": 348,
+            "cx": 173.6769230769231,
+            "cy": 980.6994194484761
+          },
+          {
+            "file": "assets/shards_2_11.png",
+            "x": 210,
+            "y": 796,
+            "w": 297,
+            "h": 300,
+            "cx": 339.7775841717722,
+            "cy": 955.8424203248834
+          },
+          {
+            "file": "assets/shards_2_12.png",
+            "x": 222,
+            "y": 126,
+            "w": 233,
+            "h": 275,
+            "cx": 313.7637458596808,
+            "cy": 273.76997892201143
+          },
+          {
+            "file": "assets/shards_2_13.png",
+            "x": 151,
+            "y": 430,
+            "w": 264,
+            "h": 249,
+            "cx": 281.2304943785615,
+            "cy": 535.2680425073156
+          }
+        ]
+      },
+      "popAt": 0.9,
+      "pop": 4.9,
+      "lift": {
+        "x": -53.73,
+        "y": -179.33,
+        "scale": 0.78,
+        "rotation": -4
+      },
+      "lifted": {
+        "cx": 280.77,
+        "cy": 499.17,
+        "left": 30,
+        "top": 30,
+        "right": 531.54
+      },
+      "effects": [
+        {
+          "type": "pop",
+          "at": 4.9
+        },
+        {
+          "type": "lift",
+          "at": 5.4
+        },
+        {
+          "type": "wobble",
+          "at": 5.9
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "start": 8,
+      "end": 12,
+      "seconds": 4,
+      "lead": 0.1,
+      "tail": 0.5,
+      "mediaStart": 0.6,
+      "window": {
+        "dataStart": 10.3,
+        "dataMediaStart": 0.5,
+        "dataDuration": 4.6
+      },
+      "file": "assets/a3.mp4",
+      "label": "",
+      "subject": "",
+      "sky": false,
+      "motion": "medium",
+      "sticker": null,
+      "shards": null,
+      "popAt": 0.9,
+      "pop": 8.9,
+      "lift": null,
+      "lifted": null,
+      "effects": [
+        {
+          "type": "eyes",
+          "at": 8.9
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "start": 12,
+      "end": 16,
+      "seconds": 4,
+      "lead": 0,
+      "tail": 0.14,
+      "mediaStart": 0.6,
+      "window": {
+        "dataStart": 14.4,
+        "dataMediaStart": 0.6,
+        "dataDuration": 4.14
+      },
+      "file": "assets/a4.mp4",
+      "label": "",
+      "subject": "",
+      "sky": false,
+      "motion": "medium",
+      "sticker": {
+        "file": "assets/stk_4.png",
+        "x": 170,
+        "y": 550,
+        "w": 512,
+        "h": 570,
+        "cx": 426,
+        "cy": 835
+      },
+      "shards": null,
+      "popAt": 0.9,
+      "pop": 12.9,
+      "lift": {
+        "x": 64.32,
+        "y": -200,
+        "scale": 0.78,
+        "rotation": -4
+      },
+      "lifted": {
+        "cx": 490.32,
+        "cy": 635,
+        "left": 290.64,
+        "top": 412.7,
+        "right": 690
+      },
+      "effects": [
+        {
+          "type": "pop",
+          "at": 12.9
+        },
+        {
+          "type": "lift",
+          "at": 13.4
+        },
+        {
+          "type": "wobble",
+          "at": 13.9
+        },
+        {
+          "type": "arrow",
+          "at": 13.5
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "start": 16,
+      "end": 20,
+      "seconds": 4,
+      "lead": 0.14,
+      "tail": 0.5,
+      "mediaStart": 0.6,
+      "window": {
+        "dataStart": 18.26,
+        "dataMediaStart": 0.46,
+        "dataDuration": 4.64
+      },
+      "file": "assets/a5.mp4",
+      "label": "",
+      "subject": "",
+      "sky": false,
+      "motion": "high",
+      "sticker": null,
+      "shards": null,
+      "popAt": 0.9,
+      "pop": 16.9,
+      "lift": null,
+      "lifted": null,
+      "effects": [
+        {
+          "type": "eyes",
+          "at": 16.9
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "start": 20,
+      "end": 24,
+      "seconds": 4,
+      "lead": 0,
+      "tail": 0,
+      "mediaStart": 0.6,
+      "window": {
+        "dataStart": 22.4,
+        "dataMediaStart": 0.6,
+        "dataDuration": 4
+      },
+      "file": "assets/a6.mp4",
+      "label": "",
+      "subject": "",
+      "sky": false,
+      "motion": "medium",
+      "sticker": null,
+      "shards": null,
+      "popAt": 0.9,
+      "pop": 20.9,
+      "lift": null,
+      "lifted": null,
+      "effects": [
+        {
+          "type": "push",
+          "at": 21.9
+        },
+        {
+          "type": "closing",
+          "at": 22.3
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "index": 0,
+      "type": "whip",
+      "at": 4,
+      "t0": 4,
+      "t1": 4.5,
+      "shatter": false
+    },
+    {
+      "index": 1,
+      "type": "panels",
+      "at": 8,
+      "t0": 7.9,
+      "t1": 8.74,
+      "shatter": true
+    },
+    {
+      "index": 2,
+      "type": "whip",
+      "at": 12,
+      "t0": 12,
+      "t1": 12.5,
+      "shatter": false
+    },
+    {
+      "index": 3,
+      "type": "slide",
+      "at": 16,
+      "t0": 15.86,
+      "t1": 16.14,
+      "shatter": false
+    },
+    {
+      "index": 4,
+      "type": "whip",
+      "at": 20,
+      "t0": 20,
+      "t1": 20.5,
+      "shatter": false
+    }
+  ],
+  "effects": [
+    {
+      "clip": 0,
+      "type": "pop",
+      "at": 0.2
+    },
+    {
+      "clip": 0,
+      "type": "lift",
+      "at": 0.7
+    },
+    {
+      "clip": 0,
+      "type": "eyes",
+      "at": 1.8
+    },
+    {
+      "clip": 0,
+      "type": "redglow",
+      "at": 1.3
+    },
+    {
+      "clip": 1,
+      "type": "pop",
+      "at": 4.9
+    },
+    {
+      "clip": 1,
+      "type": "lift",
+      "at": 5.4
+    },
+    {
+      "clip": 1,
+      "type": "wobble",
+      "at": 5.9
+    },
+    {
+      "clip": 2,
+      "type": "eyes",
+      "at": 8.9
+    },
+    {
+      "clip": 3,
+      "type": "pop",
+      "at": 12.9
+    },
+    {
+      "clip": 3,
+      "type": "lift",
+      "at": 13.4
+    },
+    {
+      "clip": 3,
+      "type": "wobble",
+      "at": 13.9
+    },
+    {
+      "clip": 3,
+      "type": "arrow",
+      "at": 13.5
+    },
+    {
+      "clip": 4,
+      "type": "eyes",
+      "at": 16.9
+    },
+    {
+      "clip": 5,
+      "type": "push",
+      "at": 21.9
+    },
+    {
+      "clip": 5,
+      "type": "closing",
+      "at": 22.3
+    }
+  ],
+  "closing": "下期见",
+  "closingAt": 22.3,
+  "arrowText": "看这里"
+}

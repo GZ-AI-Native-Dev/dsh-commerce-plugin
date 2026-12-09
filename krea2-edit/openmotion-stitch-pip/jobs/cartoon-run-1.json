@@ -1,0 +1,231 @@
+{
+  "jobId": "cartoon-run-1",
+  "engine": "harness-native-v1",
+  "configurationSource": {
+    "kind": "explicit-config"
+  },
+  "input": {
+    "adMode": "show",
+    "durationSec": 30,
+    "language": "th-TH",
+    "presenterGender": "female",
+    "presenter": "成年女性主播。",
+    "voice": "",
+    "requirements": "",
+    "packagingLock": "",
+    "outfitDescription": "",
+    "allowFallbackMulti": false,
+    "subtitles": false,
+    "aspectRatio": "9:16",
+    "dryRun": false,
+    "showVideos": [
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/a1.mp4",
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/a2.mp4",
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/a3.mp4",
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/a4.mp4",
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/a5.mp4",
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/a6.mp4"
+    ],
+    "showClipSeconds": 4,
+    "showLabels": [
+      "精华",
+      "托特包"
+    ],
+    "showAudio": "mute",
+    "showIntro": true,
+    "showStyle": "pip",
+    "showCartoons": [
+      "",
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/stk_anr.png",
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/frame_missing.png"
+    ]
+  },
+  "status": "running",
+  "stage": "show_edit",
+  "createdAt": "2026-12-07T10:14:17.237Z",
+  "model": "deepseek-v4.1-flash",
+  "updatedAt": "2026-12-07T10:14:52.285Z",
+  "usageReport": {
+    "modelCalls": [
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:14:38.051Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 769,
+          "completion_tokens": 277,
+          "prompt_tokens_details": {
+            "cached_tokens": 384,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 248,
+            "text_tokens": 28
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:14:41.622Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 692,
+          "completion_tokens": 200,
+          "prompt_tokens_details": {
+            "cached_tokens": 384,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 168,
+            "text_tokens": 31
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:14:43.902Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 509,
+          "total_tokens": 1709,
+          "completion_tokens": 1200,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "image_tokens": 377,
+            "text_tokens": 132
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1166,
+            "text_tokens": 33
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:14:52.285Z",
+        "status": "submitted_or_unknown"
+      }
+    ],
+    "imageSubmissions": [],
+    "operations": [
+      {
+        "stage": "show_edit",
+        "startedAt": "2026-12-07T10:14:17.239Z",
+        "status": "started"
+      }
+    ],
+    "cost": null,
+    "costStatus": "供应商未提供可核实账单；提交失败也可能计费，请按回执核对。"
+  },
+  "operations": [
+    {
+      "stage": "show_edit",
+      "startedAt": "2026-12-07T10:14:17.239Z",
+      "status": "started"
+    }
+  ],
+  "warnings": [
+    {
+      "stage": "show_cartoon",
+      "reason": "短视频 3 卡通替换失败：短视频 3 的卡通图不存在：/root/video-make/krea2-edit/openmotion-stitch/assets/frame_missing.png",
+      "at": "2026-12-07T10:14:38.035Z",
+      "action": "保留已完成成果，使用现有来源素材继续；未自动重试付费生成"
+    }
+  ],
+  "showAnalysis": {
+    "/root/video-make/krea2-edit/openmotion-stitch/assets/a1.mp4": {
+      "subject": "长裙女性",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    },
+    "/root/video-make/krea2-edit/openmotion-stitch/assets/a2.mp4": {
+      "subject": "女子展示LV托特包",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    },
+    "/root/video-make/krea2-edit/openmotion-stitch/assets/a3.mp4": {
+      "subject": "年轻女子手持小风扇",
+      "sky": false,
+      "motion": "low",
+      "label": "สวยสดชื่น"
+    }
+  },
+  "modelCalls": [
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:14:38.051Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 769,
+        "completion_tokens": 277,
+        "prompt_tokens_details": {
+          "cached_tokens": 384,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 248,
+          "text_tokens": 28
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:14:41.622Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 692,
+        "completion_tokens": 200,
+        "prompt_tokens_details": {
+          "cached_tokens": 384,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 168,
+          "text_tokens": 31
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:14:43.902Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 509,
+        "total_tokens": 1709,
+        "completion_tokens": 1200,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "image_tokens": 377,
+          "text_tokens": 132
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1166,
+          "text_tokens": 33
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:14:52.285Z",
+      "status": "submitted_or_unknown"
+    }
+  ]
+}

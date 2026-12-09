@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>好物合集 · 画中画</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Noto Sans CJK SC"; src: local("Noto Sans CJK SC"); }
+      @font-face { font-family: "Droid Sans Fallback"; src: local("Droid Sans Fallback"); }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; width: 720px; height: 1280px; overflow: hidden; background: #000; }
+      #film {
+        position: relative; width: 720px; height: 1280px; overflow: hidden; background: #000;
+        font-family: "Noto Sans CJK SC", "Droid Sans Fallback", sans-serif;
+      }
+      .shot {
+        position: absolute; inset: 0; overflow: hidden; opacity: 0; transform-origin: 50% 50%;
+        border-radius: 0; box-shadow: 0 0 0 0px rgba(255, 255, 255, 0), 0 0px 0px rgba(0, 0, 0, 0);
+      }
+      .shot video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .whip { position: absolute; inset: 0; filter: url(#hblur); }
+      .stk { position: absolute; left: 0; top: 0; z-index: 90; opacity: 0; transform-origin: 50% 50%; }
+      .stk img { display: block; }
+      .tag {
+        position: absolute; left: 50%; top: 0; z-index: 95; opacity: 0; transform-origin: 50% 50%;
+        padding: 14px 32px; border-radius: 999px; font-weight: 700; letter-spacing: 4px;
+        color: #fff; background: linear-gradient(135deg, #c8161d, #e63946);
+        border: 3px solid #ffd166; box-shadow: 0 0 24px rgba(255, 120, 60, 0.55), 0 10px 30px rgba(0, 0, 0, 0.35);
+        white-space: nowrap; font-size: 44px;
+      }
+      .tag i { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: #ffd166; margin-right: 14px; vertical-align: middle; box-shadow: 0 0 12px #ffd166; }
+      #fade { position: absolute; inset: 0; z-index: 99; background: #000; opacity: 0; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <main id="film" data-composition-id="pip-show" data-start="0" data-duration="16.8" data-width="720" data-height="1280" data-fps="30">
+      <svg width="0" height="0" style="position:absolute">
+        <filter id="hblur"><feGaussianBlur id="hblurBlur" stdDeviation="0 0" /></filter>
+      </svg>
+
+      <!-- bases: later clips sit underneath the earlier ones -->
+      <div class="shot" id="s6" style="z-index:10"><div class="whip"><video id="s6" data-start="8.8" data-media-start="1" data-duration="8" muted playsinline preload="auto" src="assets/a6.mp4"></video></div></div>
+      <div class="shot" id="s5" style="z-index:35"><div class="whip"><video id="s5" data-start="5.5" data-media-start="1" data-duration="3.7" muted playsinline preload="auto" src="assets/a5.mp4"></video></div></div>
+      <div class="shot" id="s4" style="z-index:30"><div class="whip"><video id="s4" data-start="5.2" data-media-start="1" data-duration="2.4" muted playsinline preload="auto" src="assets/a4.mp4"></video></div></div>
+      <div class="shot" id="s3" style="z-index:40"><div class="whip"><video id="s3" data-start="3.4" data-media-start="1" data-duration="3.4" muted playsinline preload="auto" src="assets/a3.mp4"></video></div></div>
+      <div class="shot" id="s2" style="z-index:50"><div class="whip"><video id="s2" data-start="1.6" data-media-start="1" data-duration="3.7" muted playsinline preload="auto" src="assets/a2.mp4"></video></div></div>
+      <div class="shot" id="s1" style="z-index:60"><div class="whip"><video id="s1" data-start="0" data-media-start="1" data-duration="2" muted playsinline preload="auto" src="assets/a1.mp4"></video></div></div>
+
+      <!-- picture-in-picture cards -->
+      <div class="shot" id="c1" style="z-index:70"><div class="whip"><video id="c1" data-start="10.6" data-media-start="4.5" data-duration="2.3" muted playsinline preload="auto" src="assets/a1.mp4"></video></div></div>
+      <div class="shot" id="c3" style="z-index:70"><div class="whip"><video id="c3" data-start="10.9" data-media-start="5.5" data-duration="2" muted playsinline preload="auto" src="assets/a3.mp4"></video></div></div>
+      <div class="shot" id="c2" style="z-index:70"><div class="whip"><video id="c2" data-start="11.2" data-media-start="5.5" data-duration="1.7" muted playsinline preload="auto" src="assets/a2.mp4"></video></div></div>
+      <div class="shot" id="g1" style="z-index:71"><div class="whip"><video id="g1" data-start="12.9" data-media-start="2.5" data-duration="3.9" muted playsinline preload="auto" src="assets/a1.mp4"></video></div></div>
+      <div class="shot" id="g2" style="z-index:72"><div class="whip"><video id="g2" data-start="12.9" data-media-start="4.1" data-duration="3.9" muted playsinline preload="auto" src="assets/a2.mp4"></video></div></div>
+      <div class="shot" id="g3" style="z-index:73"><div class="whip"><video id="g3" data-start="12.9" data-media-start="5.7" data-duration="3.9" muted playsinline preload="auto" src="assets/a3.mp4"></video></div></div>
+      <div class="shot" id="g4" style="z-index:74"><div class="whip"><video id="g4" data-start="12.9" data-media-start="7.3" data-duration="3.9" muted playsinline preload="auto" src="assets/a4.mp4"></video></div></div>
+      <div class="shot" id="g5" style="z-index:75"><div class="whip"><video id="g5" data-start="12.9" data-media-start="8.9" data-duration="3.9" muted playsinline preload="auto" src="assets/a5.mp4"></video></div></div>
+      <div class="shot" id="g6" style="z-index:76"><div class="whip"><video id="g6" data-start="12.9" data-media-start="10.5" data-duration="3.9" muted playsinline preload="auto" src="assets/a6.mp4"></video></div></div>
+
+      <!-- cut-out stickers (bbox in source frame) -->
+      <div class="stk" id="k-anr" style="left:69px;top:251px;width:569px;height:1029px"><img src="assets/stk_anr.png" width="569" height="1029" alt="" /></div>
+      <div class="stk" id="k-lv" style="left:15px;top:787px;width:647px;height:493px"><img src="assets/stk_lv.png" width="647" height="493" alt="" /></div>
+      <div class="stk" id="k-fan" style="left:75px;top:409px;width:203px;height:279px"><img src="assets/stk_fan.png" width="203" height="279" alt="" /></div>
+      <div class="stk" id="k-towel" style="left:283px;top:572px;width:198px;height:191px"><img src="assets/stk_towel.png" width="198" height="191" alt="" /></div>
+      <div class="stk" id="k-gummy" style="left:32px;top:652px;width:306px;height:443px"><img src="assets/stk_gummy.png" width="306" height="443" alt="" /></div>
+      <div class="stk" id="k-pad" style="left:187px;top:530px;width:529px;height:348px"><img src="assets/stk_pad.png" width="529" height="348" alt="" /></div>
+
+      <div class="tag" id="t0"><i></i><span>好物合集</span></div>
+      <div class="tag" id="t1"><i></i><span>01 精华</span></div>
+      <div class="tag" id="t2"><i></i><span>02 托特包</span></div>
+      <div class="tag" id="t3"><i></i><span>03 手持风扇</span></div>
+      <div class="tag" id="t4"><i></i><span>04 压缩毛巾</span></div>
+      <div class="tag" id="t5"><i></i><span>05 营养软糖</span></div>
+      <div class="tag" id="t6"><i></i><span>06 无线手柄</span></div>
+      <div class="tag" id="t7"><i></i><span>6 件好物</span></div>
+      <div class="tag" id="t8"><i></i><span>你 pick 哪个？</span></div>
+      <div id="fade"></div>
+    </main>
+    <script>
+      (() => {
+        const IR = { immediateRender: false };
+        const FULL = '0 0 0 0px rgba(255,255,255,0), 0 0px 0px rgba(0,0,0,0)';
+        const CARD = '0 0 0 10px #ffffff, 0 26px 60px rgba(0,0,0,0.5)';
+        const GRID = '0 0 0 16px #ffffff, 0 14px 34px rgba(0,0,0,0.5)';
+        const OUTLINE = 'drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff)';
+        const tl = gsap.timeline();
+        const STK = {
+          anr: [353.5, 765.5], lv: [338.5, 1033.5], fan: [176.5, 548.5],
+          towel: [382, 667.5], gummy: [185, 873.5], pad: [451.5, 704],
+        };
+        // a shot is 720x1280 centred on the frame: place its centre and width
+        const cardPose = p => ({ x: p.cx - 360, y: p.cy - 640, scale: p.w / 720, rotation: p.rot || 0 });
+        const stickerPose = (name, cx, cy, k, rot) => ({ x: cx - STK[name][0], y: cy - STK[name][1], scale: k, rotation: rot || 0 });
+        const toCard = (sel, t, p, shadow, dur, ease) =>
+          tl.to(sel, { ...cardPose(p), boxShadow: shadow, borderRadius: 28, duration: dur, ease }, t);
+        const popSticker = (sel, t) => {
+          tl.set(sel, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, filter: OUTLINE }, t);
+          tl.fromTo(sel, { scale: 1.16 }, { scale: 1, duration: 0.3, ease: 'back.out(2.2)', ...IR }, t);
+        };
+        const moveSticker = (sel, pose, t, dur, ease) => tl.to(sel, { ...pose, duration: dur, ease }, t);
+        const dropSticker = (sel, name, cx, cy, k, rot, t) => {
+          tl.set(sel, { opacity: 0, x: 0, y: 0, scale: 1.6, rotation: 0, filter: OUTLINE }, t);
+          tl.to(sel, { opacity: 1, scale: 1, duration: 0.26, ease: 'power2.out' }, t);
+          tl.to(sel, { ...stickerPose(name, cx, cy, k, rot), duration: 0.4, ease: 'back.out(1.5)' }, t + 0.1);
+        };
+        const whip = (out, into, t, sgn) => {
+          tl.to(out, { x: 760 * sgn, opacity: 0, duration: 0.36, ease: 'power3.in' }, t);
+          tl.set(out, { opacity: 0 }, t + 0.37);
+          tl.set(into, { x: -760 * sgn, opacity: 1 }, t);
+          tl.to(into, { x: 0, duration: 0.42, ease: 'power3.out' }, t + 0.02);
+          tl.to('#hblurBlur', { attr: { stdDeviation: '70 0' }, duration: 0.2, ease: 'power2.in' }, t);
+          tl.to('#hblurBlur', { attr: { stdDeviation: '0 0' }, duration: 0.4, ease: 'power2.out' }, t + 0.2);
+        };
+        const showTag = (sel, t, y, life) => {
+          tl.set(sel, { opacity: 1, xPercent: -50, x: 0, y, scale: 0, rotation: -8 }, t);
+          tl.to(sel, { scale: 1.12, rotation: 3, duration: 0.32, ease: 'back.out(2.6)' }, t);
+          tl.to(sel, { scale: 1, rotation: 0, duration: 0.2, ease: 'power2.out' }, t + 0.32);
+          if (life) tl.to(sel, { y: y - 50, opacity: 0, duration: 0.28, ease: 'power2.in' }, t + life);
+        };
+        const cardIn = (sel, t, p, fromX, fromY) => {
+          const pose = cardPose(p);
+          tl.set(sel, { opacity: 1, x: pose.x + fromX, y: pose.y + fromY, scale: pose.scale * 0.6, rotation: (p.rot || 0) * 2, boxShadow: CARD, borderRadius: 28 }, t);
+          tl.to(sel, { x: pose.x, y: pose.y, scale: pose.scale, rotation: p.rot || 0, duration: 0.5, ease: 'back.out(1.5)' }, t);
+        };
+        const cardOut = (sel, t, dx, dy, rot) => tl.to(sel, { x: dx, y: dy, rotation: rot, opacity: 0, duration: 0.3, ease: 'power2.in' }, t);
+
+        // 1 — serum: full frame, the bottle lifts out
+        tl.set('#s1', { opacity: 1 }, 0);
+        showTag('#t0', 0.25, 130, 1.2);
+        popSticker('#k-anr', 0.45);
+        showTag('#t1', 0.6, 1130, 1.0);
+        moveSticker('#k-anr', stickerPose('anr', 520, 600, 0.62, 6), 1.0, 0.4, 'back.out(1.6)');
+
+        // 2 — tote bag: the serum sticker carries over the cut into the corner
+        whip('#s1', '#s2', 1.6, 1);
+        moveSticker('#k-anr', stickerPose('anr', 150, 215, 0.36, -8), 1.6, 0.45, 'back.out(1.4)');
+        tl.to('#k-anr', { x: 60 - STK.anr[0], y: -170 - STK.anr[1], scale: 0.3, opacity: 0, rotation: -24, duration: 0.3, ease: 'power2.in' }, 2.9);
+        popSticker('#k-lv', 2.1);
+        showTag('#t2', 2.1, 1130, 1.2);
+        moveSticker('#k-lv', stickerPose('lv', 380, 700, 0.72, -5), 2.6, 0.4, 'back.out(1.6)');
+
+        // 3 — fan underneath; the bag shot shrinks into a tilted card, its sticker rides along
+        tl.set('#s3', { opacity: 1 }, 3.4);
+        toCard('#s2', 3.4, { cx: 505, cy: 330, w: 400, rot: 8 }, CARD, 0.45, 'back.out(1.3)');
+        moveSticker('#k-lv', stickerPose('lv', 505, 345, 0.38, 8), 3.4, 0.45, 'back.out(1.3)');
+        popSticker('#k-fan', 4.1);
+        showTag('#t3', 4.1, 1130, 1.0);
+        moveSticker('#k-fan', stickerPose('fan', 320, 760, 1.25, -6), 4.5, 0.4, 'back.out(1.6)');
+        cardOut('#s2', 4.9, 980, -260, 26);
+        tl.to('#k-lv', { x: 1000 - STK.lv[0], y: -200 - STK.lv[1], opacity: 0, duration: 0.3, ease: 'power2.in' }, 4.9);
+        tl.set('#s2', { opacity: 0 }, 5.21);
+
+        // 4 — dual picture-in-picture over the towel shot
+        tl.set('#s4', { opacity: 1 }, 5.2);
+        toCard('#s3', 5.2, { cx: 225, cy: 640, w: 400, rot: -7 }, CARD, 0.45, 'back.out(1.3)');
+        moveSticker('#k-fan', stickerPose('fan', 225, 650, 0.75, -7), 5.2, 0.45, 'back.out(1.3)');
+        showTag('#t4', 5.4, 1130, 1.4);
+        cardIn('#s5', 5.5, { cx: 515, cy: 640, w: 400, rot: 7 }, 520, 0);
+        cardOut('#s3', 6.3, -980, 60, -30);
+        tl.to('#k-fan', { x: -300 - STK.fan[0], y: 640 - STK.fan[1], opacity: 0, duration: 0.3, ease: 'power2.in' }, 6.3);
+        tl.set('#s3', { opacity: 0 }, 6.61);
+
+        // 5 — the gummy card expands back to full frame
+        tl.to('#s5', { x: 0, y: 0, scale: 1, rotation: 0, boxShadow: FULL, borderRadius: 0, duration: 0.5, ease: 'power3.inOut' }, 7.0);
+        tl.set('#s4', { opacity: 0 }, 7.2);
+        popSticker('#k-gummy', 7.5);
+        showTag('#t5', 7.5, 1130, 1.2);
+        moveSticker('#k-gummy', stickerPose('gummy', 470, 690, 1.1, 6), 8.0, 0.4, 'back.out(1.6)');
+
+        // 6 — controller: the gummy sticker carries over, mirrored to the other corner
+        whip('#s5', '#s6', 8.8, -1);
+        moveSticker('#k-gummy', stickerPose('gummy', 575, 215, 0.38, 8), 8.8, 0.45, 'back.out(1.4)');
+        tl.to('#k-gummy', { x: 700 - STK.gummy[0], y: -170 - STK.gummy[1], scale: 0.3, opacity: 0, rotation: 24, duration: 0.3, ease: 'power2.in' }, 10.1);
+        popSticker('#k-pad', 9.3);
+        showTag('#t6', 9.3, 1130, 1.1);
+        moveSticker('#k-pad', stickerPose('pad', 430, 780, 1, -6), 9.8, 0.4, 'back.out(1.6)');
+        tl.to('#s6', { scale: 1.06, duration: 4, ease: 'sine.inOut' }, 8.8);
+
+        // 7 — three cards and the towel cut-out stacked over the controller shot
+        tl.to('#k-pad', { x: 430 - STK.pad[0], y: 780 - STK.pad[1], scale: 0, opacity: 0, rotation: -40, duration: 0.25, ease: 'power2.in' }, 10.5);
+        cardIn('#c1', 10.6, { cx: 240, cy: 915, w: 400, rot: -8 }, -520, 0);
+        cardIn('#c3', 10.9, { cx: 215, cy: 300, w: 350, rot: -5 }, -520, 0);
+        dropSticker('#k-towel', 'towel', 565, 180, 1.5, 8, 11.0);
+        cardIn('#c2', 11.2, { cx: 525, cy: 620, w: 380, rot: 8 }, 520, 0);
+        cardOut('#c1', 12.5, -980, 500, -34);
+        cardOut('#c3', 12.6, -980, -300, -30);
+        tl.to('#k-towel', { x: 1000 - STK.towel[0], y: -200 - STK.towel[1], opacity: 0, duration: 0.3, ease: 'power2.in' }, 12.6);
+        cardOut('#c2', 12.7, 980, -100, 34);
+        tl.set(['#c1', '#c3', '#c2'], { opacity: 0 }, 13.01);
+
+        // 8 — finale: six cards playing at once over the dimmed controller shot
+        tl.to('#s6', { filter: 'brightness(0.45) saturate(0.8) blur(6px)', duration: 0.4 }, 12.8);
+        const GRID_POSES = [
+          { cx: 130, cy: 420, rot: -4 }, { cx: 360, cy: 420, rot: 4 }, { cx: 590, cy: 420, rot: -4 },
+          { cx: 130, cy: 790, rot: 4 }, { cx: 360, cy: 790, rot: -4 }, { cx: 590, cy: 790, rot: 4 },
+        ];
+        GRID_POSES.forEach((g, i) => {
+          const sel = '#g' + (i + 1), t = 12.9 + i * 0.1, pose = cardPose({ ...g, w: 210 });
+          tl.set(sel, { opacity: 1, x: pose.x, y: pose.y + 220, scale: 0, rotation: g.rot * 3, boxShadow: GRID, borderRadius: 24 }, t);
+          tl.to(sel, { x: pose.x, y: pose.y, scale: pose.scale, rotation: g.rot, duration: 0.42, ease: 'back.out(1.8)' }, t);
+        });
+        showTag('#t7', 13.6, 130, 0);
+        showTag('#t8', 14.6, 1110, 0);
+        tl.to('#fade', { opacity: 1, duration: 0.3 }, 16.5);
+
+        window.__timelines = { 'pip-show': tl };
+      })();
+    </script>
+  </body>
+</html>

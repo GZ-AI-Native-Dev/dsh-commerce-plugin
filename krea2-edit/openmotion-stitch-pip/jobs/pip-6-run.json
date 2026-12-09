@@ -1,0 +1,447 @@
+{
+  "jobId": "pip-6-run",
+  "engine": "harness-native-v1",
+  "configurationSource": {
+    "kind": "explicit-config"
+  },
+  "input": {
+    "adMode": "show",
+    "durationSec": 30,
+    "language": "th-TH",
+    "presenterGender": "female",
+    "presenter": "成年女性主播。",
+    "voice": "",
+    "requirements": "",
+    "packagingLock": "",
+    "outfitDescription": "",
+    "allowFallbackMulti": false,
+    "subtitles": false,
+    "aspectRatio": "9:16",
+    "dryRun": false,
+    "showVideos": [
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/a1.mp4",
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/a2.mp4",
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/a3.mp4",
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/a4.mp4",
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/a5.mp4",
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/a6.mp4"
+    ],
+    "showClipSeconds": 4,
+    "showLabels": [
+      "精华",
+      "托特包",
+      "手持风扇",
+      "压缩毛巾",
+      "营养软糖",
+      "无线手柄"
+    ],
+    "showAudio": "mute",
+    "showIntro": true,
+    "showStyle": "pip",
+    "showCartoons": []
+  },
+  "status": "failed",
+  "stage": "show_edit",
+  "createdAt": "2026-12-07T10:05:14.093Z",
+  "model": "deepseek-v4.1-flash",
+  "updatedAt": "2026-12-07T10:05:45.488Z",
+  "usageReport": {
+    "modelCalls": [
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:05:28.303Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 817,
+          "completion_tokens": 325,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 295,
+            "text_tokens": 29
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:05:32.554Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 706,
+          "completion_tokens": 214,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 184,
+            "text_tokens": 29
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:05:34.984Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 688,
+          "completion_tokens": 196,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 166,
+            "text_tokens": 29
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:05:36.756Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 944,
+          "completion_tokens": 452,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 425,
+            "text_tokens": 26
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:05:40.406Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 651,
+          "completion_tokens": 159,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 131,
+            "text_tokens": 27
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:05:42.414Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 733,
+          "completion_tokens": 241,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 212,
+            "text_tokens": 28
+          }
+        }
+      }
+    ],
+    "imageSubmissions": [],
+    "operations": [
+      {
+        "stage": "show_edit",
+        "startedAt": "2026-12-07T10:05:14.095Z",
+        "status": "failed_or_unknown",
+        "finishedAt": "2026-12-07T10:05:45.487Z"
+      }
+    ],
+    "cost": null,
+    "costStatus": "供应商未提供可核实账单；提交失败也可能计费，请按回执核对。"
+  },
+  "operations": [
+    {
+      "stage": "show_edit",
+      "startedAt": "2026-12-07T10:05:14.095Z",
+      "status": "failed_or_unknown",
+      "finishedAt": "2026-12-07T10:05:45.487Z"
+    }
+  ],
+  "showAnalysis": {
+    "/root/video-make/krea2-edit/openmotion-stitch/assets/a1.mp4": {
+      "subject": "站在洗手台旁的女子",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    },
+    "/root/video-make/krea2-edit/openmotion-stitch/assets/a2.mp4": {
+      "subject": "女性展示LV手提包",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    },
+    "/root/video-make/krea2-edit/openmotion-stitch/assets/a3.mp4": {
+      "subject": "年轻女性拿小风扇",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    },
+    "/root/video-make/krea2-edit/openmotion-stitch/assets/a4.mp4": {
+      "subject": "展示洗发巾的女性",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    },
+    "/root/video-make/krea2-edit/openmotion-stitch/assets/a5.mp4": {
+      "subject": "女性展示保健品",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    },
+    "/root/video-make/krea2-edit/openmotion-stitch/assets/a6.mp4": {
+      "subject": "女子展示游戏手柄",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    }
+  },
+  "modelCalls": [
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:05:28.303Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 817,
+        "completion_tokens": 325,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 295,
+          "text_tokens": 29
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:05:32.554Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 706,
+        "completion_tokens": 214,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 184,
+          "text_tokens": 29
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:05:34.984Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 688,
+        "completion_tokens": 196,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 166,
+          "text_tokens": 29
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:05:36.756Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 944,
+        "completion_tokens": 452,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 425,
+          "text_tokens": 26
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:05:40.406Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 651,
+        "completion_tokens": 159,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 131,
+          "text_tokens": 27
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:05:42.414Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 733,
+        "completion_tokens": 241,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 212,
+          "text_tokens": 28
+        }
+      }
+    }
+  ],
+  "showPlan": {
+    "style": "pip",
+    "intro": 0,
+    "duration": 27.4,
+    "effects": 109,
+    "clips": [
+      {
+        "seconds": 4,
+        "label": "精华",
+        "subject": "站在洗手台旁的女子",
+        "sticker": true,
+        "shards": false,
+        "cartoon": false,
+        "kind": "solo"
+      },
+      {
+        "seconds": 4,
+        "label": "托特包",
+        "subject": "女性展示LV手提包",
+        "sticker": true,
+        "shards": false,
+        "cartoon": false,
+        "kind": "solo"
+      },
+      {
+        "seconds": 4,
+        "label": "手持风扇",
+        "subject": "年轻女性拿小风扇",
+        "sticker": false,
+        "shards": false,
+        "cartoon": false,
+        "kind": "solo"
+      },
+      {
+        "seconds": 4,
+        "label": "压缩毛巾",
+        "subject": "展示洗发巾的女性",
+        "sticker": true,
+        "shards": false,
+        "cartoon": false,
+        "kind": "under"
+      },
+      {
+        "seconds": 4,
+        "label": "营养软糖",
+        "subject": "女性展示保健品",
+        "sticker": true,
+        "shards": false,
+        "cartoon": false,
+        "kind": "expand"
+      },
+      {
+        "seconds": 4,
+        "label": "无线手柄",
+        "subject": "女子展示游戏手柄",
+        "sticker": false,
+        "shards": false,
+        "cartoon": false,
+        "kind": "stack"
+      }
+    ],
+    "transitions": [
+      {
+        "clip": 1,
+        "type": "whip",
+        "shatter": false
+      },
+      {
+        "clip": 2,
+        "type": "card",
+        "shatter": false
+      },
+      {
+        "clip": 3,
+        "type": "dual",
+        "shatter": false
+      },
+      {
+        "clip": 4,
+        "type": "expand",
+        "shatter": false
+      },
+      {
+        "clip": 5,
+        "type": "whip",
+        "shatter": false
+      }
+    ],
+    "finale": {
+      "at": 24,
+      "duration": 3.4,
+      "title": "6 件好物"
+    }
+  },
+  "error": "show_edit: Command failed: /root/.nvm/versions/node/v22.22.0/bin/node /root/video-make/openmotion/node_modules/hyperframes/bin/hyperframes.mjs lint /root/video-make/krea2-edit/openmotion-stitch-pip/jobs/pip-6-run/show\n",
+  "next": "修正所报告的配置或素材问题后创建新任务"
+}
