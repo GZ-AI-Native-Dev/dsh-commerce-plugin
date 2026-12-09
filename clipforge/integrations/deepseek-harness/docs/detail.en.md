@@ -18,7 +18,7 @@ Finished examples of each mode are in the showcase at the bottom of this page. R
 1. Open the Plugins page in Harness and click Add plugin.
 2. Enter the repository address `https://github.com/GZ-AI-Native-Dev/dsh-clipforge-commerce` and confirm. The default branch of the repository is always the newest version.
 
-The first time it is used, the plugin downloads and verifies FFmpeg and the image components by itself.
+FFmpeg and the image components ship inside the installed files, one set per system, so nothing is downloaded on first use.
 
 ## Install from the command line
 
