@@ -20,9 +20,10 @@ export function selectNativeTarget(manifest,platform=process.platform,arch=proce
  if(platform==='linux'&&process.platform==='linux'){const glibc=process.report.getReport().header.glibcVersionRuntime;if(!glibc||Number(glibc.split('.')[0])<2||Number(glibc.split('.')[0])===2&&Number(glibc.split('.')[1])<26)throw new Error('Requires glibc >= 2.26');}
  return {key,...manifest.targets[key]};
 }
-// Git-repository installs ship no native-assets: fetch each blob by digest, then the manifest checks below still apply.
+// Git-repository installs ship no native-assets: fetch each blob by digest from the plugin source, then the
+// manifest checks below still apply.
 export const GITHUB_RELEASES = 'https://github.com/GZ-AI-Native-Dev/dsh-clipforge-commerce/releases';
-export const assetBases = (version, base = DEFAULT_BASE) => [`${base}/native/${version}`, `${GITHUB_RELEASES}/download/v${version}`];
+export const assetBases = (version, base = DEFAULT_BASE) => [`${base}/native/${version}`];
 const ASSET_TIMEOUT_MS = 15 * 60 * 1000;
 const pending=new Map();
 export async function prepareNativeRuntime(packageRoot=root,cacheRoot=process.env.CLIPFORGE_RUNTIME_CACHE||join(homedir(),'.dsh','clipforge-native'),{fetchImpl=fetch,bases=assetBases}={}){
