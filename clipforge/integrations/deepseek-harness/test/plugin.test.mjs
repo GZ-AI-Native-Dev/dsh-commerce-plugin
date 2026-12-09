@@ -42,7 +42,7 @@ test('host serves the task feed as one owner-only exact route on the shared /api
  await writeFile(join(dir,'rpc-job-0001.json'),JSON.stringify({jobId:'rpc-job-0001',status:'done',stage:'finished',createdAt:'2026-11-20T00:00:00.000Z',updatedAt:'2026-11-20T00:00:05.000Z',input:{adMode:'commerce',language:'zh-CN'},product:{title:'项链'},prompt:'never leave the host'}));
  const {fiber,registered,routes}=await connectionHarness(true);
  try{
-  assert.deepEqual([...routes.keys()],['/api/clipforge-commerce/jobs','/api/clipforge-commerce/update','/api/clipforge-commerce/job']);
+  assert.deepEqual([...routes.keys()],['/api/clipforge-commerce/jobs','/api/clipforge-commerce/update','/api/clipforge-commerce/job','/api/clipforge-commerce/showcase']);
   const updateRoute=routes.get('/api/clipforge-commerce/update'),ask=(payload)=>updateRoute.fetch(jobsRequest({...JOBS_ENVELOPE,method:'clipforge-commerce/update',payload},'POST','update')).then(r=>r.json());
   const priorRegistry=process.env.CLIPFORGE_REGISTRY_URL;
   try{
@@ -66,6 +66,12 @@ test('host serves the task feed as one owner-only exact route on the shared /api
   assert.equal(envelope.result.value.jobs[0].title,'项链');assert.equal(envelope.result.value.jobs[0].elapsedSec,5);
   assert.deepEqual(Object.keys(envelope.result.value.jobs[0]).sort(),['adMode','approvalRemaining','createdAt','delivered','durationSec','elapsedSec','error','jobId','language','operations','pendingApproval','qualityIssues','qualityStage','stage','status','title','updatedAt','usage','videoModel'].sort());
   assert.ok(!JSON.stringify(envelope).includes('never leave the host'));
+  const showcaseRoute=routes.get('/api/clipforge-commerce/showcase');
+  assert.deepEqual([...showcaseRoute.methods],['POST']);assert.equal(showcaseRoute.requestBody,'buffered');
+  const poster=await (await showcaseRoute.fetch(jobsRequest({...JOBS_ENVELOPE,method:'clipforge-commerce/showcase',payload:{name:'lv-original.jpg'}}))).json();
+  assert.equal(poster.result.ok,true);assert.equal(poster.result.value.type,'image/jpeg');assert.ok(poster.result.value.bytes.length>100);
+  const outside=await (await showcaseRoute.fetch(jobsRequest({...JOBS_ENVELOPE,method:'clipforge-commerce/showcase',payload:{name:'../package.json'}}))).json();
+  assert.equal(outside.result.ok,false);assert.match(outside.result.error.message,/未知的展示文件/);
   const detailRoute=routes.get('/api/clipforge-commerce/job');
   assert.deepEqual([...detailRoute.methods],['POST']);assert.equal(detailRoute.requestBody,'buffered');
   const detail=await (await detailRoute.fetch(jobsRequest({...JOBS_ENVELOPE,method:'clipforge-commerce/job',payload:{jobId:'rpc-job-0001'}}))).json();

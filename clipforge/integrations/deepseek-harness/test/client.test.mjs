@@ -5,9 +5,9 @@ import vm from 'node:vm';
 import { preferenceDefaults } from '../preferences.mjs';
 
 async function panel({ reject = false, writable = true, feed, feedError, detail, noSidebar = false, rpcImpl } = {}) {
-  let plugin, component, cursor = 0;
-  const registeredSlots=[], rpcCalls=[], opened=[], tabTypes=[], hookStates=[], effects=[];
-  const hooks = [], calls = [], timers = [], intervals = [], windowEvents = new Map(), documentEvents = new Map();
+  let plugin, component;
+  const registeredSlots=[], rpcCalls=[], opened=[], tabTypes=[], effects=[];
+  const calls = [], timers = [], intervals = [], windowEvents = new Map(), documentEvents = new Map();
   const state = { status: 'ready', value: { ...preferenceDefaults }, writable, revision: 'rev-1' };
   const scope = {
     getSnapshot: () => state, subscribe: () => () => {},
@@ -16,24 +16,37 @@ async function panel({ reject = false, writable = true, feed, feedError, detail,
       if (!reject) for (const op of ops) state.value[op.path[0]] = op.value;
     },
   };
+  // Hooks belong to one component: each function tag keeps its own frame by position, as separate component instances do.
+  const frame = () => ({ hooks: [], states: [], cursor: 0, at: 0, kids: [] });
+  let current = frame();
   const react = {
-    createElement: (tag, props, ...children) => typeof tag === 'function' ? tag(props) : ({ tag, props: props || {}, children: children.flat(Infinity) }),
+    createElement: (tag, props, ...children) => {
+      if (typeof tag !== 'function') return { tag, props: props || {}, children: children.flat(Infinity) };
+      const parent = current, own = parent.kids[parent.at] ?? (parent.kids[parent.at] = frame());
+      parent.at++;
+      return withFrame(own, () => tag(props));
+    },
     useSyncExternalStore: (subscribe, get) => { subscribe(() => {}); return get(); },
-    useState(initial) { const index = cursor++; if (!(index in hooks)) hooks[index] = initial; return [hooks[index], next => { hooks[index] = typeof next === 'function' ? next(hooks[index]) : next; }]; },
+    useState(initial) {
+      const f = current, index = f.cursor++;
+      if (!(index in f.hooks)) f.hooks[index] = typeof initial === 'function' ? initial() : initial;
+      return [f.hooks[index], next => { f.hooks[index] = typeof next === 'function' ? next(f.hooks[index]) : next; }];
+    },
     // Like the real hook, an effect re-runs only when a dependency changes; cleanups are kept but never invoked.
     useEffect(effect, deps) {
-      const index = cursor++;
-      if (deps && hookStates[index] && deps.every((value, i) => Object.is(value, hookStates[index][i]))) return;
-      hookStates[index] = deps;
+      const f = current, index = f.cursor++;
+      if (deps && f.states[index] && deps.every((value, i) => Object.is(value, f.states[index][i]))) return;
+      f.states[index] = deps;
       effects.push(effect());
     },
-    useRef(initial) { const index = cursor++; if (!(index in hooks)) hooks[index] = { current: initial }; return hooks[index]; },
+    useRef(initial) { const f = current, index = f.cursor++; if (!(index in f.hooks)) f.hooks[index] = { current: initial }; return f.hooks[index]; },
   };
+  function withFrame(own, render) { const outer = current; own.cursor = 0; own.at = 0; current = own; try { return render(); } finally { current = outer; } }
   vm.runInNewContext(await readFile(new URL('../client.js', import.meta.url), 'utf8'), {
     window: { __ModuleLoader__: { load({ id, factory }) { assert.equal(id, 'dsh-clipforge-commerce'); plugin = factory(name => { assert.equal(name, 'react'); return react; }); } }, addEventListener: (type, fn) => windowEvents.set(type, fn), removeEventListener: (type, fn) => { if (windowEvents.get(type) === fn) windowEvents.delete(type); } },
     document: { addEventListener: (type, fn) => documentEvents.set(type, fn), removeEventListener: (type, fn) => { if (documentEvents.get(type) === fn) documentEvents.delete(type); } },
     fetch: async () => ({ ok: true, json: async () => ({ templates: [{ id: 't1', title: '项链开箱' }] }) }),
-    AbortController, URL,
+    AbortController, URL, Blob, atob,
     // Manual timers: a test fires the poll and timeout callbacks itself instead of waiting real seconds.
     setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
     clearTimeout: id => { if (timers[id - 1]) timers[id - 1].fn = null; },
@@ -60,15 +73,19 @@ async function panel({ reject = false, writable = true, feed, feedError, detail,
     ...(feed === undefined && !feedError ? {} : { connection: { rpc: { call: rpc } } }), slots: {
       inject(_name, callback) { return callback(); },
       register(options, render) {
-        registeredSlots.push(options.key ? `${options.name}[${options.key}]` : options.name);
-        components.set(`${options.name}[${options.key ?? ''}]`, render);
+        // The host tells list entries apart by id.
+        registeredSlots.push(options.id ? `${options.name}[${options.id}]` : options.key ? `${options.name}[${options.key}]` : options.name);
+        components.set(`${options.name}[${options.id ?? options.key ?? ''}]`, render);
         if (options.name === 'main') component = render;
         return () => {};
       },
     } };
   plugin.apply(ctx);
-  const render = (which = 'main[clipforge-commerce]') => { cursor = 0; return components.get(which)(); };
-  const draw = (which, props) => { cursor = 0; return components.get(which)(props); };
+  // A root keeps its frame from one render to the next, so its state survives like a mounted component's.
+  const roots = new Map();
+  const rootFrame = which => roots.get(which) ?? (roots.set(which, frame()), roots.get(which));
+  const render = (which = 'main[clipforge-commerce]') => withFrame(rootFrame(which), () => components.get(which)());
+  const draw = (which, props) => withFrame(rootFrame(which), () => components.get(which)(props));
   const nodes = (tree, tag) => [tree, ...tree.children.filter(c => c && typeof c === 'object').flatMap(c => nodes(c, tag))].filter(n => n.tag === tag);
   const control = (tree, tag, name) => {
     const node = nodes(tree, tag).find(item => item.props['aria-label'] === name);
@@ -270,17 +287,43 @@ test('without the right-sidebar service the tool cards still register and the op
   assert.match(JSON.stringify(card()), /保温杯 · 等待确认费用/);
   assert.doesNotThrow(() => card().children.at(-1).props.onClick());
 });
-test('plugin manager keeps its rows free of configuration sections; only the Versions section sits on the plugin page, and no page carries a check button',async()=>{
+test('plugin manager keeps its rows free of configuration sections; only the Versions section and the showcase sit on the plugin page, and no page carries a check button',async()=>{
  const {registeredSlots,render,nodes}=await panel();
  assert.ok(registeredSlots.includes('main[clipforge-commerce]'));
- assert.ok(registeredSlots.includes('sidebar.panellist'));
- assert.deepEqual(registeredSlots.filter(name=>name.startsWith('plugins.')), ['plugins.detail.section']);
+ assert.ok(registeredSlots.includes('sidebar.panellist[clipforge-commerce]'));
+ assert.deepEqual(registeredSlots.filter(name=>name.startsWith('plugins.')), ['plugins.detail.section[clipforge-commerce]', 'plugins.detail.section[clipforge-showcase]'], 'the plugin page carries the Versions section and the showcase');
  render(); await settled();
  assert.equal(nodes(render(), 'button').some(node => node.children.includes('检查更新')), false, 'the commerce panel has no check button');
  assert.equal(nodes(render(), 'div').some(node => node.props.className === 'cf-update'), false);
 });
 const clockOf = value => { const time = new Date(value); return `${String(time.getHours()).padStart(2, '0')}:${String(time.getMinutes()).padStart(2, '0')}`; };
+const VERSIONS_SECTION = 'plugins.detail.section[clipforge-commerce]';
+const SHOWCASE_SECTION = 'plugins.detail.section[clipforge-showcase]';
 const PAGE_PKG = { name: 'dsh-clipforge-commerce', version: '0.8.62', installed: true, availability: 'profile', official: false, enabled: true, rows: [] };
+
+test('the plugin page shows the showcase for this bundle only, grouped by mode, and loads each clip from the host when hovered', async () => {
+  const asked = [];
+  const { draw, nodes } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: async ({ endpoint, payload }) => {
+    assert.equal(endpoint, 'clipforge-commerce/showcase');
+    asked.push(payload.name);
+    return { ok: true, value: { type: payload.name.endsWith('.jpg') ? 'image/jpeg' : 'video/mp4', bytes: Buffer.from('clip').toString('base64') } };
+  } });
+  const section = subject => draw(SHOWCASE_SECTION, { subject });
+  assert.equal(section({ kind: 'bundle', pkg: { name: 'other-plugin' } }), null, "another plugin's page shows no showcase");
+  const tree = section({ kind: 'bundle', pkg: PAGE_PKG });
+  await quiet();
+  const groups = nodes(tree, 'div').filter(node => node.props.className === 'cf-show-group');
+  assert.deepEqual(groups.map(group => nodes(group, 'div').find(node => node.props.className === 'cf-show-mode').children[0]), ['电商口播', '复刻爆款', '时尚广告']);
+  const cards = nodes(tree, 'div').filter(node => node.props.className === 'cf-show-card');
+  assert.deepEqual(cards.map(card => nodes(card, 'span').find(node => node.props.className === 'cf-show-title').children[0]), ['咖啡机', '免洗洗发巾', 'LV OnTheGo 托特包', '馋典贝 黄鱼酥', '奶油色挂脖长裙']);
+  assert.deepEqual(cards.map(card => nodes(card, 'video').length), [1, 1, 2, 2, 1], 'a remake shows the original beside the remake');
+  assert.equal(nodes(tree, 'button').find(node => node.props.className === 'cf-show-sound').children[0], '声音：开');
+  const posters = ['talking-espresso.jpg', 'talking-towel.jpg', 'lv-original.jpg', 'lv-remake.jpg', 'fish-original.jpg', 'fish-remake.jpg', 'fashion-halter.jpg'].sort();
+  assert.deepEqual([...new Set(asked)].sort(), posters, 'posters load with the page');
+  await cards[0].props.onPointerEnter(); await quiet();
+  assert.deepEqual([...new Set(asked)].sort(), [...posters, 'talking-espresso.mp4'].sort(), 'the video loads when the pointer rests on the card');
+  assert.equal(cards[0].props['aria-label'], '咖啡机，悬停或聚焦播放');
+});
 
 test('the plugin page carries a Versions section laid out like the ones DSH draws itself, for this bundle only', async () => {
   const installed = { jobs: [], total: 0, truncated: false };
@@ -293,7 +336,7 @@ test('the plugin page carries a Versions section laid out like the ones DSH draw
     if (payload.action === 'check' && payload.fresh) fresh.push(payload.action);
     return { ok: true, value: snapshot };
   } });
-  const section = subject => draw('plugins.detail.section[]', { subject });
+  const section = subject => draw(VERSIONS_SECTION, { subject });
   const bundle = { kind: 'bundle', pkg: PAGE_PKG };
   const title = tree => nodes(tree, 'span').find(node => node.props.className === 'cf-ver-title').children[0];
   const sub = tree => nodes(tree, 'span').find(node => node.props.className === 'cf-ver-sub')?.children[0];
@@ -352,7 +395,7 @@ test('the section\'s check looks again and offers the update it finds; an unreac
     return { ok: true, value: snapshot };
   } });
   const bundle = { kind: 'bundle', pkg: PAGE_PKG };
-  const section = () => draw('plugins.detail.section[]', { subject: bundle });
+  const section = () => draw(VERSIONS_SECTION, { subject: bundle });
   const title = tree => nodes(tree, 'span').find(node => node.props.className === 'cf-ver-title').children[0];
   const dialog = tree => nodes(tree, 'div').find(node => node.props.className === 'cf-upd');
   section(); await quiet();
@@ -382,7 +425,7 @@ test('the notice that an update finished is shown once: the first time the plugi
     return { ok: true, value: snapshot };
   } });
   const bundle = { kind: 'bundle', pkg: PAGE_PKG };
-  const section = () => draw('plugins.detail.section[]', { subject: bundle });
+  const section = () => draw(VERSIONS_SECTION, { subject: bundle });
   const dialog = tree => nodes(tree, 'div').find(node => node.props.className === 'cf-upd');
   const title = tree => nodes(tree, 'span').find(node => node.props.className === 'cf-ver-title').children[0];
   section(); await quiet();
@@ -641,7 +684,7 @@ test('dashboard renders real job records from the Harness connection instead of 
 
 const BUNDLE = { kind: 'bundle', pkg: PAGE_PKG };
 const pageParts = (nodes, draw) => {
-  const tree = draw('plugins.detail.section[]', { subject: BUNDLE });
+  const tree = draw(VERSIONS_SECTION, { subject: BUNDLE });
   const dialog = nodes(tree, 'div').find(node => node.props.className === 'cf-upd');
   return {
     dialog,
@@ -667,7 +710,7 @@ test('the Versions section offers a newer version from the plugin registry; the 
     current = { ...current, step: 'installing', steps: ['checking', 'downloading', 'installing'], received: 0, total: 0 };
     return current;
   }) });
-  draw('plugins.detail.section[]', { subject: BUNDLE }); await quiet();
+  draw(VERSIONS_SECTION, { subject: BUNDLE }); await quiet();
   const view = () => pageParts(nodes, draw);
   const click = async label => { const button = view().button(label); assert.ok(button, `the section offers「${label}」`); await button.props.onClick(); await quiet(); };
   assert.equal(view().sectionTitle, '可更新到 0.8.61');
@@ -711,7 +754,7 @@ test('the Versions section offers a newer version from the plugin registry; the 
 test('a copy that loads in place of one an update took away shows that update still going on, without opening anything', async () => {
   let snapshot = { ...RUNNING, step: 'removing', steps: ['checking', 'downloading', 'installing', 'removing'], acknowledged: true };
   const { draw, nodes, rpcCalls } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(() => snapshot) });
-  draw('plugins.detail.section[]', { subject: BUNDLE }); await quiet();
+  draw(VERSIONS_SECTION, { subject: BUNDLE }); await quiet();
   const view = () => pageParts(nodes, draw);
   assert.equal(view().dialog, undefined);
   assert.equal(view().sectionTitle, '正在更新到 0.8.61…');
@@ -728,7 +771,7 @@ test('a failed install keeps the reason in its dialog, where the retry installs'
     if (payload.action === 'install') { installed.push(payload.version); return { ...RUNNING, step: 'installing', steps: ['checking', 'installing'] }; }
     return failed;
   }) });
-  draw('plugins.detail.section[]', { subject: BUNDLE }); await quiet();
+  draw(VERSIONS_SECTION, { subject: BUNDLE }); await quiet();
   const view = () => pageParts(nodes, draw);
   assert.equal(view().sectionTitle, '未能更新到 0.8.61');
   assert.equal(view().dialog, undefined);
@@ -748,7 +791,7 @@ test('重新检查 asks the registry afresh, while opening the page is content w
     if (payload.fresh) current = '0.8.61';
     return { state: 'idle', current, latest: current, hasUpdate: false, message: '' };
   }) });
-  draw('plugins.detail.section[]', { subject: BUNDLE }); await quiet();
+  draw(VERSIONS_SECTION, { subject: BUNDLE }); await quiet();
   const view = () => pageParts(nodes, draw);
   const checks = () => rpcCalls.filter(call => call.endpoint === 'clipforge-commerce/update').map(call => JSON.stringify(call.payload));
   assert.deepEqual(checks(), ['{"action":"check"}']);
@@ -764,7 +807,7 @@ test('under HMR the new copy answers the next poll, and the dialog settles on th
   const landed = { state: 'idle', current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' };
   const { draw, nodes, intervals } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(payload => payload.action === 'check' ? current : payload.action === 'install' ? RUNNING
     : payload.action === 'ack' ? (current = done(false)) : (current = landed)) });
-  draw('plugins.detail.section[]', { subject: BUNDLE }); await quiet();
+  draw(VERSIONS_SECTION, { subject: BUNDLE }); await quiet();
   const view = () => pageParts(nodes, draw);
   await view().button('更新').props.onClick(); await quiet();
   await view().foot[1].props.onClick(); await quiet();
@@ -782,7 +825,7 @@ test('when the new version waits for a restart the dialog says so', async () => 
   let current = IDLE;
   const { draw, nodes, intervals } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(payload => payload.action === 'check' ? current
     : payload.action === 'install' ? RUNNING : payload.action === 'ack' ? (current = landed(true)) : (current = landed(false))) });
-  draw('plugins.detail.section[]', { subject: BUNDLE }); await quiet();
+  draw(VERSIONS_SECTION, { subject: BUNDLE }); await quiet();
   const view = () => pageParts(nodes, draw);
   await view().button('更新').props.onClick(); await settled();
   await view().foot[1].props.onClick(); await settled();

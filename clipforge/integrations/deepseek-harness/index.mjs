@@ -1,4 +1,7 @@
 import { createReadStream } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { harnessImageReader } from './product-images.mjs';
 import s from '@deepseek-ai/schemastery';
 import { Preferences } from './preferences.mjs';
@@ -58,6 +61,7 @@ export function apply(ctx, config = {}) {
       if (!jobs) throw new Error('任务服务尚未就绪');
       return jobs.detail(args);
     }) }));
+    connectionContext.effect(() => register({ ...SHOWCASE_ROUTE, fetch: async request => rpcReply(request, SHOWCASE_ENDPOINT, payload => showcaseFile(String(payload?.name || ''))) }));
   });
 }
 
@@ -87,6 +91,17 @@ async function rpcReply(request, endpoint, handle) {
   try { return reply({ ok: true, value: await handle(payload) }); }
   catch (error) { return reply({ ok: false, error: { code: 'internal', message: String(error?.message || error), details: {} } }); }
 }
+const SHOWCASE_ENDPOINT = 'clipforge-commerce/showcase';
+export const SHOWCASE_ROUTE = { path: `/api/${SHOWCASE_ENDPOINT}`, methods: ['POST'], requestBody: 'buffered' };
+const SHOWCASE_TYPES = { '.mp4': 'video/mp4', '.jpg': 'image/jpeg' };
+const showcaseDirectory = join(dirname(fileURLToPath(import.meta.url)), 'showcase');
+// Only the files packed beside the plugin are named, never a path from the request.
+export async function showcaseFile(name) {
+  const type = SHOWCASE_TYPES[name.slice(name.lastIndexOf('.'))];
+  if (!/^[a-z0-9-]+\.(mp4|jpg)$/.test(name) || !type) throw new Error('未知的展示文件');
+  return { type, bytes: (await readFile(join(showcaseDirectory, name))).toString('base64') };
+}
+
 export const updateResponse = (request, updater, isBusy) => rpcReply(request, UPDATE_ENDPOINT, payload => {
   const action = payload?.action;
   // A click asks the registry afresh; the check on page mount is content with the cached answer.
