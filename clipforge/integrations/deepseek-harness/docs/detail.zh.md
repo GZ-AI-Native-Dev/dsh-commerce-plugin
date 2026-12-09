@@ -22,17 +22,19 @@
 
 ## 使用命令行安装
 
+按包名从插件源安装最新版本：
+
 ```sh
-dsh plugin --profile web add https://github.com/GZ-AI-Native-Dev/dsh-clipforge-commerce
+dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/plugins/registry
 ```
 
 ## 更新
 
 - **在 Harness 里**：打开「插件」页本插件的详情页，在底部「版本」一栏点「更新」。
-- **用命令行**：
+- **用命令行**：再运行一次安装命令，就会换成最新版本：
 
 ```sh
-dsh plugin --profile web update dsh-clipforge-commerce
+dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/plugins/registry
 ```
 
 不要在「添加插件」里重新输入仓库地址来更新。部分版本的 Harness 会报「无法从依赖变更中确定安装了哪一个包」；遇到这个提示，先卸载本插件再重新安装，或改用上面的「更新」按钮。

@@ -9,6 +9,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_BASE, PACKAGE_NAME, compareVersions } from './registry.mjs';
 import { GITHUB_RELEASES } from './native-runtime.mjs';
+import { releaseNotes } from './release-notes.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const repository = new URL(GITHUB_RELEASES).pathname.split('/').slice(1, 3).join('/');
@@ -77,6 +78,10 @@ async function publishTree(payload, stage, version, treeOnly) {
     `1. 打开 Harness 的「插件」页，点「添加插件」。`,
     `2. 输入本仓库地址并确认：${repositoryAddress}`, '',
     '仓库的默认分支始终是最新版本，输入仓库地址安装的就是最新版。安装包不附带 FFmpeg 和图片处理组件，第一次使用时插件会自动下载并校验。', '',
+    '也可以用命令行按包名从插件源安装或更新：', '',
+    '```sh',
+    `dsh plugin --profile web add ${PACKAGE_NAME}@latest --registry ${DEFAULT_BASE}/registry`,
+    '```', '',
     `也可以安装指定版本：在「添加插件」里输入该版本安装包的下载地址，例如 \`${DEFAULT_BASE}/${PACKAGE_NAME}-${version}-universal.tgz\`。插件源只保留最近三个版本的安装包。`, '',
     '## 插件说明', '', pluginReadme,
   ].join('\n'));
@@ -101,35 +106,31 @@ async function publishTree(payload, stage, version, treeOnly) {
   console.log(`${repositoryAddress} 默认分支已更新为 ${version}（${run('git', ['rev-parse', '--short', 'HEAD'], { cwd: clone, capture: true })}）`);
 }
 
-// The notes list this version's record from the README, sentence by sentence, then say how to install it.
+// The notes list this version's record from the README as a What's Changed list, then one download row per system,
+// then how to install it. Each system's component archive rides on the release page as an asset, beside its digests.
 async function publishRelease(payload, version, changes) {
   const tag = `v${version}`;
   const tags = gh(['release', 'list', '--repo', repository, '--json', 'tagName', '--jq', '.[].tagName', '--limit', '100'], { capture: true }).split('\n');
   const previous = tags.filter(name => versionOf(name) && compareVersions(version, versionOf(name)) > 0).sort((a, b) => compareVersions(versionOf(b), versionOf(a)))[0];
-  const packageAddress = `${DEFAULT_BASE}/${PACKAGE_NAME}-${version}-universal.tgz`;
-  const notes = [
-    '## 本版更新', ...changes.map(change => `- ${change}`), '',
-    '## 安装', '',
-    '在 Harness 的「插件」页点「添加插件」，输入仓库地址并确认，装到的就是本版：', '',
-    `\`${repositoryAddress}\``, '',
-    `安装包：[\`${basename(packageAddress)}\`](${packageAddress})（校验值在插件源上同名的 \`.sha256\` 文件里）`, '',
-    previous ? `**完整改动**：${repositoryAddress}/compare/${previous}...${tag}` : '',
-    '',
-  ].join('\n');
+  const manifest = JSON.parse(await readFile(join(payload, 'native-manifest.json'), 'utf8'));
+  const assets = [
+    ...Object.values(manifest.targets).map(target => join(payload, 'native-assets', target.archive.name)),
+    join(payload, 'native-assets', manifest.checksums),
+  ];
+  const notes = releaseNotes({ repository, tag, changes, manifest, previous });
   if (tags.includes(tag)) {
     gh(['release', 'edit', '--repo', repository, tag, '--notes', notes]);
     for (const asset of gh(['release', 'view', '--repo', repository, tag, '--json', 'assets', '--jq', '.assets[].name'], { capture: true }).split('\n').filter(Boolean))
       gh(['release', 'delete-asset', '--repo', repository, tag, asset, '--yes']);
   } else gh(['release', 'create', '--repo', repository, tag, '--title', tag, '--notes', notes]);
-  const uploaded = gh(['release', 'view', '--repo', repository, tag, '--json', 'assets', '--jq', '.assets | length'], { capture: true });
-  if (uploaded !== '0') throw new Error(`Release ${tag} carries ${uploaded} uploaded files`);
-  console.log(`Release ${tag} 已发布（不附带文件）`);
+  gh(['release', 'upload', tag, ...assets, '--repo', repository]);
+  const uploaded = Number(gh(['release', 'view', '--repo', repository, tag, '--json', 'assets', '--jq', '.assets | length'], { capture: true }));
+  if (uploaded !== assets.length) throw new Error(`Release ${tag} carries ${uploaded} files, expected ${assets.length}`);
+  console.log(`Release ${tag} 已发布：${assets.length} 个组件，按系统和架构命名`);
   const prefix = `${OSS}/native/${version}/`;
   ossutil(['cp', '-r', '-f', join(payload, 'native-assets') + '/', prefix]);
-  const manifest = JSON.parse(await readFile(join(payload, 'native-manifest.json'), 'utf8'));
-  const digests = new Set(Object.values(manifest.targets).flatMap(target => target.files.map(file => file.sha256)));
   const listing = ossutil(['ls', prefix.replace(/\/$/, '') + '/', '-s'], { capture: true }).split('\n').filter(line => line.startsWith('oss://'));
-  if (listing.length !== digests.size) throw new Error(`OSS 上 ${prefix} 有 ${listing.length} 个文件，应为 ${digests.size}`);
+  if (listing.length !== assets.length) throw new Error(`OSS 上 ${prefix} 有 ${listing.length} 个文件，应为 ${assets.length}`);
   console.log(`OSS ${prefix} 已确认 ${listing.length} 个组件`);
 }
 

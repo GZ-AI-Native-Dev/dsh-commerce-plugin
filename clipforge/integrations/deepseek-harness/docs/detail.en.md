@@ -22,17 +22,19 @@ The first time it is used, the plugin downloads and verifies FFmpeg and the imag
 
 ## Install from the command line
 
+Install the newest version from the plugin source by package name:
+
 ```sh
-dsh plugin --profile web add https://github.com/GZ-AI-Native-Dev/dsh-clipforge-commerce
+dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/plugins/registry
 ```
 
 ## Update
 
 - **In Harness**: open this plugin's detail page on the Plugins page and click Update in the Version section at the bottom.
-- **From the command line**:
+- **From the command line**: run the install command again to move to the newest version:
 
 ```sh
-dsh plugin --profile web update dsh-clipforge-commerce
+dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/plugins/registry
 ```
 
 Do not update by entering the repository address in Add Plugin again. Some Harness versions then report that they cannot tell which package the dependency change installed. If you see that message, remove this plugin and add it again, or use the Update button above.
