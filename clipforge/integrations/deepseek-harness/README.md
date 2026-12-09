@@ -13,7 +13,7 @@
 
 ## 安装
 
-在 Harness 的「插件」页点「添加插件」，输入仓库地址 `https://github.com/GZ-AI-Native-Dev/dsh-clipforge-commerce` 并确认，装到的是最新版本。第一次使用时，插件会自动下载并校验 FFmpeg 和图片处理组件。
+在 Harness 的「插件」页点「添加插件」，输入仓库地址 `https://github.com/GZ-AI-Native-Dev/dsh-clipforge-commerce` 并确认，装到的是最新版本。安装文件里已经带上 FFmpeg 和图片处理组件（macOS Intel、macOS Apple 芯片、Windows x64、Linux x64、Linux arm64 各一份），第一次使用不需要下载。
 
 用命令行按包名从插件源安装或更新：
 
@@ -44,7 +44,7 @@ dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ec
 
 ## 更新
 
-在 Harness「插件」页本插件的详情页底部，「版本」一栏会显示是否有新版本，点「更新」并确认即可更新，点「重新检查」会再查一次。更新会先下载并校验安装包（约 480 MB），期间可以照常使用，随后切换到新版本。
+在 Harness「插件」页本插件的详情页底部，「版本」一栏会显示是否有新版本，点「更新」并确认即可更新，点「重新检查」会再查一次。更新会先下载并校验新版本（约 800 MB，含全部系统的组件），期间可以照常使用，随后切换到新版本。
 
 ## 其他
 
@@ -56,6 +56,7 @@ dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ec
 
 ## 版本记录
 
+- 0.8.86：从仓库地址安装的插件也带上全部系统的 FFmpeg 和图片处理组件（macOS Intel、macOS Apple 芯片、Windows x64、Linux x64、Linux arm64），第一次使用不再下载，装好即可出片。发布页仍按系统列出这些组件和校验值文件。每个版本对应一个 PR，发布说明按 PR 列出改动。
 - 0.8.85：FFmpeg 和图片处理组件改为每个系统一个压缩包，文件名写明版本、系统和架构，例如 `dsh-clipforge-commerce_0.8.85_windows_amd64.tar.gz`，另有一份校验值文件。这些压缩包和校验值文件也放在 GitHub 发布页的文件列表里，可以直接下载；从仓库地址安装的插件第一次使用时，只下载自己系统的这一个包。说明文档补充了用命令行按包名从插件源安装和更新的方法。
 - 0.8.84：GitHub 发布页不再放安装包、校验值、FFmpeg 和图片处理组件，只保留源码和本版更新说明。安装包、校验值和这些组件都只在插件源上，从仓库地址安装的插件只从插件源下载。
 - 0.8.83：效果展示的时尚广告新增「玫瑰金腕表」示例（20 秒，庄园与轿车外景）。
