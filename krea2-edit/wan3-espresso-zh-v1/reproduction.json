@@ -1,0 +1,81 @@
+{
+  "task": "wan3-espresso-zh-v1（同提示词 A/B：逐字复用 happywan-espresso-zh-v2 提示词）",
+  "model": "wan3.0-video-prime",
+  "endpoint": "https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis",
+  "parameters": {
+    "resolution": "720P",
+    "audio": true,
+    "duration": 30,
+    "ratio": "9:16",
+    "prompt_extend": false
+  },
+  "taskId": "a5890984-ef6e-42bb-8396-8e02188010c6",
+  "referenceImages": {
+    "image1_presenter": {
+      "path": "/root/video-make/clipforge/data/harness-jobs/happywan-espresso-zh-v2b/product-1.png",
+      "sha256": "337aca367bed7062e970562cec16239497a41be6658180b8b4b3e71e75bf5fa1"
+    },
+    "image2_product": {
+      "path": "/root/video-make/clipforge/data/harness-jobs/happywan-espresso-zh-v2b/product-2.png",
+      "sha256": "927fd72113c7eee890b9c5529ad39d6b7dcc63036f4c8c463ef1a404137f8e48"
+    }
+  },
+  "prompt": {
+    "file": "prompt-reused-from-happywan-v2.txt",
+    "sha256": "6b2be0741bea893eccb91f802d34527e140d4c365924e09ae117e77ac28edaeb",
+    "chars": 8506
+  },
+  "script": [
+    {
+      "shot": 1,
+      "text": "早上的一杯，从它开始。"
+    },
+    {
+      "shot": 2,
+      "text": "先按下电源，让它安静预热。"
+    },
+    {
+      "shot": 3,
+      "text": "把现磨粉装进手柄，香味很干净。"
+    },
+    {
+      "shot": 4,
+      "text": "左手端平，右手垂直压实。"
+    },
+    {
+      "shot": 5,
+      "text": "对准冲煮头，转一下扣紧。"
+    },
+    {
+      "shot": 6,
+      "text": "杯子放稳，就在滴液盘上。"
+    },
+    {
+      "shot": 7,
+      "text": "按下去，等它慢慢预浸。"
+    },
+    {
+      "shot": 8,
+      "text": "油脂金黄，早晨就这样慢下来。"
+    }
+  ],
+  "bounds": [
+    0,
+    3,
+    7,
+    11,
+    15,
+    19,
+    22,
+    26,
+    30
+  ],
+  "output": {
+    "file": "outputs/final.mp4",
+    "sha256": "d1b271fcfa02b417acb51bcce440543937d7d314e08dc08d8543adb82af9f133",
+    "duration": 30.02,
+    "fps": 30,
+    "resolution": "720x1280"
+  },
+  "notes": "无 seed，不声称逐字节可复现；同提示词对照的 happywan 成片为 test/happywan-espresso-zh-v2-30s.mp4（job happywan-espresso-zh-v2b）。"
+}

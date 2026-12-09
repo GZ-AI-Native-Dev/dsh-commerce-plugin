@@ -1,0 +1,162 @@
+{
+  "video": "/root/video-make/clipforge/data/harness-jobs/dryshampoo-th-plugin-happywan-15s-v3b/native.mp4",
+  "scriptFile": "/root/video-make/clipforge/data/harness-jobs/dryshampoo-th-plugin-happywan-15s-v3b/script.json",
+  "bounds": [
+    0,
+    2,
+    4,
+    6,
+    9,
+    11,
+    13,
+    15.041667
+  ],
+  "language": "th",
+  "videoDuration": 15.041667,
+  "audioDuration": 15.041,
+  "rows": [
+    {
+      "shot": 1,
+      "t0": 0,
+      "t1": 2,
+      "line": "ผ้าเช็ดผมแห้งไม่ต้องสระค่ะ",
+      "heard": 8,
+      "matched": 4,
+      "expected": 8,
+      "recall": 0.5,
+      "precision": 0.5,
+      "pass": false
+    },
+    {
+      "shot": 2,
+      "t0": 2,
+      "t1": 4,
+      "line": "วันนี้แสกผมเริ่มมันแล้ว",
+      "heard": 7,
+      "matched": 5,
+      "expected": 7,
+      "recall": 0.7142857142857143,
+      "precision": 0.7142857142857143,
+      "pass": false
+    },
+    {
+      "shot": 3,
+      "t0": 4,
+      "t1": 6,
+      "line": "ดึงผ้าออกมาเช็ดรากเลย",
+      "heard": 7,
+      "matched": 1,
+      "expected": 7,
+      "recall": 0.14285714285714285,
+      "precision": 0.14285714285714285,
+      "pass": false
+    },
+    {
+      "shot": 4,
+      "t0": 6,
+      "t1": 9,
+      "line": "เช็ดแล้วรากสะอาดและแห้งขึ้น",
+      "heard": 8,
+      "matched": 3,
+      "expected": 7,
+      "recall": 0.42857142857142855,
+      "precision": 0.375,
+      "pass": false
+    },
+    {
+      "shot": 5,
+      "t0": 9,
+      "t1": 11,
+      "line": "ความมันติดอยู่บนผ้าเลย",
+      "heard": 7,
+      "matched": 6,
+      "expected": 7,
+      "recall": 0.8571428571428571,
+      "precision": 0.8571428571428571,
+      "pass": false
+    },
+    {
+      "shot": 6,
+      "t0": 11,
+      "t1": 13,
+      "line": "ตอนนี้รากผมแมตต์และฟูค่ะ",
+      "heard": 7,
+      "matched": 4,
+      "expected": 8,
+      "recall": 0.5,
+      "precision": 0.5714285714285714,
+      "pass": false
+    },
+    {
+      "shot": 7,
+      "t0": 13,
+      "t1": 15.041667,
+      "line": "ใครอยากให้รากดูสะอาด ลองซองนี้ดูนะคะ",
+      "heard": 11,
+      "matched": 9,
+      "expected": 12,
+      "recall": 0.75,
+      "precision": 0.8181818181818182,
+      "pass": false
+    }
+  ],
+  "fullFilm": {
+    "heard": 57,
+    "chunks": [
+      [
+        0,
+        2,
+        "พาเช็ดผมแห่งไม่ต้องสาค"
+      ],
+      [
+        2,
+        4,
+        "วันนี้แสกผมเริ่มมันแล้ว"
+      ],
+      [
+        4,
+        6,
+        "ดึงพาออกมาเช็ดรากเลย"
+      ],
+      [
+        7,
+        9,
+        "เช็ดแล้วรากสะอาจและแห่งขึ้น"
+      ],
+      [
+        9,
+        11,
+        "ความมันติดอยู่บนพาเลย"
+      ],
+      [
+        11,
+        13,
+        "ตอนนี้รากผมแม็กและฟูค่ะ"
+      ],
+      [
+        13,
+        15,
+        "ใครอยากให้รากดูสะอาจลองสองนี้ดูนะคะ"
+      ]
+    ],
+    "matched": 44,
+    "expected": 56,
+    "recall": 0.7857142857142857,
+    "precision": 0.7719298245614035,
+    "pass": false,
+    "pronunciationRisk": true
+  },
+  "windowAttributionIssues": [
+    "S1 完整率0.50 纯净率0.50",
+    "S2 完整率0.71 纯净率0.71",
+    "S3 完整率0.14 纯净率0.14",
+    "S4 完整率0.43 纯净率0.38",
+    "S5 完整率0.86 纯净率0.86",
+    "S6 完整率0.50 纯净率0.57",
+    "S7 完整率0.75 纯净率0.82"
+  ],
+  "errors": [
+    "全片台词不完整或有额外填词：完整率0.79，纯净率0.77，均须≥0.9"
+  ],
+  "pass": false
+}
