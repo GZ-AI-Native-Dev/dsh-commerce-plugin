@@ -685,11 +685,13 @@ body[data-ds-dark-theme] .cf-update-tip[data-kind=error]{color:#ff8f6b}
       function accept(next) {
         if (next.target) target = next.target;
         const snap = state.phase === 'installing' && next.state === 'idle' && target && next.current === target ? { ...next, state: 'succeeded', target } : next;
+        // The Host keeps reporting a finished update until the next one. Once it has been dismissed it is history:
+        // the page stands as idle, so that a later check can be answered with what it found.
         const { phase, error } = snap.state === 'installing' ? { phase: 'installing', error: '' }
-          : snap.state === 'succeeded' ? { phase: 'done', error: '' }
+          : snap.state === 'succeeded' && snap.acknowledged !== true ? { phase: 'done', error: '' }
           : snap.state === 'failed' ? { phase: 'failed', error: snap.message }
           : { phase: 'idle', error: '' };
-        state = { snap, phase, error, open: state.open || (snap.state === 'succeeded' && snap.acknowledged === false) };
+        state = { snap, phase, error, open: state.open || (snap.state === 'succeeded' && snap.acknowledged !== true) };
         if (phase === 'installing' && timer === null && typeof setInterval === 'function') timer = setInterval(() => { rpc(UPDATE_ENDPOINT, { action: 'status' }).then(accept, () => {}); }, 2000);
         if (phase !== 'installing' && timer !== null) { clearInterval(timer); timer = null; }
         notify();
@@ -763,8 +765,9 @@ body[data-ds-dark-theme] .cf-update-tip[data-kind=error]{color:#ff8f6b}
     // done, and how it ended.
     function UpdateDialog({ snap, phase, error, pick, onClose, onStart, onAck }) {
       const kind = phase === 'installing' ? 'running' : phase === 'done' ? 'done' : phase === 'failed' ? 'failed' : 'confirm';
-      const from = snap?.from || snap?.current || '';
-      const to = kind === 'confirm' && pick ? pick : snap?.target || snap?.latest || '';
+      // Before an install names them, the versions are what is installed now and what was found.
+      const from = kind === 'confirm' ? snap?.current || snap?.from || '' : snap?.from || snap?.current || '';
+      const to = kind === 'confirm' ? pick || snap?.latest || snap?.target || '' : snap?.target || snap?.latest || '';
       const steps = (snap?.steps || []).map((name, index, all) => {
         const label = { checking: `检查 ${to}`, downloading: `下载 ${to}`, installing: `安装 ${to}`, removing: `停止并移除 ${from}`, restoring: `重新安装 ${from}` }[name] || UPDATE_STEPS[name] || name;
         const percent = name === 'downloading' && snap.total > 0 && snap.received > 0 ? `（${Math.min(100, Math.floor(snap.received / snap.total * 100))}%）` : '';
