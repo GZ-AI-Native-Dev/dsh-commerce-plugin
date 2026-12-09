@@ -58,7 +58,12 @@ test('a manifest that is empty, truncated or missing leaves the version unknown 
 });
 
 test('a newer latest is an update; the same, an older or a malformed one is none', () => {
-  assert.deepEqual(updateStatus(PACKUMENT, '0.8.60'), { current: '0.8.60', latest: '0.8.61', hasUpdate: true, publishedAt: '2026-12-06T02:00:00.000Z' });
+  assert.deepEqual(updateStatus(PACKUMENT, '0.8.60'), { current: '0.8.60', latest: '0.8.61', hasUpdate: true, publishedAt: '2026-12-06T02:00:00.000Z', newer: [{ version: '0.8.61', publishedAt: '2026-12-06T02:00:00.000Z' }] });
+  assert.deepEqual(updateStatus(PACKUMENT, '0.8.61').newer, [], 'nothing is listed above the installed version');
+  assert.equal(updateStatus(PACKUMENT, null).newer.length, 0);
+  assert.deepEqual(updateStatus({ ...PACKUMENT, versions: { '0.8.59': {}, '0.8.60': {}, '0.8.61': {}, 'next': {} }, time: {} }, '0.8.60').newer, [{ version: '0.8.61', publishedAt: null }], 'only releases newer than the installed one are listed, and a malformed version is left out');
+  const many = Object.fromEntries(['0.8.1', ...Array.from({ length: 9 }, (_, index) => `0.8.${index + 2}`)].map(release => [release, {}]));
+  assert.deepEqual(updateStatus({ ...PACKUMENT, versions: many, time: {} }, '0.8.1').newer.map(release => release.version), ['0.8.10', '0.8.9', '0.8.8', '0.8.7', '0.8.6'], 'the newest releases come first and the list is capped');
   assert.equal(updateStatus(PACKUMENT, '0.8.61').hasUpdate, false);
   assert.equal(updateStatus({ 'dist-tags': { latest: '0.8.60' } }, '0.8.61').hasUpdate, false);
   assert.equal(updateStatus({ 'dist-tags': { latest: 'next' } }, '0.8.60').latest, null);
@@ -363,6 +368,11 @@ test('the copy that loads in place of one an update removed follows the update u
   assert.deepEqual([done.state, done.target, done.acknowledged, done.restart], ['succeeded', '0.8.61', false, false]);
   assert.equal((await readdir(profileDir)).includes('.dsh-clipforge-commerce-update.json'), false, 'the outcome is reported once');
   assert.equal((await reloaded.acknowledge()).acknowledged, true);
+  const recordAfterDismissal = JSON.parse(await readFile(record, 'utf8'));
+  assert.deepEqual([recordAfterDismissal.state, recordAfterDismissal.acknowledged], ['succeeded', true], 'the dismissal is recorded for a copy that loads after a restart');
+  const restarted = new Updater({ registry: REGISTRY, moduleUrl, fetchImpl: serving() });
+  await restarted.notice;
+  assert.deepEqual([restarted.state.state, restarted.state.acknowledged], ['succeeded', true], 'the outcome is still known, as one already dismissed');
 
   await writeFile(record, JSON.stringify({ state: 'installing', target: '0.8.61', pid: 0 }));
   const next = new Updater({ registry: REGISTRY, moduleUrl, fetchImpl: serving() });

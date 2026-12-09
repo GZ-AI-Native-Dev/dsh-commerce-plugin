@@ -42,10 +42,16 @@ export async function readPackument(registry, { fetchImpl = fetch, signal, timeo
   }
 }
 
+// The releases newer than the installed copy, the newest first, at most `NEWER_LIMIT` of them.
+export const NEWER_LIMIT = 5;
 export function updateStatus(packument, current) {
   const latest = packument?.['dist-tags']?.latest;
   const version = typeof latest === 'string' && parseVersion(latest) ? latest : null;
-  return { current, latest: version, hasUpdate: compareVersions(version, current) > 0, publishedAt: version ? packument.time?.[version] || null : null };
+  const newer = current ? Object.keys(packument?.versions || {})
+    .filter(release => parseVersion(release) && compareVersions(release, current) > 0)
+    .sort((a, b) => compareVersions(b, a)).slice(0, NEWER_LIMIT)
+    .map(release => ({ version: release, publishedAt: packument.time?.[release] || null })) : [];
+  return { current, latest: version, hasUpdate: compareVersions(version, current) > 0, publishedAt: version ? packument.time?.[version] || null : null, newer };
 }
 
 // The profile a copy belongs to is read from where Harness installed it: <home>/profiles/<name>/node_modules/...
@@ -227,6 +233,7 @@ export class Updater {
     return {
       state, target: target || null, message: message || '', restart: this.state.restart === true, current: this.checked?.current ?? null,
       latest: this.checked?.latest ?? null, hasUpdate: this.checked?.hasUpdate ?? false, publishedAt: this.checked?.publishedAt ?? null,
+      newer: this.checked?.newer ?? [], checkedAt: this.checked?.at ?? null,
       from: this.state.from ?? null, step: this.state.step || '', steps: this.steps, received: this.state.received ?? 0, total: this.state.total ?? 0,
       acknowledged: this.state.acknowledged !== false, broken: this.state.broken === true,
       profile: this.location?.profile ?? null, registry: this.checked?.registry ?? normalizeRegistry(this.registry()),
@@ -251,9 +258,10 @@ export class Updater {
     return this.snapshot({ current: this.checked?.current ?? await this.current });
   }
 
-  // The page stops showing an outcome once the user has dismissed it.
+  // The page stops showing an outcome once the user has dismissed it. The dismissal is recorded where the outcome
+  // was, so a copy that loads after a restart does not report the same outcome a second time.
   async acknowledge() {
-    if (this.state.state === 'succeeded') this.state = { ...this.state, acknowledged: true };
+    if (this.state.state === 'succeeded') await this.publish({ acknowledged: true });
     return this.snapshot();
   }
 
