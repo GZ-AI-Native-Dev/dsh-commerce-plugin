@@ -1,0 +1,77 @@
+{
+  "sheet_features": {
+    "hair": "乌黑长直发，中分，两侧有自然垂落的碎发修饰脸型；左侧视图可见后脑勺低马尾/低丸子收束，发尾自然散开；无刘海，发际线清晰完整",
+    "face_shape": "标准鹅蛋脸，下颌线条柔和流畅，颧骨微显但不突出，面部比例均衡",
+    "brows": "细长自然眉，轻微上扬弧度，毛流清晰但不浓密", 
+    "eyes": "杏仁眼，内眼角略尖、外眼角轻微上扬；瞳色深棕；双眼皮明显，褶皱适中；眼白洁净",
+    "nose": "鼻梁高挺、鼻头圆润微翘，鼻翼窄，侧面看鼻背线条流畅",
+    "lips": "唇形饱满，上唇M形明显，下唇丰润；唇色自然粉橘调，无明显唇线",
+    "skin": "冷白皮，肤质细腻光滑，无明显瑕疵，光泽感均匀（柔光棚拍效果）",
+    "marks": "none",
+    "accessories": "无"
+  },
+  "video_features": {
+    "hair": "深棕色中长发，中分偏左，前额有少量碎发；发质略蓬松带自然卷曲感；无明显后束发造型，整体为披肩发，发尾略分叉；发际线处有轻微稀疏感",
+    "face_shape": "偏心形脸（额头较宽，下颌较窄），下颌角更锐利，颧骨相对更高；面部轮廓更立体，苹果肌更饱满",
+    "brows": "眉形较粗、弧度平缓，眉峰不明显；毛流较浓密，略带野生感",
+    "eyes": "眼型偏圆，内眼角圆钝，外眼角平直；瞳色浅棕/琥珀色；双眼皮较宽且深；眼白略泛黄",
+    "nose": "鼻梁中等高度，鼻头略宽、微塌，鼻翼稍宽；侧面鼻背有轻微凹陷（驼峰感不明显但非直线）",
+    "lips": "上唇较薄，M形弱化；下唇厚实但边缘模糊；唇色偏红棕，略干燥反光",
+    "skin": "暖调中性肤色，肤质有真实毛孔与轻微油光；脸颊有自然红晕；存在少量细小雀斑（尤其鼻翼两侧）",
+    "marks": "鼻翼两侧可见2-3颗浅褐色小雀斑；左眉尾下方有一颗极小痣（t=3s清晰可见）",
+    "accessories": "无（仅穿白色运动背心+米色衬衫）"
+  },
+  "mismatch": [
+    {
+      "feature": "hair",
+      "sheet": "乌黑长直发，中分，两侧碎发修饰，后束低马尾/丸子，发质顺滑",
+      "video": "深棕中长发，中分偏左，披肩无束发，发质蓬松微卷，前额碎发较多，发际线略稀疏",
+      "severity": "high"
+    },
+    {
+      "feature": "face_shape",
+      "sheet": "鹅蛋脸，下颌柔和",
+      "video": "心形脸，下颌尖锐，颧骨高凸",
+      "severity": "high"
+    },
+    {
+      "feature": "eyes",
+      "sheet": "杏仁眼，深棕瞳，双眼皮适中",
+      "video": "圆眼，浅棕瞳，双眼皮宽深，眼白泛黄",
+      "severity": "high"
+    },
+    {
+      "feature": "skin",
+      "sheet": "冷白皮，无瑕柔光",
+      "video": "暖中性皮，有雀斑、毛孔、油光",
+      "severity": "medium"
+    },
+    {
+      "feature": "brows",
+      "sheet": "细长自然眉，轻上扬",
+      "video": "粗平眉，浓密野生感",
+      "severity": "medium"
+    },
+    {
+      "feature": "nose",
+      "sheet": "高挺圆润鼻头，窄鼻翼",
+      "video": "中等高度，鼻头略宽微塌，鼻翼稍宽",
+      "severity": "medium"
+    },
+    {
+      "feature": "lips",
+      "sheet": "饱满M形上唇，粉橘唇色",
+      "video": "上唇薄、M形弱，红棕唇色",
+      "severity": "medium"
+    },
+    {
+      "feature": "marks",
+      "sheet": "none",
+      "video": "鼻翼雀斑×2-3，左眉尾下小痣",
+      "severity": "low"
+    }
+  ],
+  "identity_verdict": "clearly_different",
+  "hair_verdict": "发型不一致：设定图为乌黑长直发+后束低马尾/丸子，视频为深棕中长披肩发、无束发、发质蓬松微卷；分缝位置与碎发分布亦不同。",
+  "fix_prompt": "A young East Asian woman, 20s, with long straight jet-black hair, center-parted, soft wispy bangs framing the face, hair gathered into a low neat bun at the nape with loose strands; oval face shape, smooth jawline, delicate natural eyebrows slightly arched, almond-shaped eyes with deep brown irises and medium double eyelids, high straight nose with rounded tip and narrow alae, full lips with distinct M-shape upper lip and natural pinkish-coral color, fair porcelain skin with even tone and no blemishes or freckles, no accessories."
+}
