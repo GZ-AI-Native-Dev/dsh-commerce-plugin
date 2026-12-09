@@ -1,6 +1,6 @@
 {
   "name": "dsh-clipforge-commerce",
-  "version": "0.8.80",
+  "version": "0.8.81",
   "icon": "icon.svg",
   "description": "Harness 原生电商口播、时尚广告与复刻爆款视频，Wan3 提示词优化（wan3-pe 五段式）、通用浏览器抓图、官方精简分镜与跨平台媒体工具",
   "keywords": [
@@ -29,6 +29,7 @@
     ".": "./index.mjs",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
     "./client": "./client.js"
   },
   "files": [
@@ -49,6 +50,12 @@
     "README.md",
     "LICENSE",
     "icon.svg",
+    "locale/*.json",
+    "docs/detail.zh.md",
+    "docs/detail.en.md",
+    "docs/banner.zh.jpg",
+    "docs/banner.en.jpg",
+    "showcase",
     "client.js",
     "show",
     "show-template.html",
