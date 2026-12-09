@@ -1,4 +1,0 @@
-STARTED {"jobId":"grinder-zh-v1-r1","status":"running","stage":"queued","next":"使用 clipforge_commerce_status 查询进度"}
-[poll 2026-12-04T14:04:51.908Z] running / ingest
-[poll 2026-12-04T14:04:56.916Z] awaiting_approval / native_ugc_video_submit
-PENDING_APPROVAL {"key":"video:ffe3fc5e1c8eec265a5bfc3347b3afe9124c9a1b55727066094a4cd706eab881","kind":"video","model":"wan3.0-video-prime","purpose":"生成视频（含原生口播与口型）；确认本次提交次数、时长与费用","requests":1,"billedSeconds":15,"promptHash":"4bbff7f6a0e6c60f988a59d88da71cb8b8fc2539c58f563703e6986c251a48cb","id":"video:ffe3fc5e1c8eec265a5bfc3347b3afe9124c9a1b55727066094a4cd706eab881","estimatedCost":"当前未配置可核实单价，费用未知；须向用户明确说明后逐次确认"}

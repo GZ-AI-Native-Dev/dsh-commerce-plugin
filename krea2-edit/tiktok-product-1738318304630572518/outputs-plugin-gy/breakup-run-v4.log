@@ -1,8 +1,0 @@
-CREATE {"jobId":"dryshampoo-th-plugin-commerce-30s-breakup-v4","status":"running","stage":"queued","next":"使用 clipforge_commerce_status 查询进度"}
-2026-12-02T01:24:39.400Z running / ingest
-2026-12-02T01:24:44.407Z running / ugc_plan
-2026-12-02T01:28:04.686Z cancelled / cancelled
-TERMINAL {
- "status": "cancelled",
- "stage": "cancelled"
-}
