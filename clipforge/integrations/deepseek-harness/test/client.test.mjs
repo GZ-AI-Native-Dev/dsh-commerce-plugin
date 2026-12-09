@@ -315,10 +315,10 @@ test('the plugin page shows the showcase for this bundle only, grouped by mode, 
   const groups = nodes(tree, 'div').filter(node => node.props.className === 'cf-show-group');
   assert.deepEqual(groups.map(group => nodes(group, 'div').find(node => node.props.className === 'cf-show-mode').children[0]), ['电商口播', '复刻爆款', '时尚广告']);
   const cards = nodes(tree, 'div').filter(node => node.props.className === 'cf-show-card');
-  assert.deepEqual(cards.map(card => nodes(card, 'span').find(node => node.props.className === 'cf-show-title').children[0]), ['咖啡机', '免洗洗发巾', 'LV OnTheGo 托特包', '馋典贝 黄鱼酥', '奶油色挂脖长裙']);
-  assert.deepEqual(cards.map(card => nodes(card, 'video').length), [1, 1, 2, 2, 1], 'a remake shows the original beside the remake');
+  assert.deepEqual(cards.map(card => nodes(card, 'span').find(node => node.props.className === 'cf-show-title').children[0]), ['咖啡机', '免洗洗发巾', '透明饮料手提袋', 'LV OnTheGo 托特包', '馋典贝 黄鱼酥', '奶油色挂脖长裙']);
+  assert.deepEqual(cards.map(card => nodes(card, 'video').length), [1, 1, 1, 2, 2, 1], 'a remake shows the original beside the remake');
   assert.equal(nodes(tree, 'button').find(node => node.props.className === 'cf-show-sound').children[0], '声音：开');
-  const posters = ['talking-espresso.jpg', 'talking-towel.jpg', 'lv-original.jpg', 'lv-remake.jpg', 'fish-original.jpg', 'fish-remake.jpg', 'fashion-halter.jpg'].sort();
+  const posters = ['talking-espresso.jpg', 'talking-towel.jpg', 'talking-tote.jpg', 'lv-original.jpg', 'lv-remake.jpg', 'fish-original.jpg', 'fish-remake.jpg', 'fashion-halter.jpg'].sort();
   assert.deepEqual([...new Set(asked)].sort(), posters, 'posters load with the page');
   await cards[0].props.onPointerEnter(); await quiet();
   assert.deepEqual([...new Set(asked)].sort(), [...posters, 'talking-espresso.mp4'].sort(), 'the video loads when the pointer rests on the card');

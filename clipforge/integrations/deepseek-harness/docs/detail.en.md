@@ -35,6 +35,8 @@ dsh plugin --profile web add https://github.com/GZ-AI-Native-Dev/dsh-clipforge-c
 dsh plugin --profile web update dsh-clipforge-commerce
 ```
 
+Do not update by entering the repository address in Add Plugin again. Some Harness versions then report that they cannot tell which package the dependency change installed. If you see that message, remove this plugin and add it again, or use the Update button above.
+
 ## Use
 
 1. In the Commerce Ads panel on the left, choose the mode, language, presenter gender, length and subtitles.
