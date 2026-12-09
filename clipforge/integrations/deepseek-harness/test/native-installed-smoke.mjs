@@ -5,12 +5,12 @@ import {tmpdir} from 'node:os';
 import {pathToFileURL} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 const root=resolve(process.argv[2]);const mod=async name=>import(pathToFileURL(join(root,name)));
-const {prepareNativeRuntime,assertNativeBinary,digest}=await mod('native-runtime.mjs');
+const {prepareNativeRuntime,assertNativeBinary,digest}=await mod('native-runtime.mjs');const {readTar}=await mod('native-archive.mjs');
 const {NativeEngine,runMedia}=await mod('engine.mjs');assert.equal(typeof NativeEngine.prototype.compileWan3Prompt,'function','installed package must compile the wan3 five-section prompt without a model call');const {CommerceJobs}=await mod('jobs.mjs');
 const manifest=JSON.parse(await readFile(join(root,'native-manifest.json')));assert.equal(Object.keys(manifest.targets).length,5);
 // A repository install keeps no assets in the package; they are fetched and checked by prepareNativeRuntime below.
 let packedAssets=true;try{await access(join(root,'native-assets'));}catch{packedAssets=false;}
-for(const [key,target]of Object.entries(manifest.targets))for(const f of target.files){if(!packedAssets)continue;const bytes=gunzipSync(await readFile(join(root,'native-assets',f.sha256+'.gz')));assert.equal(digest(bytes),f.sha256);if(f.native)assertNativeBinary(bytes,target.platform,target.arch,f.path);assert.ok(!/sqlite/.test(f.path));}
+for(const [key,target]of Object.entries(manifest.targets)){if(!packedAssets)continue;const archive=await readFile(join(root,'native-assets',target.archive.name));assert.equal(digest(archive),target.archive.sha256);const entries=readTar(gunzipSync(archive));assert.deepEqual([...entries.keys()].sort(),target.files.map(f=>f.path).sort());for(const f of target.files){const bytes=entries.get(f.path);assert.equal(digest(bytes),f.sha256);if(f.native)assertNativeBinary(bytes,target.platform,target.arch,f.path);assert.ok(!/sqlite/.test(f.path));}}
 await assert.rejects(access(join(root,'backend')));assert.ok(!(await readFile(join(root,'engine.mjs'),'utf8')).includes('async review('));
 const dir=await mkdtemp(join(tmpdir(),'clipforge-native-smoke-'));const runtime=await prepareNativeRuntime(root,join(dir,'cache'));
 const input=join(dir,'product.png');await runtime.sharp({create:{width:1024,height:1536,channels:3,background:'#2a79ac'}}).png().toFile(input);

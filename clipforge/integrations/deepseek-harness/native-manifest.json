@@ -1,5 +1,5 @@
 {
-  "version": "0.8.3",
+  "version": "0.8.84",
   "hosting": "harness",
   "targets": {
     "win32-x64": {
@@ -72,7 +72,11 @@
           "native": false,
           "executable": false
         }
-      ]
+      ],
+      "archive": {
+        "name": "dsh-clipforge-commerce_0.8.84_windows_amd64.tar.gz",
+        "sha256": "96d2cf178ac9308ca58f0fd19c638004d3c9f19f87160a844b57e1e30e7f7cb9"
+      }
     },
     "darwin-x64": {
       "platform": "darwin",
@@ -162,7 +166,11 @@
           "native": false,
           "executable": false
         }
-      ]
+      ],
+      "archive": {
+        "name": "dsh-clipforge-commerce_0.8.84_darwin_amd64.tar.gz",
+        "sha256": "695f59fc4fd826384fa48c1c5cccd4d599410719fa9210dba26babd94dc0e81f"
+      }
     },
     "darwin-arm64": {
       "platform": "darwin",
@@ -252,7 +260,11 @@
           "native": false,
           "executable": false
         }
-      ]
+      ],
+      "archive": {
+        "name": "dsh-clipforge-commerce_0.8.84_darwin_arm64.tar.gz",
+        "sha256": "4d73e4a5dd8eea76a2d0760670961aaadbe7d27355a36827870aadaa434ce048"
+      }
     },
     "linux-x64": {
       "platform": "linux",
@@ -342,7 +354,11 @@
           "native": false,
           "executable": false
         }
-      ]
+      ],
+      "archive": {
+        "name": "dsh-clipforge-commerce_0.8.84_linux_amd64.tar.gz",
+        "sha256": "5025793e0086a292841df35be3a0743f05c4e44d983da829afd2b7313be6c7c6"
+      }
     },
     "linux-arm64": {
       "platform": "linux",
@@ -432,7 +448,11 @@
           "native": false,
           "executable": false
         }
-      ]
+      ],
+      "archive": {
+        "name": "dsh-clipforge-commerce_0.8.84_linux_arm64.tar.gz",
+        "sha256": "98f037d89dc11ed4ca4894a1531699d9599dc6c329a935b2b3c4dab8a2edd829"
+      }
     }
   },
   "sources": [
@@ -629,5 +649,6 @@
       "sha256": "bbbac2ec3c5e3ba8e8051d92a23887ae40ca30ed37555da5ffe356e58781a56d"
     }
   ],
+  "checksums": "dsh-clipforge-commerce_0.8.84_sha256_checksums.txt",
   "sharedHash": "87b46756b93ddaf86df4f3b72f031db8d67393afd5db319f6bd176bec161cf96"
 }

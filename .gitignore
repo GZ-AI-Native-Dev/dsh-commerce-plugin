@@ -86,6 +86,9 @@ clipforge/.next/
 clipforge/data/
 clipforge/.git/
 clipforge/tsconfig.tsbuildinfo
+# 插件的 FFmpeg 与图片处理组件是构建产物，按系统和架构打包，随发布页分发，不入库
+clipforge/integrations/deepseek-harness/native-assets/*.tar.gz
+clipforge/integrations/deepseek-harness/native-assets/*_sha256_checksums.txt
 
 # Agent 工具状态目录
 .agents/
