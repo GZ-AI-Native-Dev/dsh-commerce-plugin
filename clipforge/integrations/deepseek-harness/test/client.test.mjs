@@ -270,16 +270,19 @@ test('without the right-sidebar service the tool cards still register and the op
   assert.match(JSON.stringify(card()), /保温杯 · 等待确认费用/);
   assert.doesNotThrow(() => card().children.at(-1).props.onClick());
 });
-test('plugin manager keeps its rows free of configuration sections; only the check button and the Versions section sit on the plugin page',async()=>{
- const {registeredSlots}=await panel();
+test('plugin manager keeps its rows free of configuration sections; only the Versions section sits on the plugin page, and no page carries a check button',async()=>{
+ const {registeredSlots,render,nodes}=await panel();
  assert.ok(registeredSlots.includes('main[clipforge-commerce]'));
  assert.ok(registeredSlots.includes('sidebar.panellist'));
- assert.deepEqual(registeredSlots.filter(name=>name.startsWith('plugins.')), ['plugins.detail.actions','plugins.detail.section']);
+ assert.deepEqual(registeredSlots.filter(name=>name.startsWith('plugins.')), ['plugins.detail.section']);
+ render(); await settled();
+ assert.equal(nodes(render(), 'button').some(node => node.children.includes('检查更新')), false, 'the commerce panel has no check button');
+ assert.equal(nodes(render(), 'div').some(node => node.props.className === 'cf-update'), false);
 });
 const clockOf = value => { const time = new Date(value); return `${String(time.getHours()).padStart(2, '0')}:${String(time.getMinutes()).padStart(2, '0')}`; };
 const PAGE_PKG = { name: 'dsh-clipforge-commerce', version: '0.8.62', installed: true, availability: 'profile', official: false, enabled: true, rows: [] };
 
-test('the plugin page carries a check button beside uninstall and a Versions section laid out like the ones DSH draws itself, for this bundle only', async () => {
+test('the plugin page carries a Versions section laid out like the ones DSH draws itself, for this bundle only', async () => {
   const installed = { jobs: [], total: 0, truncated: false };
   const fresh = [];
   let snapshot = { state: 'idle', current: '0.8.62', latest: '0.8.64', hasUpdate: true, publishedAt: '2026-12-08T12:00:00.000Z', message: '', registry: 'https://registry.example/plugins/registry',
@@ -290,7 +293,6 @@ test('the plugin page carries a check button beside uninstall and a Versions sec
     if (payload.action === 'check' && payload.fresh) fresh.push(payload.action);
     return { ok: true, value: snapshot };
   } });
-  const head = subject => draw('plugins.detail.actions[]', { subject });
   const section = subject => draw('plugins.detail.section[]', { subject });
   const bundle = { kind: 'bundle', pkg: PAGE_PKG };
   const title = tree => nodes(tree, 'span').find(node => node.props.className === 'cf-ver-title').children[0];
@@ -298,13 +300,10 @@ test('the plugin page carries a check button beside uninstall and a Versions sec
   const buttons = tree => nodes(tree, 'button').filter(node => ['cf-ver-btn', 'cf-ver-more'].includes(node.props.className));
   const dialog = tree => nodes(tree, 'div').find(node => node.props.className === 'cf-upd');
   for (const other of [{ kind: 'item', id: 'agent' }, { kind: 'bundle', pkg: { ...PAGE_PKG, name: 'dsh-im' } }]) {
-    assert.equal(head(other), null, 'another page gets no check button'); assert.equal(section(other), null, 'another page gets no Versions section');
+    assert.equal(section(other), null, 'another page gets no Versions section');
   }
-  assert.equal(head({ kind: 'row', pkg: PAGE_PKG, row: { rowId: 'clipforge-commerce', moduleName: 'dsh-clipforge-commerce', enabled: true } }), null, 'a row\'s page carries the section only');
   assert.ok(section({ kind: 'row', pkg: PAGE_PKG, row: { rowId: 'clipforge-commerce', moduleName: 'dsh-clipforge-commerce', enabled: true } }));
   await quiet();
-  assert.equal(nodes(head(bundle), 'button')[0].children[0], '检查更新');
-  assert.ok(nodes(head(bundle), 'style').some(node => /\.cf-detail-update \.cf-update-btn\{/.test(node.children[0])), 'the control brings its own rules: the panel stylesheet is not on this page');
   let tree = section(bundle);
   assert.equal(nodes(tree, 'h4')[0].children[0], '版本');
   assert.ok(nodes(tree, 'style').some(node => /\.cf-ver-panel\{/.test(node.children[0])), 'the section brings its own rules too');
@@ -325,12 +324,10 @@ test('the plugin page carries a check button beside uninstall and a Versions sec
   tree = section(bundle);
   assert.equal(nodes(dialog(tree), 'h3')[0].children[0], '更新电商广告插件');
   assert.equal(nodes(dialog(tree), 'p')[0].children[0], '0.8.62 → 0.8.63', 'a version chosen from the list is the one the dialog confirms');
-  assert.equal(dialog(head(bundle)), undefined, 'the page has one dialog, in the section');
   await nodes(nodes(dialog(tree), 'div').find(node => node.props.className === 'cf-upd-foot'), 'button')[1].props.onClick(); await quiet();
   assert.equal(rpcCalls.at(-1).payload.action, 'install'); assert.equal(rpcCalls.at(-1).payload.version, '0.8.63');
   tree = section(bundle);
   assert.equal(title(tree), '正在更新到 0.8.63…'); assert.equal(buttons(tree).at(-1).children.at(-1), '查看进度');
-  assert.equal(nodes(head(bundle), 'button')[0].children[0], '正在更新到 0.8.63…');
   snapshot = { state: 'succeeded', target: '0.8.63', from: '0.8.62', restart: false, acknowledged: false, steps: ['checking', 'downloading'], current: '0.8.63', latest: '0.8.63', hasUpdate: false, newer: [], acknowledged: false, message: '' };
   intervals.filter(interval => interval.fn).at(-1).fn(); await quiet();
   tree = section(bundle);
@@ -343,10 +340,9 @@ test('the plugin page carries a check button beside uninstall and a Versions sec
   assert.equal(dialog(tree), undefined);
   assert.equal(title(tree), '已是最新版本'); assert.equal(sub(tree), `上次检查于 ${clockOf('2026-12-08T10:30:00.000Z')}`);
   assert.deepEqual(buttons(tree).map(node => node.children.at(-1)), ['重新检查']);
-  assert.equal(nodes(head(bundle), 'button')[0].children[0], '检查更新');
 });
 
-test('the check button looks again and opens the update it finds; an unreachable source is said in the section and can be retried', async () => {
+test('the section\'s check looks again and offers the update it finds; an unreachable source is said in the section and can be retried', async () => {
   let snapshot = { state: 'idle', current: '0.8.62', latest: '0.8.62', hasUpdate: false, newer: [], checkedAt: '2026-12-08T10:08:00.000Z', message: '' };
   let down = false;
   const { draw, nodes, rpcCalls } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: async ({ endpoint, payload }) => {
@@ -362,10 +358,13 @@ test('the check button looks again and opens the update it finds; an unreachable
   section(); await quiet();
   section(); await quiet();
   assert.equal(title(section()), '已是最新版本');
-  await nodes(draw('plugins.detail.actions[]', { subject: bundle }), 'button')[0].props.onClick(); await quiet();
+  await nodes(section(), 'button').find(node => node.children.includes('重新检查')).props.onClick(); await quiet();
   assert.equal(rpcCalls.at(-1).payload.fresh, true);
   assert.equal(title(section()), '可更新到 0.8.64');
-  assert.equal(nodes(dialog(section()), 'h3')[0].children[0], '更新电商广告插件', 'the check button opens the update its fresh check found');
+  assert.equal(dialog(section()), undefined, 'a check leaves the update to be chosen from the section');
+  await nodes(section(), 'button').find(node => node.children.includes('更新')).props.onClick(); await settled();
+  assert.equal(nodes(dialog(section()), 'h3')[0].children[0], '更新电商广告插件', 'the section offers the update its fresh check found');
+  nodes(dialog(section()), 'div').find(node => node.props.className === 'cf-upd-foot').children[0].props.onClick(); await settled();
   down = true;
   await nodes(section(), 'button').find(node => node.children.includes('重新检查')).props.onClick(); await quiet();
   assert.equal(title(section()), '无法检查更新');
@@ -389,7 +388,6 @@ test('the notice that an update finished is shown once: the first time the plugi
   section(); await quiet();
   assert.equal(title(section()), '已是最新版本', 'the page says how the plugin stands');
   assert.equal(nodes(dialog(section()), 'h3')[0].children[0], '已更新到 0.8.63');
-  assert.equal(nodes(draw('plugins.detail.actions[]', { subject: bundle }), 'button')[0].children[0], '检查更新', 'the page head carries no second dialog');
   const backdrop = dialog(section());
   await backdrop.props.onClick({ target: backdrop, currentTarget: backdrop }); await quiet();
   assert.equal(rpcCalls.at(-2).payload.action, 'ack', 'leaving the notice by its backdrop dismisses it');
@@ -583,7 +581,7 @@ test('dashboard renders real job records from the Harness connection instead of 
   let tree = render();
   assert.match(text(tree), /正在读取任务记录/);
   await settled(); tree = render();
-  assert.deepEqual(rpcCalls.map(call => `${call.channel} ${call.endpoint} ${JSON.stringify(call.payload)}`), ['/api clipforge-commerce/jobs null', '/api clipforge-commerce/update {"action":"check"}'], 'the jobs feed is read once, then the registry is checked once for a newer version');
+  assert.deepEqual(rpcCalls.map(call => `${call.channel} ${call.endpoint} ${JSON.stringify(call.payload)}`), ['/api clipforge-commerce/jobs null'], 'the jobs feed is read once; the registry is looked at on the plugin page only, not from this panel');
   const value = label => nodes(stat(tree, label), 'div').find(node => node.props.className === 'cf-stat-value').children[0];
   const note = label => nodes(stat(tree, label), 'div').find(node => node.props.className === 'cf-stat-note').children[0];
   assert.equal(value('成片产出'), '2'); assert.equal(note('成片产出'), '4 个任务 · 成片率 50%');
@@ -641,12 +639,14 @@ test('dashboard renders real job records from the Harness connection instead of 
   assert.equal(rpcCalls.filter(call => call.endpoint === 'clipforge-commerce/jobs').length, 1, 'a running job keeps the feed polling');
 });
 
-const updateParts = (nodes, tree) => {
-  const control = nodes(tree, 'div').find(node => node.props.className === 'cf-update');
+const BUNDLE = { kind: 'bundle', pkg: PAGE_PKG };
+const pageParts = (nodes, draw) => {
+  const tree = draw('plugins.detail.section[]', { subject: BUNDLE });
   const dialog = nodes(tree, 'div').find(node => node.props.className === 'cf-upd');
   return {
-    control, dialog,
-    button: nodes(control, 'button')[0], note: nodes(control, 'p')[0],
+    dialog,
+    sectionTitle: nodes(tree, 'span').find(node => node.props.className === 'cf-ver-title')?.children[0],
+    button: label => nodes(tree, 'button').find(node => ['cf-ver-btn', 'cf-ver-more'].includes(node.props.className) && node.children.includes(label)),
     title: dialog && nodes(dialog, 'h3')[0].children[0],
     foot: dialog ? nodes(nodes(dialog, 'div').find(node => node.props.className === 'cf-upd-foot'), 'button') : [],
     steps: dialog ? nodes(dialog, 'li').map(node => [node.children[1].children[0], node.props['data-state']]) : [],
@@ -657,24 +657,22 @@ const IDLE = { state: 'idle', current: '0.8.60', latest: '0.8.61', hasUpdate: tr
 const RUNNING = { state: 'installing', target: '0.8.61', from: '0.8.60', current: '0.8.60', latest: '0.8.61', hasUpdate: true, message: '' };
 const updateRpc = answers => async ({ endpoint, payload }) => endpoint !== 'clipforge-commerce/update' ? { ok: true, value: { jobs: [], total: 0, truncated: false } } : { ok: true, value: answers(payload) };
 
-test('the header offers a newer version from the plugin registry; the dialog confirms it, follows the steps, and can be left to run in the background', async () => {
+test('the Versions section offers a newer version from the plugin registry; the dialog confirms it, follows the steps, and can be left to run in the background', async () => {
   let current = { ...IDLE };
   const acked = [];
-  const { render, nodes, rpcCalls, intervals } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(payload => {
+  const { draw, nodes, rpcCalls, intervals } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(payload => {
     if (payload.action === 'check') return current;
     if (payload.action === 'install') { current = { ...RUNNING, step: 'downloading', steps: ['checking', 'downloading'], received: 250, total: 1000 }; return current; }
     if (payload.action === 'ack') { acked.push(payload.action); current = { ...current, acknowledged: true }; return current; }
     current = { ...current, step: 'installing', steps: ['checking', 'downloading', 'installing'], received: 0, total: 0 };
     return current;
   }) });
-  render(); await quiet();
-  const view = () => updateParts(nodes, render());
-  assert.equal(view().button.children[0], '检查更新');
-  assert.equal(view().note, undefined, 'nothing is written under the button');
-  assert.equal(view().dialog, undefined);
-  await view().button.props.onClick(); await quiet();
-  assert.equal(rpcCalls.filter(call => call.endpoint === 'clipforge-commerce/update').length, 2, 'the button looks again, and opens what it finds');
-  assert.equal(rpcCalls.at(-1).payload.fresh, true);
+  draw('plugins.detail.section[]', { subject: BUNDLE }); await quiet();
+  const view = () => pageParts(nodes, draw);
+  const click = async label => { const button = view().button(label); assert.ok(button, `the section offers「${label}」`); await button.props.onClick(); await quiet(); };
+  assert.equal(view().sectionTitle, '可更新到 0.8.61');
+  assert.equal(view().dialog, undefined, 'the section does not open anything by itself');
+  await click('更新');
   assert.equal(view().title, '更新电商广告插件');
   assert.deepEqual(view().text, ['0.8.60 → 0.8.61', '新版本（约 480 MB）会先完整下载并校验，期间可以照常使用；随后插件会短暂停止并切换到新版本。安装失败时会保留或重新安装 0.8.60。']);
   assert.equal(nodes(view().dialog, 'div').find(node => node.props.className === 'cf-upd-row').children[1].children[0], 'https://registry.example/plugins/registry');
@@ -686,10 +684,9 @@ test('the header offers a newer version from the plugin registry; the dialog con
   assert.deepEqual(view().foot.map(node => node.children[0]), ['后台运行']);
   await view().foot[0].props.onClick(); await settled();
   assert.equal(view().dialog, undefined, 'the dialog closes');
-  assert.equal(view().button.children[0], '正在更新到 0.8.61…');
-  assert.equal(view().note, undefined);
-  await view().button.props.onClick(); await settled();
-  assert.ok(view().dialog, 'the button opens the dialog again while the update goes on');
+  assert.equal(view().sectionTitle, '正在更新到 0.8.61…');
+  await click('查看进度');
+  assert.ok(view().dialog, 'the section opens the dialog again while the update goes on');
   assert.equal(intervals.filter(interval => interval.fn).at(-1).ms, 2000);
   current = { state: 'succeeded', target: '0.8.61', from: '0.8.60', restart: false, acknowledged: false, steps: ['checking', 'downloading', 'installing'], current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' };
   intervals.filter(interval => interval.fn).at(-1).fn(); await quiet();
@@ -700,24 +697,26 @@ test('the header offers a newer version from the plugin registry; the dialog con
   await view().foot[0].props.onClick(); await quiet();
   assert.equal(view().dialog, undefined);
   assert.deepEqual(acked, ['ack']);
-  assert.equal(view().button.children[0], '检查更新', 'the page goes back to its button: the outcome was said once, in the dialog');
+  assert.equal(view().sectionTitle, '已是最新版本', 'the outcome was said once, in the dialog; the section says how the plugin stands');
   assert.equal(rpcCalls.at(-1).payload.fresh, true, 'and looks at the registry again');
   // The Host keeps answering with the finished update until the next one; a newer version found after it is still offered.
   current = { ...current, latest: '0.8.62', hasUpdate: true };
-  await view().button.props.onClick(); await quiet();
-  assert.equal(view().title, '更新电商广告插件', 'a check after a finished update opens the newer version it finds');
+  await click('重新检查');
+  assert.equal(view().sectionTitle, '可更新到 0.8.62', 'a check after a finished update finds the newer version without a restart');
+  await click('更新');
+  assert.equal(view().title, '更新电商广告插件');
   assert.equal(view().text[0], '0.8.61 → 0.8.62');
 });
 
 test('a copy that loads in place of one an update took away shows that update still going on, without opening anything', async () => {
   let snapshot = { ...RUNNING, step: 'removing', steps: ['checking', 'downloading', 'installing', 'removing'], acknowledged: true };
-  const { render, nodes, rpcCalls } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(() => snapshot) });
-  render(); await quiet();
-  const view = () => updateParts(nodes, render());
+  const { draw, nodes, rpcCalls } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(() => snapshot) });
+  draw('plugins.detail.section[]', { subject: BUNDLE }); await quiet();
+  const view = () => pageParts(nodes, draw);
   assert.equal(view().dialog, undefined);
-  assert.equal(view().button.children[0], '正在更新到 0.8.61…');
+  assert.equal(view().sectionTitle, '正在更新到 0.8.61…');
   const before = rpcCalls.length;
-  await view().button.props.onClick(); await settled();
+  await view().button('查看进度').props.onClick(); await settled();
   assert.deepEqual(view().steps, [['检查 0.8.61', 'done'], ['下载 0.8.61', 'done'], ['安装 0.8.61', 'done'], ['停止并移除 0.8.60', 'running']]);
   assert.equal(rpcCalls.slice(before).some(call => call.payload.action === 'install'), false, 'a second update does not start while one is running');
 });
@@ -725,101 +724,74 @@ test('a copy that loads in place of one an update took away shows that update st
 test('a failed install keeps the reason in its dialog, where the retry installs', async () => {
   const installed = [];
   const failed = { state: 'failed', target: '0.8.61', from: '0.8.60', message: 'Harness 未能安装 0.8.61：ERR_PNPM_FETCH_404；已恢复到 0.8.60', steps: ['checking', 'downloading', 'installing'], current: '0.8.60', latest: '0.8.61', hasUpdate: true, broken: false };
-  const { render, nodes } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(payload => {
+  const { draw, nodes } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(payload => {
     if (payload.action === 'install') { installed.push(payload.version); return { ...RUNNING, step: 'installing', steps: ['checking', 'installing'] }; }
     return failed;
   }) });
-  render(); await quiet();
-  const view = () => updateParts(nodes, render());
-  assert.equal(view().button.children[0], '检查更新', 'a failure is told in its dialog, not under the button');
-  assert.equal(view().note, undefined);
+  draw('plugins.detail.section[]', { subject: BUNDLE }); await quiet();
+  const view = () => pageParts(nodes, draw);
+  assert.equal(view().sectionTitle, '未能更新到 0.8.61');
+  assert.equal(view().dialog, undefined);
   // The Host keeps reporting the failure until the next install, so the retry installs instead of checking again.
-  await view().button.props.onClick(); await settled();
+  await view().button('重试').props.onClick(); await settled();
   assert.equal(view().title, '未能更新到 0.8.61');
   assert.deepEqual(view().steps.map(step => step[1]), ['done', 'done', 'failed']);
   assert.deepEqual(view().foot.map(node => node.children[0]), ['关闭', '重试']);
   await view().foot[1].props.onClick(); await quiet();
   assert.deepEqual(installed, ['0.8.61']);
   assert.equal(view().title, '正在更新到 0.8.61');
-  assert.equal(nodes(view().control, 'p').length, 0);
 });
 
-test('when the registry cannot be reached the button says so when it is asked to look again', async () => {
-  const { render, nodes } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: async ({ endpoint }) => {
-    if (endpoint !== 'clipforge-commerce/update') return { ok: true, value: { jobs: [], total: 0, truncated: false } };
-    return { ok: false, error: { message: '插件源返回 HTTP 503' } };
-  } });
-  render(); await quiet();
-  const update = nodes(render(), 'div').find(node => node.props.className === 'cf-update');
-  const button = nodes(update, 'button')[0];
-  const buttonText = () => nodes(render(), 'div').find(node => node.props.className === 'cf-update').children[0].children[0];
-  assert.equal(button.children[0], '检查更新', 'an unreachable source leaves nothing under the button');
-  assert.equal(nodes(update, 'p').length, 0);
-  const checks = nodes(render(), 'button').length;
-  await button.props.onClick(); await quiet();
-  const tip = () => nodes(render(), 'div').find(node => node.props.className === 'cf-update-tip');
-  assert.equal(buttonText(), '检查更新', 'the button stays as it is');
-  assert.equal(tip().children[0], '无法检查更新：插件源返回 HTTP 503', 'a check the button was asked for is answered in a note under the button');
-  assert.equal(tip().props['data-kind'], 'error');
-  assert.ok(checks >= 1);
-});
-
-test('a click asks the registry afresh, while opening the page is content with the cached answer', async () => {
+test('重新检查 asks the registry afresh, while opening the page is content with the cached answer', async () => {
   let current = '0.8.60';
-  const { render, nodes, rpcCalls, timers } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(payload => {
+  const { draw, nodes, rpcCalls } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(payload => {
     if (payload.fresh) current = '0.8.61';
     return { state: 'idle', current, latest: current, hasUpdate: false, message: '' };
   }) });
-  render(); await quiet();
-  const button = () => nodes(render(), 'div').find(node => node.props.className === 'cf-update').children[0];
-  assert.equal(button().children[0], '检查更新');
-  await button().props.onClick(); await quiet();
-  const checks = rpcCalls.filter(call => call.endpoint === 'clipforge-commerce/update').map(call => call.payload);
-  assert.deepEqual(checks.map(call => JSON.stringify(call)), ['{"action":"check"}', '{"action":"check","fresh":true}']);
-  assert.equal(button().children[0], '检查更新');
-  const tip = () => nodes(render(), 'div').find(node => node.props.className === 'cf-update-tip');
-  assert.equal(tip().children[0], '已经是最新版本：0.8.61', 'what the check found is said in a note beside the button');
-  assert.equal(tip().props['data-kind'], undefined);
-  for (const timer of timers) timer.fn?.();
-  assert.equal(tip(), undefined, 'and the note goes away by itself');
+  draw('plugins.detail.section[]', { subject: BUNDLE }); await quiet();
+  const view = () => pageParts(nodes, draw);
+  const checks = () => rpcCalls.filter(call => call.endpoint === 'clipforge-commerce/update').map(call => JSON.stringify(call.payload));
+  assert.deepEqual(checks(), ['{"action":"check"}']);
+  assert.equal(view().sectionTitle, '已是最新版本');
+  await view().button('重新检查').props.onClick(); await quiet();
+  assert.deepEqual(checks(), ['{"action":"check"}', '{"action":"check","fresh":true}']);
+  assert.equal(view().sectionTitle, '已是最新版本');
 });
 
 test('under HMR the new copy answers the next poll, and the dialog settles on the outcome without asking for a restart', async () => {
+  let current = IDLE;
+  const done = restart => ({ state: 'succeeded', target: '0.8.61', from: '0.8.60', restart, acknowledged: true, steps: ['checking'], current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' });
   const landed = { state: 'idle', current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' };
-  const { render, nodes, intervals } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(payload => payload.action === 'check' ? IDLE : payload.action === 'install' ? RUNNING
-    : payload.action === 'ack' ? { state: 'succeeded', target: '0.8.61', from: '0.8.60', restart: false, acknowledged: true, steps: ['checking'], current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' } : landed) });
-  render(); await quiet();
-  const view = () => updateParts(nodes, render());
-  await view().button.props.onClick(); await quiet();
+  const { draw, nodes, intervals } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(payload => payload.action === 'check' ? current : payload.action === 'install' ? RUNNING
+    : payload.action === 'ack' ? (current = done(false)) : (current = landed)) });
+  draw('plugins.detail.section[]', { subject: BUNDLE }); await quiet();
+  const view = () => pageParts(nodes, draw);
+  await view().button('更新').props.onClick(); await quiet();
   await view().foot[1].props.onClick(); await quiet();
-  assert.equal(view().button.children[0], '正在更新到 0.8.61…');
+  assert.equal(view().title, '正在更新到 0.8.61');
   intervals.filter(interval => interval.fn).at(-1).fn(); await quiet();
-  assert.equal(view().button.children[0], '检查更新', 'the outcome is in the dialog; the button stays a button');
   assert.equal(view().title, '已更新到 0.8.61');
   assert.equal(view().text.at(-1), '新版本已经开始运行。');
   await view().foot[0].props.onClick(); await quiet();
   assert.equal(view().dialog, undefined);
-  assert.equal(view().button.children[0], '检查更新');
-  assert.equal(view().note, undefined, 'nothing about the finished update stays on the page');
+  assert.equal(view().sectionTitle, '已是最新版本', 'nothing about the finished update stays on the page');
 });
 
-test('when the new version waits for a restart the dialog and the page say so', async () => {
-  const { render, nodes, intervals } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(payload => payload.action === 'check' ? IDLE
-    : payload.action === 'install' ? RUNNING : payload.action === 'ack' ? { state: 'succeeded', target: '0.8.61', from: '0.8.60', restart: true, acknowledged: true, steps: ['checking', 'downloading', 'installing'], current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' }
-      : { state: 'succeeded', target: '0.8.61', from: '0.8.60', restart: true, acknowledged: false, steps: ['checking', 'downloading', 'installing'], current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' }) });
-  render(); await quiet();
-  const view = () => updateParts(nodes, render());
-  await view().button.props.onClick(); await settled();
+test('when the new version waits for a restart the dialog says so', async () => {
+  const landed = acknowledged => ({ state: 'succeeded', target: '0.8.61', from: '0.8.60', restart: true, acknowledged, steps: ['checking', 'downloading', 'installing'], current: '0.8.61', latest: '0.8.61', hasUpdate: false, message: '' });
+  let current = IDLE;
+  const { draw, nodes, intervals } = await panel({ feed: { jobs: [], total: 0, truncated: false }, rpcImpl: updateRpc(payload => payload.action === 'check' ? current
+    : payload.action === 'install' ? RUNNING : payload.action === 'ack' ? (current = landed(true)) : (current = landed(false))) });
+  draw('plugins.detail.section[]', { subject: BUNDLE }); await quiet();
+  const view = () => pageParts(nodes, draw);
+  await view().button('更新').props.onClick(); await settled();
   await view().foot[1].props.onClick(); await settled();
-  view();
   intervals.filter(interval => interval.fn).at(-1).fn(); await quiet();
-  assert.equal(view().button.children[0], '检查更新');
   assert.equal(view().title, '已更新到 0.8.61');
   assert.equal(view().text.at(-1), '已安装 0.8.61，重启 Harness 后生效。');
   await view().foot[0].props.onClick(); await quiet();
   assert.equal(view().dialog, undefined);
-  assert.equal(view().note, undefined, 'the restart is asked for in the dialog, once');
-  assert.equal(view().button.children[0], '检查更新');
+  assert.equal(view().sectionTitle, '已是最新版本', 'the restart is asked for in the dialog, once');
 });
 
 test('dashboard charts up to twelve recent task durations as dense steps', async () => {

@@ -61,11 +61,6 @@ window.__ModuleLoader__.load({
 .cf h2{margin:0;font-size:34px;line-height:1.15;letter-spacing:-.03em;font-weight:600;color:var(--strong)}
 .cf header p{margin:4px 0 0;font-size:13px;color:var(--muted)}
 .cf header>div:first-child{min-width:0}
-.cf-update{margin-left:auto;flex:none;position:relative}
-.cf .cf-update-btn{white-space:nowrap}
-.cf-update-tip{position:absolute;top:100%;right:0;z-index:5;margin-top:8px;padding:6px 10px;border-radius:8px;background:var(--card,#fff);color:var(--ink,#1f2025);box-shadow:0 6px 20px #0b102026,inset 0 0 0 1px var(--line,#ececef);font-size:12px;line-height:1.5;white-space:nowrap}
-.cf-update-tip[data-kind=error]{color:#c2410c;white-space:normal;max-width:min(320px,60vw);overflow-wrap:anywhere}
-body[data-ds-dark-theme] .cf-update-tip[data-kind=error]{color:#ff8f6b}
 .cf-layout{display:grid;gap:22px}
 .cf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .cf-stat{padding:22px 26px;min-height:168px;display:flex;flex-direction:column;align-items:flex-start}
@@ -357,7 +352,7 @@ body[data-ds-dark-theme] .cf-update-tip[data-kind=error]{color:#ff8f6b}
               h('span', { className: 'cf-tpl-meta' }, Math.round(t.duration || 0) + ' 秒 · ' + (t.category || '爆款效果'))))),
           h('div', { className: 'cf-modal-foot' }, templates ? '共 ' + templates.length + ' 个爆款模板（来自 OpenMotion 模板库）' : '')));
     }
-    function Panel({ scope, jobFeed, rpc, update }) {
+    function Panel({ scope, jobFeed, rpc }) {
       const state = React.useSyncExternalStore(callback => scope.subscribe(callback), () => scope.getSnapshot());
       const [draft, setDraft] = React.useState({});
       const [revision, setRevision] = React.useState();
@@ -456,8 +451,7 @@ body[data-ds-dark-theme] .cf-update-tip[data-kind=error]{color:#ff8f6b}
         h('style', null, styles), h(Sprite, null),
         templateModal && h(TemplateModal, { openmotionUrl: value.openmotionUrl || 'http://localhost:4173', onClose: () => setTemplateModal(false), onSelect: t => { change('replicateTemplateId', t.id); setTemplateModal(false); } }),
         h('header', null, h('div', null, h('div', { className: 'cf-eyebrow' }, 'CLIPFORGE WORKSPACE'),
-          h('h2', null, '创作概览'), h('p', null, '选择创作模式与成片偏好，模型连接统一由运行环境管理。')),
-          h(UpdateControl, { update })),
+          h('h2', null, '创作概览'), h('p', null, '选择创作模式与成片偏好，模型连接统一由运行环境管理。'))),
         !ready && h('p', { role: 'status', className: 'cf-banner' }, state.status === 'loading' ? '正在加载设置…' : '暂时无法加载插件设置，请检查 Harness 连接。'),
         ready && !state.writable && h('p', { role: 'status', className: 'cf-banner' }, '当前连接仅可查看设置，请在本机 Harness 中修改。'),
         h('fieldset', { disabled: !ready || !state.writable || saving },
@@ -676,8 +670,8 @@ body[data-ds-dark-theme] .cf-update-tip[data-kind=error]{color:#ff8f6b}
     // The update as every place that shows it sees it together: one look when the first of them opens, one poll
     // while it installs, and one dialog. The dialog reports an outcome until it is dismissed, and not again after.
     function createUpdate(rpc) {
-      let state = { snap: null, phase: 'loading', error: '', open: false, found: '', foundError: false };
-      let target = '', chosen = '', timer = null, foundTimer = null, looked = false;
+      let state = { snap: null, phase: 'loading', error: '', open: false };
+      let target = '', chosen = '', timer = null, looked = false;
       const listeners = new Set();
       const notify = () => { for (const listener of [...listeners]) listener(); };
       // Under HMR the Host replaces the plugin while the page polls, and the new copy answers `idle` with no operation:
@@ -696,26 +690,12 @@ body[data-ds-dark-theme] .cf-update-tip[data-kind=error]{color:#ff8f6b}
         if (phase !== 'installing' && timer !== null) { clearInterval(timer); timer = null; }
         notify();
       }
-      function check({ fresh = false, answer = false } = {}) {
-        state = { ...state, phase: 'loading', error: '', found: '', foundError: false };
+      function check({ fresh = false } = {}) {
+        state = { ...state, phase: 'loading', error: '' };
         notify();
-        // A check the button asked for is answered in a small note under the button when there was nothing to open.
-        const say = () => {
-          const latest = state.phase === 'idle' && !state.snap?.hasUpdate;
-          const found = state.phase === 'error' ? `无法检查更新：${state.error}` : latest ? (state.snap?.current ? `已经是最新版本：${state.snap.current}` : '已经是最新版本') : '';
-          if (!answer || !found || state.open) return;
-          state = { ...state, found, foundError: state.phase === 'error' };
-          notify();
-          if (foundTimer !== null) clearTimeout(foundTimer);
-          foundTimer = setTimeout(() => { foundTimer = null; state = { ...state, found: '', foundError: false }; notify(); }, 3000);
-        };
-        return rpc(UPDATE_ENDPOINT, fresh ? { action: 'check', fresh: true } : { action: 'check' }).then(next => {
-          accept(next);
-          say();
-        }, failure => {
+        return rpc(UPDATE_ENDPOINT, fresh ? { action: 'check', fresh: true } : { action: 'check' }).then(accept, failure => {
           state = { ...state, phase: 'error', error: failure?.message || '暂时无法检查更新' };
           notify();
-          say();
         });
       }
       const start = version => {
@@ -743,24 +723,6 @@ body[data-ds-dark-theme] .cf-update-tip[data-kind=error]{color:#ff8f6b}
       });
     }
     const useUpdate = update => React.useSyncExternalStore(update.subscribe, update.get);
-    // One button, on the panel's header and in the head of DSH's own plugin page. It looks again and opens what it
-    // finds; how the plugin stands is in the dialog and in the Versions section, not in text around the button.
-    // `dialog` is off where the Versions section below draws the page's one dialog.
-    function CheckButton({ update, className, style, dialog = true }) {
-      const { snap, phase, error, open, found, foundError } = useUpdate(update);
-      const busy = phase === 'installing';
-      const click = async () => {
-        if (busy || phase === 'failed') { update.open(); return; }
-        await update.check({ fresh: true, answer: true });
-        if (update.get().phase === 'idle' && update.get().snap?.hasUpdate) update.open();
-      };
-      return h('div', { className }, ...style ? [style] : [],
-        h('button', { type: 'button', className: 'cf-update-btn', disabled: phase === 'loading', title: busy ? '查看更新进度' : '检查插件是否有新版本', onClick: click },
-          busy ? `正在更新到 ${snap?.target || ''}…` : phase === 'loading' ? '正在检查…' : '检查更新'),
-        found && !open ? h('div', { className: 'cf-update-tip', role: 'status', 'data-kind': foundError ? 'error' : undefined }, found) : null,
-        ...(open && dialog ? [h(UpdateDialog, { snap, phase, error, pick: update.chosen(), onClose: update.close, onStart: () => update.start(update.chosen() || snap?.latest), onAck: () => { update.close(); update.ack().then(() => update.check({ fresh: true })); } })] : []));
-    }
-    function UpdateControl({ update }) { return h(CheckButton, { update, className: 'cf-update' }); }
     // The same three moments as the update dialog of Harness's own Plugins page: what will change, what is being
     // done, and how it ended.
     function UpdateDialog({ snap, phase, error, pick, onClose, onStart, onAck }) {
@@ -862,13 +824,6 @@ button.cf-ver-summary:hover{background:var(--dsw-alias-interactive-bg-hover,var(
 body[data-ds-dark-theme] .cf-ver{--cfv-line:#3a3b42;--cfv-tile:#30313a;--cfv-ink:#e6e7ea;--cfv-muted:#a3a6ae;--cfv-accent:#7d9bff;--cfv-ok:#4ade80;--cfv-bad:#ff8f6b;--cfv-tint:#24335f}
 @media(prefers-reduced-motion:reduce){.cf-ver *{animation:none!important;transition:none!important}}
 `;
-    // DSH's Plugins app renders this entry at the head of the plugin's own page, beside its switch and uninstall: the
-    // page's own check for newer versions. How the plugin stands is written in the Versions section below.
-    function DetailCheck({ subject, update }) {
-      const mine = (subject?.kind === 'bundle') && subject.pkg?.name === 'dsh-clipforge-commerce';
-      return mine ? h(DetailCheckButton, { update }) : null;
-    }
-    function DetailCheckButton({ update }) { return h(CheckButton, { update, className: 'cf-detail-update', style: h('style', null, detailStyles), dialog: false }); }
     // The Versions section of the plugin's own page, laid out like the ones DSH draws for plugins it updates itself:
     // what the last check found, the newer versions, and where and when it looked. DSH's own section asks the
     // registry the profile is configured for and does not know this plugin's source.
@@ -1204,19 +1159,6 @@ body[data-ds-dark-theme] .cfp-tool{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;-
 body[data-ds-dark-theme] .cfp{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;--cfp-bad-ink:#ff8f6b;--cfp-live:#6b86ff;--cfp-live-ink:#93a9ff}
 @media(prefers-reduced-motion:reduce){.cfp *,.cfp-mark .cfp-spin,.cfp-skeleton span,.cfp-pill[data-pulse]:before,.cfp-fresh:before,.cfp-node[data-state=active]:after,.cfp-breathe{animation:none!important;transition:none!important}}
 `;
-    // The control on DSH's own plugin page carries its own rules: the panel stylesheet is not mounted there, and it
-    // sits in the page head beside the page's own buttons.
-    const detailStyles = `
-.cf-detail-update{--card:#fff;--ink:#1f2025;--muted:#6f727b;--line:#ececef;--accent:#3a64e4;--accent-soft:#e9effc;--tile:#f3f4f6;display:flex;align-items:center;gap:10px;box-sizing:border-box;font:12px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
-.cf-detail-update *{box-sizing:border-box}
-.cf-detail-update .cf-update-btn{font:inherit;font-size:12px;font-weight:550;border:0;border-radius:8px;background:var(--card);color:var(--ink);height:28px;padding:0 12px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);transition:background .15s,box-shadow .15s,transform .12s;white-space:nowrap}
-.cf-detail-update .cf-update-btn:hover:not(:disabled){background:var(--tile)}
-.cf-detail-update .cf-update-btn:active:not(:disabled){transform:translateY(1px)}
-.cf-detail-update .cf-update-btn:disabled{opacity:.45;cursor:default}
-.cf-detail-update .cf-update-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-body[data-ds-dark-theme] .cf-detail-update{--card:#2a2b31;--ink:#e6e7ea;--muted:#a3a6ae;--line:#3a3b42;--accent:#7d9bff;--accent-soft:#24335f;--tile:#30313a}
-@media(prefers-reduced-motion:reduce){.cf-detail-update *{transition:none!important}}
-`;
     return {
       inject: ['slots', 'configForms'],
       apply(ctx) {
@@ -1227,7 +1169,7 @@ body[data-ds-dark-theme] .cf-detail-update{--card:#2a2b31;--ink:#e6e7ea;--muted:
         const feed = createFeed(() => rpc('clipforge-commerce/jobs', null));
         const loadDetail = (jobId, signal) => rpc('clipforge-commerce/job', { jobId }, signal);
         const update = createUpdate(rpc);
-        const content = () => h('div', { style: { height: '100%', overflow: 'auto' } }, h(Panel, { scope, jobFeed: feed, rpc, update }));
+        const content = () => h('div', { style: { height: '100%', overflow: 'auto' } }, h(Panel, { scope, jobFeed: feed, rpc }));
         ctx.inject(['layout'], pageCtx => pageCtx.slots.inject('main', () => {
           const stopPage = pageCtx.slots.register({ name: 'main', key: 'clipforge-commerce' }, content);
           const stopSidebar = pageCtx.slots.inject('sidebar.panellist', () => pageCtx.slots.register({
@@ -1253,9 +1195,6 @@ body[data-ds-dark-theme] .cf-detail-update{--card:#2a2b31;--ink:#e6e7ea;--muted:
         });
         // The Host's own version check asks the registry the profile is configured for and does not know the plugin
         // source, so the plugin's page gets its check and its Versions section from the plugin itself.
-        ctx.inject(['slots'], slotCtx => slotCtx.slots.inject('plugins.detail.actions', () => slotCtx.slots.register({
-          name: 'plugins.detail.actions', id: 'clipforge-commerce',
-        }, ({ subject }) => h(DetailCheck, { subject, update }))));
         ctx.inject(['slots'], slotCtx => slotCtx.slots.inject('plugins.detail.section', () => slotCtx.slots.register({
           name: 'plugins.detail.section', id: 'clipforge-commerce',
         }, ({ subject }) => h(DetailVersions, { subject, update }))));
