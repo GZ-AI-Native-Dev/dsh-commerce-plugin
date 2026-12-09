@@ -1203,7 +1203,8 @@ body[data-ds-dark-theme] .cfp{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;--cfp-
         { title: 'LV OnTheGo 托特包', clips: [{ name: 'lv-original', ratio: 676 / 900, tag: '原片' }, { name: 'lv-remake', ratio: 676 / 900, tag: '复刻成片' }] },
         { title: '馋典贝 黄鱼酥', clips: [{ name: 'fish-original', ratio: 9 / 16, tag: '原片' }, { name: 'fish-remake', ratio: 9 / 16, tag: '复刻成片' }] }] },
       { id: 'fashion', mode: '时尚广告', note: '街头时装构图与材质特写，无口播', cards: [
-        { title: '奶油色挂脖长裙', clips: [{ name: 'fashion-halter', ratio: 9 / 16 }], meta: '15 秒' }] },
+        { title: '奶油色挂脖长裙', clips: [{ name: 'fashion-halter', ratio: 9 / 16 }], meta: '15 秒' },
+        { title: '玫瑰金腕表', clips: [{ name: 'fashion-watch', ratio: 9 / 16 }], meta: '20 秒' }] },
     ];
     const showcaseStyles = `
 .cf-show{--cfs-line:#e4e5ea;--cfs-tile:#f6f7f9;--cfs-ink:#1f2025;--cfs-muted:#7a7d87;--cfs-accent:#3a64e4;--cfs-stage:#101216;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;margin:16px 0 0;color:var(--dsw-alias-label-primary,var(--cfs-ink));font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
