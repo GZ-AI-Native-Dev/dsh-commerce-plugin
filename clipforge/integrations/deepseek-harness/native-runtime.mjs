@@ -5,6 +5,7 @@ import { homedir } from 'node:os';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
+import { DEFAULT_BASE } from './registry.mjs';
 const root=dirname(fileURLToPath(import.meta.url));
 export const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 export function assertNativeBinary(bytes,platform,arch,name='binary') {
@@ -19,17 +20,30 @@ export function selectNativeTarget(manifest,platform=process.platform,arch=proce
  if(platform==='linux'&&process.platform==='linux'){const glibc=process.report.getReport().header.glibcVersionRuntime;if(!glibc||Number(glibc.split('.')[0])<2||Number(glibc.split('.')[0])===2&&Number(glibc.split('.')[1])<26)throw new Error('Requires glibc >= 2.26');}
  return {key,...manifest.targets[key]};
 }
+// Git-repository installs ship no native-assets: fetch each blob by digest, then the manifest checks below still apply.
+export const GITHUB_RELEASES = 'https://github.com/GZ-AI-Native-Dev/dsh-clipforge-commerce/releases';
+export const assetBases = (version, base = DEFAULT_BASE) => [`${base}/native/${version}`, `${GITHUB_RELEASES}/download/v${version}`];
+const ASSET_TIMEOUT_MS = 15 * 60 * 1000;
 const pending=new Map();
-export async function prepareNativeRuntime(packageRoot=root,cacheRoot=process.env.CLIPFORGE_RUNTIME_CACHE||join(homedir(),'.dsh','clipforge-native')){
+export async function prepareNativeRuntime(packageRoot=root,cacheRoot=process.env.CLIPFORGE_RUNTIME_CACHE||join(homedir(),'.dsh','clipforge-native'),{fetchImpl=fetch,bases=assetBases}={}){
  let raw;try{raw=await readFile(join(packageRoot,'native-manifest.json'));}catch(e){if(e.code!=='ENOENT')throw e;throw new Error(`Native runtime assets missing (no native-manifest.json in ${packageRoot}). The source tree is not a runnable runtime: run 'node build-native.mjs' to materialize bundled sharp/ffmpeg into it, or use the packaged plugin (pnpm pack:bundle).`);}const manifest=JSON.parse(raw);const target=selectNativeTarget(manifest);
  const dest=join(cacheRoot,`${manifest.version}-${target.key}-${digest(raw).slice(0,16)}`);
  if(pending.has(dest))return pending.get(dest);
  const work=(async()=>{
   const safe=p=>{if(!p||p.startsWith('/')||/[\\:]/.test(p)||p.split('/').some(x=>!x||x==='.'||x==='..'))throw new Error('Invalid native asset path');return join(dest,p)};
+  const packed=async name=>{try{return await readFile(join(packageRoot,'native-assets',name));}catch(e){if(e.code!=='ENOENT')throw e;return null;}};
+  const asset=async sha256=>{
+   const name=`${sha256}.gz`;const local=await packed(name);if(local)return local;
+   let failure=null;
+   for(const base of bases(manifest.version)){try{
+    const response=await fetchImpl(`${base}/${name}`,{signal:AbortSignal.timeout(ASSET_TIMEOUT_MS),headers:{accept:'application/octet-stream'}});
+    if(!response.ok)throw new Error(`HTTP ${response.status}`);return Buffer.from(await response.arrayBuffer());
+   }catch(e){failure=e;}}
+   throw new Error(`Native asset ${name} was not found next to the plugin and could not be downloaded (${failure?.message||'no source'}). The FFmpeg and image components are missing: install the packaged plugin, or check the network.`);};
   async function verify(){const marker=JSON.parse(await readFile(join(dest,'manifest.json'),'utf8'));if(marker.hash!==digest(raw))throw new Error('Native cache identity mismatch');for(const f of target.files)if(digest(await readFile(safe(f.path)))!==f.sha256)throw new Error('Native cache checksum mismatch');}
   try{await verify();}catch(e){if(e.code!=='ENOENT')throw e;await mkdir(cacheRoot,{recursive:true,mode:0o700});const stage=await mkdtemp(join(cacheRoot,'.preparing-'));try{
    await cp(join(packageRoot,'native'),stage,{recursive:true});
-   for(const f of target.files){safe(f.path);if(!/^[a-f0-9]{64}$/.test(f.sha256))throw new Error('Invalid native digest');const bytes=gunzipSync(await readFile(join(packageRoot,'native-assets',f.sha256+'.gz')));if(digest(bytes)!==f.sha256)throw new Error('Native checksum mismatch');if(f.native)assertNativeBinary(bytes,target.platform,target.arch,f.path);const path=join(stage,f.path);await mkdir(dirname(path),{recursive:true});await writeFile(path,bytes);await chmod(path,f.executable?0o755:0o644);}
+   for(const f of target.files){safe(f.path);if(!/^[a-f0-9]{64}$/.test(f.sha256))throw new Error('Invalid native digest');const bytes=gunzipSync(await asset(f.sha256));if(digest(bytes)!==f.sha256)throw new Error('Native checksum mismatch');if(f.native)assertNativeBinary(bytes,target.platform,target.arch,f.path);const path=join(stage,f.path);await mkdir(dirname(path),{recursive:true});await writeFile(path,bytes);await chmod(path,f.executable?0o755:0o644);}
    await writeFile(join(stage,'manifest.json'),JSON.stringify({hash:digest(raw)}));try{await rename(stage,dest);}catch(e){if(!['EEXIST','ENOTEMPTY','EPERM'].includes(e.code))throw e;await verify();}
   }finally{await rm(stage,{recursive:true,force:true});}}
   const require=createRequire(join(dest,'package.json'));return {sharp:require('sharp'),ffmpeg:join(dest,'media',process.platform==='win32'?'ffmpeg.exe':'ffmpeg'),ffprobe:join(dest,'media',process.platform==='win32'?'ffprobe.exe':'ffprobe'),directory:dest};
