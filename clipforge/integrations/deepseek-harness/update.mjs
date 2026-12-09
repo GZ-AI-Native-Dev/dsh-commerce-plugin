@@ -31,7 +31,7 @@ export async function readPackument(registry, { fetchImpl = fetch, signal, timeo
   signal?.addEventListener('abort', onStop, { once: true });
   const timer = setTimeout(onStop, timeoutMs);
   try {
-    const response = await fetchImpl(`${base}/${PACKAGE_NAME}`, { headers: { accept: 'application/vnd.npm.install-v1+json, application/json' }, signal: controller.signal });
+    const response = await fetchImpl(`${base}/${PACKAGE_NAME}?t=${Date.now()}`, { cache: 'no-store', headers: { accept: 'application/vnd.npm.install-v1+json, application/json' }, signal: controller.signal });
     if (!response.ok) throw new Error(`插件源返回 HTTP ${response.status}`);
     const doc = await response.json();
     if (!doc?.versions || typeof doc.versions !== 'object') throw new Error('插件源数据格式不正确');

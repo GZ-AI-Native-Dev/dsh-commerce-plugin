@@ -702,6 +702,11 @@ test('the header offers a newer version from the plugin registry; the dialog con
   assert.deepEqual(acked, ['ack']);
   assert.equal(view().button.children[0], '检查更新', 'the page goes back to its button: the outcome was said once, in the dialog');
   assert.equal(rpcCalls.at(-1).payload.fresh, true, 'and looks at the registry again');
+  // The Host keeps answering with the finished update until the next one; a newer version found after it is still offered.
+  current = { ...current, latest: '0.8.62', hasUpdate: true };
+  await view().button.props.onClick(); await quiet();
+  assert.equal(view().title, '更新电商广告插件', 'a check after a finished update opens the newer version it finds');
+  assert.equal(view().text[0], '0.8.61 → 0.8.62');
 });
 
 test('a copy that loads in place of one an update took away shows that update still going on, without opening anything', async () => {

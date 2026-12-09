@@ -355,6 +355,14 @@ test('a copy with no archive kept for it is put back from the registry under the
   assert.match(state.message, /^Harness 未能安装 0\.8\.61，0\.8\.60 也未能恢复。请在 Harness 的「插件」页选择「添加插件」，用本地安装包重新安装：.*dsh-clipforge-commerce-0\.8\.61-universal\.tgz$/);
 });
 
+test('every look at the version list is a fresh request, so a release made moments ago is not hidden by a copy kept along the way', async () => {
+  const asked = [];
+  const doc = await readPackument('https://registry.example/plugins/registry', { fetchImpl: async (url, options) => { asked.push([url, options]); return jsonFetch()(); } });
+  assert.ok(doc.versions);
+  assert.match(asked[0][0], /^https:\/\/registry\.example\/plugins\/registry\/dsh-clipforge-commerce\?t=\d+$/);
+  assert.equal(asked[0][1].cache, 'no-store');
+});
+
 test('the copy that loads in place of one an update removed follows the update until it ends, and drops one another process left unfinished', async () => {
   const { profileDir, moduleUrl } = await installed();
   const record = join(profileDir, '.dsh-clipforge-commerce-update.json');
