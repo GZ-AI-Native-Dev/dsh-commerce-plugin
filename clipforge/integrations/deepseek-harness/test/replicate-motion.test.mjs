@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -327,4 +327,23 @@ test('motion：replicatePrompt 超过 10000 字符、台词不一致或缺少 re
   await assert.rejects(drift.run(), /新商品台词未逐字入剧情段/);
   await assert.rejects(drift.run({ replicateScript: undefined }), /replicatePrompt 模式须同时提供 replicateScript/);
   assert.equal(drift.submitted(), 0);
+});
+
+test('motion：模型写台词时注入经验池教训，job.lessonsApplied 记录命中条目', async t => {
+  const f = await fixture(t);
+  f.state.bounds = BOUNDS;
+  const lesson = { id: 'local-jar-floats', tags: ['prop:jar'], keywords: ['罐'], symptom: '举起罐子时罐子悬浮漂移', fix: 'the hand keeps gripping the jar through the whole lift, never hovering', negatives: ['jar floating'], count: 1, jobs: ['old-job'], hits: 0, recurred: 0, status: 'active', categories: ['咖啡'] };
+  await mkdir(join(dirname(f.scenePath), 'lessons'), { recursive: true });
+  await writeFile(join(dirname(f.scenePath), 'lessons', 'lessons.json'), JSON.stringify({ version: 1, lessons: [lesson] }));
+  const { job, prompt } = await f.run({ replicateScene: f.scenePath, replicateBounds: BOUNDS });
+  assert.ok(f.state.modelScript, '本用例走模型写台词路径（未给 replicateScript）');
+  const writerAsk = f.state.asks.find((a) => a.includes('你是带货口播编剧'));
+  if (!writerAsk.includes(lesson.symptom)) console.log('DEBUG picked-ask tail:', JSON.stringify(writerAsk.slice(writerAsk.indexOf('【正确用法】'), writerAsk.indexOf('【正确用法】') + 500)), 'lessonsApplied:', JSON.stringify(job.lessonsApplied));
+  assert.ok(writerAsk.includes('历史失败模式'), '写稿指令应带教训区块');
+  assert.ok(writerAsk.includes(lesson.symptom));
+  assert.ok(writerAsk.includes(lesson.fix), '修复条款逐字注入写稿指令');
+  assert.ok(job.lessonsApplied.includes(lesson.id), '教训命中记录到 job.lessonsApplied');
+  assert.ok(prompt.includes('KNOWN FAILURE MODES SEEN ON SIMILAR PRODUCTS'), '编译出的整片提示词含教训约束区块');
+  assert.ok(prompt.includes(lesson.fix), '修复条款确定性进入提示词（不依赖写手自觉）');
+  assert.ok(prompt.includes('jar floating'), '教训负面词进入提示词');
 });

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,readFile} from 'node:fs/promises';
+import {mkdtemp,mkdir,readFile,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {NativeEngine} from '../engine.mjs';
@@ -68,6 +68,24 @@ test('five-section prompt is compiled from the plan in one pass and passes the s
  assert.equal(prompt.split('[Transitions & Cuts]\n')[1].split('\n\n')[0].split('\n').filter(l=>/^Cut \d+ at /.test(l)).length,2);assert.match(prompt,/\nCut 1 lands after the outgoing shot's spoken line is finished\./);assert.doesNotMatch(prompt,/reference film/);
  const before=prompt;job.wan3Prompt=prompt;job.nativePrompt='raw fallback';const result=await engine.promptGate({video:{model:'wan3.0-video-prime'}},job,new AbortController().signal);
  assert.equal(result.mode,'strict_wan3pe');assert.equal(job.wan3Prompt,before);
+});
+test('wan3 编译把经验池教训确定性写进约束段与负面清单，无关商品不注入',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'lesson-compile-'));
+ await mkdir(join(dir,'lessons'),{recursive:true});
+ const lesson={id:'local-bottle-hover',tags:['prop:bottle'],keywords:['瓶子'],symptom:'放下瓶子时瓶子悬浮',fix:'the right hand keeps touching the bottle until it rests flat on the table',negatives:['bottle hovering'],count:1,jobs:['old-job'],hits:0,recurred:0,status:'active',categories:['洗发','shampoo']};
+ await writeFile(join(dir,'lessons','lessons.json'),JSON.stringify({version:1,lessons:[lesson]}));
+ const engine=new NativeEngine();engine.directory=()=>dir;
+ const scenes=[0,4].map((start,i)=>({start,end:start+4,framing:i?'Close-up of the bottle':'Medium shot',action:i?'Set the bottle down':'Hold the bottle',dialogue:'',referenceIds:[1],presenterVisible:true,mouthVisible:false,...(i?{transition:{type:'action',outgoing:'Bottle upright',incoming:'Same right hand sets the bottle down'}}:{})}));
+ const job={input:{adMode:'commerce',language:'zh-CN'},imageReferences:[{id:1},{id:2}],product:{title:'洗发水'},plan:{presenter:'Adult woman',voice:'Soft female voice',environment:'Studio',productLocks:['White bottle'],scenes}};
+ const prompt=await engine.compileWan3Prompt({jobsDir:dir},job);
+ assert.ok(prompt.includes('KNOWN FAILURE MODES SEEN ON SIMILAR PRODUCTS'),'教训约束区块进入提示词');
+ assert.ok(prompt.includes(lesson.fix),'本地教训修复条款确定性进入提示词（不依赖写手自觉）');
+ assert.ok(prompt.includes('bottle hovering'),'教训负面词进入 [Negative Prompts]');
+ assert.ok(job.lessonsApplied.includes(lesson.id),'命中教训记录到 job.lessonsApplied');
+ const other={input:{adMode:'commerce',language:'zh-CN'},imageReferences:[{id:1}],product:{title:'GameSir controller'},plan:{presenter:'Adult',voice:'Natural voice',environment:'Studio',productLocks:[],scenes:[{start:0,end:8,framing:'Medium shot',action:'Rotate the controller in one hand',dialogue:'',referenceIds:[1],presenterVisible:true,mouthVisible:false}]}};
+ const otherPrompt=await engine.compileWan3Prompt({jobsDir:dir},other);
+ assert.ok(!otherPrompt.includes('KNOWN FAILURE MODES'),'无关品类/动作不注入教训');
+ assert.ok(!(other.lessonsApplied||[]).length,'无关任务不记录 lessonsApplied');
 });
 
 test('wan3 prompt states each film-wide fact once and keeps shot-specific anchors',async()=>{

@@ -13,7 +13,7 @@ import { randomUUID, createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { prepareNativeRuntime } from './native-runtime.mjs';
-import { readSeed, readLocal, selectLessons, renderLessons } from './rsi/lessons.mjs';
+import { readSeed, readLocal, selectLessons, renderLessons, renderConstraints } from './rsi/lessons.mjs';
 import { scrapeProductViaAgentBrowser } from './agent-browser.mjs';
 export { scrapeProductViaAgentBrowser } from './agent-browser.mjs';
 import { safeFetch } from '../../src/lib/ssrf-guard.ts';
@@ -191,11 +191,16 @@ plan=validate(review.plan,literals.length===shots.length?literals.map((l,i)=>rev
  async compileWan3Prompt(c,job){
   const plan=job.plan;if(!plan)throw new Error('缺少已审核的分镜表，无法编译 wan3 五段式提示词');
   const p={...job.input,...job.preparedReferenceBindings};
+  // 经验池教训随编译进入约束段与负面清单：同品类历史失败在提示词层直接规避（写手已在规划阶段落实，此处为确定性兜底，
+  // 防止写手稀释）。检索上下文含分镜动作与机位，让 action:/prop: 标签按实际镜头命中。
+  const lessons=selectLessons([await readSeed(),await readLocal(c.jobsDir)],`${p.requirements||''} ${p.packagingLock||''} ${JSON.stringify(job.product||{})} ${p.adMode||''} ${(plan.scenes||[]).map((s)=>`${s.action||''} ${s.framing||''}`).join(' ')}`);
+  if(lessons.length)job.lessonsApplied=[...new Set([...(job.lessonsApplied||[]),...lessons.map((x)=>x.id)])];
+  const lessonNegatives=[...new Set(lessons.flatMap((l)=>(l.negatives||[]).map((x)=>String(x).trim().toLowerCase()).filter(Boolean)))];
   // 本路径没有参考片：光线条款去掉「匹配参考片实测曝光」的措辞，其余写实与物理条款原样。
   // 与 EXTRA_NEGATIVES 逐条重复的否定短语（磨皮/塑料皮肤/CG、洪水光/HDR/过曝）只留在负面清单；复刻路径仍用原常量。
   const realism=HASSELBLAD_STYLE.replace(' (never brightened/airbrushed/beauty-filtered)','').replace('; NOT plastic/waxy/porcelain skin, NOT CG-smooth surfaces, NOT over-sharpened, NOT render-like uniform lighting.','; not over-sharpened.');
   const light=LIGHT_REALISM.replace('exposure matching the reference film measured level','exposure').replace('walls/bedding','walls and fabrics').replace(', no flood-filled bright ambient, no HDR over-lit look, no blown highlights','');
-  return compileWan3Prompt(plan,job.images||job.imageReferences||[],p.language||'en-US',p.packagingLock||'',p.voice||'',p.presenterReferenceId,p.productReferenceId,p.adMode||'commerce',{realism,light,physics:`${GENERIC_PHYSICS} ${BODY_MECHANICS}.`,extraNegatives:EXTRA_NEGATIVES});
+  return compileWan3Prompt(plan,job.images||job.imageReferences||[],p.language||'en-US',p.packagingLock||'',p.voice||'',p.presenterReferenceId,p.productReferenceId,p.adMode||'commerce',{realism,light,physics:`${GENERIC_PHYSICS} ${BODY_MECHANICS}. ${renderConstraints(lessons)}`.trim(),extraNegatives:lessonNegatives.length?`${EXTRA_NEGATIVES}, ${lessonNegatives.join(', ')}`:EXTRA_NEGATIVES});
  }
  // 台词质量闸：口播与复刻共用。逐句评（通顺、画面一致、得体、围绕商品），另评全片整体的逻辑与美感；任一低于 4 分视为不合格。
  // 画面一致只在调用方给出本镜画面时评（口播传分镜动作；复刻传手写分镜的 actions）。
@@ -375,7 +380,8 @@ const shotTable=bounds.slice(0,-1).map((st,i)=>`镜头${i+1}: ${st.toFixed(2)}�
    const speechBudget=dialogueSpanPlan(bounds,p.language);
    job.speechBudget=speechBudget;
    const budgetText=speechBudget.map(x=>`完整句${x.utterance} 跨镜头S${x.startShot}–S${x.endShot}，目标${x.targetChars}${x.unit}（${x.window}s；上限${x.ceilingChars}${x.unit}）`).join('、');
-   const scriptAsk=`你是带货口播编剧。把商品卖点转化为用户可感知的利益点（不说参数说体验、口语化）。语言 ${p.language}。\n${dialogueReviewBrief(classifyProductTone(String(job.product?.title||p.productName||''),String(job.product?.description||'')))}\n不要每镜一句短词；写成 ${speechBudget.length} 句完整自然口语，每句跨越指定的多个画面切点，切点处不得重新起音。中文≈3字/秒、英文≈2词/秒；硬上限中文5字/秒、英文2.8词/秒。完整句预算（不含标点）：${budgetText}。逐句落在目标±15%且不超上限，绝不参考原片嘴部、台词或原声节奏。镜头表：\n${shotTable}\n商品：${JSON.stringify(job.product||{})}\n【商品逐字事实】${JSON.stringify(productFacts||{})}\n【正确用法】${usageNotes||'未提供'}。只输出 JSON {"sellingPoints":["..."],"utterances":[{"startShot":1,"endShot":3,"text":"完整句"}]}；startShot/endShot 必须逐项严格等于给定跨镜范围。`;
+   const lessons=selectLessons([await readSeed(),await readLocal(c.jobsDir)],`${p.requirements??''} ${JSON.stringify(job.product||{})} ${p.adMode??''} ${writtenScene?JSON.stringify(writtenScene):''}`);if(lessons.length)job.lessonsApplied=lessons.map(x=>x.id);const lessonConstraints=renderConstraints(lessons);
+   const scriptAsk=`你是带货口播编剧。把商品卖点转化为用户可感知的利益点（不说参数说体验、口语化）。语言 ${p.language}。\n${dialogueReviewBrief(classifyProductTone(String(job.product?.title||p.productName||''),String(job.product?.description||'')))}\n不要每镜一句短词；写成 ${speechBudget.length} 句完整自然口语，每句跨越指定的多个画面切点，切点处不得重新起音。中文≈3字/秒、英文≈2词/秒；硬上限中文5字/秒、英文2.8词/秒。完整句预算（不含标点）：${budgetText}。逐句落在目标±15%且不超上限，绝不参考原片嘴部、台词或原声节奏。镜头表：\n${shotTable}\n商品：${JSON.stringify(job.product||{})}\n【商品逐字事实】${JSON.stringify(productFacts||{})}\n【正确用法】${usageNotes||'未提供'}${lessons.length?renderLessons(lessons):''}。只输出 JSON {"sellingPoints":["..."],"utterances":[{"startShot":1,"endShot":3,"text":"完整句"}]}；startShot/endShot 必须逐项严格等于给定跨镜范围。`;
        const scriptPromise=(async()=>{
 let writtenLines=null,writtenScript=null;
     if((writtenScene||writtenPrompt!=null)&&p.replicateScript!=null&&String(p.replicateScript).trim()!==''){
@@ -456,7 +462,7 @@ const environment=typeof vis?.environment==='string'?vis.environment:'';
      }
      const refLook=await refLookPromise;
 const shots=bounds.slice(0,-1).map((t,i)=>({i:i+1,t0:t,t1:bounds[i+1],line:lines[i].text,dialogueEndShot:lines[i].spanEndShot,continuationOf:lines[i].continuationOf,speechStart:lines[i].speechStart,speechEnd:lines[i].speechEnd,action:actions[i]||'',framing:framings[i]||''}));
-    let prompt=writtenPrompt!=null?writtenPrompt:refVideoMode?(()=>{refBudget=referenceVideoBudget(seconds,Math.round(seconds));if(refBudget.errs.length)throw new Error('reference_video 预算闸门 FAIL: '+refBudget.errs.join('; '));refMap={person:p.presenterReferenceId||1,product:p.productReferenceId||(p.outfitReferenceId?3:2),video:1};if(p.outfitReferenceId)refMap.outfit=p.outfitReferenceId;return buildReferenceVideoPrompt({shots,language:p.language,product:job.product,presenter:p.presenter||job.presenter,outfit:p.outfitReferenceId?(p.outfitDescription||''):'',outfitText:p.outfitReferenceId?'':(p.outfitDescription||''),personOutfit,identityAnchors,keep,environment,camera,gestures,requirements:p.requirements,transitions,map:refMap,topology,actionTopology,interactionProps});})():buildSingleGenPrompt({shots,language:p.language,product:job.product,presenter:p.presenter||job.presenter,requirements:p.requirements,transitions,environment,outfit,physics:(String(writtenScene?.physics||'').trim()+' '+GENERIC_PHYSICS).trim(),identityAnchors:writtenScene?.identityAnchors||identityAnchors,map:{person:p.presenterReferenceId||1,product:p.productReferenceId||(p.outfitReferenceId?3:2),...(job.sceneFrame?{scene:job.sceneFrame.imageIndex}:{})},sceneImage:job.sceneFrame?.imageIndex});
+    let prompt=writtenPrompt!=null?writtenPrompt:refVideoMode?(()=>{refBudget=referenceVideoBudget(seconds,Math.round(seconds));if(refBudget.errs.length)throw new Error('reference_video 预算闸门 FAIL: '+refBudget.errs.join('; '));refMap={person:p.presenterReferenceId||1,product:p.productReferenceId||(p.outfitReferenceId?3:2),video:1};if(p.outfitReferenceId)refMap.outfit=p.outfitReferenceId;return buildReferenceVideoPrompt({shots,language:p.language,product:job.product,presenter:p.presenter||job.presenter,outfit:p.outfitReferenceId?(p.outfitDescription||''):'',outfitText:p.outfitReferenceId?'':(p.outfitDescription||''),personOutfit,identityAnchors,keep,environment,camera,gestures,requirements:p.requirements,transitions,map:refMap,topology,actionTopology,interactionProps});})():buildSingleGenPrompt({shots,language:p.language,product:job.product,presenter:p.presenter||job.presenter,requirements:p.requirements,transitions,environment,outfit,physics:[String(writtenScene?.physics||'').trim(),GENERIC_PHYSICS,lessonConstraints].filter((x)=>x&&x.trim()).join(' '),identityAnchors:writtenScene?.identityAnchors||identityAnchors,map:{person:p.presenterReferenceId||1,product:p.productReferenceId||(p.outfitReferenceId?3:2),...(job.sceneFrame?{scene:job.sceneFrame.imageIndex}:{})},sceneImage:job.sceneFrame?.imageIndex});
     // 手写五段式提示词原样提交：不编译、不优化、不回灌（固定条款由 rules.md 规定作者写进全文，缺了由闸门拦下改稿）。
     if(writtenPrompt!=null){const le=wan3PromptLengthErrors(prompt,WAN3_PROMPT_LEAN_LIMIT);if(le.length)throw new Error('手写提示词长度闸门 FAIL：'+le.join('; '));}
     else{
@@ -478,6 +484,8 @@ const shots=bounds.slice(0,-1).map((t,i)=>({i:i+1,t0:t,t1:bounds[i+1],line:lines
     if(!/VISUAL MOTION FLUENCY AND NATURAL CLEAR DIALOGUE ARE THE HIGHEST PRIORITIES/.test(constraintsNew)||!/ACTION COMPLETENESS AND DIALOGUE CONTINUITY OUTRANK EXACT CUT TIMING AND RAW SHOT COUNT/.test(constraintsNew))prompt=constraintsNew?prompt.replace(constraintsNew,constraintsOrig):prompt.replace('[Transitions & Cuts]',constraintsOrig+'\n[Transitions & Cuts]');
     // 0.8.43 修复：优化器把物理条款搬进约束段时，约束段补回会带走它；此时按本商品物理条款补回（不用打包盒兜底词）。
     {const physicsClause=(String(writtenScene?.physics||'').trim()+' '+GENERIC_PHYSICS).trim();if(!/hinge pivot/.test(prompt)||!/remains visible in every/.test(prompt))prompt=prompt.replace('[Plot Summary]',physicsClause+'\n\n[Plot Summary]');}
+    // 经验池教训约束被优化器删掉时确定性回灌（同 physicsClause 模式，不依赖 LLM 承诺）
+    {if(lessonConstraints&&!prompt.includes(lessonConstraints.slice(0,60)))prompt=prompt.replace('[Plot Summary]',lessonConstraints+'\n\n[Plot Summary]');}
     // 场景参考图的「仅环境」绑定句被优化器删掉时回灌（规则26）
     if(job.sceneFrame&&!prompt.includes(`[Image ${job.sceneFrame.imageIndex}] is the room set`))prompt=prompt.replace('[Plot Summary]',SCENE_IMAGE_BINDING(job.sceneFrame.imageIndex)+'\n\n[Plot Summary]');
     // 规则25 开场不新增/机位固定句被优化器删掉时回灌

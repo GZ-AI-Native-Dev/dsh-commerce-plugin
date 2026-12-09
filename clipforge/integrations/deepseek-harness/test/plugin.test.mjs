@@ -2,14 +2,15 @@ import {test} from 'node:test';import assert from 'node:assert/strict';import {m
 import { Context } from '@deepseek-ai/cordis';
 import * as plugin from '../index.mjs';
 
-test('native Cordis loads the plugin, registers six tools and disposes them', async () => {
+test('native Cordis loads the plugin, registers seven tools and disposes them', async () => {
   const ctx = new Context();
   const registered = new Map();
   ctx.provide('tools', { register(tool) { registered.set(tool.name, tool); return () => registered.delete(tool.name); } });
   const fiber = ctx.plugin(plugin, {});
   await new Promise(resolve => setTimeout(resolve, 30));
-  assert.equal(registered.size, 6);
+  assert.equal(registered.size, 7);
   assert.equal(typeof registered.get('clipforge_commerce_create').execute, 'function');
+  assert.equal(typeof registered.get('clipforge_commerce_rsi').execute, 'function');
   await fiber.dispose();
   assert.equal(registered.size, 0);
 });
@@ -82,6 +83,6 @@ test('host serves the task feed as one owner-only exact route on the shared /api
 
 test('plugin still loads without a Harness connection service',async()=>{
  const {fiber,registered}=await connectionHarness(false);
- try{assert.equal(registered.size,6);}finally{await fiber.dispose();}
+ try{assert.equal(registered.size,7);}finally{await fiber.dispose();}
  assert.equal(registered.size,0);
 });
