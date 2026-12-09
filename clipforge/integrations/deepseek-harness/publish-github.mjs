@@ -1,7 +1,8 @@
 // Publishes one built version to GitHub and to the plugin source.
 // The default branch of the repository becomes the install tree of this version, so that adding the repository
-// address installs the newest version. The release v<version> carries the universal package and the native assets
-// that such an install downloads by digest; the same assets go to the plugin source, which is tried first.
+// address installs the newest version. A release v<version> uploads nothing: GitHub lists the tag's source by
+// itself, while the universal package, its checksum and the native assets that a repository install downloads by
+// digest stay on the plugin source.
 import { cp, mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -76,7 +77,7 @@ async function publishTree(payload, stage, version, treeOnly) {
     `1. 打开 Harness 的「插件」页，点「添加插件」。`,
     `2. 输入本仓库地址并确认：${repositoryAddress}`, '',
     '仓库的默认分支始终是最新版本，输入仓库地址安装的就是最新版。安装包不附带 FFmpeg 和图片处理组件，第一次使用时插件会自动下载并校验。', '',
-    `也可以安装指定版本：在「添加插件」里输入该版本安装包的下载地址，地址见 [Releases](${GITHUB_RELEASES})。`, '',
+    `也可以安装指定版本：在「添加插件」里输入该版本安装包的下载地址，例如 \`${DEFAULT_BASE}/${PACKAGE_NAME}-${version}-universal.tgz\`。插件源只保留最近三个版本的安装包。`, '',
     '## 插件说明', '', pluginReadme,
   ].join('\n'));
   await writeFileText(join(tree, '.gitattributes'), '* -text\n');
@@ -100,26 +101,36 @@ async function publishTree(payload, stage, version, treeOnly) {
   console.log(`${repositoryAddress} 默认分支已更新为 ${version}（${run('git', ['rev-parse', '--short', 'HEAD'], { cwd: clone, capture: true })}）`);
 }
 
-async function publishRelease(payload, archive, version) {
-  const assets = [archive, `${archive}.sha256`];
-  const manifest = JSON.parse(await readFile(join(payload, 'native-manifest.json'), 'utf8'));
-  const digests = new Set(Object.values(manifest.targets).flatMap(target => target.files.map(file => file.sha256)));
-  for (const sha256 of digests) {
-    const file = join(payload, 'native-assets', `${sha256}.gz`);
-    await stat(file);
-    assets.push(file);
-  }
+// The notes list this version's record from the README, sentence by sentence, then say how to install it.
+async function publishRelease(payload, version, changes) {
   const tag = `v${version}`;
-  const existing = gh(['release', 'list', '--repo', repository, '--json', 'tagName', '--jq', '.[].tagName', '--limit', '100'], { capture: true }).split('\n');
-  const notes = `- 安装包：\`${basename(archive)}\`（校验值在同名 \`.sha256\` 文件里）\n- 其余文件是 FFmpeg 和图片处理组件，由从仓库地址安装的插件按校验值自动下载，不需要手动下载。`;
-  if (existing.includes(tag)) gh(['release', 'upload', '--repo', repository, tag, '--clobber', ...assets]);
-  else gh(['release', 'create', '--repo', repository, tag, '--title', tag, '--notes', notes, ...assets]);
-  console.log(`Release ${tag} 已上传 ${assets.length} 个文件`);
+  const tags = gh(['release', 'list', '--repo', repository, '--json', 'tagName', '--jq', '.[].tagName', '--limit', '100'], { capture: true }).split('\n');
+  const previous = tags.filter(name => versionOf(name) && compareVersions(version, versionOf(name)) > 0).sort((a, b) => compareVersions(versionOf(b), versionOf(a)))[0];
+  const packageAddress = `${DEFAULT_BASE}/${PACKAGE_NAME}-${version}-universal.tgz`;
+  const notes = [
+    '## 本版更新', ...changes.map(change => `- ${change}`), '',
+    '## 安装', '',
+    '在 Harness 的「插件」页点「添加插件」，输入仓库地址并确认，装到的就是本版：', '',
+    `\`${repositoryAddress}\``, '',
+    `安装包：[\`${basename(packageAddress)}\`](${packageAddress})（校验值在插件源上同名的 \`.sha256\` 文件里）`, '',
+    previous ? `**完整改动**：${repositoryAddress}/compare/${previous}...${tag}` : '',
+    '',
+  ].join('\n');
+  if (tags.includes(tag)) {
+    gh(['release', 'edit', '--repo', repository, tag, '--notes', notes]);
+    for (const asset of gh(['release', 'view', '--repo', repository, tag, '--json', 'assets', '--jq', '.assets[].name'], { capture: true }).split('\n').filter(Boolean))
+      gh(['release', 'delete-asset', '--repo', repository, tag, asset, '--yes']);
+  } else gh(['release', 'create', '--repo', repository, tag, '--title', tag, '--notes', notes]);
+  const uploaded = gh(['release', 'view', '--repo', repository, tag, '--json', 'assets', '--jq', '.assets | length'], { capture: true });
+  if (uploaded !== '0') throw new Error(`Release ${tag} carries ${uploaded} uploaded files`);
+  console.log(`Release ${tag} 已发布（不附带文件）`);
   const prefix = `${OSS}/native/${version}/`;
   ossutil(['cp', '-r', '-f', join(payload, 'native-assets') + '/', prefix]);
-  const uploaded = ossutil(['ls', prefix.replace(/\/$/, '') + '/', '-s'], { capture: true }).split('\n').filter(line => line.startsWith('oss://'));
-  if (uploaded.length !== digests.size) throw new Error(`OSS 上 ${prefix} 有 ${uploaded.length} 个文件，应为 ${digests.size}`);
-  console.log(`OSS ${prefix} 已上传 ${uploaded.length} 个组件`);
+  const manifest = JSON.parse(await readFile(join(payload, 'native-manifest.json'), 'utf8'));
+  const digests = new Set(Object.values(manifest.targets).flatMap(target => target.files.map(file => file.sha256)));
+  const listing = ossutil(['ls', prefix.replace(/\/$/, '') + '/', '-s'], { capture: true }).split('\n').filter(line => line.startsWith('oss://'));
+  if (listing.length !== digests.size) throw new Error(`OSS 上 ${prefix} 有 ${listing.length} 个文件，应为 ${digests.size}`);
+  console.log(`OSS ${prefix} 已确认 ${listing.length} 个组件`);
 }
 
 async function prune() {
@@ -157,9 +168,11 @@ try {
   const payload = join(stage, 'package');
   const published = JSON.parse(await readFile(join(payload, 'package.json'), 'utf8'));
   if (published.version !== source.version) throw new Error(`${basename(archive)} is version ${published.version}, the source is ${source.version}`);
+  const record = (await readFile(join(root, 'README.md'), 'utf8')).match(new RegExp(`^- ${source.version}：(.+)$`, 'm'))?.[1];
+  if (!record) throw new Error(`README.md has no record for ${source.version}`);
   await publishTree(payload, stage, source.version, treeOnly);
   if (treeOnly === undefined) {
-    await publishRelease(payload, archive, source.version);
+    await publishRelease(payload, source.version, record.split(/(?<=。)/).filter(Boolean));
     await prune();
   }
 } finally {

@@ -4,7 +4,7 @@ import { cp, mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { gzipSync } from 'node:zlib';
-import { digest, prepareNativeRuntime } from '../native-runtime.mjs';
+import { assetBases, digest, prepareNativeRuntime } from '../native-runtime.mjs';
 
 const key = `${process.platform}-${process.arch}`;
 const native = process.platform === 'linux' ? Buffer.from([127, 69, 76, 70, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 62, 0]) : Buffer.alloc(0);
@@ -26,6 +26,11 @@ async function fixture({ packed, sources }) {
   const fetchImpl = async url => { fetched.push(url); const hit = sources.find(([base]) => url.startsWith(base)); return hit ? new Response(gzipSync(url.endsWith(assetName) ? native : media)) : new Response('missing', { status: 404 }); };
   return { root, cache, fetched, fetchImpl, media, native };
 }
+
+test('the default sources are the plugin source alone, so a release carries no components', () => {
+  assert.deepEqual(assetBases('9.9.9'), ['https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/plugins/native/9.9.9']);
+  assert.deepEqual(assetBases('9.9.9', 'https://mirror.invalid/plugins'), ['https://mirror.invalid/plugins/native/9.9.9']);
+});
 
 test('packed installs read every asset locally and download nothing', async () => {
   const f = await fixture({ packed: true, sources: [] });
