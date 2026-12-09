@@ -1197,7 +1197,8 @@ body[data-ds-dark-theme] .cfp{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;--cfp-
     const SHOWCASE_GROUPS = [
       { id: 'talking', mode: '电商口播', note: '主播手持商品讲解卖点，原生口型', cards: [
         { title: '咖啡机', clips: [{ name: 'talking-espresso', ratio: 9 / 16 }], meta: '30 秒' },
-        { title: '免洗洗发巾', clips: [{ name: 'talking-towel', ratio: 9 / 16 }], meta: '15 秒 · 带字幕' }] },
+        { title: '免洗洗发巾', clips: [{ name: 'talking-towel', ratio: 9 / 16 }], meta: '15 秒 · 带字幕' },
+        { title: '透明饮料手提袋', clips: [{ name: 'talking-tote', ratio: 9 / 16 }], meta: '15 秒 · 带字幕' }] },
       { id: 'remake', mode: '复刻爆款', note: '沿用原片的场景、光线和机位，换成新的商品和人物重拍', cards: [
         { title: 'LV OnTheGo 托特包', clips: [{ name: 'lv-original', ratio: 676 / 900, tag: '原片' }, { name: 'lv-remake', ratio: 676 / 900, tag: '复刻成片' }] },
         { title: '馋典贝 黄鱼酥', clips: [{ name: 'fish-original', ratio: 9 / 16, tag: '原片' }, { name: 'fish-remake', ratio: 9 / 16, tag: '复刻成片' }] }] },
