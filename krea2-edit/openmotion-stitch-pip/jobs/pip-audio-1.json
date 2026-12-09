@@ -1,0 +1,496 @@
+{
+  "jobId": "pip-audio-1",
+  "engine": "harness-native-v1",
+  "configurationSource": {
+    "kind": "explicit-config"
+  },
+  "input": {
+    "adMode": "show",
+    "durationSec": 30,
+    "language": "th-TH",
+    "presenterGender": "female",
+    "presenter": "成年女性主播。",
+    "voice": "",
+    "requirements": "",
+    "packagingLock": "",
+    "outfitDescription": "",
+    "allowFallbackMulti": false,
+    "subtitles": false,
+    "aspectRatio": "9:16",
+    "dryRun": false,
+    "showVideos": [
+      "/tmp/show-audio/t1.mp4",
+      "/tmp/show-audio/t2.mp4",
+      "/tmp/show-audio/t3.mp4",
+      "/tmp/show-audio/t4.mp4",
+      "/tmp/show-audio/t5.mp4",
+      "/tmp/show-audio/t6.mp4"
+    ],
+    "showClipSeconds": 4,
+    "showLabels": [
+      "精华",
+      "托特包",
+      "手持风扇",
+      "压缩毛巾",
+      "营养软糖",
+      "无线手柄"
+    ],
+    "showAudio": "keep",
+    "showIntro": true,
+    "showStyle": "pip",
+    "showCartoons": []
+  },
+  "status": "done",
+  "stage": "finished",
+  "createdAt": "2026-12-07T10:24:38.788Z",
+  "model": "deepseek-v4.1-flash",
+  "updatedAt": "2026-12-07T10:26:09.524Z",
+  "usageReport": {
+    "modelCalls": [
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:24:53.157Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 790,
+          "completion_tokens": 298,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 269,
+            "text_tokens": 28
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:24:56.927Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 887,
+          "completion_tokens": 395,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 365,
+            "text_tokens": 29
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:25:00.102Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 744,
+          "completion_tokens": 252,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 222,
+            "text_tokens": 29
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:25:02.618Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 648,
+          "completion_tokens": 156,
+          "prompt_tokens_details": {
+            "cached_tokens": 384,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 129,
+            "text_tokens": 26
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:25:04.920Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 727,
+          "completion_tokens": 235,
+          "prompt_tokens_details": {
+            "cached_tokens": 384,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 208,
+            "text_tokens": 26
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:25:07.142Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 773,
+          "completion_tokens": 281,
+          "prompt_tokens_details": {
+            "cached_tokens": 384,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 252,
+            "text_tokens": 28
+          }
+        }
+      }
+    ],
+    "imageSubmissions": [],
+    "operations": [
+      {
+        "stage": "show_edit",
+        "startedAt": "2026-12-07T10:24:38.790Z",
+        "status": "completed",
+        "finishedAt": "2026-12-07T10:26:09.522Z"
+      },
+      {
+        "stage": "content_check",
+        "startedAt": "2026-12-07T10:26:09.523Z",
+        "status": "completed",
+        "finishedAt": "2026-12-07T10:26:09.523Z"
+      },
+      {
+        "stage": "deliver_video",
+        "startedAt": "2026-12-07T10:26:09.523Z",
+        "status": "completed",
+        "finishedAt": "2026-12-07T10:26:09.524Z"
+      }
+    ],
+    "cost": null,
+    "costStatus": "供应商未提供可核实账单；提交失败也可能计费，请按回执核对。"
+  },
+  "operations": [
+    {
+      "stage": "show_edit",
+      "startedAt": "2026-12-07T10:24:38.790Z",
+      "status": "completed",
+      "finishedAt": "2026-12-07T10:26:09.522Z"
+    },
+    {
+      "stage": "content_check",
+      "startedAt": "2026-12-07T10:26:09.523Z",
+      "status": "completed",
+      "finishedAt": "2026-12-07T10:26:09.523Z"
+    },
+    {
+      "stage": "deliver_video",
+      "startedAt": "2026-12-07T10:26:09.523Z",
+      "status": "completed",
+      "finishedAt": "2026-12-07T10:26:09.524Z"
+    }
+  ],
+  "showAnalysis": {
+    "/tmp/show-audio/t1.mp4": {
+      "subject": "长裙女子",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    },
+    "/tmp/show-audio/t2.mp4": {
+      "subject": "提LV包的女性",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    },
+    "/tmp/show-audio/t3.mp4": {
+      "subject": "年轻女子手持小风扇",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    },
+    "/tmp/show-audio/t4.mp4": {
+      "subject": "手持产品的女性",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    },
+    "/tmp/show-audio/t5.mp4": {
+      "subject": "女子展示保健品",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    },
+    "/tmp/show-audio/t6.mp4": {
+      "subject": "女子展示游戏手柄",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    }
+  },
+  "modelCalls": [
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:24:53.157Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 790,
+        "completion_tokens": 298,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 269,
+          "text_tokens": 28
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:24:56.927Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 887,
+        "completion_tokens": 395,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 365,
+          "text_tokens": 29
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:25:00.102Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 744,
+        "completion_tokens": 252,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 222,
+          "text_tokens": 29
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:25:02.618Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 648,
+        "completion_tokens": 156,
+        "prompt_tokens_details": {
+          "cached_tokens": 384,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 129,
+          "text_tokens": 26
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:25:04.920Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 727,
+        "completion_tokens": 235,
+        "prompt_tokens_details": {
+          "cached_tokens": 384,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 208,
+          "text_tokens": 26
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:25:07.142Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 773,
+        "completion_tokens": 281,
+        "prompt_tokens_details": {
+          "cached_tokens": 384,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 252,
+          "text_tokens": 28
+        }
+      }
+    }
+  ],
+  "showPlan": {
+    "style": "pip",
+    "intro": 0,
+    "duration": 35.2,
+    "effects": 103,
+    "clips": [
+      {
+        "seconds": 7,
+        "label": "精华",
+        "subject": "长裙女子",
+        "sticker": true,
+        "shards": false,
+        "cartoon": false,
+        "kind": "solo"
+      },
+      {
+        "seconds": 6.4,
+        "label": "托特包",
+        "subject": "提LV包的女性",
+        "sticker": false,
+        "shards": false,
+        "cartoon": false,
+        "kind": "solo"
+      },
+      {
+        "seconds": 6.4,
+        "label": "手持风扇",
+        "subject": "年轻女子手持小风扇",
+        "sticker": false,
+        "shards": false,
+        "cartoon": false,
+        "kind": "solo"
+      },
+      {
+        "seconds": 4,
+        "label": "压缩毛巾",
+        "subject": "手持产品的女性",
+        "sticker": true,
+        "shards": false,
+        "cartoon": false,
+        "kind": "under"
+      },
+      {
+        "seconds": 4,
+        "label": "营养软糖",
+        "subject": "女子展示保健品",
+        "sticker": true,
+        "shards": false,
+        "cartoon": false,
+        "kind": "expand"
+      },
+      {
+        "seconds": 4,
+        "label": "无线手柄",
+        "subject": "女子展示游戏手柄",
+        "sticker": false,
+        "shards": false,
+        "cartoon": false,
+        "kind": "stack"
+      }
+    ],
+    "transitions": [
+      {
+        "clip": 1,
+        "type": "whip",
+        "shatter": false
+      },
+      {
+        "clip": 2,
+        "type": "card",
+        "shatter": false
+      },
+      {
+        "clip": 3,
+        "type": "dual",
+        "shatter": false
+      },
+      {
+        "clip": 4,
+        "type": "expand",
+        "shatter": false
+      },
+      {
+        "clip": 5,
+        "type": "whip",
+        "shatter": false
+      }
+    ],
+    "finale": {
+      "at": 31.8,
+      "duration": 3.4,
+      "title": "6 件好物"
+    }
+  },
+  "videoPath": "/root/video-make/krea2-edit/openmotion-stitch-pip/jobs/pip-audio-1/show/show.mp4",
+  "qualityReport": {
+    "status": "pass",
+    "issues": [],
+    "checks": {
+      "width": 720,
+      "height": 1280,
+      "duration": 35.2,
+      "planDuration": 35.2,
+      "transitions": [
+        "whip",
+        "card",
+        "dual",
+        "expand",
+        "whip"
+      ],
+      "stickers": 3
+    }
+  },
+  "contentCheck": {
+    "status": "skipped",
+    "checks": {},
+    "issues": [],
+    "reason": "没有人物或商品参考图，跳过成片内容一致性核对"
+  },
+  "videoUrl": "file:///root/video-make/krea2-edit/openmotion-stitch-pip/jobs/pip-audio-1/show/show.mp4",
+  "next": "成片已交付且本地质检通过。"
+}

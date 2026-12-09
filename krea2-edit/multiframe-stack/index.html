@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>同帧 · 多画面</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "NSans"; src: local("Noto Sans CJK SC"); }
+  @font-face { font-family: "NMono"; src: local("DejaVu Sans Mono"); }
+  @font-face { font-family: "Noto Sans CJK SC"; src: local("Noto Sans CJK SC"); }
+  @font-face { font-family: "Droid Sans Fallback"; src: local("Droid Sans Fallback"); }
+  @font-face { font-family: "DejaVu Sans Mono"; src: local("DejaVu Sans Mono"); }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; width:720px; height:1280px; overflow:hidden; background:#0b0906; }
+  #film{ position:relative; width:720px; height:1280px; overflow:hidden; background:#0b0906;
+    font-family:"NSans","Droid Sans Fallback",sans-serif; color:#241b12; -webkit-font-smoothing:antialiased; }
+  .band{ position:absolute; inset:0; overflow:hidden; }
+  .band video{ position:absolute; inset:0; width:720px; height:1280px; object-fit:cover; transform-origin:50% 50%; }
+  .edge{ position:absolute; inset:0; background:#fff; opacity:0; }
+  .idx{ position:absolute; bottom:120px; font-family:"NMono","DejaVu Sans Mono",monospace;
+    font-size:23px; letter-spacing:3px; color:#fff; opacity:0; z-index:5; white-space:nowrap;
+    text-shadow:0 2px 10px rgba(0,0,0,.6); }
+  .idx i{ display:inline-block; width:22px; height:2px; background:#fff; vertical-align:6px; margin-right:10px; }
+  .chip{ position:absolute; z-index:80; display:flex; align-items:center; padding:14px 30px;
+    border-radius:999px; background:#fff; box-shadow:0 0 0 3px #241b12, 0 18px 34px rgba(20,10,0,.35);
+    font-weight:700; letter-spacing:4px; font-size:44px; white-space:nowrap; opacity:0; }
+  .sub{ position:absolute; z-index:80; font-family:"NMono","DejaVu Sans Mono",monospace;
+    font-size:19px; letter-spacing:7px; color:#fff; opacity:0; text-shadow:0 2px 10px rgba(0,0,0,.6); }
+  #flash{ position:absolute; inset:0; z-index:85; background:#fff; opacity:0; pointer-events:none; }
+  .grain{ position:absolute; inset:0; z-index:70; pointer-events:none; opacity:.36;
+    background-image:url(assets/grain.png); background-size:360px 640px; mix-blend-mode:overlay; }
+  .vig{ position:absolute; inset:0; z-index:69; pointer-events:none;
+    background:radial-gradient(120% 80% at 50% 45%, rgba(0,0,0,0) 52%, rgba(16,10,4,.34) 100%); }
+  #fade{ position:absolute; inset:0; z-index:99; background:#0b0906; opacity:0; pointer-events:none; }
+</style>
+</head>
+<body>
+<main id="film" data-composition-id="stack" data-start="0" data-duration="20" data-width="720" data-height="1280" data-fps="30">
+
+  <!-- 底片：精华 -->
+  <div class="band" id="b1" style="z-index:10">
+    <video id="v1" src="assets/a_serum.mp4" muted playsinline preload="auto"
+           data-start="0" data-media-start="3.00" data-duration="8.2"></video>
+  </div>
+
+  <!-- 第 2 格 研磨机 [66,100] -->
+  <div class="band" id="b2" style="z-index:12">
+    <video id="v2" src="assets/c_grind.mp4" muted playsinline preload="auto"
+           data-start="1.5" data-media-start="3.50" data-duration="7.4"></video>
+    <div class="idx" id="i2"><i></i>02 GRIND</div>
+  </div>
+
+  <!-- 第 3 格 软糖 [33,66] -->
+  <div class="band" id="b3" style="z-index:14">
+    <video id="v3" src="assets/e_gummy.mp4" muted playsinline preload="auto"
+           data-start="2.7" data-media-start="4.50" data-duration="6.2"></video>
+    <div class="idx" id="i3"><i></i>03 GUMMY</div>
+  </div>
+
+  <!-- 第 4 格 托特 [0,33] —— 最后展开成整屏 -->
+  <div class="band" id="b4" style="z-index:16">
+    <video id="v4" src="assets/b_tote.mp4" muted playsinline preload="auto"
+           data-start="3.9" data-media-start="2.00" data-duration="10.7"></video>
+    <div class="idx" id="i4"><i></i>04 TOTE</div>
+  </div>
+
+  <!-- 镜面裂开：精华回归 -->
+  <div class="band" id="b7" style="z-index:30">
+    <video id="v7" src="assets/a_serum.mp4" muted playsinline preload="auto"
+           data-start="12.0" data-media-start="7.40" data-duration="2.2"></video>
+  </div>
+
+  <!-- 第二组：煎盘底 + 三格 -->
+  <div class="band" id="b8" style="z-index:40">
+    <video id="v8" src="assets/f_griddle.mp4" muted playsinline preload="auto"
+           data-start="14.0" data-media-start="0.50" data-duration="6.0"></video>
+  </div>
+  <div class="band" id="b9" style="z-index:42">
+    <video id="v9" src="assets/d_prada.mp4" muted playsinline preload="auto"
+           data-start="14.5" data-media-start="7.00" data-duration="4.3"></video>
+    <div class="idx" id="i9"><i></i>B SHADE</div>
+  </div>
+  <div class="band" id="b10" style="z-index:44">
+    <video id="v10" src="assets/e_gummy.mp4" muted playsinline preload="auto"
+           data-start="15.5" data-media-start="8.00" data-duration="3.3"></video>
+    <div class="idx" id="i10"><i></i>C GUMMY</div>
+  </div>
+  <div class="band" id="b11" style="z-index:46">
+    <video id="v11" src="assets/c_grind.mp4" muted playsinline preload="auto"
+           data-start="16.5" data-media-start="6.50" data-duration="2.3"></video>
+    <div class="idx" id="i11"><i></i>D GRIND</div>
+  </div>
+
+  <div class="vig"></div>
+  <div class="grain"></div>
+
+  <div class="chip" id="title" style="left:42px;top:70px">同帧多画面</div>
+  <div class="sub" id="subtitle" style="left:48px;top:168px">ONE FRAME · MANY SHOTS</div>
+  <div class="chip" id="end1" style="left:52px;top:880px;font-size:56px;letter-spacing:6px">6 件好物</div>
+  <div class="sub" id="end2" style="left:56px;top:980px;font-size:25px;letter-spacing:6px;color:#241b12;text-shadow:none">你 pick 哪个？</div>
+
+  <div id="flash"></div>
+  <div id="fade"></div>
+</main>
+
+<script>
+(() => {
+  const T = gsap.timeline();
+  const out = 'power3.out', inn = 'power3.in';
+
+  // 斜切窗口：左边界 bl、右边界 br（%），左边界带斜率 s
+  const win = (bl, br, s) =>
+    `polygon(${bl - s}% 0%, ${br}% 0%, ${br}% 100%, ${bl + s}% 100%)`;
+
+  T.set('#b1 video', { scale:1.02 }, 0);
+  T.to('#b1 video', { scale:1.07, x:-18, duration:7, ease:'none' }, 0);
+
+  // 片头
+  T.set('#title', { opacity:0, scale:.5, rotation:-8, y:-20 }, 0);
+  T.to('#title', { opacity:1, scale:1, rotation:-2, y:0, duration:.5, ease:'back.out(2.2)' }, .15);
+  T.set('#subtitle', { opacity:0, x:-16 }, 0);
+  T.to('#subtitle', { opacity:1, x:0, duration:.4, ease:out }, .45);
+  T.to(['#title','#subtitle'], { opacity:0, y:-22, duration:.3, ease:'power2.in' }, 1.15);
+
+  /* 第一组：三刀切进同一帧（每格 33%） */
+  const S1 = [
+    { band:'#b2', idx:'#i2', t:1.5, bl:66, br:100, s:4,  dy:-10, pan:238  },
+    { band:'#b3', idx:'#i3', t:2.7, bl:33, br:66,  s:7,  dy:-26, pan:-4   },
+    { band:'#b4', idx:'#i4', t:3.9, bl:0,  br:33,  s:10, dy:18,  pan:-241 },
+  ];
+  S1.forEach(L => {
+    T.set(L.band, { clipPath: win(L.br, L.br, 0) }, 0);
+    T.to(L.band, { clipPath: win(L.bl, L.br, L.s), duration:.66, ease:out }, L.t);
+    T.set(L.band + ' video', { x:L.pan, y:L.dy, scale:1.10 }, 0);
+    T.to(L.band + ' video', { scale:1.15, x:L.pan - 12, duration:8, ease:'none' }, L.t);
+    T.set(L.idx, { opacity:0, x:-12 }, 0);
+    T.to(L.idx, { opacity:1, x:0, duration:.34, ease:out }, L.t + .46);
+  });
+
+  // 就位后整体轻推（"咔"）
+  T.to(['#b1','#b2','#b3','#b4'], { x:-20, duration:.2, ease:'power2.out' }, 6.6);
+
+  // 第四格展开成整屏
+  T.fromTo('#flash', { opacity:0 }, { opacity:.85, duration:2/30, ease:'none' }, 7.18);
+  T.to('#flash', { opacity:0, duration:4/30, ease:'none' }, 7.18 + 2/30);
+  T.to('#b4', { clipPath: win(-24, 100, 10), duration:.54, ease:'power3.inOut' }, 7.22);
+  T.to(['#b1','#b2','#b3'], { opacity:0, duration:.32 }, 7.28);
+  T.to(['#i2','#i3','#i4'], { opacity:0, duration:.26 }, 7.16);
+  T.to('#b4 video', { scale:1.06, duration:4.2, ease:'none' }, 8.0);
+
+  // 镜面裂开 → 精华回归
+  T.fromTo('#flash', { opacity:0 }, { opacity:.9, duration:2/30, ease:'none' }, 12.0);
+  T.to('#flash', { opacity:0, duration:4/30, ease:'none' }, 12.02);
+  T.set('#b7', { opacity:1 }, 12.0);
+  T.set('#b4', { opacity:0 }, 12.0);
+  T.to('#b7 video', { scale:1.07, duration:2.0, ease:'none' }, 12.0);
+
+  // 第二组
+  T.set('#b8', { opacity:0 }, 13.96);
+  T.set('#b8', { opacity:1 }, 14.0);
+  T.to('#b7', { opacity:0, duration:.2 }, 14.0);
+  T.to('#b8 video', { scale:1.06, x:-10, duration:5.6, ease:'none' }, 14.0);
+
+  const S2 = [
+    { band:'#b9',  idx:'#i9',  t:14.5, bl:68, br:100, s:5,  dy:-18, pan:244  },
+    { band:'#b10', idx:'#i10', t:15.5, bl:36, br:68,  s:8,  dy:16,  pan:-14  },
+    { band:'#b11', idx:'#i11', t:16.5, bl:0,  br:36,  s:11, dy:-12, pan:-230 },
+  ];
+  S2.forEach(L => {
+    T.set(L.band, { clipPath: win(L.br, L.br, 0) }, 0);
+    T.to(L.band, { clipPath: win(L.bl, L.br, L.s), duration:.58, ease:out }, L.t);
+    T.set(L.band + ' video', { x:L.pan, y:L.dy, scale:1.06 }, 0);
+    T.to(L.band + ' video', { scale:1.11, x:L.pan - 10, duration:4.6, ease:'none' }, L.t);
+    T.set(L.idx, { opacity:0, x:-12 }, 0);
+    T.to(L.idx, { opacity:1, x:0, duration:.3, ease:out }, L.t + .42);
+  });
+
+  // 收拢：从最上面一层开始收，露出煎盘整屏
+  T.to(['#i9','#i10','#i11'], { opacity:0, duration:.16 }, 17.44);
+  T.to('#b11', { opacity:0, duration:.22, ease:'power2.in' }, 17.48);
+  T.to('#b10', { opacity:0, duration:.22, ease:'power2.in' }, 17.62);
+  T.to('#b9',  { opacity:0, duration:.24, ease:'power2.in' }, 17.76);
+
+  // 片尾
+  T.fromTo('#flash', { opacity:0 }, { opacity:.5, duration:2/30, ease:'none' }, 18.2);
+  T.to('#flash', { opacity:0, duration:4/30, ease:'none' }, 18.22);
+  T.set('#end1', { opacity:0, y:40, scale:.9 }, 0);
+  T.to('#end1', { opacity:1, y:0, scale:1, duration:.5, ease:'back.out(1.8)' }, 18.28);
+  T.set('#end2', { opacity:0, y:24 }, 0);
+  T.to('#end2', { opacity:1, y:0, duration:.45, ease:out }, 18.5);
+  T.to('#fade', { opacity:1, duration:.3, ease:'power2.in' }, 19.66);
+
+  window.__timelines = { stack: T };
+})();
+</script>
+</body>
+</html>

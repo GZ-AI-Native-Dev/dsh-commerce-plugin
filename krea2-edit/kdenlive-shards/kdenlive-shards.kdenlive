@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mlt LC_NUMERIC="C" version="7.22.0" title="kdenlive-shards" root="/root/video-make/krea2-edit/multiframe-stack/assets">
+  <profile description="vertical 720x1280 30" width="720" height="1280" progressive="1"
+           sample_aspect_num="1" sample_aspect_den="1" display_aspect_num="9" display_aspect_den="16"
+           frame_rate_num="30" frame_rate_den="1" colorspace="709"/>
+  <producer id="p_serum" in="0" out="449">
+    <property name="resource">/root/video-make/krea2-edit/multiframe-stack/assets/a_serum.mp4</property>
+    <property name="mlt_service">avformat-novalidate</property>
+    <property name="video_index">0</property>
+    <property name="audio_index">-1</property>
+    <property name="length">450</property>
+  </producer>
+  <producer id="p_tote_bg" in="0" out="479">
+    <property name="resource">/root/video-make/krea2-edit/multiframe-stack/assets/b_tote.mp4</property>
+    <property name="mlt_service">avformat-novalidate</property>
+    <property name="video_index">0</property>
+    <property name="audio_index">-1</property>
+    <property name="length">480</property>
+  </producer>
+  <producer id="p_gummy_bg" in="0" out="449">
+    <property name="resource">/root/video-make/krea2-edit/multiframe-stack/assets/e_gummy.mp4</property>
+    <property name="mlt_service">avformat-novalidate</property>
+    <property name="video_index">0</property>
+    <property name="audio_index">-1</property>
+    <property name="length">450</property>
+  </producer>
+  <producer id="p_grid" in="0" out="219">
+    <property name="resource">/root/video-make/krea2-edit/multiframe-stack/assets/f_griddle.mp4</property>
+    <property name="mlt_service">avformat-novalidate</property>
+    <property name="video_index">0</property>
+    <property name="audio_index">-1</property>
+    <property name="length">220</property>
+  </producer>
+  <producer id="p_s1" in="0" out="479">
+    <property name="resource">/root/video-make/krea2-edit/multiframe-stack/assets/c_grind.mp4</property>
+    <property name="mlt_service">avformat-novalidate</property>
+    <property name="video_index">0</property>
+    <property name="audio_index">-1</property>
+    <property name="length">480</property>
+  </producer>
+  <producer id="p_s2" in="0" out="479">
+    <property name="resource">/root/video-make/krea2-edit/multiframe-stack/assets/d_prada.mp4</property>
+    <property name="mlt_service">avformat-novalidate</property>
+    <property name="video_index">0</property>
+    <property name="audio_index">-1</property>
+    <property name="length">480</property>
+  </producer>
+  <producer id="p_s3" in="0" out="479">
+    <property name="resource">/root/video-make/krea2-edit/multiframe-stack/assets/b_tote.mp4</property>
+    <property name="mlt_service">avformat-novalidate</property>
+    <property name="video_index">0</property>
+    <property name="audio_index">-1</property>
+    <property name="length">480</property>
+  </producer>
+  <producer id="p_s4" in="0" out="479">
+    <property name="resource">/root/video-make/krea2-edit/multiframe-stack/assets/e_gummy.mp4</property>
+    <property name="mlt_service">avformat-novalidate</property>
+    <property name="video_index">0</property>
+    <property name="audio_index">-1</property>
+    <property name="length">480</property>
+  </producer>
+  <producer id="p_s5" in="0" out="479">
+    <property name="resource">/root/video-make/krea2-edit/multiframe-stack/assets/d_prada.mp4</property>
+    <property name="mlt_service">avformat-novalidate</property>
+    <property name="video_index">0</property>
+    <property name="audio_index">-1</property>
+    <property name="length">480</property>
+  </producer>
+  <producer id="p_s6" in="0" out="479">
+    <property name="resource">/root/video-make/krea2-edit/multiframe-stack/assets/c_grind.mp4</property>
+    <property name="mlt_service">avformat-novalidate</property>
+    <property name="video_index">0</property>
+    <property name="audio_index">-1</property>
+    <property name="length">480</property>
+  </producer>
+  <producer id="p_stick1" in="0" out="89">
+    <property name="resource">/root/video-make/krea2-edit/sticker-relay/assets/sticker2.webm</property>
+    <property name="mlt_service">avformat-novalidate</property>
+    <property name="video_index">0</property>
+    <property name="audio_index">-1</property>
+    <property name="length">90</property>
+  </producer>
+  <producer id="p_cam" in="0" out="59">
+    <property name="resource">/root/video-make/krea2-edit/kdenlive-shards/cam.webm</property>
+    <property name="mlt_service">avformat-novalidate</property>
+    <property name="video_index">0</property><property name="audio_index">-1</property>
+    <property name="length">54</property>
+  </producer>
+  <producer id="p_flash" in="0" out="59">
+    <property name="resource">/root/video-make/krea2-edit/kdenlive-shards/subs/flash.png</property>
+    <property name="mlt_service">qimage</property><property name="ttl">1</property>
+    <property name="length">60</property>
+  </producer>
+  <producer id="p_sub1" in="0" out="59">
+    <property name="resource">/root/video-make/krea2-edit/kdenlive-shards/subs/sub1.png</property><property name="mlt_service">qimage</property>
+    <property name="ttl">1</property><property name="length">60</property>
+  </producer>
+  <producer id="p_sub2" in="0" out="59">
+    <property name="resource">/root/video-make/krea2-edit/kdenlive-shards/subs/sub2.png</property><property name="mlt_service">qimage</property>
+    <property name="ttl">1</property><property name="length">60</property>
+  </producer>
+  <producer id="p_sub3" in="0" out="59">
+    <property name="resource">/root/video-make/krea2-edit/kdenlive-shards/subs/sub3.png</property><property name="mlt_service">qimage</property>
+    <property name="ttl">1</property><property name="length">60</property>
+  </producer>
+  <producer id="p_sub4" in="0" out="59">
+    <property name="resource">/root/video-make/krea2-edit/kdenlive-shards/subs/sub4.png</property><property name="mlt_service">qimage</property>
+    <property name="ttl">1</property><property name="length">60</property>
+  </producer>
+  <producer id="p_sub5" in="0" out="59">
+    <property name="resource">/root/video-make/krea2-edit/kdenlive-shards/subs/sub5.png</property><property name="mlt_service">qimage</property>
+    <property name="ttl">1</property><property name="length">60</property>
+  </producer>
+  <producer id="p_sub6" in="0" out="59">
+    <property name="resource">/root/video-make/krea2-edit/kdenlive-shards/subs/sub6.png</property><property name="mlt_service">qimage</property>
+    <property name="ttl">1</property><property name="length">60</property>
+  </producer>
+  <playlist id="pl_base">
+    <entry producer="p_serum" in="90" out="449"/>
+    <entry producer="p_serum" in="222" out="281"/>
+    <blank length="180"/>
+        <filter id="af_base" in="0" out="599">
+      <property name="mlt_service">affine</property>
+      <property name="transition.fill">1</property>
+      <property name="transition.distort">1</property>
+      <property name="transition.rect">-121 0 961 1280 1</property>
+    </filter>
+  </playlist>
+  <playlist id="pl_open">
+    <entry producer="p_serum" in="240" out="254"/>
+    <entry producer="p_tote_bg" in="150" out="164"/>
+    <entry producer="p_gummy_bg" in="120" out="149"/>
+    <blank length="540"/>
+        <filter id="af_open" in="0" out="59">
+      <property name="mlt_service">affine</property>
+      <property name="transition.fill">1</property>
+      <property name="transition.distort">1</property>
+      <property name="transition.rect">-121 0 961 1280 1</property>
+    </filter>
+  </playlist>
+  <playlist id="pl_grid">
+    <blank length="420"/>
+    <entry producer="p_grid" in="15" out="194"/>
+        <filter id="af_grid_tr" in="420" out="599">
+      <property name="mlt_service">affine</property>
+      <property name="transition.fill">1</property>
+      <property name="transition.distort">1</property>
+      <property name="transition.rect">0 0 720 1280 1</property>
+    </filter>
+  </playlist>
+  <playlist id="pl_s1">
+    <blank length="60"/>
+    <entry producer="p_s1" in="105" out="308"/>
+    <filter id="af_s1" in="60" out="263">
+      <property name="mlt_service">affine</property>
+      <property name="transition.fill">1</property>
+      <property name="transition.distort">1</property>
+      <property name="transition.rect">0 0 720 1280 1</property>
+    </filter>
+    <filter id="sp_s1" in="60" out="263">
+      <property name="mlt_service">frei0r.alphaspot</property>
+      <property name="0">0.0</property><property name="1">0.45</property><property name="2">0.5</property>
+      <property name="3">60=0.02;67=0.2222;74=0.3578;81=0.44;88=0.4822;95=0.4978;102=0.5;255=0.5;256=0.2978;258=0.1622;260=0.08;261=0.0378;262=0.0222;264=0.02</property>
+      <property name="4">2.0</property><property name="5">0.36</property><property name="6">0.018</property>
+    </filter>
+  </playlist>
+  <playlist id="pl_s2">
+    <blank length="96"/>
+    <entry producer="p_s2" in="120" out="383"/>
+    <filter id="af_s2" in="96" out="359">
+      <property name="mlt_service">affine</property>
+      <property name="transition.fill">1</property>
+      <property name="transition.distort">1</property>
+      <property name="transition.rect">0 0 720 1280 1</property>
+    </filter>
+    <filter id="sp_s2" in="96" out="359">
+      <property name="mlt_service">frei0r.alphaspot</property>
+      <property name="0">0.0</property><property name="1">0.5</property><property name="2">0.5</property>
+      <property name="3">96=0.02;103=0.2054;110=0.3296;117=0.405;124=0.4437;131=0.458;138=0.46;258=0.46;261=1.5301;264=2.2474;267=2.6825;270=2.9059;273=2.9882;276=3.0</property>
+      <property name="4">2.0</property><property name="5">0.74</property><property name="6">0.018</property>
+    </filter>
+  </playlist>
+  <playlist id="pl_s3">
+    <blank length="132"/>
+    <entry producer="p_s3" in="180" out="311"/>
+    <filter id="af_s3" in="132" out="263">
+      <property name="mlt_service">affine</property>
+      <property name="transition.fill">1</property>
+      <property name="transition.distort">1</property>
+      <property name="transition.rect">-121 0 961 1280 1</property>
+    </filter>
+    <filter id="sp_s3" in="132" out="263">
+      <property name="mlt_service">frei0r.alphaspot</property>
+      <property name="0">0.0</property><property name="1">0.52</property><property name="2">0.5</property>
+      <property name="3">132=0.02;139=0.1969;146=0.3156;153=0.3875;160=0.4244;167=0.4381;174=0.44;255=0.44;256=0.2631;258=0.1444;260=0.0725;261=0.0356;262=0.0219;264=0.02</property>
+      <property name="4">2.0</property><property name="5">0.64</property><property name="6">0.018</property>
+    </filter>
+  </playlist>
+  <playlist id="pl_s4">
+    <blank length="438"/>
+    <entry producer="p_s4" in="150" out="257"/>
+    <filter id="af_s4" in="438" out="545">
+      <property name="mlt_service">affine</property>
+      <property name="transition.fill">1</property>
+      <property name="transition.distort">1</property>
+      <property name="transition.rect">-121 0 961 1280 1</property>
+    </filter>
+    <filter id="sp_s4" in="438" out="545">
+      <property name="mlt_service">frei0r.alphaspot</property>
+      <property name="0">0.0</property><property name="1">0.55</property><property name="2">0.5</property>
+      <property name="3">438=0.02;444=0.2138;450=0.3437;456=0.4225;462=0.463;468=0.4779;474=0.48;537=0.48;538=0.2862;540=0.1563;541=0.0775;543=0.037;544=0.0221;546=0.02</property>
+      <property name="4">2.0</property><property name="5">0.3</property><property name="6">0.018</property>
+    </filter>
+  </playlist>
+  <playlist id="pl_s5">
+    <blank length="468"/>
+    <entry producer="p_s5" in="210" out="287"/>
+    <filter id="af_s5" in="468" out="545">
+      <property name="mlt_service">affine</property>
+      <property name="transition.fill">1</property>
+      <property name="transition.distort">1</property>
+      <property name="transition.rect">0 0 720 1280 1</property>
+    </filter>
+    <filter id="sp_s5" in="468" out="545">
+      <property name="mlt_service">frei0r.alphaspot</property>
+      <property name="0">0.0</property><property name="1">0.5</property><property name="2">0.5</property>
+      <property name="3">468=0.02;474=0.1969;480=0.3156;486=0.3875;492=0.4244;498=0.4381;504=0.44;537=0.44;538=0.2631;540=0.1444;541=0.0725;543=0.0356;544=0.0219;546=0.02</property>
+      <property name="4">2.0</property><property name="5">0.68</property><property name="6">0.018</property>
+    </filter>
+  </playlist>
+  <playlist id="pl_s6">
+    <blank length="498"/>
+    <entry producer="p_s6" in="195" out="242"/>
+    <filter id="af_s6" in="498" out="545">
+      <property name="mlt_service">affine</property>
+      <property name="transition.fill">1</property>
+      <property name="transition.distort">1</property>
+      <property name="transition.rect">0 0 720 1280 1</property>
+    </filter>
+    <filter id="sp_s6" in="498" out="545">
+      <property name="mlt_service">frei0r.alphaspot</property>
+      <property name="0">0.0</property><property name="1">0.45</property><property name="2">0.5</property>
+      <property name="3">498=0.02;504=0.2054;509=0.3296;514=0.405;520=0.4437;526=0.458;531=0.46;537=0.46;538=0.2746;540=0.1504;541=0.075;543=0.0363;544=0.022;546=0.02</property>
+      <property name="4">2.0</property><property name="5">0.4</property><property name="6">0.018</property>
+    </filter>
+  </playlist>
+  <playlist id="pl_stick1">
+    <blank length="0"/>
+    <entry producer="p_stick1" in="0" out="86"/>
+  </playlist>
+  <playlist id="pl_cam">
+    <blank length="366"/>
+    <entry producer="p_cam" in="0" out="53"/>
+  </playlist>
+  <playlist id="pl_flash">
+    <blank length="268"/>
+    <entry producer="p_flash" in="0" out="4"/>
+    <blank length="87"/>
+    <entry producer="p_flash" in="0" out="4"/>
+    <blank length="53"/>
+    <entry producer="p_flash" in="0" out="4"/>
+    <blank length="125"/>
+    <entry producer="p_flash" in="0" out="4"/>
+        <filter id="af_flash" in="0" out="599">
+      <property name="mlt_service">affine</property>
+      <property name="transition.fill">1</property>
+      <property name="transition.distort">1</property>
+      <property name="transition.rect">0 0 720 1280 0.75</property>
+    </filter>
+  </playlist>
+  <playlist id="pl_sub1">
+    <blank length="72"/>
+    <entry producer="p_sub1" in="0" out="65"/>
+  </playlist>
+  <playlist id="pl_sub2">
+    <blank length="141"/>
+    <entry producer="p_sub2" in="0" out="107"/>
+  </playlist>
+  <playlist id="pl_sub3">
+    <blank length="255"/>
+    <entry producer="p_sub3" in="0" out="95"/>
+  </playlist>
+  <playlist id="pl_sub4">
+    <blank length="372"/>
+    <entry producer="p_sub4" in="0" out="83"/>
+  </playlist>
+  <playlist id="pl_sub5">
+    <blank length="477"/>
+    <entry producer="p_sub5" in="0" out="62"/>
+  </playlist>
+  <playlist id="pl_sub6">
+    <blank length="552"/>
+    <entry producer="p_sub6" in="0" out="38"/>
+  </playlist>
+  <tractor id="tractor0" in="0" out="599">
+    <track producer="pl_base"/>
+    <track producer="pl_open"/>
+    <track producer="pl_grid"/>
+    <track producer="pl_s1"/>
+    <track producer="pl_s2"/>
+    <track producer="pl_s3"/>
+    <track producer="pl_s4"/>
+    <track producer="pl_s5"/>
+    <track producer="pl_s6"/>
+    <track producer="pl_stick1"/>
+    <track producer="pl_cam"/>
+    <track producer="pl_flash"/>
+    <track producer="pl_sub1"/>
+    <track producer="pl_sub2"/>
+    <track producer="pl_sub3"/>
+    <track producer="pl_sub4"/>
+    <track producer="pl_sub5"/>
+    <track producer="pl_sub6"/>
+    <transition id="cx_open" in="0" out="599">
+      <property name="mlt_service">composite</property>
+      <property name="a_track">0</property><property name="b_track">1</property>
+      <property name="distort">0</property>
+    </transition>
+    <transition id="cx_grid" in="0" out="599">
+      <property name="mlt_service">composite</property>
+      <property name="a_track">0</property><property name="b_track">2</property>
+      <property name="distort">0</property>
+    </transition>
+    <transition id="cx_s1" in="0" out="599">
+      <property name="mlt_service">composite</property>
+      <property name="a_track">0</property>
+      <property name="b_track">3</property>
+      <property name="distort">0</property>
+    </transition>
+    <transition id="cx_s2" in="0" out="599">
+      <property name="mlt_service">composite</property>
+      <property name="a_track">0</property>
+      <property name="b_track">4</property>
+      <property name="distort">0</property>
+    </transition>
+    <transition id="cx_s3" in="0" out="599">
+      <property name="mlt_service">composite</property>
+      <property name="a_track">0</property>
+      <property name="b_track">5</property>
+      <property name="distort">0</property>
+    </transition>
+    <transition id="cx_s4" in="0" out="599">
+      <property name="mlt_service">composite</property>
+      <property name="a_track">0</property>
+      <property name="b_track">6</property>
+      <property name="distort">0</property>
+    </transition>
+    <transition id="cx_s5" in="0" out="599">
+      <property name="mlt_service">composite</property>
+      <property name="a_track">0</property>
+      <property name="b_track">7</property>
+      <property name="distort">0</property>
+    </transition>
+    <transition id="cx_s6" in="0" out="599">
+      <property name="mlt_service">composite</property>
+      <property name="a_track">0</property>
+      <property name="b_track">8</property>
+      <property name="distort">0</property>
+    </transition>
+    <transition id="cx_stick1" in="0" out="599">
+      <property name="mlt_service">composite</property>
+      <property name="a_track">0</property>
+      <property name="b_track">9</property>
+      <property name="distort">0</property>
+      <property name="geometry">0=194 793 331 588 1;9=194 588 331 588 1;22=30 230 432 768 1;71=30 230 432 768 1;86=810 110 216 384 1</property>
+    </transition>
+    <transition id="cx_cam" in="0" out="599">
+      <property name="mlt_service">composite</property>
+      <property name="a_track">0</property>
+      <property name="b_track">10</property>
+      <property name="distort">0</property>
+      <property name="geometry">0 0 720 1280 1</property>
+    </transition>
+    <transition id="cx_flash" in="0" out="599">
+      <property name="mlt_service">composite</property>
+      <property name="a_track">0</property><property name="b_track">11</property>
+      <property name="distort">0</property>
+    </transition>
+    <transition id="cx_sub1" in="0" out="599">
+      <property name="mlt_service">composite</property>
+      <property name="a_track">0</property>
+      <property name="b_track">12</property>
+      <property name="distort">0</property>
+      <property name="geometry">0 0 720 1280 1</property>
+    </transition>
+    <transition id="cx_sub2" in="0" out="599">
+      <property name="mlt_service">composite</property>
+      <property name="a_track">0</property>
+      <property name="b_track">13</property>
+      <property name="distort">0</property>
+      <property name="geometry">0 0 720 1280 1</property>
+    </transition>
+    <transition id="cx_sub3" in="0" out="599">
+      <property name="mlt_service">composite</property>
+      <property name="a_track">0</property>
+      <property name="b_track">14</property>
+      <property name="distort">0</property>
+      <property name="geometry">0 0 720 1280 1</property>
+    </transition>
+    <transition id="cx_sub4" in="0" out="599">
+      <property name="mlt_service">composite</property>
+      <property name="a_track">0</property>
+      <property name="b_track">15</property>
+      <property name="distort">0</property>
+      <property name="geometry">0 0 720 1280 1</property>
+    </transition>
+    <transition id="cx_sub5" in="0" out="599">
+      <property name="mlt_service">composite</property>
+      <property name="a_track">0</property>
+      <property name="b_track">16</property>
+      <property name="distort">0</property>
+      <property name="geometry">0 0 720 1280 1</property>
+    </transition>
+    <transition id="cx_sub6" in="0" out="599">
+      <property name="mlt_service">composite</property>
+      <property name="a_track">0</property>
+      <property name="b_track">17</property>
+      <property name="distort">0</property>
+      <property name="geometry">0 0 720 1280 1</property>
+    </transition>
+  </tractor>
+</mlt>

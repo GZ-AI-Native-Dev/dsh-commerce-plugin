@@ -1,0 +1,209 @@
+{
+  "jobId": "trans-audio-1",
+  "engine": "harness-native-v1",
+  "configurationSource": {
+    "kind": "explicit-config"
+  },
+  "input": {
+    "adMode": "show",
+    "durationSec": 30,
+    "language": "th-TH",
+    "presenterGender": "female",
+    "presenter": "成年女性主播。",
+    "voice": "",
+    "requirements": "",
+    "packagingLock": "",
+    "outfitDescription": "",
+    "allowFallbackMulti": false,
+    "subtitles": false,
+    "aspectRatio": "9:16",
+    "dryRun": false,
+    "showVideos": [
+      "/tmp/show-audio/t1.mp4",
+      "/tmp/show-audio/t2.mp4",
+      "/tmp/show-audio/t3.mp4"
+    ],
+    "showClipSeconds": 3,
+    "showLabels": [
+      "精华",
+      "托特包",
+      "手持风扇"
+    ],
+    "showAudio": "keep",
+    "showIntro": true,
+    "showStyle": "transitions",
+    "showCartoons": []
+  },
+  "status": "failed",
+  "stage": "show_edit",
+  "createdAt": "2026-12-07T10:21:02.457Z",
+  "model": "deepseek-v4.1-flash",
+  "updatedAt": "2026-12-07T10:21:18.147Z",
+  "usageReport": {
+    "modelCalls": [
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:21:09.790Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 693,
+          "completion_tokens": 201,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 172,
+            "text_tokens": 28
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:21:12.721Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 788,
+          "completion_tokens": 296,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 266,
+            "text_tokens": 29
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:21:16.062Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 675,
+          "completion_tokens": 183,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 153,
+            "text_tokens": 29
+          }
+        }
+      }
+    ],
+    "imageSubmissions": [],
+    "operations": [
+      {
+        "stage": "show_edit",
+        "startedAt": "2026-12-07T10:21:02.459Z",
+        "status": "failed_or_unknown",
+        "finishedAt": "2026-12-07T10:21:18.147Z"
+      }
+    ],
+    "cost": null,
+    "costStatus": "供应商未提供可核实账单；提交失败也可能计费，请按回执核对。"
+  },
+  "operations": [
+    {
+      "stage": "show_edit",
+      "startedAt": "2026-12-07T10:21:02.459Z",
+      "status": "failed_or_unknown",
+      "finishedAt": "2026-12-07T10:21:18.147Z"
+    }
+  ],
+  "showAnalysis": {
+    "/tmp/show-audio/t1.mp4": {
+      "subject": "穿绿裙的女子",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    },
+    "/tmp/show-audio/t2.mp4": {
+      "subject": "女子与手提包",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    },
+    "/tmp/show-audio/t3.mp4": {
+      "subject": "年轻女性拿小风扇",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    }
+  },
+  "modelCalls": [
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:21:09.790Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 693,
+        "completion_tokens": 201,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 172,
+          "text_tokens": 28
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:21:12.721Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 788,
+        "completion_tokens": 296,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 266,
+          "text_tokens": 29
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:21:16.062Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 675,
+        "completion_tokens": 183,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 153,
+          "text_tokens": 29
+        }
+      }
+    }
+  ],
+  "error": "show_edit: Cannot read properties of undefined (reading 'map')",
+  "next": "修正所报告的配置或素材问题后创建新任务"
+}

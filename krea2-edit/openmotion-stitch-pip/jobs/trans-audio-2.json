@@ -1,0 +1,259 @@
+{
+  "jobId": "trans-audio-2",
+  "engine": "harness-native-v1",
+  "configurationSource": {
+    "kind": "explicit-config"
+  },
+  "input": {
+    "adMode": "show",
+    "durationSec": 30,
+    "language": "th-TH",
+    "presenterGender": "female",
+    "presenter": "成年女性主播。",
+    "voice": "",
+    "requirements": "",
+    "packagingLock": "",
+    "outfitDescription": "",
+    "allowFallbackMulti": false,
+    "subtitles": false,
+    "aspectRatio": "9:16",
+    "dryRun": false,
+    "showVideos": [
+      "/tmp/show-audio/t1.mp4",
+      "/tmp/show-audio/t2.mp4",
+      "/tmp/show-audio/t3.mp4"
+    ],
+    "showClipSeconds": 3,
+    "showLabels": [
+      "精华",
+      "托特包",
+      "手持风扇"
+    ],
+    "showAudio": "keep",
+    "showIntro": true,
+    "showStyle": "transitions",
+    "showCartoons": []
+  },
+  "status": "failed",
+  "stage": "show_edit",
+  "createdAt": "2026-12-07T10:21:32.517Z",
+  "model": "deepseek-v4.1-flash",
+  "updatedAt": "2026-12-07T10:22:16.198Z",
+  "usageReport": {
+    "modelCalls": [
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:21:39.896Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 959,
+          "completion_tokens": 467,
+          "prompt_tokens_details": {
+            "cached_tokens": 384,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 438,
+            "text_tokens": 28
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:21:45.076Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 749,
+          "completion_tokens": 257,
+          "prompt_tokens_details": {
+            "cached_tokens": 384,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 226,
+            "text_tokens": 30
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:21:47.964Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 803,
+          "completion_tokens": 311,
+          "prompt_tokens_details": {
+            "cached_tokens": 384,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 282,
+            "text_tokens": 28
+          }
+        }
+      }
+    ],
+    "imageSubmissions": [],
+    "operations": [
+      {
+        "stage": "show_edit",
+        "startedAt": "2026-12-07T10:21:32.519Z",
+        "status": "failed_or_unknown",
+        "finishedAt": "2026-12-07T10:22:16.198Z"
+      }
+    ],
+    "cost": null,
+    "costStatus": "供应商未提供可核实账单；提交失败也可能计费，请按回执核对。"
+  },
+  "operations": [
+    {
+      "stage": "show_edit",
+      "startedAt": "2026-12-07T10:21:32.519Z",
+      "status": "failed_or_unknown",
+      "finishedAt": "2026-12-07T10:22:16.198Z"
+    }
+  ],
+  "showAnalysis": {
+    "/tmp/show-audio/t1.mp4": {
+      "subject": "蓝裙女子",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    },
+    "/tmp/show-audio/t2.mp4": {
+      "subject": "女性与LV手提包",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    },
+    "/tmp/show-audio/t3.mp4": {
+      "subject": "年轻女性手持风扇",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    }
+  },
+  "modelCalls": [
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:21:39.896Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 959,
+        "completion_tokens": 467,
+        "prompt_tokens_details": {
+          "cached_tokens": 384,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 438,
+          "text_tokens": 28
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:21:45.076Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 749,
+        "completion_tokens": 257,
+        "prompt_tokens_details": {
+          "cached_tokens": 384,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 226,
+          "text_tokens": 30
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:21:47.964Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 803,
+        "completion_tokens": 311,
+        "prompt_tokens_details": {
+          "cached_tokens": 384,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 282,
+          "text_tokens": 28
+        }
+      }
+    }
+  ],
+  "showPlan": {
+    "style": "transitions",
+    "intro": 1.05,
+    "duration": 10.1,
+    "effects": 9,
+    "clips": [
+      {
+        "seconds": 3,
+        "label": "精华",
+        "subject": "蓝裙女子",
+        "sticker": true,
+        "shards": false,
+        "cartoon": false,
+        "motion": "low",
+        "sky": false
+      },
+      {
+        "seconds": 3,
+        "label": "托特包",
+        "subject": "女性与LV手提包",
+        "sticker": false,
+        "shards": false,
+        "cartoon": false,
+        "motion": "low",
+        "sky": false
+      },
+      {
+        "seconds": 3,
+        "label": "手持风扇",
+        "subject": "年轻女性手持风扇",
+        "sticker": false,
+        "shards": false,
+        "cartoon": false,
+        "motion": "low",
+        "sky": false
+      }
+    ],
+    "transitions": [
+      {
+        "clip": 1,
+        "type": "grow",
+        "shatter": false
+      },
+      {
+        "clip": 2,
+        "type": "panels",
+        "shatter": false
+      }
+    ]
+  },
+  "error": "show_edit: Cannot destructure property 'at' of 'clip.audio' as it is undefined.",
+  "next": "修正所报告的配置或素材问题后创建新任务"
+}

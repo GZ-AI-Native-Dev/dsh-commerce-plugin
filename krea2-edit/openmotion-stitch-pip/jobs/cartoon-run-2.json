@@ -1,0 +1,495 @@
+{
+  "jobId": "cartoon-run-2",
+  "engine": "harness-native-v1",
+  "configurationSource": {
+    "kind": "explicit-config"
+  },
+  "input": {
+    "adMode": "show",
+    "durationSec": 30,
+    "language": "th-TH",
+    "presenterGender": "female",
+    "presenter": "成年女性主播。",
+    "voice": "",
+    "requirements": "",
+    "packagingLock": "",
+    "outfitDescription": "",
+    "allowFallbackMulti": false,
+    "subtitles": false,
+    "aspectRatio": "9:16",
+    "dryRun": false,
+    "showVideos": [
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/a1.mp4",
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/a2.mp4",
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/a3.mp4",
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/a4.mp4",
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/a5.mp4",
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/a6.mp4"
+    ],
+    "showClipSeconds": 4,
+    "showLabels": [
+      "精华",
+      "托特包"
+    ],
+    "showAudio": "mute",
+    "showIntro": true,
+    "showStyle": "pip",
+    "showCartoons": [
+      "",
+      "/root/video-make/krea2-edit/openmotion-stitch/assets/stk_anr.png"
+    ]
+  },
+  "status": "done",
+  "stage": "finished",
+  "createdAt": "2026-12-07T10:18:16.807Z",
+  "model": "deepseek-v4.1-flash",
+  "updatedAt": "2026-12-07T10:20:12.389Z",
+  "usageReport": {
+    "modelCalls": [
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:18:37.701Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 813,
+          "completion_tokens": 321,
+          "prompt_tokens_details": {
+            "cached_tokens": 384,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 294,
+            "text_tokens": 26
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:18:41.714Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 492,
+          "total_tokens": 648,
+          "completion_tokens": 156,
+          "prompt_tokens_details": {
+            "cached_tokens": 384,
+            "image_tokens": 377,
+            "text_tokens": 115
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 125,
+            "text_tokens": 30
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:18:43.384Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 509,
+          "total_tokens": 1474,
+          "completion_tokens": 965,
+          "prompt_tokens_details": {
+            "cached_tokens": 384,
+            "image_tokens": 377,
+            "text_tokens": 132
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 929,
+            "text_tokens": 35
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:18:49.987Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 509,
+          "total_tokens": 2077,
+          "completion_tokens": 1568,
+          "prompt_tokens_details": {
+            "cached_tokens": 384,
+            "image_tokens": 377,
+            "text_tokens": 132
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1515,
+            "text_tokens": 52
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:19:01.270Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 509,
+          "total_tokens": 1059,
+          "completion_tokens": 550,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "image_tokens": 377,
+            "text_tokens": 132
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 519,
+            "text_tokens": 30
+          }
+        }
+      },
+      {
+        "stage": "show_edit",
+        "model": "deepseek-v4.1-flash",
+        "startedAt": "2026-12-07T10:19:06.828Z",
+        "status": "responded",
+        "usage": {
+          "prompt_tokens": 509,
+          "total_tokens": 2342,
+          "completion_tokens": 1833,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "image_tokens": 377,
+            "text_tokens": 132
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1800,
+            "text_tokens": 32
+          }
+        }
+      }
+    ],
+    "imageSubmissions": [],
+    "operations": [
+      {
+        "stage": "show_edit",
+        "startedAt": "2026-12-07T10:18:16.809Z",
+        "status": "completed",
+        "finishedAt": "2026-12-07T10:20:12.386Z"
+      },
+      {
+        "stage": "content_check",
+        "startedAt": "2026-12-07T10:20:12.387Z",
+        "status": "completed",
+        "finishedAt": "2026-12-07T10:20:12.388Z"
+      },
+      {
+        "stage": "deliver_video",
+        "startedAt": "2026-12-07T10:20:12.388Z",
+        "status": "completed",
+        "finishedAt": "2026-12-07T10:20:12.389Z"
+      }
+    ],
+    "cost": null,
+    "costStatus": "供应商未提供可核实账单；提交失败也可能计费，请按回执核对。"
+  },
+  "operations": [
+    {
+      "stage": "show_edit",
+      "startedAt": "2026-12-07T10:18:16.809Z",
+      "status": "completed",
+      "finishedAt": "2026-12-07T10:20:12.386Z"
+    },
+    {
+      "stage": "content_check",
+      "startedAt": "2026-12-07T10:20:12.387Z",
+      "status": "completed",
+      "finishedAt": "2026-12-07T10:20:12.388Z"
+    },
+    {
+      "stage": "deliver_video",
+      "startedAt": "2026-12-07T10:20:12.388Z",
+      "status": "completed",
+      "finishedAt": "2026-12-07T10:20:12.389Z"
+    }
+  ],
+  "showAnalysis": {
+    "/root/video-make/krea2-edit/openmotion-stitch/assets/a1.mp4": {
+      "subject": "年轻女子",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    },
+    "/root/video-make/krea2-edit/openmotion-stitch/assets/a2.mp4": {
+      "subject": "女子和LV手袋",
+      "sky": false,
+      "motion": "low",
+      "label": ""
+    },
+    "/root/video-make/krea2-edit/openmotion-stitch/assets/a3.mp4": {
+      "subject": "手持风扇的少女",
+      "sky": false,
+      "motion": "low",
+      "label": "ร้อนๆ พัดลมช่วยได้"
+    },
+    "/root/video-make/krea2-edit/openmotion-stitch/assets/a4.mp4": {
+      "subject": "手持洗发巾的女生",
+      "sky": false,
+      "motion": "low",
+      "label": "สดชื่นไม่ต้องสระ"
+    },
+    "/root/video-make/krea2-edit/openmotion-stitch/assets/a5.mp4": {
+      "subject": "女士展示维生素瓶",
+      "sky": false,
+      "motion": "low",
+      "label": "วิตามินดี"
+    },
+    "/root/video-make/krea2-edit/openmotion-stitch/assets/a6.mp4": {
+      "subject": "手持游戏手柄的女子",
+      "sky": false,
+      "motion": "low",
+      "label": "จอยเท่สุด"
+    }
+  },
+  "modelCalls": [
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:18:37.701Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 813,
+        "completion_tokens": 321,
+        "prompt_tokens_details": {
+          "cached_tokens": 384,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 294,
+          "text_tokens": 26
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:18:41.714Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 492,
+        "total_tokens": 648,
+        "completion_tokens": 156,
+        "prompt_tokens_details": {
+          "cached_tokens": 384,
+          "image_tokens": 377,
+          "text_tokens": 115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 125,
+          "text_tokens": 30
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:18:43.384Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 509,
+        "total_tokens": 1474,
+        "completion_tokens": 965,
+        "prompt_tokens_details": {
+          "cached_tokens": 384,
+          "image_tokens": 377,
+          "text_tokens": 132
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 929,
+          "text_tokens": 35
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:18:49.987Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 509,
+        "total_tokens": 2077,
+        "completion_tokens": 1568,
+        "prompt_tokens_details": {
+          "cached_tokens": 384,
+          "image_tokens": 377,
+          "text_tokens": 132
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1515,
+          "text_tokens": 52
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:19:01.270Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 509,
+        "total_tokens": 1059,
+        "completion_tokens": 550,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "image_tokens": 377,
+          "text_tokens": 132
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 519,
+          "text_tokens": 30
+        }
+      }
+    },
+    {
+      "stage": "show_edit",
+      "model": "deepseek-v4.1-flash",
+      "startedAt": "2026-12-07T10:19:06.828Z",
+      "status": "responded",
+      "usage": {
+        "prompt_tokens": 509,
+        "total_tokens": 2342,
+        "completion_tokens": 1833,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "image_tokens": 377,
+          "text_tokens": 132
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1800,
+          "text_tokens": 32
+        }
+      }
+    }
+  ],
+  "showPlan": {
+    "style": "pip",
+    "intro": 0,
+    "duration": 27.4,
+    "effects": 142,
+    "clips": [
+      {
+        "seconds": 4,
+        "label": "精华",
+        "subject": "年轻女子",
+        "sticker": true,
+        "shards": false,
+        "cartoon": false,
+        "kind": "solo"
+      },
+      {
+        "seconds": 4,
+        "label": "托特包",
+        "subject": "女子和LV手袋",
+        "sticker": true,
+        "shards": false,
+        "cartoon": true,
+        "kind": "solo"
+      },
+      {
+        "seconds": 4,
+        "label": "ร้อนๆ พัดลมช่วยได้",
+        "subject": "手持风扇的少女",
+        "sticker": false,
+        "shards": false,
+        "cartoon": false,
+        "kind": "solo"
+      },
+      {
+        "seconds": 4,
+        "label": "สดชื่นไม่ต้องสระ",
+        "subject": "手持洗发巾的女生",
+        "sticker": true,
+        "shards": false,
+        "cartoon": false,
+        "kind": "under"
+      },
+      {
+        "seconds": 4,
+        "label": "วิตามินดี",
+        "subject": "女士展示维生素瓶",
+        "sticker": true,
+        "shards": false,
+        "cartoon": false,
+        "kind": "expand"
+      },
+      {
+        "seconds": 4,
+        "label": "จอยเท่สุด",
+        "subject": "手持游戏手柄的女子",
+        "sticker": false,
+        "shards": false,
+        "cartoon": false,
+        "kind": "stack"
+      }
+    ],
+    "transitions": [
+      {
+        "clip": 1,
+        "type": "whip",
+        "shatter": false
+      },
+      {
+        "clip": 2,
+        "type": "kick",
+        "shatter": false
+      },
+      {
+        "clip": 3,
+        "type": "dual",
+        "shatter": false
+      },
+      {
+        "clip": 4,
+        "type": "expand",
+        "shatter": false
+      },
+      {
+        "clip": 5,
+        "type": "whip",
+        "shatter": false
+      }
+    ],
+    "finale": {
+      "at": 24,
+      "duration": 3.4,
+      "title": "6 件好物"
+    }
+  },
+  "videoPath": "/root/video-make/krea2-edit/openmotion-stitch-pip/jobs/cartoon-run-2/show/show.mp4",
+  "qualityReport": {
+    "status": "pass",
+    "issues": [],
+    "checks": {
+      "width": 720,
+      "height": 1280,
+      "duration": 27.4,
+      "planDuration": 27.4,
+      "transitions": [
+        "whip",
+        "kick",
+        "dual",
+        "expand",
+        "whip"
+      ],
+      "stickers": 4
+    }
+  },
+  "contentCheck": {
+    "status": "skipped",
+    "checks": {},
+    "issues": [],
+    "reason": "没有人物或商品参考图，跳过成片内容一致性核对"
+  },
+  "videoUrl": "file:///root/video-make/krea2-edit/openmotion-stitch-pip/jobs/cartoon-run-2/show/show.mp4",
+  "next": "成片已交付且本地质检通过。"
+}
