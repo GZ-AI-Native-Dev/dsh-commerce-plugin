@@ -54,43 +54,31 @@ Finished videos, QC reports and download links are delivered in the conversation
 
 ## Showcase
 
-> These are the same clips as the plugin page's own showcase. Click a cover to open the video.
+> These are the plugin's own showcase cards, kept in their original design.
 
 ### Talking head
 
 A presenter holds the product and explains its selling points, with native lip sync. 15–30 s.
 
-<table>
-  <tr>
-    <td align="center" width="33%"><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/showcase/talking-espresso.mp4"><img src="docs/showcase/talking-espresso.jpg" width="220" alt="Espresso machine talking-head sample"></a><br><sub>Espresso machine · 30 s</sub></td>
-    <td align="center" width="33%"><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/showcase/talking-towel.mp4"><img src="docs/showcase/talking-towel.jpg" width="220" alt="No-rinse towel talking-head sample"></a><br><sub>No-rinse towel · 15 s · captions</sub></td>
-    <td align="center" width="33%"><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/showcase/talking-tote.mp4"><img src="docs/showcase/talking-tote.jpg" width="220" alt="Clear drink tote talking-head sample"></a><br><sub>Clear drink tote · 15 s · captions</sub></td>
-  </tr>
-</table>
+<p align="center"><img src="docs/showcase-talking.png" width="1080" alt="Talking-head showcase: espresso machine, no-rinse towel and clear drink tote"></p>
+
+<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-espresso.mp4">Espresso machine</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-towel.mp4">No-rinse towel</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-tote.mp4">Clear drink tote</a></sub></p>
 
 ### Remake
 
 Retakes a reference video's scene, lighting and camera work with a new product and presenter.
 
-<table>
-  <tr>
-    <td align="center" width="25%"><img src="docs/showcase/lv-original.jpg" width="180" alt="Reference clip"></td>
-    <td align="center" width="25%"><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/showcase/lv-remake.mp4"><img src="docs/showcase/lv-remake.jpg" width="180" alt="Remade clip"></a><br><sub>Reference → remake</sub></td>
-    <td align="center" width="25%"><img src="docs/showcase/fish-original.jpg" width="180" alt="Reference clip"></td>
-    <td align="center" width="25%"><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/showcase/fish-remake.mp4"><img src="docs/showcase/fish-remake.jpg" width="180" alt="Remade clip"></a><br><sub>Reference → remake</sub></td>
-  </tr>
-</table>
+<p align="center"><img src="docs/showcase-remake.png" width="1080" alt="Remake showcase: LV OnTheGo tote and fish-snack reference/remake pairs"></p>
+
+<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/lv-remake.mp4">LV OnTheGo tote</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fish-remake.mp4">Fish-snack pack</a></sub></p>
 
 ### Fashion
 
 Street-style fashion framing and material close-ups, no narration. 6–30 s.
 
-<table>
-  <tr>
-    <td align="center" width="50%"><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/showcase/fashion-watch.mp4"><img src="docs/showcase/fashion-watch.jpg" width="220" alt="Rose-gold watch fashion sample"></a><br><sub>Rose-gold watch · 20 s · manor and car exterior</sub></td>
-    <td align="center" width="50%"><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/showcase/fashion-halter.mp4"><img src="docs/showcase/fashion-halter.jpg" width="220" alt="White halter dress fashion sample"></a><br><sub>White halter dress · street-fashion framing</sub></td>
-  </tr>
-</table>
+<p align="center"><img src="docs/showcase-fashion.png" width="1080" alt="Fashion showcase: cream halter dress and rose-gold watch"></p>
+
+<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fashion-halter.mp4">Cream halter dress</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fashion-watch.mp4">Rose-gold watch</a></sub></p>
 
 ### Transition show
 
@@ -101,7 +89,7 @@ Arranges 2–9 existing clips into one video with transitions or picture-in-pict
 ### In Harness (recommended)
 
 1. Open the **Plugins** page and click **Add plugin**.
-2. Enter the install repository address `https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin` and confirm.
+2. Enter the install repository address `https://github.com/GZ-AI-Native-Dev/dsh-plugin` and confirm.
 3. The 「电商广告」 entry appears in the sidebar. Open it, pick a mode and start.
 
 FFmpeg and the image components ship inside the installed files — one set each for Windows x64, macOS Intel / Apple silicon, Linux x64 / arm64 — so nothing is downloaded on first use.

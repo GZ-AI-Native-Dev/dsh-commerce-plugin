@@ -54,43 +54,31 @@
 
 ## 效果展示
 
-> 以下素材与插件详情页底部的「效果展示」一致。点封面打开视频。
+> 以下为插件「效果展示」的设计原样，素材与插件内置展示一致。
 
 ### 电商口播
 
 主播手持商品讲解卖点，原生口型，15–30 秒。
 
-<table>
-  <tr>
-    <td align="center" width="33%"><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/showcase/talking-espresso.mp4"><img src="docs/showcase/talking-espresso.jpg" width="220" alt="咖啡机口播示例"></a><br><sub>咖啡机 · 30 秒</sub></td>
-    <td align="center" width="33%"><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/showcase/talking-towel.mp4"><img src="docs/showcase/talking-towel.jpg" width="220" alt="免洗洗毛巾口播示例"></a><br><sub>免洗洗毛巾 · 15 秒 · 带字幕</sub></td>
-    <td align="center" width="33%"><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/showcase/talking-tote.mp4"><img src="docs/showcase/talking-tote.jpg" width="220" alt="透明饮料手提袋口播示例"></a><br><sub>透明饮料手提袋 · 15 秒 · 带字幕</sub></td>
-  </tr>
-</table>
+<p align="center"><img src="docs/showcase-talking.png" width="1080" alt="电商口播效果展示：咖啡机、免洗洗发巾、透明饮料手提袋"></p>
+
+<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-espresso.mp4">咖啡机</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-towel.mp4">免洗洗发巾</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-tote.mp4">透明饮料手提袋</a></sub></p>
 
 ### 复刻爆款
 
 按参考视频的场景、光线和机位，用新的商品和人物重拍。
 
-<table>
-  <tr>
-    <td align="center" width="25%"><img src="docs/showcase/lv-original.jpg" width="180" alt="复刻参考原片"></td>
-    <td align="center" width="25%"><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/showcase/lv-remake.mp4"><img src="docs/showcase/lv-remake.jpg" width="180" alt="复刻成片"></a><br><sub>原片 → 复刻成片</sub></td>
-    <td align="center" width="25%"><img src="docs/showcase/fish-original.jpg" width="180" alt="复刻参考原片"></td>
-    <td align="center" width="25%"><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/showcase/fish-remake.mp4"><img src="docs/showcase/fish-remake.jpg" width="180" alt="复刻成片"></a><br><sub>原片 → 复刻成片</sub></td>
-  </tr>
-</table>
+<p align="center"><img src="docs/showcase-remake.png" width="1080" alt="复刻爆款效果展示：LV OnTheGo 托特包与馋典贝黄鱼酥的原片和复刻成片"></p>
+
+<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/lv-remake.mp4">LV OnTheGo 托特包</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fish-remake.mp4">馋典贝 黄鱼酥</a></sub></p>
 
 ### 时尚广告
 
 街头时装构图、材质特写，无口播，6–30 秒。
 
-<table>
-  <tr>
-    <td align="center" width="50%"><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/showcase/fashion-watch.mp4"><img src="docs/showcase/fashion-watch.jpg" width="220" alt="腕表时尚广告示例"></a><br><sub>玫瑰金腕表 · 20 秒 · 庄园与轿车外景</sub></td>
-    <td align="center" width="50%"><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/showcase/fashion-halter.mp4"><img src="docs/showcase/fashion-halter.jpg" width="220" alt="白色挂脖长裙时尚广告示例"></a><br><sub>白色挂脖长裙 · 街头时装构图</sub></td>
-  </tr>
-</table>
+<p align="center"><img src="docs/showcase-fashion.png" width="1080" alt="时尚广告效果展示：奶油色挂脖长裙与玫瑰金腕表"></p>
+
+<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fashion-halter.mp4">奶油色挂脖长裙</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fashion-watch.mp4">玫瑰金腕表</a></sub></p>
 
 ### 转场 show
 
@@ -101,7 +89,7 @@
 ### 在 Harness 里（推荐）
 
 1. 打开 Harness 的「插件」页，点 **添加插件**。
-2. 输入安装仓库地址 `https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin` 并确认。
+2. 输入安装仓库地址 `https://github.com/GZ-AI-Native-Dev/dsh-plugin` 并确认。
 3. 装好后左侧出现「电商广告」，点进去选模式即可开始。
 
 安装文件里已带 FFmpeg 和图片处理组件（Windows x64、macOS Intel / Apple 芯片、Linux x64 / arm64 各一份），第一次使用**不需要再下载**。

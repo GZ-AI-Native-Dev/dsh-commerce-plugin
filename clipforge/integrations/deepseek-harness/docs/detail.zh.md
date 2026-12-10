@@ -16,7 +16,7 @@
 ## 安装
 
 1. 打开 Harness 的「插件」页，点「添加插件」。
-2. 输入安装仓库地址 `https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin` 并确认；也可以输入发布页的安装包地址。
+2. 输入安装仓库地址 `https://github.com/GZ-AI-Native-Dev/dsh-plugin` 并确认；也可以输入发布页的安装包地址。
 
 安装文件里已经带上 FFmpeg 和图片处理组件（各系统一份），第一次使用不需要下载，也无需手动安装。
 

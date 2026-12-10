@@ -16,7 +16,7 @@ Finished examples of each mode are in the showcase at the bottom of this page. R
 ## Install
 
 1. Open the Plugins page in Harness and click Add plugin.
-2. Enter the install repository address `https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin` and confirm; a release package address works too.
+2. Enter the install repository address `https://github.com/GZ-AI-Native-Dev/dsh-plugin` and confirm; a release package address works too.
 
 FFmpeg and the image components ship inside the installed files, one set per system, so nothing is downloaded on first use.
 
