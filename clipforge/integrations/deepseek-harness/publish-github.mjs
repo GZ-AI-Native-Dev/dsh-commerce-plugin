@@ -102,7 +102,7 @@ async function publishTree(payload, stage, version) {
   // The install tree is a generated commit: give it the release identity instead of whatever this machine's global
   // git config happens to say.
   git('config', 'user.name', 'Gavin');
-  git('config', 'user.email', 'anonyem23@qq.com');
+  git('config', 'user.email', '160832547+Gsgysjvx@users.noreply.github.com');
   git('add', '-A');
   if (git('status', '--porcelain', { capture: true }) !== '') git('commit', '--quiet', '-m', `发布 ${version}`, '-m', '由发布脚本生成的安装文件。');
   git('push', '--quiet', 'origin', 'HEAD');
