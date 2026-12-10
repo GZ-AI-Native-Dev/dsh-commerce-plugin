@@ -12,7 +12,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 ## 1. 提示词与闸门
 - wan3（`wan3.0-video*`）提示词必须经 skill `wan3-pe`（项目原件 `wan3-pe/SKILL.md`）产出五段结构请求体；插件经 `optimizeWan3Prompt`，根路径 `--pe` 可选（计费，须用户同意）。提交前过 `gate-video-prompt.mjs --wan3pe`。
 - 动笔写任何 wan3 复刻手写稿（`replicateScene`/`replicateScript`/台词）之前，先加载 skill `wan3-gate-rules`（`clipforge/integrations/deepseek-harness/skills/wan3-gate-rules/`，规则在 `rules.md`），与 `wan3-pe`、`ai-transition-prompts` 一起用；建任务前跑它的 `preflight.mjs`（纯本地、不计费），FAIL 只能改稿重跑。闸门规则变更时同步更新 `rules.md`（`test/gate-rules-skill.test.mjs` 钉住出处字面量）。
-- 多分镜（≥2 镜）或含场景切换的任务，任何模型都必须经 skill `ai-transition-prompts`（原件 `AI分镜转场Skill_独立完整版.txt`），每个切点写明转场类型与切点条件，落入 `[转场与切点]` 段；手写 `transitions` 时也必须先加载 skill。
+- 多分镜（≥2 镜）或含场景切换的任务，任何模型都必须经 skill `ai-transition-prompts`（原件 `docs/references/AI分镜转场Skill_独立完整版.txt`），每个切点写明转场类型与切点条件，落入 `[转场与切点]` 段；手写 `transitions` 时也必须先加载 skill。
 - 任何视频提交前必须运行 `node scripts/gate-video-prompt.mjs <prompt> [--strict] [--lipsync] [--single-person] [--reference-video] [--scene-image N]`，FAIL 禁止提交；唯一修复方式是改提示词，不得删断言或绕过。
 - 所有视频提示词必须含哈苏中画幅写实条款（真实皮肤纹理、有机景深、细颗粒、自然色彩、方向性光与物理衰减、织物纹理、自然运动模糊；皮肤与环境曝光不得过亮）与动作物理条款（铰链连续旋转、握持接触点连续、缓起缓停、手指不穿透物体）；负面词含塑料蜡感皮肤/CG 渲染感/磨皮/过曝/洪水光/脱体/瞬移。
 - 可选增强 skill `realistic-video-prompting`（`skills/realistic-video-prompting/`）只作映射进 wan3-pe 五段的增强层，不替代上述 skill 与闸门。

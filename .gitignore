@@ -244,3 +244,9 @@ ad-ideas/cookies/
 /test6/jobs/**/*.jpg
 /test6/jobs/**/*.jpeg
 /test6/jobs/**/*.webp
+
+# ===== 根目录整理后 =====
+# 本地工作素材：截图、录屏、案例成片，只保留在本机
+/assets/local/
+# 历史备份文件
+/_archive/
