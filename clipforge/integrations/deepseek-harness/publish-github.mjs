@@ -1,8 +1,7 @@
-// Publishes one built version to GitHub and to the plugin source.
-// The default branch of the repository becomes the install tree of this version, so that adding the repository
-// address installs the newest version. A release v<version> uploads nothing: GitHub lists the tag's source by
-// itself, while the universal package, its checksum and the native assets that a repository install downloads by
-// digest stay on the plugin source.
+// Publishes one built version: the install tree goes to the repository a user adds as a plugin address, the release
+// page and the pull requests live in the source repository, and the universal package (with its checksum) rides on
+// that release. The components themselves stay inside the package and on the plugin source.
+import { readFileSync } from 'node:fs';
 import { cp, mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -22,8 +21,12 @@ const gh = (args, options) => run('gh', args, options);
 const ossutil = (args, options) => run('ossutil64', [OSS_ENDPOINT, ...args], options);
 const repositoryAddress = `https://github.com/${repository}`;
 const versionOf = tag => /^v(\d+\.\d+\.\d+)$/.exec(tag)?.[1];
-// The pull requests live in the source repository, while the release page belongs to the install repository.
-const pullRepository = () => new URL(source.repository.url.replace(/^git\+/, '')).pathname.slice(1).replace(/\.git$/, '');
+const source = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+// The source repository carries the release page and the pull requests; the install repository is the one a user
+// adds as a plugin address.
+const pullRepository = new URL(source.repository.url.replace(/^git\+/, '')).pathname.slice(1).replace(/\.git$/, '');
+const releaseRepository = pullRepository;
+const releaseAddress = `https://github.com/${releaseRepository}`;
 
 // What a package needs at run time: its required dependencies, and the optional ones it can run without when the
 // platform leaves them out.
@@ -111,19 +114,19 @@ async function publishTree(payload, stage, version, treeOnly) {
 // then how to install it. That package carries every system's components, so a single asset serves them all.
 async function publishRelease(payload, version, changes, pullRequests, archivePath) {
   const tag = `v${version}`;
-  const tags = gh(['release', 'list', '--repo', repository, '--json', 'tagName', '--jq', '.[].tagName', '--limit', '100'], { capture: true }).split('\n');
+  const tags = gh(['release', 'list', '--repo', releaseRepository, '--json', 'tagName', '--jq', '.[].tagName', '--limit', '100'], { capture: true }).split('\n');
   const previous = tags.filter(name => versionOf(name) && compareVersions(version, versionOf(name)) > 0).sort((a, b) => compareVersions(versionOf(b), versionOf(a)))[0];
   const manifest = JSON.parse(await readFile(join(payload, 'native-manifest.json'), 'utf8'));
   const assets = [archivePath, `${archivePath}.sha256`];
-  const notes = releaseNotes({ repository, pullRepository: pullRepository(), tag, changes, pullRequests,
+  const notes = releaseNotes({ repository, pullRepository, releaseRepository, tag, changes, pullRequests,
     archive: { name: basename(archivePath), bytes: (await stat(archivePath)).size }, previous });
   if (tags.includes(tag)) {
-    gh(['release', 'edit', '--repo', repository, tag, '--notes', notes]);
-    for (const asset of gh(['release', 'view', '--repo', repository, tag, '--json', 'assets', '--jq', '.assets[].name'], { capture: true }).split('\n').filter(Boolean))
-      gh(['release', 'delete-asset', '--repo', repository, tag, asset, '--yes']);
-  } else gh(['release', 'create', '--repo', repository, tag, '--title', tag, '--notes', notes]);
-  gh(['release', 'upload', tag, ...assets, '--repo', repository]);
-  const uploaded = Number(gh(['release', 'view', '--repo', repository, tag, '--json', 'assets', '--jq', '.assets | length'], { capture: true }));
+    gh(['release', 'edit', '--repo', releaseRepository, tag, '--notes', notes]);
+    for (const asset of gh(['release', 'view', '--repo', releaseRepository, tag, '--json', 'assets', '--jq', '.assets[].name'], { capture: true }).split('\n').filter(Boolean))
+      gh(['release', 'delete-asset', '--repo', releaseRepository, tag, asset, '--yes']);
+  } else gh(['release', 'create', '--repo', releaseRepository, tag, '--title', tag, '--notes', notes]);
+  gh(['release', 'upload', tag, ...assets, '--repo', releaseRepository]);
+  const uploaded = Number(gh(['release', 'view', '--repo', releaseRepository, tag, '--json', 'assets', '--jq', '.assets | length'], { capture: true }));
   if (uploaded !== assets.length) throw new Error(`Release ${tag} carries ${uploaded} files, expected ${assets.length}`);
   console.log(`Release ${tag} 已发布：通用安装包与校验值`);
   const prefix = `${OSS}/native/${version}/`;
@@ -134,11 +137,11 @@ async function publishRelease(payload, version, changes, pullRequests, archivePa
 }
 
 async function prune() {
-  const tags = gh(['release', 'list', '--repo', repository, '--json', 'tagName', '--limit', '100', '--jq', '.[].tagName'], { capture: true }).split('\n').filter(tag => versionOf(tag));
+  const tags = gh(['release', 'list', '--repo', releaseRepository, '--json', 'tagName', '--limit', '100', '--jq', '.[].tagName'], { capture: true }).split('\n').filter(tag => versionOf(tag));
   const kept = tags.sort((a, b) => compareVersions(versionOf(b), versionOf(a))).slice(0, KEEP);
   for (const tag of tags.filter(tag => !kept.includes(tag))) {
-    gh(['release', 'delete', '--repo', repository, tag, '--yes']);
-    run('git', ['push', '--quiet', `${repositoryAddress}.git`, `:refs/tags/${tag}`]);
+    gh(['release', 'delete', '--repo', releaseRepository, tag, '--yes']);
+    run('git', ['push', '--quiet', `${releaseAddress}.git`, `:refs/tags/${tag}`]);
     console.log(`已删除 ${tag} 的 Release`);
   }
   for (const directory of ossutil(['ls', `${OSS}/native/`, '-d', '-s'], { capture: true }).split('\n')) {
@@ -153,7 +156,6 @@ async function prune() {
 const writeFileText = (path, text) => writeFile(path, text.endsWith('\n') ? text : text + '\n');
 const writeFileJson = (path, value) => writeFileText(path, JSON.stringify(value, null, 2));
 
-const source = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 const arguments_ = process.argv.slice(2);
 const treeOnlyFlag = arguments_.indexOf('--tree-only');
 if (treeOnlyFlag !== -1 && arguments_[treeOnlyFlag + 1] === undefined) throw new Error('--tree-only needs a directory');
@@ -163,7 +165,7 @@ const treeOnly = treeOnlyFlag === -1 ? undefined : resolve(arguments_[treeOnlyFl
 const pullNumbers = arguments_.flatMap((value, index) => value === '--pr' ? [arguments_[index + 1]] : []);
 if (pullNumbers.some(value => !/^\d+$/.test(value ?? ''))) throw new Error('--pr needs a pull request number');
 const pullRequests = pullNumbers.map(value => {
-  const [title, author] = gh(['api', `repos/${pullRepository()}/pulls/${value}`, '--jq', '[.title, .user.login] | @tsv'], { capture: true }).split('\t');
+  const [title, author] = gh(['api', `repos/${pullRepository}/pulls/${value}`, '--jq', '[.title, .user.login] | @tsv'], { capture: true }).split('\t');
   return { number: Number(value), title, author };
 });
 const archive = join(dist, `${PACKAGE_NAME}-${source.version}-universal.tgz`);
