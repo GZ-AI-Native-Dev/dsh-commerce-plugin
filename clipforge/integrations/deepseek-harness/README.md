@@ -56,6 +56,7 @@ dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ec
 
 ## 版本记录
 
+- 0.8.89：修复 Windows 上使用插件时图片组件报 `ERR_DLOPEN_FAILED: The specified procedure could not be found`、本轮运行失败的问题。原因：Windows 同一进程里加载两份不同版本的 sharp 时，后加载的会被先加载的 `libvips-42.dll` 顶掉导出符号（插件自带 0.34.5 / libvips 8.17.3，Harness 内置 0.35.5 / libvips 8.18.7，两边冲突）。三层修复：① 运行时优先复用 Harness 宿主进程里同一份 sharp（按宿主 resources 路径探测，Node 模块缓存保证两边共用一个实例，之后 Harness 升级 sharp 版本也不会再撞）；② 自带 sharp 组件升到 0.35.5（libvips 8.18.7）与 Harness 内置版本对齐，作为探测不到宿主副本时的兜底；③ 移除安装包里未被任何插件代码引用的 `@huggingface/transformers` 运行库（连带 onnxruntime），安装包显著减小，同时消掉其顶层 `import sharp` 带来的二次加载隐患。升级插件并重启 Harness 后生效。
 - 0.8.88：插件名与页面文字去掉品牌名：标题改为「电商广告」，宣传图重绘去掉品牌字样，模板相关提示改为「模板服务」「模板库」。重新提供 GitHub 链接安装：安装仓库为公开的 `GZ-AI-Native-Dev/dsh-commerce-plugin`，在「添加插件」里输入仓库地址即可装最新版，安装文件里带全部系统的组件。
 - 0.8.87：发布页改为一个通用安装包，内含 macOS Intel、macOS Apple 芯片、Windows x64、Linux x64、Linux arm64 的组件，另附一份校验值，不再逐个系统列出组件文件。发布页放在源码仓库 `GZ-AI-Native-Dev/dsh-commerce-plugin`，安装走发布页的安装包或插件源，不再使用 `dsh-clipforge-commerce` 仓库。插件列表里本插件名下的技术标识（`clipforge-commerce`、`dsh-clipforge-commerce`）不再显示，只留标题与一句说明。
 - 0.8.86：从仓库地址安装的插件也带上全部系统的 FFmpeg 和图片处理组件（macOS Intel、macOS Apple 芯片、Windows x64、Linux x64、Linux arm64），第一次使用不再下载，装好即可出片。发布页仍按系统列出这些组件和校验值文件。每个版本对应一个 PR，发布说明按 PR 列出改动。

@@ -85,7 +85,8 @@ const pullRequests = pullNumbers.map(value => {
   const [title, author] = gh(['api', `repos/${releaseRepository}/pulls/${value}`, '--jq', '[.title, .user.login] | @tsv'], { capture: true }).split('\t');
   return { number: Number(value), title, author };
 });
-const archive = join(dist, `${PACKAGE_NAME}-${source.version}-universal.tgz`);
+// 566b6d60 起安装包资产名统一 dsh-commerce-plugin-* 前缀（registry 侧同时兼容新旧前缀）。
+const archive = join(dist, `dsh-commerce-plugin-${source.version}-universal.tgz`);
 await stat(archive);
 await stat(`${archive}.sha256`);
 const stage = await mkdtemp(join('/tmp', 'clipforge-publish-github-'));

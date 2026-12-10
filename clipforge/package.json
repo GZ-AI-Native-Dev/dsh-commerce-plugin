@@ -58,7 +58,10 @@
       "electron",
       "ffmpeg-static",
       "@ffprobe-installer/ffprobe"
-    ]
+    ],
+    "overrides": {
+      "sharp": "0.35.5"
+    }
   },
   "build": {
     "appId": "com.clipforge.app",

@@ -9,7 +9,10 @@ import { fileURLToPath } from 'node:url';
 // 直接运行（node build-native.mjs）时把原生资产就地写入源码树，使源码本身成为可运行运行时；打包仍走 pack.mjs 的临时 payload。
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
  const dir = dirname(fileURLToPath(import.meta.url));
- // sharp 依赖与 pack.mjs 一致，从上层工作区（clipforge/）的 node_modules 取
+ // sharp 依赖与 pack.mjs 一致，从上层工作区（clipforge/）的 node_modules 取（workspace 以 pnpm override 钉住版本）。
+ // 注意：Windows 同一宿主进程加载两份不同版本的 sharp 时，后加载者的导入会绑到先加载的 libvips-42.dll
+ // （LoadLibrary 按基名去重），报 ERR_DLOPEN_FAILED "The specified procedure could not be found"。
+ // 插件自带 sharp 必须与 Harness 内置版本一致（当前 0.35.5 / libvips 8.18.7），Harness 升级后需同步。
  await buildNative(dir, resolve(dir, '../..'));
  console.log('Native runtime materialized in source tree; cli.mjs doctor should now pass.');
  process.exit(0);
