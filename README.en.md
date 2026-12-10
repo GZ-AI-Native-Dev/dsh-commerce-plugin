@@ -89,7 +89,7 @@ Arranges 2–9 existing clips into one video with transitions or picture-in-pict
 ### In Harness (recommended)
 
 1. Open the **Plugins** page and click **Add plugin**.
-2. Enter the package address `https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases/latest/download/dsh-clipforge-commerce-universal.tgz` and confirm.
+2. Enter the package address `https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases/latest/download/dsh-commerce-plugin-universal.tgz` and confirm.
 3. The 「电商广告」 entry appears in the sidebar. Open it, pick a mode and start.
 
 FFmpeg and the image components ship inside the installed files — one set each for Windows x64, macOS Intel / Apple silicon, Linux x64 / arm64 — so nothing is downloaded on first use.

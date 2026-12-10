@@ -9,7 +9,7 @@ const pkg=JSON.parse(await readFile(join(root,'package.json'),'utf8'));const des
 const uiBaseIndex=process.argv.indexOf('--ui-base');
 if(uiBaseIndex!==-1){
  const baseArg=process.argv[uiBaseIndex+1];if(!baseArg)throw new Error('--ui-base requires an existing universal archive');
- const base=resolve(baseArg),archive=join(destination,`${pkg.name}-${pkg.version}-universal.tgz`);
+ const base=resolve(baseArg),archive=join(destination,`dsh-commerce-plugin-${pkg.version}-universal.tgz`);
  try{await stat(archive);throw new Error('Refusing to overwrite existing archive: '+archive);}catch(e){if(e.code!=='ENOENT')throw e;}
  const entries=execFileSync('tar',['-tzf',base],{encoding:'utf8',maxBuffer:32*1024*1024}).trim().split('\n');
  if(entries.some(path=>!path.startsWith('package/')||path.split('/').includes('..')))throw new Error('Invalid base archive layout');
@@ -52,5 +52,5 @@ const catalog=JSON.parse(await readFile(join(root,'languages.json'),'utf8'));con
  async function dependencySource(name){for(const base of dependencyRoots){const candidate=join(base,name);try{if((await stat(join(candidate,'package.json'))).isFile())return candidate;}catch{}}throw new Error('Packaged dependency not installed: '+name);}
  const bundled=new Set();async function dependency(name){if(bundled.has(name))return;bundled.add(name);const source=await dependencySource(name),meta=JSON.parse(await readFile(join(source,'package.json'),'utf8'));await mkdir(dirname(join(payload,'node_modules',name)),{recursive:true});await cp(source,join(payload,'node_modules',name),{recursive:true,dereference:true});for(const dep of Object.keys(meta.dependencies||{}))await dependency(dep);}
  for(const name of Object.keys(pkg.dependencies||{}))await dependency(name);await buildNative(payload,sourceRoot);
- await mkdir(destination,{recursive:true});const archive=join(destination,`${pkg.name}-${pkg.version}-universal.tgz`);execFileSync('tar',['-I','gzip -1','-cf',archive+'.tmp','-C',stage,'package']);await rename(archive+'.tmp',archive);console.log(archive);
+ await mkdir(destination,{recursive:true});const archive=join(destination,`dsh-commerce-plugin-${pkg.version}-universal.tgz`);execFileSync('tar',['-I','gzip -1','-cf',archive+'.tmp','-C',stage,'package']);await rename(archive+'.tmp',archive);console.log(archive);
 }finally{await rm(stage,{recursive:true,force:true});}

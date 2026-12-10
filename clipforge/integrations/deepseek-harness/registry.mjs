@@ -43,11 +43,14 @@ async function digest(file) {
 // One released archive: its manifest is read from inside the tarball, never from the working tree.
 export async function readRelease(file) {
   const name = basename(file);
-  const m = /^(.+)-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)-universal\.tgz$/.exec(name);
+  // The file prefix is presentation, not identity: packages built before the rename carry
+  // dsh-clipforge-commerce-, newer ones dsh-commerce-plugin-. The manifest inside the archive
+  // is the authority, and it has always carried PACKAGE_NAME.
+  const m = /^(?:dsh-commerce-plugin|dsh-clipforge-commerce)-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)-universal\.tgz$/.exec(name);
   if (!m) return null;
   const manifest = JSON.parse(execFileSync('tar', ['-xzOf', file, 'package/package.json'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }));
-  if (manifest.name !== m[1] || manifest.name !== PACKAGE_NAME) throw new Error(`${name}: expected ${PACKAGE_NAME}, found ${manifest.name}`);
-  if (manifest.version !== m[2]) throw new Error(`${name}: manifest version ${manifest.version} differs from the file name`);
+  if (manifest.name !== PACKAGE_NAME) throw new Error(`${name}: expected ${PACKAGE_NAME}, found ${manifest.name}`);
+  if (manifest.version !== m[1]) throw new Error(`${name}: manifest version ${manifest.version} differs from the file name`);
   if (manifest.dsh?.bundle === undefined) throw new Error(`${name}: declares no dsh.bundle`);
   return { file, version: manifest.version, manifest, publishedAt: new Date((await stat(file)).mtimeMs).toISOString(), digest: await digest(file) };
 }

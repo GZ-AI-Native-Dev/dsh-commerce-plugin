@@ -13,7 +13,7 @@
 
 ## 安装
 
-在 Harness 的「插件」页点「添加插件」，输入安装包地址并确认：`https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases/latest/download/dsh-clipforge-commerce-universal.tgz`，装到的是最新版本。也可以直接用命令行从插件源安装。安装文件里已带 FFmpeg 和图片处理组件（macOS Intel、macOS Apple 芯片、Windows x64、Linux x64、Linux arm64 各一份），第一次使用不需要下载。
+在 Harness 的「插件」页点「添加插件」，输入安装包地址并确认：`https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases/latest/download/dsh-commerce-plugin-universal.tgz`，装到的是最新版本。也可以直接用命令行从插件源安装。安装文件里已带 FFmpeg 和图片处理组件（macOS Intel、macOS Apple 芯片、Windows x64、Linux x64、Linux arm64 各一份），第一次使用不需要下载。
 
 用命令行按包名从插件源安装或更新：
 

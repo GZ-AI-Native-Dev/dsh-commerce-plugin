@@ -117,9 +117,9 @@ async function publishRelease(payload, version, changes, pullRequests, archivePa
   const previous = tags.filter(name => versionOf(name) && compareVersions(version, versionOf(name)) > 0).sort((a, b) => compareVersions(versionOf(b), versionOf(a)))[0];
   const manifest = JSON.parse(await readFile(join(payload, 'native-manifest.json'), 'utf8'));
   // A version-free copy of the universal package: the plugin market's tarball field points at
-  // releases/latest/download/dsh-clipforge-commerce-universal.tgz, which must keep working
+  // releases/latest/download/dsh-commerce-plugin-universal.tgz, which must keep working
   // across releases (a versioned filename under latest/download rots on the next release).
-  const plain = join(dirname(archivePath), 'dsh-clipforge-commerce-universal.tgz');
+  const plain = join(dirname(archivePath), 'dsh-commerce-plugin-universal.tgz');
   await copyFile(archivePath, plain);
   await copyFile(`${archivePath}.sha256`, `${plain}.sha256`);
   const assets = [archivePath, `${archivePath}.sha256`, plain, `${plain}.sha256`];

@@ -89,7 +89,7 @@
 ### 在 Harness 里（推荐）
 
 1. 打开 Harness 的「插件」页，点 **添加插件**。
-2. 输入安装包地址 `https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases/latest/download/dsh-clipforge-commerce-universal.tgz` 并确认。
+2. 输入安装包地址 `https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases/latest/download/dsh-commerce-plugin-universal.tgz` 并确认。
 3. 装好后左侧出现「电商广告」，点进去选模式即可开始。
 
 安装文件里已带 FFmpeg 和图片处理组件（Windows x64、macOS Intel / Apple 芯片、Linux x64 / arm64 各一份），第一次使用**不需要再下载**。

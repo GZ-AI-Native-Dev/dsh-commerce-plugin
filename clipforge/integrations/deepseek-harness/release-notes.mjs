@@ -20,7 +20,7 @@ export function releaseNotes({ pullRepository, releaseRepository = pullRepositor
     `- [\`${archive.name}\`](${download}/${archive.name})（${megabytes(archive.bytes)}）`,
     `- 校验值：[\`${archive.name}.sha256\`](${download}/${archive.name}.sha256)`, '',
     '## 安装 / 更新', '',
-    `在 Harness 的「插件」页点「添加插件」，输入仓库地址 \`https://github.com/${installRepository}\` 并确认，装到的是最新版本；也可以输入上面的安装包地址，或直接用命令行从插件源安装：`, '',
+    `在 Harness 的「插件」页点「添加插件」，输入安装包地址 \`https://github.com/${releaseRepository}/releases/latest/download/dsh-commerce-plugin-universal.tgz\` 或上面的下载链接并确认，装到的是最新版本；也可以直接用命令行从插件源安装：`, '',
     '```sh',
     `dsh plugin --profile web add ${PACKAGE_NAME}@latest --registry ${DEFAULT_BASE}/registry`,
     '```', '',
