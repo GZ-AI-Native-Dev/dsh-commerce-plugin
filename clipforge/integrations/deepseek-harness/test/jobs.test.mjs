@@ -17,6 +17,21 @@ test('doctor describes the hosted engine without a backend or port',async()=>{co
 test('profile-independent dotenv model id and endpoint are preserved exactly',async()=>{const dir=await mkdtemp(join(tmpdir(),'model-config-'));const path=join(dir,'.env');await writeFile(path,'XCODER_MODEL=Xcoder1.0\nXCODER_BASE_URL=https://api.xcodex.vip/v1\nXCODER_API_KEY=fake\n');const c=await resolveConfig({},{CLIPFORGE_ENV_FILE:path});assert.equal(c.llm.model,'Xcoder1.0');assert.equal(c.llm.baseUrl,'https://api.xcodex.vip/v1');assert.ok(c.llm.apiKey==='fake');assert.equal(c.baseUrl,undefined);});
 test('invalid input makes no remote calls; missing link accepts images',async()=>{const {jobs,calls}=await fixture();for(const input of [{requestId:'request-123'},{...args,images:[]},{...args,durationSec:31},{...args,language:'bad'},{...args,subtitles:'yes'}])await assert.rejects(jobs.start(input));assert.equal(calls.length,0);});
 test('file artifacts use the Harness file output contract',async()=>{const {jobs}=await fixture();const tool=toolDefinitions(jobs).find(x=>x.name==='clipforge_commerce_status');const artifact={attachmentId:'sha256:'+'b'.repeat(64),name:'ad.mp4',bytes:99};assert.deepEqual(tool.output.render({}, {artifact})[1],{type:'file',attachment:artifact});});
+test('status stamps the moment the artifact reaches the conversation, once and idempotently',async()=>{
+ const {jobs}=await fixture();
+ await jobs.start(args);await wait(jobs);
+ const stored=JSON.parse(await readFile(join((await jobs.config()).jobsDir,args.requestId+'.json'),'utf8'));
+ assert.ok(stored.artifact);assert.equal(stored.artifactDeliveredAt,undefined,'running to done does not by itself claim the conversation received the file');
+ const first=await jobs.status({jobId:args.requestId});
+ assert.equal(first.status,'done');assert.ok(first.artifactDeliveredAt,'the first status call that carries the artifact stamps the delivery');
+ const stamp=first.artifactDeliveredAt;
+ const second=await jobs.status({jobId:args.requestId});
+ assert.equal(second.artifactDeliveredAt,stamp,'a later status call never moves the stamp');
+ const summary=(await jobs.list()).jobs.find(job=>job.jobId===args.requestId);
+ assert.ok(summary.artifactDeliveredAt>=Date.parse(stamp)-1000);assert.equal(summary.artifactPublished,true);
+ const detail=await jobs.detail({jobId:args.requestId});
+ assert.equal(detail.delivery.published,true);assert.equal(detail.delivery.deliveredAt,stamp);
+});
 
 test('fashion panel is propagated and remains pinned on resume',async()=>{
  const {jobs,c,calls}=await fixture();c.preferences.adMode='fashion';c.preferences.durationSec=8;c.videoGenerationEnabled=false;const uploaded={...args,url:undefined,images:['/readonly/product.png']};
