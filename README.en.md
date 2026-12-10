@@ -6,8 +6,8 @@
 
 English | [中文](README.md)
 
-[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek-Harness%20plugin-4D6BFE?style=flat-square)](https://github.com/GZ-AI-Native-Dev/dsh-plugin)
-[![Version](https://img.shields.io/badge/version-0.8.88-2EA44F?style=flat-square)](https://github.com/GZ-AI-Native-Dev/dsh-plugin/releases)
+[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek-Harness%20plugin-4D6BFE?style=flat-square)](https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin)
+[![Version](https://img.shields.io/badge/version-0.8.88-2EA44F?style=flat-square)](https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-x64%20%2F%20arm64-555?style=flat-square)](#other)
 [![Languages](https://img.shields.io/badge/languages-56-8957E5?style=flat-square)](#other)
@@ -62,7 +62,7 @@ A presenter holds the product and explains its selling points, with native lip s
 
 <p align="center"><img src="docs/showcase-talking.png" width="1080" alt="Talking-head showcase: espresso machine, no-rinse towel and clear drink tote"></p>
 
-<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-espresso.mp4">Espresso machine</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-towel.mp4">No-rinse towel</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-tote.mp4">Clear drink tote</a></sub></p>
+<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-espresso.mp4">Espresso machine</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-towel.mp4">No-rinse towel</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-tote.mp4">Clear drink tote</a></sub></p>
 
 ### Remake
 
@@ -70,7 +70,7 @@ Retakes a reference video's scene, lighting and camera work with a new product a
 
 <p align="center"><img src="docs/showcase-remake.png" width="1080" alt="Remake showcase: LV OnTheGo tote and fish-snack reference/remake pairs"></p>
 
-<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/lv-remake.mp4">LV OnTheGo tote</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fish-remake.mp4">Fish-snack pack</a></sub></p>
+<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/lv-remake.mp4">LV OnTheGo tote</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fish-remake.mp4">Fish-snack pack</a></sub></p>
 
 ### Fashion
 
@@ -78,7 +78,7 @@ Street-style fashion framing and material close-ups, no narration. 6–30 s.
 
 <p align="center"><img src="docs/showcase-fashion.png" width="1080" alt="Fashion showcase: cream halter dress and rose-gold watch"></p>
 
-<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fashion-halter.mp4">Cream halter dress</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fashion-watch.mp4">Rose-gold watch</a></sub></p>
+<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fashion-halter.mp4">Cream halter dress</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fashion-watch.mp4">Rose-gold watch</a></sub></p>
 
 ### Transition show
 
@@ -89,7 +89,7 @@ Arranges 2–9 existing clips into one video with transitions or picture-in-pict
 ### In Harness (recommended)
 
 1. Open the **Plugins** page and click **Add plugin**.
-2. Enter the install repository address `https://github.com/GZ-AI-Native-Dev/dsh-plugin` and confirm.
+2. Enter the package address `https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases/latest/download/dsh-clipforge-commerce-universal.tgz` and confirm.
 3. The 「电商广告」 entry appears in the sidebar. Open it, pick a mode and start.
 
 FFmpeg and the image components ship inside the installed files — one set each for Windows x64, macOS Intel / Apple silicon, Linux x64 / arm64 — so nothing is downloaded on first use.
@@ -147,7 +147,7 @@ An update downloads and verifies the new package (components and runtimes for ev
 
 - **Self-improving experience pool**: customer feedback becomes writing constraints, so similar products automatically avoid known problems. QC defects are logged automatically; a defect reported in chat via `clipforge_commerce_rsi capture` is injected into planning, scriptwriting and prompt compilation (constraint block + negative list), so later jobs avoid it without manual work.
 - **Runtime**: Node 22 or newer; Windows x64, macOS (Intel / Apple silicon), Linux x64 / arm64. FFmpeg and the image components are bundled.
-- **Release notes**: see [GitHub Releases](https://github.com/GZ-AI-Native-Dev/dsh-plugin/releases); the full log lives in `clipforge/integrations/deepseek-harness/HISTORY.md`.
+- **Release notes**: see [GitHub Releases](https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases); the full log lives in `clipforge/integrations/deepseek-harness/HISTORY.md`.
 
 ## License
 

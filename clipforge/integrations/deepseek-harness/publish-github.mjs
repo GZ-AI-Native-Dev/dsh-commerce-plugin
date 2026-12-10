@@ -14,7 +14,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 const OSS = 'oss://ecjoy-media-us-20260921/plugins';
 const OSS_ENDPOINT = '--endpoint=oss-us-west-1.aliyuncs.com';
 const KEEP = 3;
-const INSTALL_REPOSITORY = 'GZ-AI-Native-Dev/dsh-commerce-plugin';
+const INSTALL_REPOSITORY = 'GZ-AI-Native-Dev/dsh-commerce-install';
 const installAddress = `https://github.com/${INSTALL_REPOSITORY}`;
 const RUNTIME_DEPENDENCIES = ['@deepseek-ai/schemastery', 'pinyin-pro', 'playwright', 'undici', 'yaml'];
 const run = (command, args, options = {}) => options.capture ? execFileSync(command, args, { stdio: 'pipe', encoding: 'utf8', cwd: options.cwd }).trim() : execFileSync(command, args, { stdio: 'inherit', cwd: options.cwd });

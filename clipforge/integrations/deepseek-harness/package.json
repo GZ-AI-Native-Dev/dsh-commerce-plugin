@@ -17,11 +17,11 @@
   "author": "Mathew <Mathew123@gmail.com>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/GZ-AI-Native-Dev/dsh-plugin.git"
+    "url": "git+https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin.git"
   },
-  "homepage": "https://github.com/GZ-AI-Native-Dev/dsh-plugin#readme",
+  "homepage": "https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin#readme",
   "bugs": {
-    "url": "https://github.com/GZ-AI-Native-Dev/dsh-plugin/issues"
+    "url": "https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/issues"
   },
   "type": "module",
   "main": "./index.mjs",

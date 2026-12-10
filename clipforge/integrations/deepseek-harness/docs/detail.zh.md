@@ -16,7 +16,7 @@
 ## 安装
 
 1. 打开 Harness 的「插件」页，点「添加插件」。
-2. 输入安装包地址并确认：`https://github.com/GZ-AI-Native-Dev/dsh-plugin/releases/latest/download/dsh-clipforge-commerce-universal.tgz`。
+2. 输入安装包地址并确认：`https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases/latest/download/dsh-clipforge-commerce-universal.tgz`。
 
 安装文件里已经带上 FFmpeg 和图片处理组件（各系统一份），第一次使用不需要下载，也无需手动安装。
 

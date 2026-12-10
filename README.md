@@ -6,8 +6,8 @@
 
 中文 | [English](README.en.md)
 
-[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek-Harness%20插件-4D6BFE?style=flat-square)](https://github.com/GZ-AI-Native-Dev/dsh-plugin)
-[![Version](https://img.shields.io/badge/version-0.8.88-2EA44F?style=flat-square)](https://github.com/GZ-AI-Native-Dev/dsh-plugin/releases)
+[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek-Harness%20插件-4D6BFE?style=flat-square)](https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin)
+[![Version](https://img.shields.io/badge/version-0.8.88-2EA44F?style=flat-square)](https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-x64%20%2F%20arm64-555?style=flat-square)](#其他)
 [![Languages](https://img.shields.io/badge/语言-56%20种-8957E5?style=flat-square)](#其他)
@@ -62,7 +62,7 @@
 
 <p align="center"><img src="docs/showcase-talking.png" width="1080" alt="电商口播效果展示：咖啡机、免洗洗发巾、透明饮料手提袋"></p>
 
-<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-espresso.mp4">咖啡机</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-towel.mp4">免洗洗发巾</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-tote.mp4">透明饮料手提袋</a></sub></p>
+<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-espresso.mp4">咖啡机</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-towel.mp4">免洗洗发巾</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-tote.mp4">透明饮料手提袋</a></sub></p>
 
 ### 复刻爆款
 
@@ -70,7 +70,7 @@
 
 <p align="center"><img src="docs/showcase-remake.png" width="1080" alt="复刻爆款效果展示：LV OnTheGo 托特包与馋典贝黄鱼酥的原片和复刻成片"></p>
 
-<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/lv-remake.mp4">LV OnTheGo 托特包</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fish-remake.mp4">馋典贝 黄鱼酥</a></sub></p>
+<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/lv-remake.mp4">LV OnTheGo 托特包</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fish-remake.mp4">馋典贝 黄鱼酥</a></sub></p>
 
 ### 时尚广告
 
@@ -78,7 +78,7 @@
 
 <p align="center"><img src="docs/showcase-fashion.png" width="1080" alt="时尚广告效果展示：奶油色挂脖长裙与玫瑰金腕表"></p>
 
-<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fashion-halter.mp4">奶油色挂脖长裙</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fashion-watch.mp4">玫瑰金腕表</a></sub></p>
+<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fashion-halter.mp4">奶油色挂脖长裙</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fashion-watch.mp4">玫瑰金腕表</a></sub></p>
 
 ### 转场 show
 
@@ -89,7 +89,7 @@
 ### 在 Harness 里（推荐）
 
 1. 打开 Harness 的「插件」页，点 **添加插件**。
-2. 输入安装仓库地址 `https://github.com/GZ-AI-Native-Dev/dsh-plugin` 并确认。
+2. 输入安装包地址 `https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases/latest/download/dsh-clipforge-commerce-universal.tgz` 并确认。
 3. 装好后左侧出现「电商广告」，点进去选模式即可开始。
 
 安装文件里已带 FFmpeg 和图片处理组件（Windows x64、macOS Intel / Apple 芯片、Linux x64 / arm64 各一份），第一次使用**不需要再下载**。
@@ -147,7 +147,7 @@ dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ec
 
 - **自进化经验池**：客户反馈沉淀为写稿约束，同类商品自动避开已知问题。交付质检坏点自动记入台账；对话中反馈的坏点用 `clipforge_commerce_rsi capture` 记录后，命中教训会在规划 / 台词写稿与提示词编译（约束段 + 负面词）三处自动注入，同类新任务无需人工干预。
 - **运行环境**：Node 22 及以上；Windows x64、macOS（Intel / Apple 芯片）、Linux x64 / arm64。安装包内自带 FFmpeg 和图片处理组件。
-- **版本记录**：见 [GitHub Releases](https://github.com/GZ-AI-Native-Dev/dsh-plugin/releases)；完整记录在 `clipforge/integrations/deepseek-harness/HISTORY.md`。
+- **版本记录**：见 [GitHub Releases](https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases)；完整记录在 `clipforge/integrations/deepseek-harness/HISTORY.md`。
 
 ## License
 
