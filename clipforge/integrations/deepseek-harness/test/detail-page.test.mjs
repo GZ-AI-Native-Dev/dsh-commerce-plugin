@@ -22,7 +22,8 @@ test('each language names a detail document whose banner ships beside it', async
       assert.ok(manifest.files.includes(join('docs', destination)), `${destination} ships`);
       assert.ok((await size(join('docs', destination))) < 5 * 1024 * 1024);
     }
-    assert.ok(document.includes('https://github.com/GZ-AI-Native-Dev/dsh-clipforge-commerce'));
+    assert.ok(document.includes('registry'));
+    assert.ok(!document.includes('github.com/GZ-AI-Native-Dev/dsh-clipforge-commerce'));
   }
 });
 
