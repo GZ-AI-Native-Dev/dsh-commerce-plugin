@@ -37,7 +37,7 @@ dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ec
 dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/plugins/registry
 ```
 
-Do not update by entering the repository address in Add Plugin again. Some Harness versions then report that they cannot tell which package the dependency change installed. If you see that message, remove this plugin and add it again, or use the Update button above.
+Updating downloads and verifies the new package first, and the plugin keeps working meanwhile. Do not add the same package address again to update: some Harness versions then report that they cannot tell which package the dependency change installed. If you see that message, remove this plugin and add it again, or use the Update button above.
 
 ## Use
 
