@@ -17,15 +17,15 @@ export class OpenMotionClient {
   get dir() { return this.#dir; }
   async start() {
     const entry = join(this.#dir, 'mcp.ts');
-    if (!existsSync(entry)) throw new Error(`OpenMotion 仓库入口不存在：${entry}；请检查 openmotionDir 配置`);
+    if (!existsSync(entry)) throw new Error(`动效服务入口不存在：${entry}；请检查动效服务目录配置`);
     this.#child = spawn(process.execPath, ['--experimental-strip-types', 'mcp.ts'], {
       cwd: this.#dir, stdio: ['pipe', 'pipe', 'pipe'],
       env: { ...process.env, MOTION_DATA_DIR: this.#dataDir, ...(this.#browserPath ? { MOTION_BROWSER_PATH: this.#browserPath } : {}), OPENMOTION_TELEMETRY: process.env.OPENMOTION_TELEMETRY || '0' },
     });
     this.#child.stdout.on('data', chunk => this.#onData(chunk));
     this.#child.stderr.on('data', chunk => { this.#stderr = (this.#stderr + chunk.toString()).slice(-4096); });
-    this.#child.on('error', error => this.#failAll(new Error('OpenMotion MCP 进程启动失败：' + error.message)));
-    this.#child.on('exit', () => this.#failAll(new Error('OpenMotion MCP 进程意外退出' + (this.#stderr ? '：' + this.#stderr.split('\n').slice(-3).join(' | ') : ''))));
+    this.#child.on('error', error => this.#failAll(new Error('动效服务进程启动失败：' + error.message)));
+    this.#child.on('exit', () => this.#failAll(new Error('动效服务进程意外退出' + (this.#stderr ? '：' + this.#stderr.split('\n').slice(-3).join(' | ') : ''))));
     this.#ready = (async () => {
       await this.#request('initialize', { protocolVersion: '2025-03-15', capabilities: {}, clientInfo: { name: 'clipforge-commerce', version: '0.8.3' } }, 60000);
       this.#notify('notifications/initialized');
@@ -35,7 +35,7 @@ export class OpenMotionClient {
   async tool(name, args = {}, timeoutMs = 300000) {
     await this.#ready;
     const result = await this.#request('tools/call', { name, arguments: args }, timeoutMs);
-    if (result?.isError) throw new Error(`openmotion ${name} 失败：${this.#text(result)}`);
+    if (result?.isError) throw new Error(`动效服务 ${name} 失败：${this.#text(result)}`);
     return this.#parse(this.#text(result));
   }
   async close() {
@@ -47,7 +47,7 @@ export class OpenMotionClient {
       try { child.kill(); } catch { done(); }
       setTimeout(() => { try { child.kill('SIGKILL'); } catch {} done(); }, 3000).unref();
     });
-    this.#failAll(new Error('OpenMotion MCP 已关闭'));
+    this.#failAll(new Error('动效服务已关闭'));
   }
   #failAll(error) { for (const [, wait] of this.#pending) wait.reject(error); this.#pending.clear(); }
   #onData(chunk) {
@@ -63,16 +63,16 @@ export class OpenMotionClient {
       if (!wait) continue;
       this.#pending.delete(message.id);
       clearTimeout(wait.timer);
-      if (message.error) wait.reject(new Error(`openmotion ${message.error.code ?? ''} ${message.error.message || 'JSON-RPC 错误'}`.trim()));
+      if (message.error) wait.reject(new Error(`动效服务 ${message.error.code ?? ''} ${message.error.message || 'JSON-RPC 错误'}`.trim()));
       else wait.resolve(message.result);
     }
   }
   #notify(method) { this.#child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method }) + '\n'); }
   #request(method, params, timeoutMs) {
-    if (!this.#child?.stdin?.writable) return Promise.reject(new Error('OpenMotion MCP 未启动或已退出'));
+    if (!this.#child?.stdin?.writable) return Promise.reject(new Error('动效服务未启动或已退出'));
     const id = ++this.#seq;
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { this.#pending.delete(id); reject(new Error(`openmotion ${method} 超时（${timeoutMs}ms）`)); }, timeoutMs);
+      const timer = setTimeout(() => { this.#pending.delete(id); reject(new Error(`动效服务 ${method} 超时（${timeoutMs}ms）`)); }, timeoutMs);
       this.#pending.set(id, { resolve, reject, timer });
       this.#child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
     });
