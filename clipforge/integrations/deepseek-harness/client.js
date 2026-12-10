@@ -555,7 +555,7 @@ window.__ModuleLoader__.load({
     const PROGRESS_TAB = 'dsh-clipforge-commerce/progress', PROGRESS_KIND = 'clipforge-commerce-progress';
     const PIPELINE = [['product', '商品解析'], ['references', '参考图'], ['script', '脚本台词'], ['gate', '闸门'], ['approval', '审批'], ['video', '视频生成'], ['quality', '质检'], ['delivery', '交付']];
     const STAGE_NODE = [['product', /^ingest$/], ['references', /^(assess_and_prepare_reference_set|translate_image_|refine_reference_)/], ['script', /^(ugc_plan|wan3_compile|wan3_pe_optimize)/], ['gate', /^prompt_gate$/], ['video', /^(native_ugc_video_|replicate_video|save_video)/], ['quality', /^(dialogue_gate|content_check|subtitle_gate)/], ['delivery', /^(burn_subtitles|deliver_video)/]];
-    const STAGE_TEXT = { ingest: '抓取并解析商品', assess_and_prepare_reference_set: '评估并准备参考集', translate_image_: '图片文字翻译', refine_reference_: '精修参考图', ugc_plan: '撰写分镜与台词', wan3_compile: '编译 wan3 五段式提示词', wan3_pe_optimize: 'wan3-pe 五段式优化', prompt_gate: '提示词闸门', native_ugc_video_submit: '提交视频任务', replicate_video: '复刻视频生成', native_ugc_video_poll: '等待视频模型生成', save_video: '下载成片', dialogue_gate: '台词语检', content_check: '内容质检', subtitle_gate: '字幕成片校验', burn_subtitles: '烧录字幕', deliver_video: '交付成片' };
+    const STAGE_TEXT = { ingest: '抓取并解析商品', assess_and_prepare_reference_set: '评估并准备参考集', translate_image_: '图片文字翻译', refine_reference_: '精修参考图', ugc_plan: '撰写分镜与台词', wan3_compile: '编译 wan3 五段式提示词', wan3_pe_optimize: 'wan3-pe 五段式优化', prompt_gate: '提示词闸门', native_ugc_video_submit: '提交视频任务', replicate_video: '复刻视频生成', native_ugc_video_poll: '等待视频模型生成', save_video: '下载成片', dialogue_gate: '台词语检', content_check: '内容质检', subtitle_gate: '字幕成片校验', burn_subtitles: '烧录字幕', deliver_video: '交付成片', deliver_pending: '成片已生成 · 等待发送到对话', deliver_unpublished: '成片已生成 · 附件通道不可用' };
     const ROLE_TEXT = { 'presenter-product': '人物与商品', 'product-views': '商品视角', 'product-detail': '商品细节', 'product-kit': '商品套装', scene: '场景' };
     const QUALITY_TEXT = { passed: '通过', pass: '通过', issues: '有问题', failed: '未通过', clean: '通过' };
     const stageText = stage => Object.entries(STAGE_TEXT).find(([key]) => stage.startsWith(key))?.[1] || stage;
@@ -577,11 +577,22 @@ window.__ModuleLoader__.load({
         else if (id === 'approval') state = awaiting || job.pendingApproval ? 'active' : (ACTIVE_JOBS.has(job.status) ? ops.some(op => /^(native_ugc_video_submit|replicate_video)$/.test(op.stage)) && job.status !== 'prepared' : true) ? 'skipped' : 'waiting';
         // Nothing will start a node the job never reached once the job has stopped for good.
         else if (job.status === 'done' || (!ACTIVE_JOBS.has(job.status) && job.status !== 'prepared')) state = 'skipped';
-        const since = running?.startedAt || (state === 'held' ? last.startedAt : '') || (state === 'active' && id === 'approval' ? ops.find(op => op.status === 'awaiting_approval')?.startedAt || job.updatedAt || '' : '');
-        return { id, label, state, since, stage: running?.stage || '' };
+        // 交付节点只有对应到「附件真正回到对话」（artifactDeliveredAt，第一次带回成片的
+        // status/postprocess 调用打上）才算已完成：只存好了文件、助手还没在对话里带回时，
+        // 亮成进行中的等待态，别让用户看到「已交付」却拿不到片。旧数据没有这两个字段的按旧语义。
+        let waitingDelivery = '';
+        if (id === 'delivery' && job.status === 'done' && (job.artifactDeliveredAt !== undefined || job.artifactPublished !== undefined)) {
+          if (when(job.artifactDeliveredAt) > 0) state = 'done';
+          else { state = 'active'; waitingDelivery = job.artifactPublished === false ? 'deliver_unpublished' : 'deliver_pending'; }
+        }
+        const since = running?.startedAt || (state === 'held' ? last.startedAt : '') || (state === 'active' && id === 'approval' ? ops.find(op => op.status === 'awaiting_approval')?.startedAt || job.updatedAt || '' : '') || (waitingDelivery ? job.updatedAt : '');
+        return { id, label, state, since, stage: waitingDelivery || running?.stage || '' };
       });
     }
     const elapsed = (from, now) => { const start = typeof from === 'number' ? from : Date.parse(from); if (!Number.isFinite(start)) return ''; const s = Math.max(0, Math.round((now - start) / 1000)); return s < 60 ? `${s} 秒` : s < 3600 ? `${Math.floor(s / 60)} 分钟` : `${Math.floor(s / 3600)} 小时 ${Math.floor(s % 3600 / 60)} 分`; };
+    // 运行中的计时走秒表（M:SS / H:MM:SS）：视频生成一等等数分钟，分钟粒度的文字看起来像卡住。
+    const runningClock = (from, now) => { const start = typeof from === 'number' ? from : Date.parse(from); if (!Number.isFinite(start)) return ''; const s = Math.max(0, Math.round((now - start) / 1000)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60; const two = n => String(n).padStart(2, '0'); return h ? `${h}:${two(m)}:${two(ss)}` : `${m}:${two(ss)}`; };
+    const when = value => typeof value === 'number' ? value : Date.parse(value || '') || 0;
     const bytes = n => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
     // Shared job feed for the settings page, the progress tab and the tool cards: one poll loop, polling
     // every second while a job is active and every ten seconds otherwise for as long as something watches it.
@@ -891,7 +902,9 @@ body[data-ds-dark-theme] .cf-ver{--cfv-line:#3a3b42;--cfv-tile:#30313a;--cfv-ink
     }
     function useClock(enabled) {
       const [now, setNow] = React.useState(Date.now());
-      React.useEffect(() => { if (!enabled || typeof setInterval !== 'function') return; const id = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(id); }, [enabled]);
+      // 秒级走动：面板本身很小，活跃期间每秒一次重渲染换实时计时；隐藏窗口被浏览器节流时，
+      // feed 的 focus/visibilitychange 唤醒会立即补一次读取，画面不会停在旧时刻。
+      React.useEffect(() => { if (!enabled || typeof setInterval !== 'function') return; const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, [enabled]);
       return now;
     }
     function ProgressGlyph({ size = 16, className }) {
@@ -945,7 +958,7 @@ body[data-ds-dark-theme] .cf-ver{--cfv-line:#3a3b42;--cfv-tile:#30313a;--cfv-ink
           : h('p', { className: 'cfp-empty' }, state('approval') === 'skipped' ? '本次无需付费确认。' : '尚未到付费确认。');
         case 'video': return [
           kv([['模型', d.video.model], ['分辨率', d.video.resolution], ['原生口型', d.video.audioEnabled == null ? '' : d.video.audioEnabled ? '开启' : '关闭'], ['任务 ID', d.video.taskId]]),
-          d.video.submittedAt ? h('p', { key: 'w', className: 'cfp-note' }, `已提交，等待 ${elapsed(d.video.submittedAt, now)}`, d.video.pollingSince && d.video.pollingSince !== d.video.submittedAt ? `（轮询自 ${clock(Date.parse(d.video.pollingSince))}）` : '', '。耗时由视频模型决定，这里不显示估算进度。') : state('video') === 'active' ? h('p', { key: 's', className: 'cfp-note' }, '正在提交视频任务…') : h('p', { key: 'e', className: 'cfp-empty' }, '尚未提交视频任务。'),
+          d.video.submittedAt ? h('p', { key: 'w', className: 'cfp-note' }, `已提交，等待 ${runningClock(d.video.submittedAt, now)}`, d.video.pollingSince && d.video.pollingSince !== d.video.submittedAt ? `（轮询自 ${clock(Date.parse(d.video.pollingSince))}）` : '', '。计时每秒走动；耗时由视频模型决定，这里不显示估算进度。') : state('video') === 'active' ? h('p', { key: 's', className: 'cfp-note' }, '正在提交视频任务…') : h('p', { key: 'e', className: 'cfp-empty' }, '尚未提交视频任务。'),
           d.video.submissionUncertain ? h('p', { key: 'u', className: 'cfp-warning', role: 'status' }, '上次提交结果未知，可能已计费：请在对话中核对回执，勿直接重试。') : null];
         case 'quality': return [
           kv([['内容质检', QUALITY_TEXT[d.quality.status] || d.quality.status || '未出具'], ['台词语检', d.quality.dialogue.pass == null ? '无对白或未执行' : d.quality.dialogue.pass ? '通过' : '未通过'], ['台词完整率', d.quality.dialogue.recall ?? ''], ['台词纯净率', d.quality.dialogue.precision ?? ''], ['时长', d.quality.technical.duration != null ? `${Number(d.quality.technical.duration).toFixed(1)} 秒` : ''], ['画幅', d.quality.technical.width ? `${d.quality.technical.width}×${d.quality.technical.height}` : ''], ['原生音轨', d.quality.technical.nativeAudio == null ? '' : d.quality.technical.nativeAudio ? '有' : '无'], ['字幕', d.quality.subtitlesBurned ? '已烧录' : '']]),
@@ -953,8 +966,8 @@ body[data-ds-dark-theme] .cf-ver{--cfv-line:#3a3b42;--cfv-tile:#30313a;--cfv-ink
           d.quality.dialogue.errors.length ? h('div', { key: 'd', className: 'cfp-issues' }, h('b', null, '语检明细'), list(d.quality.dialogue.errors)) : null,
           d.quality.warnings.length ? h('div', { key: 'w', className: 'cfp-issues' }, h('b', null, '降级记录'), list(d.quality.warnings.map(w => `${stageText(w.stage)}：${w.reason}`))) : null];
         case 'delivery': return [
-          kv([['结果', d.delivery.qualityStage === 'finished_with_issues' ? '已交付（带有质检问题）' : d.delivery.qualityStage === 'finished' ? '已交付' : d.status === 'done' ? '已结束' : '尚未交付'], ['成片', d.delivery.artifact?.name], ['大小', d.delivery.artifact?.bytes != null ? bytes(d.delivery.artifact.bytes) : ''], ['完成时间', d.delivery.finishedAt ? clock(Date.parse(d.delivery.finishedAt)) : '']]),
-          h('p', { key: 'n', className: 'cfp-note' }, '成片以对话中的附件交付，可在对话里直接打开。')];
+          kv([['结果', d.delivery.deliveredAt ? d.delivery.qualityStage === 'finished_with_issues' ? '已交付（带有质检问题）' : '已交付' : d.delivery.published ? '已生成 · 等待发送到对话' : d.status === 'done' ? '已生成 · 附件未发布' : '尚未交付'], ['成片', d.delivery.artifact?.name], ['大小', d.delivery.artifact?.bytes != null ? bytes(d.delivery.artifact.bytes) : ''], ['完成时间', d.delivery.finishedAt ? clock(Date.parse(d.delivery.finishedAt)) : ''], ['附件送达', d.delivery.deliveredAt ? clock(when(d.delivery.deliveredAt)) : '']]),
+          h('p', { key: 'n', className: 'cfp-note' }, '成片通过对话附件交付：显示「等待发送到对话」时，在对话里让助手查询一次任务进度，成片就会以附件出现在对话中；「附件送达」有时刻才算真正交到你手上。')];
         default: return null;
       }
     }
@@ -978,7 +991,9 @@ body[data-ds-dark-theme] .cf-ver{--cfv-line:#3a3b42;--cfv-tile:#30313a;--cfv-ink
       const [expanded, setExpanded] = React.useState(0);
       const [copied, setCopied] = React.useState(false);
       const jobs = snapshot.jobs;
-      const job = jobs.find(item => item.jobId === picked) || jobs.find(item => ACTIVE_JOBS.has(item.status)) || jobs[0];
+      // 自动跟随「最近创建」的活跃任务：如果按 updatedAt 挑选，一个还在跑的旧任务每保存一次
+      // 就跳回队首，同会话连发多个任务时面板会在任务间跳变或卡在旧任务上。手选任务永远优先。
+      const job = jobs.find(item => item.jobId === picked) || jobs.filter(item => ACTIVE_JOBS.has(item.status)).sort((a, b) => b.createdAt - a.createdAt)[0] || jobs[0];
       const nodes = job ? pipelineNodes(job) : PIPELINE.map(([id, label]) => ({ id, label, state: 'waiting', since: '', stage: '' }));
       const nodeId = job && manual.jobId === job.jobId && nodes.some(node => node.id === manual.nodeId) ? manual.nodeId : (nodes.find(node => node.state === 'active') || [...nodes].reverse().find(node => node.state === 'done' || node.state === 'failed') || nodes[0]).id;
       const now = useClock(nodes.some(node => node.state === 'active'));
@@ -1018,7 +1033,7 @@ body[data-ds-dark-theme] .cf-ver{--cfv-line:#3a3b42;--cfv-tile:#30313a;--cfv-ink
           h('ol', { className: 'cfp-nodes', 'aria-label': '制作流程' }, nodes.map(node => {
             const live = node.state === 'active', run = node.state === 'done' ? lastRun(node) : undefined;
             const taken = !run?.startedAt || !run?.finishedAt ? '' : Date.parse(run.finishedAt) - Date.parse(run.startedAt) < 1000 ? '不足 1 秒' : elapsed(run.startedAt, Date.parse(run.finishedAt));
-            const runningFor = live && node.since ? elapsed(node.since, now) : '';
+            const runningFor = live && node.since ? runningClock(node.since, now) : '';
             return h('li', { key: node.id, 'data-state': node.state, 'data-reached': node.state === 'done' || node.state === 'active' }, h('button', { type: 'button', className: 'cfp-node', 'data-state': node.state, 'aria-current': node.id === nodeId ? 'step' : undefined, 'aria-label': `${node.label}：${stateLabel(node)}`, onClick: () => ui.select(node.id) },
               h('span', { className: 'cfp-dot', 'data-state': node.state, 'aria-hidden': true }, h(NodeMark, { state: node.state })),
               h('span', { className: 'cfp-node-main' }, h('span', { className: 'cfp-node-label' }, node.label),
@@ -1038,6 +1053,7 @@ body[data-ds-dark-theme] .cf-ver{--cfv-line:#3a3b42;--cfv-tile:#30313a;--cfv-ink
 .cfp-tool *{box-sizing:border-box}
 .cfp-tool{display:flex;align-items:center;gap:8px;min-width:0;height:calc(24px + var(--dsh-content-font-delta,0px));font-size:var(--dsh-content-font-size-secondary,13px);color:var(--cfp-ink-2);font-family:inherit}
 .cfp-tool-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cfp-tool-time{font-variant-numeric:tabular-nums}
 .cfp-tool-live{display:inline-flex;flex:none;width:6px;height:6px;border-radius:50%;background:var(--cfp-live);animation:cfp-pulse 2s ease-in-out infinite}
 .cfp .cfp-tool-link,.cfp-tool-link{flex:none;border:.5px solid var(--cfp-line-2);border-radius:999px;background:var(--dsw-alias-bg-base,#fff);color:var(--cfp-ink-2);font:inherit;font-size:11px;line-height:16px;height:auto;padding:2px 8px;cursor:pointer;transition:background .15s,color .15s}
 .cfp-tool-link:hover{background:var(--dsw-alias-interactive-bg-hover-solid,#eceef3);color:var(--cfp-ink)}
@@ -1048,11 +1064,15 @@ body[data-ds-dark-theme] .cfp-tool{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;-
     function ToolProgress({ feed, reveal, toolName }) {
       const snapshot = React.useSyncExternalStore(feed.subscribe, feed.getSnapshot);
       React.useEffect(() => { if (toolName !== 'clipforge_commerce_status') reveal(); }, [toolName]);
-      const job = snapshot.jobs.find(item => ACTIVE_JOBS.has(item.status)) || snapshot.jobs[0];
+      // 与进度面板同一规则：跟最近创建的活跃任务，不被旧任务的保存顶掉。
+      const job = snapshot.jobs.filter(item => ACTIVE_JOBS.has(item.status)).sort((a, b) => b.createdAt - a.createdAt)[0] || snapshot.jobs[0];
       const current = job && pipelineNodes(job).find(node => node.state === 'active');
+      const live = Boolean(job && ACTIVE_JOBS.has(job.status));
+      const now = useClock(live);
+      const wait = live && current?.since ? runningClock(current.since, now) : '';
       return h('div', { className: 'cfp-tool' }, h('style', null, toolStyles),
         job ? h('span', { className: current ? 'cfp-tool-live' : '', 'aria-hidden': true }) : null,
-        h('span', { className: 'cfp-tool-text' }, job ? `${job.title} · ${current ? (current.id === 'approval' ? '等待确认费用' : stageText(current.stage)) : JOB_STATUS[job.status] || job.status}` : '电商广告任务'),
+        h('span', { className: 'cfp-tool-text' }, job ? `${job.title} · ${current ? (current.id === 'approval' ? '等待确认费用' : stageText(current.stage)) : JOB_STATUS[job.status] || job.status}` : '电商广告任务', wait ? h('span', { className: 'cfp-tool-time' }, ` · ${wait}`) : null),
         h('button', { type: 'button', className: 'cfp-tool-link', onClick: reveal }, '查看进度'));
     }
     // Colours come from the DSH theme tokens with light fallbacks, so the tab follows the host theme.
@@ -1105,6 +1125,8 @@ body[data-ds-dark-theme] .cfp-tool{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;-
 .cfp-dot[data-state=active]{color:var(--cfp-live)}
 .cfp-dot[data-state=held]{color:var(--cfp-warn)}
 .cfp-dot{position:relative;display:block;width:16px;height:16px;margin-top:2px;color:var(--cfp-line-2);flex:none}
+.cfp-dot[data-state=active]{color:var(--cfp-live);animation:cfp-breathe 2.4s ease-in-out infinite}
+.cfp-dot[data-state=held]{color:var(--cfp-warn);animation:cfp-breathe 3.6s ease-in-out infinite}
 .cfp-dot[data-state=done]{color:var(--cfp-ok)}
 .cfp-dot[data-state=failed]{color:var(--cfp-bad)}
 .cfp-mark{display:block;transition:color .2s}

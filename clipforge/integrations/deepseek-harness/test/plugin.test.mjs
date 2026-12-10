@@ -64,7 +64,7 @@ test('host serves the task feed as one owner-only exact route on the shared /api
   assert.deepEqual(Object.keys(envelope).sort(),['result','rpcId','type']);assert.equal(envelope.type,'server-response');assert.equal(envelope.rpcId,'rpc-1');
   assert.equal(envelope.result.ok,true);assert.equal(envelope.result.value.total,1);
   assert.equal(envelope.result.value.jobs[0].title,'项链');assert.equal(envelope.result.value.jobs[0].elapsedSec,5);
-  assert.deepEqual(Object.keys(envelope.result.value.jobs[0]).sort(),['adMode','approvalRemaining','createdAt','delivered','durationSec','elapsedSec','error','jobId','language','operations','pendingApproval','qualityIssues','qualityStage','stage','status','title','updatedAt','usage','videoModel'].sort());
+  assert.deepEqual(Object.keys(envelope.result.value.jobs[0]).sort(),['adMode','approvalRemaining','artifactDeliveredAt','artifactPublished','createdAt','delivered','durationSec','elapsedSec','error','jobId','language','operations','pendingApproval','qualityIssues','qualityStage','stage','status','title','updatedAt','usage','videoModel'].sort());
   assert.ok(!JSON.stringify(envelope).includes('never leave the host'));
   const showcaseRoute=routes.get('/api/clipforge-commerce/showcase');
   assert.deepEqual([...showcaseRoute.methods],['POST']);assert.equal(showcaseRoute.requestBody,'buffered');

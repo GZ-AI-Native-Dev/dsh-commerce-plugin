@@ -260,7 +260,7 @@ test('a finished job marks the path done or skipped and a failed step turns its 
   assert.equal(nodes(tree, 'section')[0].props['aria-label'], '脚本台词详情');
 });
 
-test('the video node reports the submitted task id and wait time instead of an estimated progress', async () => {
+test('the video node reports the submitted task id and a ticking wait clock instead of an estimated progress', async () => {
   const now = Date.now();
   const detail = progressDetail();
   Object.assign(detail.video, { taskId: 'task-99', submittedAt: new Date(now - 185000).toISOString(), pollingSince: new Date(now - 180000).toISOString() });
@@ -268,8 +268,68 @@ test('the video node reports the submitted task id and wait time instead of an e
   render(PROGRESS_TAB); await settled(); render(PROGRESS_TAB); await settled();
   nodes(render(PROGRESS_TAB), 'li').filter(node => node.children[0]?.props.className === 'cfp-node')[5].children[0].props.onClick();
   const text = JSON.stringify(nodes(render(PROGRESS_TAB), 'section')[0]);
-  assert.match(text, /task-99/); assert.match(text, /已提交，等待 \d+ 分钟/); assert.match(text, /720P/); assert.match(text, /原生口型/);
+  assert.match(text, /task-99/); assert.match(text, /已提交，等待 3:0\d/); assert.match(text, /720P/); assert.match(text, /原生口型/);
   assert.match(text, /不显示估算进度/);
+});
+
+test('the panel and the tool card follow the newest created task, not whichever task last saved', async () => {
+  const now = Date.now();
+  // The older task keeps saving (newer updatedAt, sits first as the backend sorts), the newer task is quieter.
+  const oldTask = { jobId: 'old-task', status: 'running', stage: 'native_ugc_video_poll', adMode: 'commerce', durationSec: 20, title: '旧任务', createdAt: now - 3600000, updatedAt: now, delivered: false, qualityStage: '', qualityIssues: 0, error: '', usage: {},
+    operations: [{ stage: 'ingest', status: 'completed' }, { stage: 'ugc_plan', status: 'completed' }, { stage: 'prompt_gate', status: 'completed' }, { stage: 'native_ugc_video_submit', status: 'completed' }, { stage: 'native_ugc_video_poll', status: 'started', startedAt: new Date(now - 600000).toISOString() }] };
+  const newTask = { jobId: 'new-task', status: 'running', stage: 'ugc_plan', adMode: 'commerce', durationSec: 15, title: '新任务', createdAt: now - 90000, updatedAt: now - 30000, delivered: false, qualityStage: '', qualityIssues: 0, error: '', usage: {},
+    operations: [{ stage: 'ingest', status: 'completed' }, { stage: 'ugc_plan', status: 'started', startedAt: new Date(now - 30000).toISOString() }] };
+  const feed = { total: 2, truncated: false, jobs: [oldTask, newTask] };
+  const { render, nodes, draw } = await panel({ feed, detail: progressDetail() });
+  render(PROGRESS_TAB); await quiet();
+  const tree = render(PROGRESS_TAB);
+  assert.equal(nodes(tree, 'select')[0].props.value, 'new-task', 'the newest created task is the one being followed');
+  assert.match(JSON.stringify(tree), /新任务/);
+  const card = draw('tool.call.toolview[clipforge_commerce_create]', { toolName: 'clipforge_commerce_create', callId: 'c1' });
+  assert.match(JSON.stringify(card), /新任务 · 撰写分镜与台词/);
+  assert.doesNotMatch(JSON.stringify(card), /旧任务/);
+});
+
+test('the delivery node is done only when the artifact has actually reached the conversation', async () => {
+  const now = Date.now();
+  const base = extra => ({ jobId: 'job-delivery', status: 'done', stage: 'finished', adMode: 'fashion', durationSec: 10, title: '项链', createdAt: now - 600000, updatedAt: now - 500000, delivered: true, qualityStage: 'finished', qualityIssues: 0, error: '', usage: { videoSubmissions: 1 },
+    operations: [{ stage: 'ingest', status: 'completed' }, { stage: 'deliver_video', status: 'completed', startedAt: new Date(now - 510000).toISOString(), finishedAt: new Date(now - 500000).toISOString() }], ...extra });
+  const rowsOf = async job => { const { render, nodes } = await panel({ feed: { total: 1, truncated: false, jobs: [job] }, detail: progressDetail() }); render(PROGRESS_TAB); await quiet(); return nodes(render(PROGRESS_TAB), 'li').filter(node => node.children[0]?.props.className === 'cfp-node'); };
+  const delivered = rowsOf(base({ artifactDeliveredAt: now - 480000, artifactPublished: true }));
+  assert.equal((await delivered).at(-1).children[0].props['data-state'], 'done');
+  assert.equal((await delivered).at(-1).children[0].props['aria-label'], '交付：已完成');
+  const waiting = rowsOf(base({ artifactDeliveredAt: null, artifactPublished: true }));
+  assert.equal((await waiting).at(-1).children[0].props['data-state'], 'active');
+  assert.equal((await waiting).at(-1).children[0].props['aria-label'], '交付：进行中');
+  assert.match(JSON.stringify((await waiting).at(-1)), /等待发送到对话/);
+  const legacy = rowsOf(base({}));
+  assert.equal((await legacy).at(-1).children[0].props['data-state'], 'done', 'receipts without the new fields keep the legacy meaning');
+  // The delivery detail says the same thing the node does, with the send-to-chat mechanism spelled out.
+  const detail = progressDetail();
+  Object.assign(detail, { jobId: 'job-delivery', status: 'done', delivery: { qualityStage: 'finished', artifact: { name: 'ad.mp4', bytes: 1048576 }, published: true, deliveredAt: null, finishedAt: new Date(now - 500000).toISOString() } });
+  const { render, nodes } = await panel({ feed: { total: 1, truncated: false, jobs: [base({ artifactDeliveredAt: null, artifactPublished: true })] }, detail });
+  render(PROGRESS_TAB); await quiet(); render(PROGRESS_TAB); await quiet();
+  const text = JSON.stringify(nodes(render(PROGRESS_TAB), 'section')[0]);
+  assert.match(text, /已生成 · 等待发送到对话/); assert.match(text, /让助手查询一次任务进度/);
+  const deliveredDetail = progressDetail();
+  Object.assign(deliveredDetail, { jobId: 'job-delivery', status: 'done', delivery: { qualityStage: 'finished', artifact: { name: 'ad.mp4', bytes: 1048576 }, published: true, deliveredAt: new Date(now - 480000).toISOString(), finishedAt: new Date(now - 500000).toISOString() } });
+  const panel2 = await panel({ feed: { total: 1, truncated: false, jobs: [base({ artifactDeliveredAt: now - 480000, artifactPublished: true })] }, detail: deliveredDetail });
+  panel2.render(PROGRESS_TAB); await quiet(); panel2.render(PROGRESS_TAB); await quiet();
+  assert.doesNotMatch(JSON.stringify(nodes(panel2.render(PROGRESS_TAB), 'section')[0]), /已生成 · 等待发送到对话/);
+  assert.match(JSON.stringify(nodes(panel2.render(PROGRESS_TAB), 'section')[0]), /已交付/);
+});
+
+test('a running node carries a ticking seconds clock, not a minute-granular label', async () => {
+  const now = Date.now();
+  const feed = progressFixture(now);
+  feed.jobs = [{ jobId: 'job-live', status: 'running', stage: 'native_ugc_video_poll', adMode: 'commerce', durationSec: 20, title: '保温杯', createdAt: now - 400000, updatedAt: now, delivered: false, qualityStage: '', qualityIssues: 0, error: '', usage: {},
+    operations: [{ stage: 'ingest', status: 'completed' }, { stage: 'ugc_plan', status: 'completed' }, { stage: 'prompt_gate', status: 'completed' }, { stage: 'native_ugc_video_submit', status: 'completed' }, { stage: 'native_ugc_video_poll', status: 'started', startedAt: new Date(now - 185000).toISOString() }] }];
+  const { render, nodes, intervals } = await panel({ feed, detail: progressDetail() });
+  render(PROGRESS_TAB); await quiet();
+  const rows = nodes(render(PROGRESS_TAB), 'li').filter(node => node.children[0]?.props.className === 'cfp-node');
+  assert.equal(rows[5].children[0].props['data-state'], 'active');
+  assert.match(rows[5].children[0].children[2].children[0], /^3:0\d$/, 'the video node shows a live M:SS clock');
+  assert.ok(intervals.some(interval => interval.ms === 1000), 'the panel clock ticks every second while a node runs');
 });
 
 test('the progress tab explains an unreadable feed instead of inventing progress', async () => {
@@ -889,7 +949,7 @@ test('the header summarises status, finished steps and the last refresh; finishe
   // The running step uses crisp vector strokes and a smooth blue gradient, without pixel blocks or halo layers.
   assert.deepEqual(rows[4].children[0].children[0].children.map(child => child.tag), ['svg']);
   assert.ok(rows[4].props['data-reached'],'the running step is on the walked path');
-  assert.match(rows[4].children[0].children[2].children[0], /^(0 秒|\d+ 分钟)$/, 'numeric timestamps never produce NaN durations');
+  assert.match(rows[4].children[0].children[2].children[0], /^\d+(?::[0-5]\d){1,2}$/, 'numeric timestamps never produce NaN durations');
   assert.doesNotMatch(text(tree), /NaN/);
   assert.match(pipelineSheet(), /\.cfp \.cfp-node\[data-state=active\]\{[^}]*linear-gradient/);
   assert.match(pipelineSheet(), /\.cfp \.cfp-node\[data-state=active\]:after\{[^}]*cfp-breathe 2\.4s ease-in-out/);
