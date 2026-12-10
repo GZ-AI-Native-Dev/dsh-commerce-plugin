@@ -192,76 +192,76 @@
       "sha256": "a636a7183c58006351acbaf35303c0ed85c6e1320fd4e80de453ba6157de6311"
     },
     {
-      "name": "sharp-win32-x64-0.34.5.tgz",
+      "name": "sharp-win32-x64-0.35.5.tgz",
       "target": "win32-x64",
-      "url": "https://registry.npmjs.org/@img/sharp-win32-x64/-/sharp-win32-x64-0.34.5.tgz",
-      "integrity": "sha512-+29YMsqY2/9eFEiW93eqWnuLcWcufowXewwSNIT6UwZdUUCrM3oFjMWH/Z6/TMmb4hlFenmfAVbpWeup2jryCw==",
+      "url": "https://registry.npmjs.org/@img/sharp-win32-x64/-/sharp-win32-x64-0.35.5.tgz",
+      "integrity": "sha512-x76eH0vEiHlcMQu8Y8IenntaACtddpT6W0wmXtWrnKcnKI7ME5DdgqhAD6SEWOEl1v2zDvkZDhFA9KnURwpfqg==",
       "package": "@img/sharp-win32-x64",
-      "sha256": "e6c77a8f898da7c3fc17bc637e0b7af2bb99e50d61607996967930d97081c388"
+      "sha256": "16a804181ddd258ca6fe7079b2faa0c0356654c9db3d93ab0a80ec5e5161c3d4"
     },
     {
-      "name": "sharp-darwin-x64-0.34.5.tgz",
+      "name": "sharp-darwin-x64-0.35.5.tgz",
       "target": "darwin-x64",
-      "url": "https://registry.npmjs.org/@img/sharp-darwin-x64/-/sharp-darwin-x64-0.34.5.tgz",
-      "integrity": "sha512-YNEFAF/4KQ/PeW0N+r+aVVsoIY0/qxxikF2SWdp+NRkmMB7y9LBZAVqQ4yhGCm/H3H270OSykqmQMKLBhBJDEw==",
+      "url": "https://registry.npmjs.org/@img/sharp-darwin-x64/-/sharp-darwin-x64-0.35.5.tgz",
+      "integrity": "sha512-+BR255RhDlpygUpOc/Jdt1nT6DQ3XG/ERo5wbcdOf5Q320dKtPCKPLR1LJs9VGXRaMa8l1uUa0tkCNOXiAxZUw==",
       "package": "@img/sharp-darwin-x64",
-      "sha256": "f9d90067c4e53c2d7947c8040e842c376257644491607cc0643809f44f03b23c"
+      "sha256": "56c3308ae36d93bb9332217d78a330505c2c710d874d24354116629a035fdcd7"
     },
     {
-      "name": "sharp-libvips-darwin-x64-1.2.4.tgz",
+      "name": "sharp-libvips-darwin-x64-1.3.4.tgz",
       "target": "darwin-x64",
-      "url": "https://registry.npmjs.org/@img/sharp-libvips-darwin-x64/-/sharp-libvips-darwin-x64-1.2.4.tgz",
-      "integrity": "sha512-1IOd5xfVhlGwX+zXv2N93k0yMONvUlANylbJw1eTah8K/Jtpi15KC+WSiaX/nBmbm2HxRM1gZ0nSdjSsrZbGKg==",
+      "url": "https://registry.npmjs.org/@img/sharp-libvips-darwin-x64/-/sharp-libvips-darwin-x64-1.3.4.tgz",
+      "integrity": "sha512-iR2OKH80yi0U+dUplyh3/xdpFvps6YkCwsXenIJxqxR1v9o+xtKTGbS9H7cps+2Vxjc8B1j96p75NmTGjIhtpQ==",
       "package": "@img/sharp-libvips-darwin-x64",
-      "sha256": "82994201ae8df58db02c35010548df2ebbb8cf39f9d21ba1bdf29b7102fb6ca4"
+      "sha256": "02a59a80669f04591bb050398e3fe2aa1a736624339e6aeafb9a7f33d3599b4f"
     },
     {
-      "name": "sharp-darwin-arm64-0.34.5.tgz",
+      "name": "sharp-darwin-arm64-0.35.5.tgz",
       "target": "darwin-arm64",
-      "url": "https://registry.npmjs.org/@img/sharp-darwin-arm64/-/sharp-darwin-arm64-0.34.5.tgz",
-      "integrity": "sha512-imtQ3WMJXbMY4fxb/Ndp6HBTNVtWCUI0WdobyheGf5+ad6xX8VIDO8u2xE4qc/fr08CKG/7dDseFtn6M6g/r3w==",
+      "url": "https://registry.npmjs.org/@img/sharp-darwin-arm64/-/sharp-darwin-arm64-0.35.5.tgz",
+      "integrity": "sha512-QRUlFQ0WxvdWyqqG/WtI3iupfD5rBzmCHXSdPsY91sAtVtTo7Q4cb6zOccZ3gqEqkr0f1As1ehLqmEpDsRf+lg==",
       "package": "@img/sharp-darwin-arm64",
-      "sha256": "553ed774fa3be2290f1e55eadbd7f8350c06001939107a15810d9d6488bf2fc2"
+      "sha256": "52168af984c322e5548bebfb437a9976244824338ea5b8a5b1e0cdaaf06480cb"
     },
     {
-      "name": "sharp-libvips-darwin-arm64-1.2.4.tgz",
+      "name": "sharp-libvips-darwin-arm64-1.3.4.tgz",
       "target": "darwin-arm64",
-      "url": "https://registry.npmjs.org/@img/sharp-libvips-darwin-arm64/-/sharp-libvips-darwin-arm64-1.2.4.tgz",
-      "integrity": "sha512-zqjjo7RatFfFoP0MkQ51jfuFZBnVE2pRiaydKJ1G/rHZvnsrHAOcQALIi9sA5co5xenQdTugCvtb1cuf78Vf4g==",
+      "url": "https://registry.npmjs.org/@img/sharp-libvips-darwin-arm64/-/sharp-libvips-darwin-arm64-1.3.4.tgz",
+      "integrity": "sha512-5R89nBYiRdUlSWJxPhO+GVtaXzXSxKnRu/xqMn3KTA3L9EB9Oy/P+Nn2f2vlhPuUdy/Zusb2DarbyTpGCfEDuw==",
       "package": "@img/sharp-libvips-darwin-arm64",
-      "sha256": "2b7a106979fc6c3e9ba27a7b9e305c610a0c11c2d10aac3b3d317d706cf302f7"
+      "sha256": "e8350e62344d027995ef46cdd97a5ea1c88bc54ab82ab8c3fcb0c076d839675f"
     },
     {
-      "name": "sharp-linux-x64-0.34.5.tgz",
+      "name": "sharp-linux-x64-0.35.5.tgz",
       "target": "linux-x64",
-      "url": "https://registry.npmjs.org/@img/sharp-linux-x64/-/sharp-linux-x64-0.34.5.tgz",
-      "integrity": "sha512-MEzd8HPKxVxVenwAa+JRPwEC7QFjoPWuS5NZnBt6B3pu7EG2Ge0id1oLHZpPJdn3OQK+BQDiw9zStiHBTJQQQQ==",
+      "url": "https://registry.npmjs.org/@img/sharp-linux-x64/-/sharp-linux-x64-0.35.5.tgz",
+      "integrity": "sha512-SxFtLTeJInhAA9Q836kux2vZNeOBQEx658qvbboZScr0wIARym3IcGmW7KpVD5sbVg0Ojy+udFQdayYIZyoNog==",
       "package": "@img/sharp-linux-x64",
-      "sha256": "fe13679b222907d9584214bf837d5d92c9456ba0880fc24625dd118ab7918ef9"
+      "sha256": "556787285d3244c07686a355de5b5a4c4d0019a12785bf24764e756a96ea3334"
     },
     {
-      "name": "sharp-libvips-linux-x64-1.2.4.tgz",
+      "name": "sharp-libvips-linux-x64-1.3.4.tgz",
       "target": "linux-x64",
-      "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.2.4.tgz",
-      "integrity": "sha512-tJxiiLsmHc9Ax1bz3oaOYBURTXGIRDODBqhveVHonrHJ9/+k89qbLl0bcJns+e4t4rvaNBxaEZsFtSfAdquPrw==",
+      "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.3.4.tgz",
+      "integrity": "sha512-GJ//SSXbnwSDes02umB3nDJLFcQzw8a18V8fyhqr6tV515tOEMdImjjxj1AoafMRz56F3PHgftnj1QEKSU1zkw==",
       "package": "@img/sharp-libvips-linux-x64",
-      "sha256": "43c132f5a31dc0d38aff8376fdce66b4761118a451e41dfa36f9829d9607c07c"
+      "sha256": "e371cb713fc8822c96a0d3fb60a3d092799d0aefab6d7f1fb3b72d8d75f1d109"
     },
     {
-      "name": "sharp-linux-arm64-0.34.5.tgz",
+      "name": "sharp-linux-arm64-0.35.5.tgz",
       "target": "linux-arm64",
-      "url": "https://registry.npmjs.org/@img/sharp-linux-arm64/-/sharp-linux-arm64-0.34.5.tgz",
-      "integrity": "sha512-bKQzaJRY/bkPOXyKx5EVup7qkaojECG6NLYswgktOZjaXecSAeCWiZwwiFf3/Y+O1HrauiE3FVsGxFg8c24rZg==",
+      "url": "https://registry.npmjs.org/@img/sharp-linux-arm64/-/sharp-linux-arm64-0.35.5.tgz",
+      "integrity": "sha512-LYVx5JTsOM2CBzmxreh+nl64/3H6Xb09iSLknqH47z2T2DFFxDeFLP5y4dJwe6H7uGQlHPyEEtIqyo3DYsRwdQ==",
       "package": "@img/sharp-linux-arm64",
-      "sha256": "a1b6abb82159f8e9700f337ea9fc977892ddf41fbcbcfe168ae047a5cddc70be"
+      "sha256": "2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d"
     },
     {
-      "name": "sharp-libvips-linux-arm64-1.2.4.tgz",
+      "name": "sharp-libvips-linux-arm64-1.3.4.tgz",
       "target": "linux-arm64",
-      "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm64/-/sharp-libvips-linux-arm64-1.2.4.tgz",
-      "integrity": "sha512-excjX8DfsIcJ10x1Kzr4RcWe1edC9PquDRRPx3YVCvQv+U5p7Yin2s32ftzikXojb1PIFc/9Mt28/y+iRklkrw==",
+      "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm64/-/sharp-libvips-linux-arm64-1.3.4.tgz",
+      "integrity": "sha512-Y3dgX/6lE2QhQb+Gxy0WZxfg9MEm/JBjamZpS2IklP7xIQoKN4hzAm7KcMVGtaVDt3neE9OKBC7vAfonA/Lr1A==",
       "package": "@img/sharp-libvips-linux-arm64",
-      "sha256": "bbbac2ec3c5e3ba8e8051d92a23887ae40ca30ed37555da5ffe356e58781a56d"
+      "sha256": "495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845"
     }
   ]
 }

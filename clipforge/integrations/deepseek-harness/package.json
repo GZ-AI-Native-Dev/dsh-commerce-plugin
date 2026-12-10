@@ -1,6 +1,6 @@
 {
   "name": "dsh-clipforge-commerce",
-  "version": "0.8.88",
+  "version": "0.8.89",
   "icon": "icon.svg",
   "description": "Harness 原生电商口播、时尚广告与复刻爆款视频，Wan3 提示词优化（wan3-pe 五段式）、通用浏览器抓图、官方精简分镜与跨平台媒体工具",
   "keywords": [
@@ -89,7 +89,6 @@
   "license": "MIT",
   "dependencies": {
     "@deepseek-ai/schemastery": "3.19.0",
-    "@huggingface/transformers": "4.2.0",
     "hyperframes": "0.9.7",
     "pinyin-pro": "3.29.5",
     "playwright": "1.58.2",
@@ -126,7 +125,6 @@
   },
   "bundledDependencies": [
     "@deepseek-ai/schemastery",
-    "@huggingface/transformers",
     "hyperframes",
     "pinyin-pro",
     "playwright",
@@ -140,7 +138,6 @@
   },
   "bundleDependencies": [
     "@deepseek-ai/schemastery",
-    "@huggingface/transformers",
     "hyperframes",
     "pinyin-pro",
     "playwright",
