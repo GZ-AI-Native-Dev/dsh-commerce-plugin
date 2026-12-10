@@ -1,11 +1,12 @@
-# 发版流水线：push 形如 vX.Y.Z 的 tag 时，在 mac + windows + linux runner 上分别打桌面安装包，
+# 发版流水线：push 形如 desktop-vX.Y.Z 的 tag 时，在 mac + windows + linux runner 上分别打桌面安装包，
 # 并把 .dmg / .exe / .AppImage 上传到对应的 GitHub Release（即"别人一键下载即用"）；
 # 另出一份 clipforge-skill.zip（zip 根即 skill 文件夹，可直接上传 claude.ai 的 Skills 面板）。
 name: Release Desktop
 
 on:
   push:
-    tags: ["v*"]
+    # 插件版本也用 vX.Y.Z 打 tag 并发布 Release，桌面安装包只认 desktop-v 前缀，避免跟着插件版本跑
+    tags: ["desktop-v*"]
 
 permissions:
   contents: write # 创建 Release / 上传产物需要
