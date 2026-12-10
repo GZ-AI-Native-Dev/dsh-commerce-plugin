@@ -107,18 +107,16 @@ async function publishTree(payload, stage, version, treeOnly) {
   console.log(`${repositoryAddress} 默认分支已更新为 ${version}（${run('git', ['rev-parse', '--short', 'HEAD'], { cwd: clone, capture: true })}）`);
 }
 
-// The notes list this version's pull requests as a What's Changed list, then one download row per system, then how
-// to install it. Each system's component archive rides on the release page as an asset, beside its digests.
-async function publishRelease(payload, version, changes, pullRequests) {
+// The notes list this version's pull requests as a What's Changed list, then the one universal package to download,
+// then how to install it. That package carries every system's components, so a single asset serves them all.
+async function publishRelease(payload, version, changes, pullRequests, archivePath) {
   const tag = `v${version}`;
   const tags = gh(['release', 'list', '--repo', repository, '--json', 'tagName', '--jq', '.[].tagName', '--limit', '100'], { capture: true }).split('\n');
   const previous = tags.filter(name => versionOf(name) && compareVersions(version, versionOf(name)) > 0).sort((a, b) => compareVersions(versionOf(b), versionOf(a)))[0];
   const manifest = JSON.parse(await readFile(join(payload, 'native-manifest.json'), 'utf8'));
-  const assets = [
-    ...Object.values(manifest.targets).map(target => join(payload, 'native-assets', target.archive.name)),
-    join(payload, 'native-assets', manifest.checksums),
-  ];
-  const notes = releaseNotes({ repository, pullRepository: pullRepository(), tag, changes, pullRequests, manifest, previous });
+  const assets = [archivePath, `${archivePath}.sha256`];
+  const notes = releaseNotes({ repository, pullRepository: pullRepository(), tag, changes, pullRequests,
+    archive: { name: basename(archivePath), bytes: (await stat(archivePath)).size }, previous });
   if (tags.includes(tag)) {
     gh(['release', 'edit', '--repo', repository, tag, '--notes', notes]);
     for (const asset of gh(['release', 'view', '--repo', repository, tag, '--json', 'assets', '--jq', '.assets[].name'], { capture: true }).split('\n').filter(Boolean))
@@ -127,7 +125,7 @@ async function publishRelease(payload, version, changes, pullRequests) {
   gh(['release', 'upload', tag, ...assets, '--repo', repository]);
   const uploaded = Number(gh(['release', 'view', '--repo', repository, tag, '--json', 'assets', '--jq', '.assets | length'], { capture: true }));
   if (uploaded !== assets.length) throw new Error(`Release ${tag} carries ${uploaded} files, expected ${assets.length}`);
-  console.log(`Release ${tag} 已发布：${assets.length} 个组件，按系统和架构命名`);
+  console.log(`Release ${tag} 已发布：通用安装包与校验值`);
   const prefix = `${OSS}/native/${version}/`;
   ossutil(['cp', '-r', '-f', join(payload, 'native-assets') + '/', prefix]);
   const listing = ossutil(['ls', prefix.replace(/\/$/, '') + '/', '-s'], { capture: true }).split('\n').filter(line => line.startsWith('oss://'));
@@ -181,7 +179,7 @@ try {
   if (!record) throw new Error(`README.md has no record for ${source.version}`);
   await publishTree(payload, stage, source.version, treeOnly);
   if (treeOnly === undefined) {
-    await publishRelease(payload, source.version, record.split(/(?<=。)/).filter(Boolean), pullRequests);
+    await publishRelease(payload, source.version, record.split(/(?<=。)/).filter(Boolean), pullRequests, archive);
     await prune();
   }
 } finally {
