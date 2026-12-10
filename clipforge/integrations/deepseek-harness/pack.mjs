@@ -33,7 +33,16 @@ if(uiBaseIndex!==-1){
 }
 execFileSync(join(sourceRoot,'node_modules/.bin/esbuild'),[join(root,'native-engine.mjs'),'--bundle','--platform=node','--format=esm','--target=node22','--external:./native-runtime.mjs','--external:./runtime-options.mjs','--external:./rsi/lessons.mjs','--external:playwright',`--outfile=${join(root,'engine.mjs')}`],{stdio:'inherit'});
 const stage=await mkdtemp(join(tmpdir(),'clipforge-native-package-'));try{const payload=join(stage,'package');await mkdir(payload);
- for(const path of ['index.mjs','reference-set.mjs','reference-images.mjs','replicate-live.mjs','runtime-options.mjs','host-config.mjs','config.mjs','model-config-check.mjs','preferences.mjs','languages.json','jobs.mjs','engine.mjs','registry.mjs','update.mjs','native-runtime.mjs','native-archive.mjs','product-images.mjs','cli.mjs','client.js','rsi','show','show-template.html','transition-show.mjs','show-pip-template.html','pip-show.mjs','package.json','dsh-plugin.json','cordis.patch.yml','README.md','LICENSE','icon.svg','skills','locale','docs/detail.zh.md','docs/detail.en.md','docs/banner.zh.jpg','docs/banner.en.jpg','showcase'])await cp(join(root,path),join(payload,path),{recursive:true});
+ for(const path of ['index.mjs','reference-set.mjs','reference-images.mjs','replicate-live.mjs','runtime-options.mjs','host-config.mjs','config.mjs','model-config-check.mjs','preferences.mjs','languages.json','jobs.mjs','engine.mjs','registry.mjs','update.mjs','native-runtime.mjs','native-archive.mjs','product-images.mjs','cli.mjs','client.js','rsi','show','show-template.html','transition-show.mjs','show-pip-template.html','pip-show.mjs','package.json','dsh-plugin.json','cordis.patch.yml','README.md','LICENSE','icon.svg','skills','locale','docs/detail.zh.md','docs/detail.en.md','docs/banner.zh.jpg','docs/banner.en.jpg','docs/icon.png','showcase','screenshots.json'])await cp(join(root,path),join(payload,path),{recursive:true});
+  // The install repository links HISTORY.md from its README; generate it from README's version records so the two
+  // never drift apart.
+  {
+    const readmeText=await readFile(join(payload,'README.md'),'utf8');
+    const marker='## 版本记录';
+    const markerAt=readmeText.indexOf(marker);
+    if(markerAt===-1)throw new Error('README.md has no version records to generate HISTORY.md from');
+    await writeFile(join(payload,'HISTORY.md'),`# 版本记录\n\n本文件由打包脚本从 README.md 的「版本记录」一节生成，发版时只需更新 README.md。\n\n${readmeText.slice(markerAt).trim()}\n`);
+  }
  await mkdir(join(payload,'runtime'));for(const name of ['gate-video-prompt.mjs','gate-dialogue.mjs','transcribe-local.mjs'])await cp(join(sourceRoot,'../scripts',name),join(payload,'runtime',name));
  // The dependencies are inside the archive's node_modules. pnpm ignores bundledDependencies and asks the registry
  // for each declared dependency, so the published manifest declares none.

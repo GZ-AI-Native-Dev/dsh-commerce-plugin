@@ -56,6 +56,8 @@
     "docs/detail.en.md",
     "docs/banner.zh.jpg",
     "docs/banner.en.jpg",
+    "docs/icon.png",
+    "screenshots.json",
     "showcase",
     "client.js",
     "show",
