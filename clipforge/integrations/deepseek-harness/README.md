@@ -56,7 +56,7 @@ dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ec
 
 ## 版本记录
 
-- 0.8.87：发布页改为一个通用安装包，内含 macOS Intel、macOS Apple 芯片、Windows x64、Linux x64、Linux arm64 的组件，另附一份校验值，不再逐个系统列出组件文件。从仓库地址安装仍然随仓库带上全部组件，装好即可出片。
+- 0.8.87：发布页改为一个通用安装包，内含 macOS Intel、macOS Apple 芯片、Windows x64、Linux x64、Linux arm64 的组件，另附一份校验值，不再逐个系统列出组件文件。发布页放在源码仓库 `GZ-AI-Native-Dev/dsh-plugin`，安装仓库只作为「添加插件」的地址。从仓库地址安装仍然随仓库带上全部组件，装好即可出片。
 - 0.8.86：从仓库地址安装的插件也带上全部系统的 FFmpeg 和图片处理组件（macOS Intel、macOS Apple 芯片、Windows x64、Linux x64、Linux arm64），第一次使用不再下载，装好即可出片。发布页仍按系统列出这些组件和校验值文件。每个版本对应一个 PR，发布说明按 PR 列出改动。
 - 0.8.85：FFmpeg 和图片处理组件改为每个系统一个压缩包，文件名写明版本、系统和架构，例如 `dsh-clipforge-commerce_0.8.85_windows_amd64.tar.gz`，另有一份校验值文件。这些压缩包和校验值文件也放在 GitHub 发布页的文件列表里，可以直接下载；从仓库地址安装的插件第一次使用时，只下载自己系统的这一个包。说明文档补充了用命令行按包名从插件源安装和更新的方法。
 - 0.8.84：GitHub 发布页不再放安装包、校验值、FFmpeg 和图片处理组件，只保留源码和本版更新说明。安装包、校验值和这些组件都只在插件源上，从仓库地址安装的插件只从插件源下载。
