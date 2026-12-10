@@ -594,12 +594,12 @@ const shots=bounds.slice(0,-1).map((t,i)=>({i:i+1,t0:t,t1:bounds[i+1],line:lines
    if(job.openmotionProjectId&&job.openmotionPrepared&&!p.dryRun){
     const exported=await client.tool('openmotion_export_request',{action:'request',projectId:job.openmotionProjectId,requestId:job.jobId+'-export-resume',expectedRevision:job.openmotionPrepared.revision,versionId:job.openmotionPrepared.versionId,audio:'optional'},120000);
     const outcome=await this.awaitOpenMotionExport(client,dir,job.openmotionProjectId,exported.job?.id||exported.jobId||exported.id,signal);
-    if(!outcome.done)throw new Error('OpenMotion 恢复导出失败：'+outcome.diagnostics.slice(0,400));
+    if(!outcome.done)throw new Error('动效服务恢复导出失败：'+outcome.diagnostics.slice(0,400));
     return outcome;
    }
    // 2. 创建 reference_video 工程（openmotion 自带的复刻工作流载体）
    const created=await client.tool('openmotion_create_project',{requestId:job.jobId,projectType:'reference_video',referenceUrl,title,requirements:`商品：${product}。把参考视频重制成这件商品自己的广告，保留参考的镜头编排、节奏与转场；语言 ${p.language}。${p.requirements||''}`,namingLanguage:p.language},600000);
-   const projectId=created.projectId||created.id;if(!projectId)throw new Error('OpenMotion 未返回工程编号');
+   const projectId=created.projectId||created.id;if(!projectId)throw new Error('动效服务未返回工程编号');
    job.openmotionProjectId=projectId;
    // 3. 参考视频：下载链接或复制本机文件，再用自带 ffmpeg 抽帧（复用本引擎的媒体运行时）
    const refPath=join(dir,'reference.mp4');

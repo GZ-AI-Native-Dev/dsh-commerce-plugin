@@ -336,7 +336,7 @@ window.__ModuleLoader__.load({
         fetch(openmotionUrl + '/api/templates')
           .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
           .then(data => { if (!cancelled) setTemplates(data.templates || []); })
-          .catch(() => { if (!cancelled) setError('暂时无法读取模板库，请确认 OpenMotion 服务已启动。服务地址由环境变量 CLIPFORGE_OPENMOTION_URL 注入。'); });
+          .catch(() => { if (!cancelled) setError('暂时无法读取模板库，请确认模板服务已启动，或检查插件里的模板服务地址配置。'); });
         return () => { cancelled = true; };
       }, [openmotionUrl]);
       const shown = (templates || []).filter(t => !query || ((t.title || '') + (t.subtitle || '')).toLowerCase().includes(query.toLowerCase()));
@@ -352,7 +352,7 @@ window.__ModuleLoader__.load({
       }
       return h('div', { className: 'cf-modal-root', role: 'dialog', 'aria-label': '选择爆款模板', 'aria-modal': 'true', ref: dialogRef, tabIndex: -1, onKeyDown: modalKeyDown, onClick: event => { if (event.target === event.currentTarget) onClose(); } },
         h('div', { className: 'cf-modal' },
-          h('div', { className: 'cf-modal-head' }, h('div', null, h('h3', null, '选择爆款模板'), h('p', null, '从 OpenMotion 模板库选择爆款效果；保存后在对话中提供商品图即可开始复刻。')),
+          h('div', { className: 'cf-modal-head' }, h('div', null, h('h3', null, '选择爆款模板'), h('p', null, '从模板库选择爆款效果；保存后在对话中提供商品图即可开始复刻。')),
             h('button', { type: 'button', className: 'cf-modal-x', 'aria-label': '关闭', onClick: onClose }, '×')),
           templates ? h('label', { className: 'cf-modal-filter' }, '搜索', h('input', { className: 'cf-control', type: 'search', value: query, placeholder: '搜索模板名称或描述', onChange: event => setQuery(event.target.value) })) : null,
           h('div', { className: 'cf-modal-grid' },
@@ -363,7 +363,7 @@ window.__ModuleLoader__.load({
               t.posterUrl ? h('img', { className: 'cf-tpl-img', src: openmotionUrl + t.posterUrl, alt: t.title, loading: 'lazy' }) : h('div', { className: 'cf-tpl-img' }),
               h('span', { className: 'cf-tpl-name' }, t.title),
               h('span', { className: 'cf-tpl-meta' }, Math.round(t.duration || 0) + ' 秒 · ' + (t.category || '爆款效果'))))),
-          h('div', { className: 'cf-modal-foot' }, templates ? '共 ' + templates.length + ' 个爆款模板（来自 OpenMotion 模板库）' : '')));
+          h('div', { className: 'cf-modal-foot' }, templates ? '共 ' + templates.length + ' 个爆款模板（来自模板库）' : '')));
     }
     function Panel({ scope, jobFeed, rpc }) {
       const state = React.useSyncExternalStore(callback => scope.subscribe(callback), () => scope.getSnapshot());
