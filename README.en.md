@@ -1,47 +1,89 @@
-<p align="center"><img src="docs/banner.en.png" alt="ClipForge — open-source AI e-commerce short-video generator: turn one product photo into a TikTok Shop / Reels / Shorts / Douyin ad that sells" width="820"/></p>
-
-# ClipForge — Open-source AI shopping-video maker ｜ One product photo, an auto-generated video that sells
-
-> **Turn one product photo into a short video that actually converts.** Upload a product image → AI extracts selling points · writes the script · **locks your product so it never gets distorted** · adds voiceover + subtitles + BGM → in tens of seconds you get a video ready to post to **TikTok Shop / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu**. **One person, dozens of videos a day · 0-cost batch production · open-source, no watermark.**
->
-> <sub>📌 Formerly『**带货剪手** / daihuo-jianshou』— repo · stars · history all carried over; also does "one-sentence topic → video" for any non-commerce subject.</sub>
-
-<p align="center"><strong>🌐 Website: <a href="https://xixihhhh.github.io/clipforge/en.html">xixihhhh.github.io/clipforge</a></strong> — see what ClipForge can sell for you in 30 seconds</p>
-
-<p align="center"><strong>🧑‍🎓 First time here? Start with the 👉 <a href="TUTORIAL.en.md">beginner tutorial (every step spelled out)</a></strong> · <a href="TUTORIAL.md">中文教程</a><br/><sub>Install · add one key · your first free video in 3 minutes · troubleshooting table · where your data lives</sub></p>
-
-<p align="right"><strong>English</strong> · <a href="README.md">中文</a></p>
-
 <p align="center">
-  <img src="https://github.com/xixihhhh/clipforge/actions/workflows/ci.yml/badge.svg" alt="CI" />
-  <img src="https://img.shields.io/badge/License-AGPL%20v3-blue?style=flat-square" alt="License: AGPL v3" />
-  <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
-  <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react" alt="React 19" />
-  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript" alt="TypeScript 5" />
-  <img src="https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat-square&logo=tailwindcss" alt="Tailwind CSS 4" />
-  <img src="https://img.shields.io/badge/FFmpeg-compositing-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
-  <img src="https://img.shields.io/badge/AI-multi--model-FF6F00?style=flat-square" alt="AI Multi-Model" />
-  <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill installs" /></a>
+  <img src="docs/logo.svg" width="88" alt="Video Make logo">
 </p>
 
-## ✨ Why ClipForge
+# Video Make
 
-| Exclusive | In one line |
-|---|---|
-| 🚀 **Two paths to a finished video** | Render at $0 with free stock, voiceover, and local compose—or confirm the price before AI generation |
-| 🧭 **Easy / Director modes** | One-tap automation for beginners; storyboard, model, cost, version, and repair controls for pros |
-| 🧬 **Cross-shot consistency** | Character, product, and previous-tail references adapt per model, with synced dialogue and ambience where supported |
-| 🔬 **Repair only the bad segment** | Keep every take; QC timestamps a precise retake, and spending needs confirmation |
-| 🎬 **Generate and edit** | Real image-to-video, then import footage to cut by text, remove silence, and burn captions |
-| 🛡️ **Protected spending** | Preview and validate before payment; recover tasks; run QC before choosing a rerender |
-| 📦 **Built to scale** | 391 templates, trend picks, viral replication, A/B variants, and batch production |
-| 🚦 **Compliance by default** | AIGC labels, banned-ad-term scanning, and publish checks ship enabled |
-| 🤖 **Agent-ready** | Web, MCP, CLI, and Skill share the same production capabilities |
+English | [中文](README.md)
 
-- **[Framing and platform export](docs/platform-framing.md)**: pin a finished version, preview blur / black padding / positioned crop, then export to selected destinations. Local processing with cancellation and per-platform retry, shared by Web / CLI / MCP.
+[![CI](https://github.com/xixihhhh/clipforge/actions/workflows/ci.yml/badge.svg)](https://github.com/xixihhhh/clipforge/actions/workflows/ci.yml)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue?style=flat-square)](LICENSE)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org)
+[![FFmpeg](https://img.shields.io/badge/FFmpeg-compositing-007808?style=flat-square&logo=ffmpeg)](https://ffmpeg.org)
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-installable-8A2BE2?style=flat-square)](skills/clipforge-video/SKILL.md)
+
+**Turn one product photo into a short video that actually sells.** Nine automated stages: script → judge rewrite → grid-locked storyboard → moving shots → voice & captions → QC → multi-platform export. The free path needs **no API key**, ships **without a watermark**, and keeps your data on your machine.
+
+<sub>**Video Make** = **ClipForge** (the shopping-video app) × **OpenMotion** (motion templates and render engine) · open-source · self-hosted · no watermark · formerly 带货剪手 / daihuo-jianshou</sub>
+
+<p align="center"><img src="docs/hero.en.png" width="1000" alt="ClipForge workflow: product photo → AI selling points and script → product-fidelity visuals → free voiceover and subtitles → TikTok / Reels / Shorts / Douyin shopping video"></p>
+
+<p align="center">
+  <b><a href="#architecture">Architecture</a></b> ·
+  <b><a href="#install">Install</a></b> ·
+  <b><a href="#core-capabilities">Core capabilities</a></b> ·
+  <b><a href="#cli--mcp--skill">CLI / MCP</a></b> ·
+  <b><a href="#supported-ai-models">Models</a></b> ·
+  <b><a href="#faq">FAQ</a></b>
+</p>
+
+<p align="center"><sub>Free stock + free voice-over + local compose = $0 videos ｜ AI runs are billed per second, and never start without your confirmation</sub></p>
+
+---
+
+## Architecture
+
+<p align="center"><a href="docs/architecture.png"><img src="docs/architecture.png" width="1120" alt="Video Make production architecture: nine-stage pipeline, asset and memory layer, hard gates and model foundation"></a></p>
+
+<p align="center"><sub>Click to enlarge · diagram labels are in Chinese · editable source: <code>docs/architecture.svg</code> (needs Ma Shan Zheng / LXGW WenKai installed)</sub></p>
+
+**Nine stages, one path.** `analyze → script → judge → keyframes → motion → voice → compose → qc → release`. Every stage reruns alone, an interrupted run resumes from its checkpoint, and a paid cloud task is never submitted twice.
+
+**An asset and memory layer shared across stages.** Creative intent, the visual bible, the shot contract, presenter sheets, product photos and scene anchors compile into every prompt. Scripts, assets, tasks and renders form one version tree. Bad cases enter an RSI experience pool; a repeat within two jobs is promoted into a gate rule.
+
+**Hard gates across the whole chain.** Prompt validation → pre-spend confirmation → render/dialogue QC → publish gate. A failure means rewriting the prompt, never deleting an assertion or silently spending money.
+
+The repository keeps three parts under one Git history:
+
+| Path | Responsibility | Run from the repository root |
+| --- | --- | --- |
+| `clipforge/` | ClipForge app, plugin integrations, MCP / CLI / Skill | `pnpm --dir clipforge dev` · `pnpm --dir clipforge test` |
+| `openmotion/` | OpenMotion motion templates, Studio and render engine | `npm --prefix openmotion run dev` · `npm --prefix openmotion run mcp` |
+| Root `src/`, `integrations/` | Legacy ClipForge entry point, still different from `clipforge/`; do not edit blindly before migration | `pnpm dev` · `pnpm test` |
+
+> Layout rules: [repository layout](docs/repository-layout.md) · open work: [module issue tracker](docs/module-issues.md).
+
+## Core capabilities
+
+<table>
+<tr>
+<td width="50%" valign="top"><b>🚀 Two paths to a finished video</b><br>Free stock + voice-over + local compose renders at <b>$0</b>; the AI path prints the model, call count and estimated cost before you confirm.</td>
+<td width="50%" valign="top"><b>🧭 Easy / Director modes</b><br>Easy mode is one-tap and shows a single progress card; Director mode exposes storyboard, model, cost, version and per-shot repair controls.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>🧬 Cross-shot consistency</b><br>One storyboard grid locks person, outfit, room and light. Presenter sheets, product photos and previous tail frames anchor every shot; capable models also generate synced dialogue and lip-sync.</td>
+<td width="50%" valign="top"><b>🔬 Repair only the bad segment</b><br>Takes are never overwritten. QC timestamps a bounded retake window, and you see its range, price and fallbacks before confirming.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>🎬 Generate and edit</b><br>Real image-to-video, plus text-based cutting of imported footage, silence removal, burned captions and OTIO / EDL / CSV export.</td>
+<td width="50%" valign="top"><b>📦 Built to scale</b><br>391 commerce recipes, trend picks, viral replication, A/B variants, batch production and breakpoint resume.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>🛡️ Protected spending</b><br>A free dryRun preview and pre-submit reference-quota checks; paid cloud tasks persist and can be recovered after a crash.</td>
+<td width="50%" valign="top"><b>🚦 Compliance by default</b><br>GB45438 explicit + implicit AIGC labels, ad-law banned-term scanning and a publish gate ship enabled.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>🤖 Agent-ready</b><br>Web, MCP, CLI and Skill share the same production capabilities — one sentence from an agent can produce a video.</td>
+<td width="50%" valign="top"><b>💻 Local-first</b><br>Next.js + SQLite + local files, open-source and self-hosted, no watermark, data stays on your machine by default.</td>
+</tr>
+</table>
 
 <details>
-<summary><b>📖 Optional: full feature and release details</b></summary>
+<summary><b>📖 Full feature and release details</b></summary>
+
+- **[Framing and platform export](docs/platform-framing.md)**: pin a finished version, preview blur / black padding / positioned crop, then export to selected destinations. Local processing with cancellation and per-platform retry, shared by Web / CLI / MCP.
 
 - 📁 **Local material library (v0.9.3)**: batch-upload your images and videos, deduplicate identical content, edit names and tags, search and preview, then assign materials to shots. Fill empty shots using only the current project's library; earlier takes are retained, and uploads can be cancelled or retried.
 
@@ -84,12 +126,6 @@
 
 </details>
 
-## 🧩 More from the same author
-
-- 🎭 [**Dramake**](https://github.com/xixihhhh/ai-short-drama-skill): a director-level AI short-drama Agent Skill that turns an idea, novel, or screenplay into a traceable workflow covering scripts, character bibles, storyboards, model and budget routing, voices, editing, and QA. It supports Codex, Claude Code, and WorkBuddy. Install it with `npx skills add xixihhhh/ai-short-drama-skill --skill dramake`.
-
-Want higher quality? Add one key: a single interface aggregates **7 platforms, 30+ curated models** (GPT Image 2 / **Seedance 2.5** / **MiniMax H3** / Kling O3 / Veo 3.1…), plus **200+ video models dynamically discovered** from the whole Atlas catalog — new models show up without upgrading the app. Self-hosted, open-source (AGPL-3.0) — your data never leaves your machine.
-
 ## 🎬 Sample: one product photo in, a postable video out (Seedance 2.5 field test)
 
 **The input is just the product photo below plus a one-sentence request.** Script, storyboard, visuals and voice are all generated by ClipForge: the judge panel tears up the "hi everyone" draft lines → one storyboard-grid generation locks the person/scene/product → one-tap full film:
@@ -125,15 +161,48 @@ Two more outputs from the same pipeline (input → output):
 
 Voices, dialogue and lip-sync are native model output, untouched; they autoplay on the <a href="https://xixihhhh.github.io/clipforge/en.html">website</a>.
 
-## 🚀 Run it in 30 seconds
+## Install
 
 ```bash
 docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge
 ```
 
-Open `http://localhost:3000` — **render your first video with no key at all** (free stock + free voiceover). Local dev / desktop app / model setup: see [Quick start](#quick-start).
+Open `http://localhost:3000` — **render your first video with no key at all** (free stock + free voiceover). Local dev / desktop app / model setup: see [Local development](#local-development).
 
 > 🧑‍🎓 **Not a developer?** Don't start here — read the [**beginner tutorial**](TUTORIAL.en.md): from downloading the desktop app to your first video, every click spelled out.
+
+## Local development
+
+> This project uses **pnpm** (declared in `packageManager`). Don't use `npm install` — pnpm's symlink layout makes npm error. No pnpm? Run `corepack enable` or `npm i -g pnpm`.
+
+```bash
+# Clone
+git clone https://github.com/xixihhhh/clipforge.git
+cd clipforge
+
+# Install (pnpm required)
+pnpm install
+
+# Start the dev server
+pnpm dev
+
+# Open the browser
+open http://localhost:3000
+```
+
+> Every push / PR runs `lint → test → build` via **GitHub Actions** (see `.github/workflows/ci.yml`); it merges only when green.
+
+### First-time setup
+
+1. Click **Settings** (top-right) and configure at least one AI platform's API key (we recommend **[Atlas Cloud](https://www.atlascloud.ai?ref=JPM683)** — one key for LLM + image + video)
+2. Configure the LLM (needed for script generation; any OpenAI-compatible endpoint works)
+3. In "Defaults," pick your default image / video models (e.g. GPT Image 2, Seedance 2.5)
+4. (Optional) Add a character under "On-camera" and brand visuals under "Brand"
+5. Back on the home page, click **New project** to start
+
+> Compositing needs local **FFmpeg** (install it yourself: `brew install ffmpeg` / `apt install ffmpeg`).
+
+---
 
 ## UI preview
 
@@ -149,7 +218,7 @@ Open `http://localhost:3000` — **render your first video with no key at all** 
 
 ---
 
-> 📚 **Detailed docs below**: [Compliance](#-compliance-first-by-default-ship-to-china-without-getting-throttled) · [What it can do](#-two-ways-to-use-it-commerce-first-but-any-subject-works) · [Core features](#core-features) · [Quick start](#quick-start) · [FAQ](#-faq) · [Roadmap](#roadmap)
+> 📚 **Detailed docs below**: [Compliance](#-compliance-first-by-default-ship-to-china-without-getting-throttled) · [What it can do](#-two-ways-to-use-it-commerce-first-but-any-subject-works) · [Core features](#core-features) · [Local development](#local-development) · [CLI / MCP](#cli--mcp--skill) · [FAQ](#faq) · [Roadmap](#roadmap)
 
 ## ✅ Compliance-first by default (ship to China without getting throttled)
 
@@ -217,37 +286,6 @@ Using the sample "Soft Thick Facial Tissue":
 | **Agents / automation** (MCP · CLI · batch) | ✅ MCP + CLI + Skill + batch | ⚠️ some have APIs | ⚠️ some have APIs | ❌ |
 
 > Based on public materials as of 2026-07; features evolve with each product's releases. ClipForge is unaffiliated with all of the above — comparison for evaluation only.
-
----
-
-## ❓ FAQ
-
-**What is ClipForge?**
-ClipForge (formerly 带货剪手 / daihuo-jianshou) is an **open-source, free AI shopping-video tool**: upload one product photo and AI extracts selling points, writes a sales script, **keeps your product undistorted**, fills visuals + voiceover + subtitles, and outputs a TikTok Shop / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu video in one click; it also does "one-sentence topic → video" for any non-commerce subject.
-
-**Is it really free? Do I need an API key?**
-The free path is **0-key**: assets from free commercial-use CC libraries (Openverse images + Wikimedia real footage), voiceover from free Microsoft Edge TTS, compositing from local FFmpeg. You only need a key for the platform you choose when you want paid AI image/video models.
-
-**Can it make commerce / e-commerce shorts?**
-Yes. Upload a product photo and AI analyzes selling points, writes multiple sales scripts, **keeps the product undistorted**, and exports TikTok Shop / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu specs in one click.
-
-**Is there a watermark? Can I use it commercially?**
-No watermark. Self-hosted + open-source (AGPL-3.0); output is clean and commercially usable (third-party assets follow their own licenses; exports can include attribution credits).
-
-**How is it different from CapCut / commercial AI video SaaS?**
-ClipForge is **open-source, runs locally, no watermark, zero-cost on the free path, and your data never leaves your machine**; commercial SaaS usually charges per video, watermarks output, and requires uploading assets to the cloud.
-
-**I've never used anything like this — is there a hand-holding guide?**
-Yes: [**TUTORIAL.en.md**](TUTORIAL.en.md) ([中文](TUTORIAL.md)) — three install options, three ways to add a key, your first free video in 3 minutes, what the AI path costs before you spend, Director mode page by page, a troubleshooting table, and where your data lives.
-
-**Can I use it if I can't write scripts or edit?**
-Yes. The whole flow is automatic — AI writes the script, fills visuals, adds voiceover, burns subtitles, adds transitions. **No on-camera presence, no shooting, no editing.**
-
-**Which platforms and languages are supported?**
-One-click fit for TikTok / Reels / Shorts (9:16) / Douyin / Kuaishou / Xiaohongshu (3:4); the UI and docs support **中文 / English**, auto-switching by system language.
-
-**Can an AI assistant (Claude / Cursor) generate videos directly?**
-Yes. ClipForge ships an **MCP Server** (`clipforge_product_script` turns a product link straight into a sales script — see [mcp/README.md](mcp/README.md)) plus an **agent Skill** ([skills/clipforge-video](skills/clipforge-video/SKILL.md)) that teaches an assistant the whole pipeline. Install any way you like: `npx skills add xixihhhh/clipforge`; or `/plugin marketplace add xixihhhh/clipforge` in Claude Code for skill + MCP in one; or paste the Setup prompt from [skills/README](skills/README.md) to your agent and it installs itself.
 
 ---
 
@@ -372,50 +410,6 @@ Scripts auto-adapt to platform algorithms; every video outputs a full SEO pack:
 
 ---
 
-## Quick start
-
-### 🐳 Self-host with Docker (fastest — no Node / FFmpeg needed)
-
-```bash
-docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge
-# Open http://localhost:3000 — make videos keyless (free stock + Edge TTS)
-```
-
-The image bundles ffmpeg and the CJK subtitle font; your data (projects / product images / renders) persists in the `clipforge-data` volume. To enable AI image/video or paid TTS, open **Settings** and add the relevant provider key. Image: `ghcr.io/xixihhhh/clipforge` (see the repo **Packages**), auto-built and smoke-tested on every Release.
-
-### Local development
-
-> This project uses **pnpm** (declared in `packageManager`). Don't use `npm install` — pnpm's symlink layout makes npm error. No pnpm? Run `corepack enable` or `npm i -g pnpm`.
-
-```bash
-# Clone
-git clone https://github.com/xixihhhh/clipforge.git
-cd clipforge
-
-# Install (pnpm required)
-pnpm install
-
-# Start the dev server
-pnpm dev
-
-# Open the browser
-open http://localhost:3000
-```
-
-> Every push / PR runs `lint → test → build` via **GitHub Actions** (see `.github/workflows/ci.yml`); it merges only when green.
-
-### First-time setup
-
-1. Click **Settings** (top-right) and configure at least one AI platform's API key (we recommend **[Atlas Cloud](https://www.atlascloud.ai?ref=JPM683)** — one key for LLM + image + video)
-2. Configure the LLM (needed for script generation; any OpenAI-compatible endpoint works)
-3. In "Defaults," pick your default image / video models (e.g. GPT Image 2, Seedance 2.5)
-4. (Optional) Add a character under "On-camera" and brand visuals under "Brand"
-5. Back on the home page, click **New project** to start
-
-> Compositing needs local **FFmpeg** (install it yourself: `brew install ffmpeg` / `apt install ffmpeg`).
-
----
-
 ## Tech architecture
 
 ```
@@ -493,7 +487,40 @@ src/
 
 ---
 
-## Supported AI models (confirmed against official docs, 2026.08)
+## CLI / MCP / Skill
+
+One production engine, three entry points. Web, CLI, MCP and the Agent Skill share the same local projects, model settings and task ledger.
+
+**CLI** — start the app and set `CLIPFORGE_LLM_*`:
+
+```bash
+node bin/clipforge.mjs trends                                            # trending topics (--geo US uses Google Trends)
+node bin/clipforge.mjs create --topic "pour-over coffee at home" --quality hd --bgm
+node bin/clipforge.mjs import --project <id> --file my-script.txt        # render your own script
+node bin/clipforge.mjs dub --project <id> --lang en                      # dub into another language
+node bin/clipforge.mjs qc --project <id>                                 # QC: black frames / silence / loudness
+node bin/clipforge.mjs gate --project <id> --strict                      # publish gate, exit code 2 when blocked
+node bin/clipforge.mjs credits --project <id> --format md                # asset license list
+node bin/clipforge.mjs native --project <id> --strength medium           # native-feel pass
+node bin/clipforge.mjs timeline --project <id> --media <mediaId> --plan edit.json --format otio --out edit.otio
+node bin/clipforge.mjs list                                              # list projects
+node bin/clipforge.mjs --help                                            # every command and flag
+```
+
+**MCP Server** — let Claude / Cursor / Codex produce videos directly; tool reference in [mcp/README.md](mcp/README.md). **Agent Skill** — [skills/clipforge-video](skills/clipforge-video/SKILL.md). Install with `npx skills add xixihhhh/clipforge`, `/plugin marketplace add xixihhhh/clipforge` in Claude Code, or the Setup prompt in [skills/README](skills/README.md).
+
+**Hands-free daily uploads** — `trends` + `create` on cron is a daily-video machine:
+
+```bash
+crontab -e   # every day at 9am, turn the #1 local trend into a draft video
+# 0 9 * * * cd /path/to/clipforge && TOPIC=$(node bin/clipforge.mjs trends --json | python3 -c "import json,sys;print(json.load(sys.stdin)['topics'][0]['title'])") && node bin/clipforge.mjs create --topic "$TOPIC" --bgm >> daily.log 2>&1
+```
+
+> Output is a **draft** (a local video file). Publishing is left to you — automated posting carries account-risk and platform-terms problems, so we don't do it.
+
+## Supported AI models
+
+One interface aggregates 7 image/video platforms plus OpenRouter LLMs and 30+ curated models; Atlas adds **200+ dynamically discovered video models** (the runtime reads each model's public schema and builds its parameters, so new models appear without an app update).
 
 ### Video generation
 
@@ -586,9 +613,42 @@ pnpm dist       # .dmg installer
 
 ---
 
+## FAQ
+
+**What is ClipForge?**
+ClipForge (formerly 带货剪手 / daihuo-jianshou) is an **open-source, free AI shopping-video tool**: upload one product photo and AI extracts selling points, writes a sales script, **keeps your product undistorted**, fills visuals + voiceover + subtitles, and outputs a TikTok Shop / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu video in one click; it also does "one-sentence topic → video" for any non-commerce subject.
+
+**Is it really free? Do I need an API key?**
+The free path is **0-key**: assets from free commercial-use CC libraries (Openverse images + Wikimedia real footage), voiceover from free Microsoft Edge TTS, compositing from local FFmpeg. You only need a key for the platform you choose when you want paid AI image/video models.
+
+**Can it make commerce / e-commerce shorts?**
+Yes. Upload a product photo and AI analyzes selling points, writes multiple sales scripts, **keeps the product undistorted**, and exports TikTok Shop / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu specs in one click.
+
+**Is there a watermark? Can I use it commercially?**
+No watermark. Self-hosted + open-source (AGPL-3.0); output is clean and commercially usable (third-party assets follow their own licenses; exports can include attribution credits).
+
+**How is it different from CapCut / commercial AI video SaaS?**
+ClipForge is **open-source, runs locally, no watermark, zero-cost on the free path, and your data never leaves your machine**; commercial SaaS usually charges per video, watermarks output, and requires uploading assets to the cloud.
+
+**I've never used anything like this — is there a hand-holding guide?**
+Yes: [**TUTORIAL.en.md**](TUTORIAL.en.md) ([中文](TUTORIAL.md)) — three install options, three ways to add a key, your first free video in 3 minutes, what the AI path costs before you spend, Director mode page by page, a troubleshooting table, and where your data lives.
+
+**Can I use it if I can't write scripts or edit?**
+Yes. The whole flow is automatic — AI writes the script, fills visuals, adds voiceover, burns subtitles, adds transitions. **No on-camera presence, no shooting, no editing.**
+
+**Which platforms and languages are supported?**
+One-click fit for TikTok / Reels / Shorts (9:16) / Douyin / Kuaishou / Xiaohongshu (3:4); the UI and docs support **中文 / English**, auto-switching by system language.
+
+**Can an AI assistant (Claude / Cursor) generate videos directly?**
+Yes. ClipForge ships an **MCP Server** (`clipforge_product_script` turns a product link straight into a sales script — see [mcp/README.md](mcp/README.md)) plus an **agent Skill** ([skills/clipforge-video](skills/clipforge-video/SKILL.md)) that teaches an assistant the whole pipeline. Install any way you like: `npx skills add xixihhhh/clipforge`; or `/plugin marketplace add xixihhhh/clipforge` in Claude Code for skill + MCP in one; or paste the Setup prompt from [skills/README](skills/README.md) to your agent and it installs itself.
+
+---
+
 ## From the same author
 
 ✂️ **[HotClip](https://github.com/xixihhhh/hotclip)** — open-source AI long-video clipper: drop in a podcast or stream VOD, AI finds the highlights and cuts publish-ready vertical clips with word-level captions, all on your own machine. **ClipForge builds short videos from a single image; HotClip clips highlights out of long videos** — the "cut long video into viral clips" item above, available today.
+
+🎭 **[Dramake](https://github.com/xixihhhh/ai-short-drama-skill)** — a director-level AI short-drama Agent Skill that turns an idea, novel, or screenplay into a traceable workflow covering scripts, character bibles, storyboards, model and budget routing, voices, editing, and QA. It supports Codex, Claude Code, and WorkBuddy.
 
 ---
 
