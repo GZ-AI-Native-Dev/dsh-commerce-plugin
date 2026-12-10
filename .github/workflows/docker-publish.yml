@@ -18,6 +18,8 @@ concurrency:
 
 jobs:
   docker:
+    # 插件版本也会发布 Release；镜像只跟随桌面版 desktop-v 标签或手动触发
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'desktop-v')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
