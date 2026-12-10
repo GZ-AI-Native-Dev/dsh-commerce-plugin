@@ -1,0 +1,171 @@
+{
+  "plan": {
+    "presenter": "The exact Image 1 man: dark wavy hair, freckles, white pinstripe shirt, white trousers, white sneakers, silver chain.",
+    "voice": "No dialogue; no voiceover; natural ambient only.",
+    "environment": "European manor: pale stone facade, arched windows, clipped hedges, gravel driveway, parked silver Bentley, afternoon side-backlight.",
+    "overview": "A restrained editorial watch film where one man beside a manor and parked Bentley folds into wrist detail, then returns to his gaze with cool, tactile, elegant rhythm.",
+    "scriptIdea": "",
+    "referenceBindings": [
+      "Image 1 locks the same man’s face, dark wavy hair, white pinstripe shirt, white trousers, white sneakers, silver chain.",
+      "Image 2 locks the rose-gold Rolex Day-Date structure, President bracelet, fluted bezel, champagne dial, Roman numerals, FRIDAY and 8.",
+      "Both images control identity and product only; never their white-background collage or product-shot layout."
+    ],
+    "sounds": "Continuous manor ambience: soft breeze, distant birds and leaves, shirt and trouser friction, gravel under shoes, faint watch tick at close-ups.",
+    "style": "Editorial fashion film; low-saturation warm neutrals, fine grain, natural side-backlight, controlled highlights, tactile skin and fabric; cool, elegant, breathing.",
+    "negatives": [
+      "No second person, split screen, mirror, or reference collage.",
+      "No watch shape, metal color, dial text, bracelet pattern, or left-wrist drift.",
+      "No subtitles, watermarks, plastic skin, overexposure, or white-trouser color drift."
+    ],
+    "productLocks": [
+      "Rose-gold Rolex Day-Date: fluted bezel, champagne rose dial, gold Roman numerals.",
+      "President three-link bracelet; FRIDAY day window; 8 date window with Cyclops.",
+      "Left wrist only; exact metal color, text, and dial layout unchanged."
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "end": 4,
+        "framing": "Wide full shot, fixed camera; manor, gravel, Bentley and man in frame.",
+        "action": "He already stands beside the Bentley, fingers resting on the roof edge; his weight settles as the open collar stirs.",
+        "anchors": [
+          "same man: dark wavy hair, white pinstripe shirt, white trousers",
+          "rose-gold Day-Date on left wrist"
+        ],
+        "sounds": "breeze through clipped hedges",
+        "delivery": "on_camera",
+        "aesthetic": "35mm wide, deep focus, side-backlight, static, fine grain.",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 4,
+        "end": 8,
+        "framing": "Medium shot, slow lateral drift toward shoulder against the Bentley.",
+        "action": "From the same stance, he slides his left forearm down onto the car waistline as his right shoulder settles into the front fender; gaze off-camera.",
+        "transition": {
+          "type": "action",
+          "outgoing": "Shot 1 ends with his left hand on the roof edge, body angled toward the car.",
+          "incoming": "Same left hand slides down; right shoulder settles into the front fender."
+        },
+        "anchors": [
+          "same side stance, white pinstripe shirt, white trousers",
+          "silver chain necklace, left wrist Rolex"
+        ],
+        "sounds": "shirt fabric brushing car",
+        "delivery": "on_camera",
+        "aesthetic": "50mm medium, shallow depth, soft side-backlight, slow drift.",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      },
+      {
+        "start": 8,
+        "end": 12,
+        "framing": "Close-up, left wrist on car waistline; slow push-in with cuff.",
+        "action": "He keeps his left wrist on the car waistline and pushes the white cuff up with right fingers; the rose-gold bracelet and champagne dial emerge.",
+        "transition": {
+          "type": "graphic",
+          "outgoing": "Shot 2 ends with left forearm resting on the car waistline, cuff covering the watch.",
+          "incoming": "Same waistline leads to left wrist; right fingers begin pushing the cuff up."
+        },
+        "anchors": [
+          "left wrist, rose-gold President bracelet",
+          "white shirt cuff, champagne dial"
+        ],
+        "sounds": "bracelet links softly clink",
+        "delivery": "on_camera",
+        "aesthetic": "85mm close, shallow focus, edge highlight, slow push-in.",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": false
+      },
+      {
+        "start": 12,
+        "end": 16,
+        "framing": "Extreme macro, watch dial fills frame; very slow push and rotation.",
+        "action": "The wrist continues a very slow turn; light tracks along the fluted bezel, Roman numerals, FRIDAY window and date 8.",
+        "transition": {
+          "type": "continuous",
+          "outgoing": "Shot 3 ends with white cuff settled, rose-gold bracelet and champagne dial exposed.",
+          "incoming": "Same left wrist continues a very slow turn into dial macro; side-backlight unchanged."
+        },
+        "anchors": [
+          "champagne dial, gold Roman numerals, FRIDAY and 8",
+          "rose-gold fluted bezel, President bracelet"
+        ],
+        "sounds": "tiny watch movement tick",
+        "delivery": "on_camera",
+        "aesthetic": "100mm macro, very shallow focus, controlled edge highlights, slow push.",
+        "dialogue": "",
+        "referenceIds": [
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": false
+      },
+      {
+        "start": 16,
+        "end": 20,
+        "framing": "Medium-close, low angle, fixed; face returns as gaze lifts.",
+        "action": "He lifts his gaze from the dial to the lens and holds; wrist settles at chest, dial still readable.",
+        "transition": {
+          "type": "eyeline",
+          "outgoing": "Shot 4 ends on centered dial as wrist turn slows toward stillness.",
+          "incoming": "His eyes lift from the watch toward the lens; wrist settles at chest."
+        },
+        "anchors": [
+          "same man’s face, dark wavy hair, white pinstripe shirt",
+          "rose-gold Day-Date at chest, dial visible"
+        ],
+        "sounds": "shirt hem settling softly",
+        "delivery": "on_camera",
+        "aesthetic": "50mm medium-close, low angle, soft backlight, static.",
+        "dialogue": "",
+        "referenceIds": [
+          1,
+          2
+        ],
+        "presenterVisible": true,
+        "mouthVisible": true
+      }
+    ]
+  },
+  "images": [
+    {
+      "id": 1,
+      "description": "多视角人物模特拼图：同一名年轻男性，深棕/黑棕色波浪卷短发，浓眉，浅色眼睛，面部有少量雀斑/痣；穿白色竖条纹长袖衬衫，领口敞开，白色长裤，白色运动鞋，佩戴细银色链状项链。依次为左侧面部大特写、正面全身、侧面全身和背面全身。画面中未见清晰可辨的腕表商品，也无商品包装。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [],
+      "path": "/root/video-make/clipforge/data/harness-jobs/fashion-rolex-bentley-manor-20s/product-1.png",
+      "url": "file:///root/video-make/clipforge/data/harness-jobs/fashion-rolex-bentley-manor-20s/product-1.png"
+    },
+    {
+      "id": 2,
+      "description": "玫瑰金色 Rolex Day-Date 腕表特写：金属表壳、三角坑纹表圈、三格链节表带；香槟玫瑰色表盘，金色罗马数字时标。12 点位置星期窗显示 FRIDAY，3 点位置日期窗显示 8，并带 Cyclops 放大镜；表盘可辨文字包括 ROLEX、OYSTER PERPETUAL、DAY-DATE、SUPERLATIVE CHRONOMETER、OFFICIALLY CERTIFIED。画面无人物。",
+      "packagingText": [],
+      "advertisingText": [],
+      "uncertainText": [
+        "背景存在模糊水印/字迹，内容无法确认。",
+        "表盘 6 点位置下方极小字迹不够清晰，无法确认。"
+      ],
+      "path": "/root/video-make/clipforge/data/harness-jobs/fashion-rolex-bentley-manor-20s/product-2.png",
+      "url": "file:///root/video-make/clipforge/data/harness-jobs/fashion-rolex-bentley-manor-20s/product-2.png"
+    }
+  ],
+  "prompt": "A restrained editorial watch film where one man beside a manor and parked Bentley folds into wrist detail, then returns to his gaze with cool, tactile, elegant rhythm. 20 seconds, 9:16. Rhythmic editorial shots. Presenter: The exact Image 1 man: dark wavy hair, freckles, white pinstripe shirt, white trousers, white sneakers, silver chain.. Setting: European manor: pale stone facade, arched windows, clipped hedges, gravel driveway, parked silver Bentley, afternoon side-backlight. Presenter appearance references Image 1. Product appearance references Image 2. Product: Rose-gold Rolex Day-Date: fluted bezel, champagne rose dial, gold Roman numerals.; President three-link bracelet; FRIDAY day window; 8 date window with Cyclops.; Left wrist only; exact metal color, text, and dial layout unchanged. No dialogue or voiceover.\n\n1. Shot 1 (00:00-00:04): Wide full shot, fixed camera; manor, gravel, Bentley and man in frame. He already stands beside the Bentley, fingers resting on the roof edge; his weight settles as the open collar stirs. 35mm wide, deep focus, side-backlight, static, fine grain. same man: dark wavy hair, white pinstripe shirt, white trousers. rose-gold Day-Date on left wrist. Sound: breeze through clipped hedges. End cue: Shot 1 ends with his left hand on the roof edge, body angled toward the car.\n\n2. Shot 2 (00:04-00:08): Medium shot, slow lateral drift toward shoulder against the Bentley. Opening (action match): Same left hand slides down; right shoulder settles into the front fender. From the same stance, he slides his left forearm down onto the car waistline as his right shoulder settles into the front fender; gaze off-camera. 50mm medium, shallow depth, soft side-backlight, slow drift. same side stance, white pinstripe shirt, white trousers. silver chain necklace, left wrist Rolex. Sound: shirt fabric brushing car. End cue: Shot 2 ends with left forearm resting on the car waistline, cuff covering the watch.\n\n3. Shot 3 (00:08-00:12): Close-up, left wrist on car waistline; slow push-in with cuff. Opening (graphic match): Same waistline leads to left wrist; right fingers begin pushing the cuff up. He keeps his left wrist on the car waistline and pushes the white cuff up with right fingers; the rose-gold bracelet and champagne dial emerge. 85mm close, shallow focus, edge highlight, slow push-in. left wrist, rose-gold President bracelet. white shirt cuff, champagne dial. Sound: bracelet links softly clink. End cue: Shot 3 ends with white cuff settled, rose-gold bracelet and champagne dial exposed.\n\n4. Shot 4 (00:12-00:16): Extreme macro, watch dial fills frame; very slow push and rotation. Opening (continuous match): Same left wrist continues a very slow turn into dial macro; side-backlight unchanged. The wrist continues a very slow turn; light tracks along the fluted bezel, Roman numerals, FRIDAY window and date 8. 100mm macro, very shallow focus, controlled edge highlights, slow push. champagne dial, gold Roman numerals, FRIDAY and 8. rose-gold fluted bezel, President bracelet. Sound: tiny watch movement tick. End cue: Shot 4 ends on centered dial as wrist turn slows toward stillness.\n\n5. Shot 5 (00:16-00:20): Medium-close, low angle, fixed; face returns as gaze lifts. Opening (eyeline gaze match): His eyes lift from the watch toward the lens; wrist settles at chest. He lifts his gaze from the dial to the lens and holds; wrist settles at chest, dial still readable. 50mm medium-close, low angle, soft backlight, static. same man’s face, dark wavy hair, white pinstripe shirt. rose-gold Day-Date at chest, dial visible. Sound: shirt hem settling softly.\n\nStyle and mood: Editorial fashion film; low-saturation warm neutrals, fine grain, natural side-backlight, controlled highlights, tactile skin and fabric; cool, elegant, breathing. Continuous manor ambience: soft breeze, distant birds and leaves, shirt and trouser friction, gravel under shoes, faint watch tick at close-ups.\n\nNegative prompt list: No subtitles or advertising overlays, no watermarks, No watch shape, metal color, dial text, bracelet pattern, or left-wrist drift., No subtitles, watermarks, plastic skin, overexposure, or white-trouser color drift.\n\nPhotographic realism and physics: Hasselblad medium-format photographic realism: SKIN MUST NOT BE OVER-SMOOTH OR OVER-BRIGHT — visible pores and micro-texture at 100% view, natural subsurface scattering, subtle real-skin variation (faint redness/blemishes/uneven tone), matte-satin skin sheen with specular highlights only on naturally oily zones, natural face exposure matching scene light (never brightened/airbrushed/beauty-filtered); real 80mm f/2.8 lens character with organic depth-of-field falloff and slight vignette, fine film grain, Hasselblad natural color science with gentle highlight rolloff, physical light falloff, real fabric weave and wrinkles, subtle handheld micro-motion, natural motion blur on moving hands and objects; NOT plastic/waxy/porcelain skin, NOT CG-smooth surfaces, NOT over-sharpened, NOT render-like uniform lighting. ENVIRONMENT LIGHT MUST NOT BE OVER-BRIGHT: natural indoor exposure matching the reference film measured level (medium-low key), directional window light with physical falloff, retained shadow detail and texture in walls/bedding, gentle highlight rolloff, no flood-filled bright ambient, no HDR over-lit look, no blown highlights; exposure stays consistent across shots. Any hinged part rotates continuously on its visible hinge pivot (never detached or floating); lids are seated and lifted by visible hands. Held objects travel continuously with the same hand (never teleport between hands), fingers never intersect solid edges, grip and contact points stay continuous, eased start/stop with natural motion blur; one main action per beat, no morphing or teleporting; OBJECT PERMANENCE: once an object is revealed it remains visible in every subsequent frame until explicitly placed down; no object may vanish or appear between frames.\n\nAdditional negative prompts: plastic waxy skin, airbrushed skin, beauty filter, porcelain doll skin, glossy overbright skin, overexposed face, overlit environment, flood lighting, blown highlights, HDR look, CG render look, finger clipping, extra fingers, missing fingers, morphing, identity drift, product distortion, no split-screen, no diptych, no two panels."
+}

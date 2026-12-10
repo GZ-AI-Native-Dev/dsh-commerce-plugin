@@ -1,0 +1,71 @@
+{
+  "jobId": "fashion-rolex-bentley-manor-20s-v2",
+  "model": "happywan-prime",
+  "mode": "fashion",
+  "videoTaskId": "d241bca8-5e86-42dd-896c-65ace01a2f8e",
+  "parameters": {
+    "resolution": "720P",
+    "ratio": "9:16",
+    "durationSec": 20,
+    "audio": true,
+    "prompt_extend": false
+  },
+  "inputs": [
+    {
+      "id": 1,
+      "role": "presenter identity + outfit",
+      "file": "inputs/1-presenter.png",
+      "sha256": "56100c64776008538ccc87f2ac9cf43c68722ede7f9fe0a2dd0393d758191560"
+    },
+    {
+      "id": 2,
+      "role": "product appearance lock",
+      "file": "inputs/2-product.webp",
+      "sha256": "2347d8708db07bbad1aacfb4302e5a0fdd6415f0490e537f58b6135c8ffcb3df"
+    },
+    {
+      "id": 3,
+      "role": "scene prop appearance lock (car only; ignore studio background)",
+      "file": "inputs/3-car.jpg",
+      "sha256": "86a6c8a1e59582277d2e21a64e6bbc1ca38feeafdf0f89dc6c5fe8a4ad8be7a1"
+    }
+  ],
+  "plan": "scene-and-script/plan-v2.json",
+  "submittedPrompt": "scene-and-script/final-prompt-v2.txt",
+  "submittedPromptSha256": "1eccc18459d4ebc54e689196bc8dfe3796831c70a131e2f1824da7ac7c35c7f4",
+  "outputSha256": "abed3bb61129fdb2e1219ed3e218b053436c6a80ab6aaf343304b798b80e4498",
+  "rawEqualsDelivered": true,
+  "contentCheck": {
+    "status": "pass",
+    "checks": {
+      "noSplitScreen": true,
+      "onePerson": true,
+      "samePersonAcrossShots": true,
+      "presenterIdentityMatches": true,
+      "outfitMatches": true,
+      "productMatches": true
+    },
+    "frames": [10, 2, 18],
+    "description": "Single presenter appears consistently across shots, outfit matches the reference, and the rose-gold Day-Date watch matches the product reference."
+  },
+  "measurements": {
+    "width": 720,
+    "height": 1280,
+    "fps": 24,
+    "duration": 20.042,
+    "look": { "luma": 111.8, "contrast": 52.5, "saturation": 0.29, "warmth": 28.6, "bw_share": 0 },
+    "cuts": [3.75, 7.833, 11.667, 15.708],
+    "plannedCuts": [4, 8, 12, 16],
+    "shots": 5
+  },
+  "audio": {
+    "codec": "aac",
+    "sampleRate": 48000,
+    "channels": 2,
+    "meanVolumeDb": -33.6,
+    "maxVolumeDb": -3.1,
+    "dialogue": false,
+    "asr": "whisper-tiny returned '.' (no speech detected)"
+  },
+  "validation": "single candidate from one pre-confirmed happywan-prime request; no retry; native prompt gate passed; one-person/product content check passed; not a best-of-several selection."
+}

@@ -1,0 +1,37 @@
+{
+  "task": "fashion-rolex-bentley-manor-20s-v2",
+  "adMode": "fashion",
+  "videoModel": "happywan-prime",
+  "durationSec": 20,
+  "aspectRatio": "9:16",
+  "referenceOrder": [
+    {
+      "id": 1,
+      "file": "1-presenter.png",
+      "role": "presenter identity + outfit (face, hair, white pinstripe shirt, white trousers, white sneakers, silver chain)",
+      "source": "/root/video-make/ref-pic/man-turnaround-qwen3pro.png",
+      "sha256": "56100c64776008538ccc87f2ac9cf43c68722ede7f9fe0a2dd0393d758191560",
+      "width": 2048,
+      "height": 1152
+    },
+    {
+      "id": 2,
+      "file": "2-product.webp",
+      "role": "product appearance lock (rose-gold Rolex Day-Date, President bracelet, fluted bezel, champagne Roman dial, day window FRIDAY, date 8, Cyclops)",
+      "source": "/root/video-make/krea2-edit/参考商品图/31ba5404574ad4808f125d419c41f9e5~tplv-fhlh96nyum-resize-webp_800_800.webp",
+      "sha256": "2347d8708db07bbad1aacfb4302e5a0fdd6415f0490e537f58b6135c8ffcb3df",
+      "width": 800,
+      "height": 800
+    },
+    {
+      "id": 3,
+      "file": "3-car.jpg",
+      "role": "scene prop appearance lock only: silver Bentley Flying Spur (black matrix grille, black wheels, orange calipers, New Flying Spur plate, Flying B); ignore white studio background and its framing",
+      "source": "/root/video-make/krea2-edit/参考商品图/images (5).jpg",
+      "sha256": "86a6c8a1e59582277d2e21a64e6bbc1ca38feeafdf0f89dc6c5fe8a4ad8be7a1",
+      "width": 597,
+      "height": 335
+    }
+  ],
+  "notes": "v1 planned with 2 images (text-described car only). v2 binds the user-provided Bentley as Image 3 and re-plans before any paid video submission."
+}

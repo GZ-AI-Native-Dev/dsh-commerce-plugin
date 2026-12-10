@@ -1,0 +1,147 @@
+{
+ "jobId": "ninja-blender-zh-30s-happywan-v3",
+ "deliveredAt": "2026-12-09T08:13:00.086Z",
+ "inputs": {
+  "presenter": {
+   "path": "krea2-edit/ninja-blender-zh-v1/inputs/1-character.png",
+   "sha256": "2cc610e68968712923f992656f0b8cd52d9d0cf5a4a0b68badcef971a3e59426"
+  },
+  "product": {
+   "path": "3fd13f40b14549079446810bd8c3b1b4~tplv-fhlh96nyum-resize-webp_800_800.webp",
+   "sha256": "281c5b5130c377f5b6a067c63489d75f0a75f67ba6f23baee849741165c32856"
+  }
+ },
+ "model": {
+  "name": "happywan-prime",
+  "resolution": "720P",
+  "aspectRatio": "9:16",
+  "durationSec": 30,
+  "audio": true,
+  "promptExtend": false
+ },
+ "videoTaskId": "0a73174a-1257-4204-abc4-e37140615ffd",
+ "nativeVideo": {
+  "path": "/root/video-make/clipforge/data/harness-jobs/ninja-blender-zh-30s-happywan-v3/native.mp4",
+  "sha256": "f5f91021774e0c4aafeccf4d673aea4d613c4460d12af873c66d7598f7bcb3b2"
+ },
+ "finalVideo": {
+  "path": "krea2-edit/ninja-blender-happywan-30s-v3/outputs/final.mp4",
+  "sha256": "6749dd4bbb274c38cadb36d5728516ec07b5c67b08b6c20feb32afd877862709"
+ },
+ "subtitlesBurned": true,
+ "promptFingerprint": {
+  "sha256": "67ed382e739eea6018b0aded34a24475a8eb3a7b0468023bf31ad5e8cdeea369",
+  "source": "native",
+  "path": "/root/video-make/clipforge/data/harness-jobs/ninja-blender-zh-30s-happywan-v3/prompt.txt"
+ },
+ "scenes": [
+  {
+   "start": 0,
+   "end": 3,
+   "framing": "Mid-close selfie, face and pitcher visible",
+   "action": "She lifts the grey lid off the clear pitcher and places it on the light-wood counter.",
+   "dialogue": "早上就这一杯，一天都顺！"
+  },
+  {
+   "start": 3,
+   "end": 7,
+   "framing": "Tight selfie at pitcher mouth, face edge",
+   "action": "Milk pours steadily into the open pitcher, rising to the LIQUID FILL line and stopping.",
+   "dialogue": "牛奶倒到刻度，一杯的量刚刚好。"
+  },
+  {
+   "start": 7,
+   "end": 11,
+   "framing": "Tight selfie at pitcher mouth, face edge",
+   "action": "Whole strawberries drop one by one from her hand into the open pitcher, without floating or pausing.",
+   "dialogue": "草莓整颗放，不用切，超省事！"
+  },
+  {
+   "start": 11,
+   "end": 15,
+   "framing": "Tight selfie on lid, face edge",
+   "action": "She picks up the grey lid, sets it on the pitcher, and twists clockwise until flush and locked.",
+   "dialogue": "盖子一拧就锁紧，怎么打都不洒！"
+  },
+  {
+   "start": 15,
+   "end": 19,
+   "framing": "Close selfie on control panel, face edge",
+   "action": "Her finger presses START/STOP, making the display brighten and blades begin turning.",
+   "dialogue": "按一下，细腻程度它自己调！"
+  },
+  {
+   "start": 19,
+   "end": 23,
+   "framing": "Tight selfie on swirling pitcher, face edge",
+   "action": "The milk and strawberries swirl into a smooth shake, then the blades slow to a stop.",
+   "dialogue": "打出来超顺滑，一点颗粒都没有！"
+  },
+  {
+   "start": 23,
+   "end": 25,
+   "framing": "Mid-close selfie, face and pitcher",
+   "action": "She twists the grey lid off the pitcher and sets it on the counter.",
+   "dialogue": "趁新鲜，开盖就倒！"
+  },
+  {
+   "start": 25,
+   "end": 28,
+   "framing": "Close selfie on pour, face edge, base visible",
+   "action": "She lifts the main pitcher, pours thick shake into a glass, then returns the pitcher to the fixed base.",
+   "dialogue": "稠得挂杯，这一口太满足了！"
+  },
+  {
+   "start": 28,
+   "end": 30,
+   "framing": "Close selfie, face and glass",
+   "action": "She raises the full glass, smiles to camera, takes a sip, and looks into the lens.",
+   "dialogue": "这杯，早上真爽！"
+  }
+ ],
+ "quality": {
+  "contentCheck": {
+   "status": "pass",
+   "checks": {
+    "noSplitScreen": true,
+    "onePerson": true,
+    "samePersonAcrossShots": true,
+    "presenterIdentityMatches": true,
+    "outfitMatches": true,
+    "productMatches": true
+   },
+   "required": [
+    "noSplitScreen",
+    "onePerson",
+    "samePersonAcrossShots",
+    "presenterIdentityMatches",
+    "outfitMatches",
+    "productMatches"
+   ],
+   "frames": [
+    3,
+    15,
+    27
+   ],
+   "description": "Single presenter, no split screen; identity, visible outfit, and Ninja blender match the references across frames.",
+   "issues": []
+  },
+  "dialogueGate": true
+ },
+ "budget": {
+  "estimatedUSD": 4.2,
+  "basis": "happywan ~$0.14/s x 30s (供应商未提供可核实账单)",
+  "retries": 0,
+  "submissions": 1
+ },
+ "lessonsApplied": [
+  "local-mx6wafp8",
+  "local-mxftxded",
+  "appliance-base-vanishes-on-lift",
+  "local-mxftx8ie",
+  "local-mxfu15m4",
+  "prop-state-timing"
+ ],
+ "reproducible": false,
+ "note": "happywan-prime 无 seed，不声称逐像素可复现。"
+}
