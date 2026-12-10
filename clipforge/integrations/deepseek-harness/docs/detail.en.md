@@ -1,4 +1,4 @@
-![Commerce Ads (ClipForge)](banner.en.jpg)
+![Commerce Ads](banner.en.jpg)
 
 A DeepSeek Harness plugin that turns a product link or a few product images into a short sales video. Output is 720P, with 56 languages and optional subtitles.
 
@@ -15,8 +15,8 @@ Finished examples of each mode are in the showcase at the bottom of this page. R
 
 ## Install
 
-1. Take the package from the download section of this version's release page (one file, all systems).
-2. Open the Plugins page in Harness, click Add plugin, enter that package address and confirm.
+1. Open the Plugins page in Harness and click Add plugin.
+2. Enter the install repository address `https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin` and confirm; a release package address works too.
 
 FFmpeg and the image components ship inside the installed files, one set per system, so nothing is downloaded on first use.
 
