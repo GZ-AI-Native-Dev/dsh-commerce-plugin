@@ -62,3 +62,5 @@ next-env.d.ts
 integrations/deepseek-harness/backend/
 integrations/deepseek-harness/*.tgz
 .gstack/
+# 生成产物：pack.mjs 打包时由 esbuild 从 native-engine.mjs 重新生成
+integrations/deepseek-harness/engine.mjs
