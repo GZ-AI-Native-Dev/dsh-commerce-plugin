@@ -44,7 +44,7 @@ var init_openmotion = __esm({
       }
       async start() {
         const entry = join5(this.#dir, "mcp.ts");
-        if (!existsSync3(entry)) throw new Error(`OpenMotion \u4ED3\u5E93\u5165\u53E3\u4E0D\u5B58\u5728\uFF1A${entry}\uFF1B\u8BF7\u68C0\u67E5 openmotionDir \u914D\u7F6E`);
+        if (!existsSync3(entry)) throw new Error(`\u52A8\u6548\u670D\u52A1\u5165\u53E3\u4E0D\u5B58\u5728\uFF1A${entry}\uFF1B\u8BF7\u68C0\u67E5\u52A8\u6548\u670D\u52A1\u76EE\u5F55\u914D\u7F6E`);
         this.#child = spawn(process.execPath, ["--experimental-strip-types", "mcp.ts"], {
           cwd: this.#dir,
           stdio: ["pipe", "pipe", "pipe"],
@@ -54,8 +54,8 @@ var init_openmotion = __esm({
         this.#child.stderr.on("data", (chunk) => {
           this.#stderr = (this.#stderr + chunk.toString()).slice(-4096);
         });
-        this.#child.on("error", (error) => this.#failAll(new Error("OpenMotion MCP \u8FDB\u7A0B\u542F\u52A8\u5931\u8D25\uFF1A" + error.message)));
-        this.#child.on("exit", () => this.#failAll(new Error("OpenMotion MCP \u8FDB\u7A0B\u610F\u5916\u9000\u51FA" + (this.#stderr ? "\uFF1A" + this.#stderr.split("\n").slice(-3).join(" | ") : ""))));
+        this.#child.on("error", (error) => this.#failAll(new Error("\u52A8\u6548\u670D\u52A1\u8FDB\u7A0B\u542F\u52A8\u5931\u8D25\uFF1A" + error.message)));
+        this.#child.on("exit", () => this.#failAll(new Error("\u52A8\u6548\u670D\u52A1\u8FDB\u7A0B\u610F\u5916\u9000\u51FA" + (this.#stderr ? "\uFF1A" + this.#stderr.split("\n").slice(-3).join(" | ") : ""))));
         this.#ready = (async () => {
           await this.#request("initialize", { protocolVersion: "2025-03-15", capabilities: {}, clientInfo: { name: "clipforge-commerce", version: "0.8.3" } }, 6e4);
           this.#notify("notifications/initialized");
@@ -69,7 +69,7 @@ var init_openmotion = __esm({
       async tool(name, args = {}, timeoutMs = 3e5) {
         await this.#ready;
         const result = await this.#request("tools/call", { name, arguments: args }, timeoutMs);
-        if (result?.isError) throw new Error(`openmotion ${name} \u5931\u8D25\uFF1A${this.#text(result)}`);
+        if (result?.isError) throw new Error(`\u52A8\u6548\u670D\u52A1 ${name} \u5931\u8D25\uFF1A${this.#text(result)}`);
         return this.#parse(this.#text(result));
       }
       async close() {
@@ -92,7 +92,7 @@ var init_openmotion = __esm({
             done();
           }, 3e3).unref();
         });
-        this.#failAll(new Error("OpenMotion MCP \u5DF2\u5173\u95ED"));
+        this.#failAll(new Error("\u52A8\u6548\u670D\u52A1\u5DF2\u5173\u95ED"));
       }
       #failAll(error) {
         for (const [, wait] of this.#pending) wait.reject(error);
@@ -115,7 +115,7 @@ var init_openmotion = __esm({
           if (!wait) continue;
           this.#pending.delete(message.id);
           clearTimeout(wait.timer);
-          if (message.error) wait.reject(new Error(`openmotion ${message.error.code ?? ""} ${message.error.message || "JSON-RPC \u9519\u8BEF"}`.trim()));
+          if (message.error) wait.reject(new Error(`\u52A8\u6548\u670D\u52A1 ${message.error.code ?? ""} ${message.error.message || "JSON-RPC \u9519\u8BEF"}`.trim()));
           else wait.resolve(message.result);
         }
       }
@@ -123,12 +123,12 @@ var init_openmotion = __esm({
         this.#child.stdin.write(JSON.stringify({ jsonrpc: "2.0", method }) + "\n");
       }
       #request(method, params, timeoutMs) {
-        if (!this.#child?.stdin?.writable) return Promise.reject(new Error("OpenMotion MCP \u672A\u542F\u52A8\u6216\u5DF2\u9000\u51FA"));
+        if (!this.#child?.stdin?.writable) return Promise.reject(new Error("\u52A8\u6548\u670D\u52A1\u672A\u542F\u52A8\u6216\u5DF2\u9000\u51FA"));
         const id = ++this.#seq;
         return new Promise((resolve, reject) => {
           const timer = setTimeout(() => {
             this.#pending.delete(id);
-            reject(new Error(`openmotion ${method} \u8D85\u65F6\uFF08${timeoutMs}ms\uFF09`));
+            reject(new Error(`\u52A8\u6548\u670D\u52A1 ${method} \u8D85\u65F6\uFF08${timeoutMs}ms\uFF09`));
           }, timeoutMs);
           this.#pending.set(id, { resolve, reject, timer });
           this.#child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n");
@@ -4389,12 +4389,12 @@ ${transitionSkill}` }];
       if (job.openmotionProjectId && job.openmotionPrepared && !p.dryRun) {
         const exported = await client.tool("openmotion_export_request", { action: "request", projectId: job.openmotionProjectId, requestId: job.jobId + "-export-resume", expectedRevision: job.openmotionPrepared.revision, versionId: job.openmotionPrepared.versionId, audio: "optional" }, 12e4);
         const outcome = await this.awaitOpenMotionExport(client, dir, job.openmotionProjectId, exported.job?.id || exported.jobId || exported.id, signal);
-        if (!outcome.done) throw new Error("OpenMotion \u6062\u590D\u5BFC\u51FA\u5931\u8D25\uFF1A" + outcome.diagnostics.slice(0, 400));
+        if (!outcome.done) throw new Error("\u52A8\u6548\u670D\u52A1\u6062\u590D\u5BFC\u51FA\u5931\u8D25\uFF1A" + outcome.diagnostics.slice(0, 400));
         return outcome;
       }
       const created = await client.tool("openmotion_create_project", { requestId: job.jobId, projectType: "reference_video", referenceUrl, title, requirements: `\u5546\u54C1\uFF1A${product}\u3002\u628A\u53C2\u8003\u89C6\u9891\u91CD\u5236\u6210\u8FD9\u4EF6\u5546\u54C1\u81EA\u5DF1\u7684\u5E7F\u544A\uFF0C\u4FDD\u7559\u53C2\u8003\u7684\u955C\u5934\u7F16\u6392\u3001\u8282\u594F\u4E0E\u8F6C\u573A\uFF1B\u8BED\u8A00 ${p.language}\u3002${p.requirements || ""}`, namingLanguage: p.language }, 6e5);
       const projectId = created.projectId || created.id;
-      if (!projectId) throw new Error("OpenMotion \u672A\u8FD4\u56DE\u5DE5\u7A0B\u7F16\u53F7");
+      if (!projectId) throw new Error("\u52A8\u6548\u670D\u52A1\u672A\u8FD4\u56DE\u5DE5\u7A0B\u7F16\u53F7");
       job.openmotionProjectId = projectId;
       const refPath = join6(dir, "reference.mp4");
       if (!existsSync4(refPath)) {
