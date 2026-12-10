@@ -11,8 +11,8 @@ export function changeLines({ pullRepository, changes, pullRequests = [] }) {
   return changes.map(change => `* ${change}`);
 }
 
-export function releaseNotes({ repository, pullRepository, tag, changes, pullRequests, archive, previous }) {
-  const download = `https://github.com/${repository}/releases/download/${tag}`;
+export function releaseNotes({ repository, pullRepository, releaseRepository = pullRepository, tag, changes, pullRequests, archive, previous }) {
+  const download = `https://github.com/${releaseRepository}/releases/download/${tag}`;
   return [
     '## What\'s Changed', ...changeLines({ pullRepository, changes, pullRequests }), '',
     '## 下载', '',
@@ -26,7 +26,7 @@ export function releaseNotes({ repository, pullRepository, tag, changes, pullReq
     '```sh',
     `dsh plugin --profile web add ${PACKAGE_NAME}@latest --registry ${DEFAULT_BASE}/registry`,
     '```', '',
-    previous ? `**完整改动**：https://github.com/${repository}/compare/${previous}...${tag}` : '',
+    previous ? `**完整改动**：https://github.com/${releaseRepository}/compare/${previous}...${tag}` : '',
     '',
   ].join('\n');
 }

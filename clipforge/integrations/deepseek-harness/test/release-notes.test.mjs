@@ -30,9 +30,9 @@ test('the notes open with the What\'s Changed list, then one universal package t
   ]);
   assert.ok(notes.includes('## 下载'));
   assert.ok(notes.includes('一个安装包通用'));
-  assert.ok(notes.includes('- [`dsh-clipforge-commerce-9.9.9-universal.tgz`](https://github.com/GZ-AI-Native-Dev/dsh-clipforge-commerce/releases/download/v9.9.9/dsh-clipforge-commerce-9.9.9-universal.tgz)（486 MB）'));
-  assert.ok(notes.includes('- 校验值：[`dsh-clipforge-commerce-9.9.9-universal.tgz.sha256`](https://github.com/GZ-AI-Native-Dev/dsh-clipforge-commerce/releases/download/v9.9.9/dsh-clipforge-commerce-9.9.9-universal.tgz.sha256)'));
+  assert.ok(notes.includes('- [`dsh-clipforge-commerce-9.9.9-universal.tgz`](https://github.com/GZ-AI-Native-Dev/dsh-plugin/releases/download/v9.9.9/dsh-clipforge-commerce-9.9.9-universal.tgz)（486 MB）'));
+  assert.ok(notes.includes('- 校验值：[`dsh-clipforge-commerce-9.9.9-universal.tgz.sha256`](https://github.com/GZ-AI-Native-Dev/dsh-plugin/releases/download/v9.9.9/dsh-clipforge-commerce-9.9.9-universal.tgz.sha256)'));
   assert.ok(!notes.includes('| 系统 | 架构 | 文件 |'));
   assert.ok(notes.includes('`https://github.com/GZ-AI-Native-Dev/dsh-clipforge-commerce`'));
-  assert.ok(notes.trimEnd().endsWith('**完整改动**：https://github.com/GZ-AI-Native-Dev/dsh-clipforge-commerce/compare/v9.9.8...v9.9.9'));
+  assert.ok(notes.trimEnd().endsWith('**完整改动**：https://github.com/GZ-AI-Native-Dev/dsh-plugin/compare/v9.9.8...v9.9.9'));
 });
