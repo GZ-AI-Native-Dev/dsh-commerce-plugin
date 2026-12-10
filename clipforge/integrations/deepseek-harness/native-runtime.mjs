@@ -21,9 +21,8 @@ export function selectNativeTarget(manifest,platform=process.platform,arch=proce
  if(platform==='linux'&&process.platform==='linux'){const glibc=process.report.getReport().header.glibcVersionRuntime;if(!glibc||Number(glibc.split('.')[0])<2||Number(glibc.split('.')[0])===2&&Number(glibc.split('.')[1])<26)throw new Error('Requires glibc >= 2.26');}
  return {key,...manifest.targets[key]};
 }
-// Git-repository installs ship no native-assets: the platform's archive is downloaded by name from the plugin
-// source, then the manifest checks below still apply.
-export const GITHUB_RELEASES = 'https://github.com/GZ-AI-Native-Dev/dsh-clipforge-commerce/releases';
+// Installs that carry no native-assets download the platform's archive by name from the plugin source, then the
+// manifest checks below still apply.
 export const assetBases = (version, base = DEFAULT_BASE) => [`${base}/native/${version}`];
 const ASSET_TIMEOUT_MS = 15 * 60 * 1000;
 const pending=new Map();
