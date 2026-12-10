@@ -14,7 +14,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 const OSS = 'oss://ecjoy-media-us-20260921/plugins';
 const OSS_ENDPOINT = '--endpoint=oss-us-west-1.aliyuncs.com';
 const KEEP = 3;
-const INSTALL_REPOSITORY = 'GZ-AI-Native-Dev/dsh-commerce-plugin';
+const INSTALL_REPOSITORY = 'GZ-AI-Native-Dev/dsh-plugin';
 const installAddress = `https://github.com/${INSTALL_REPOSITORY}`;
 const RUNTIME_DEPENDENCIES = ['@deepseek-ai/schemastery', 'pinyin-pro', 'playwright', 'undici', 'yaml'];
 const run = (command, args, options = {}) => options.capture ? execFileSync(command, args, { stdio: 'pipe', encoding: 'utf8', cwd: options.cwd }).trim() : execFileSync(command, args, { stdio: 'inherit', cwd: options.cwd });
@@ -79,7 +79,7 @@ async function publishTree(payload, stage, version) {
   await writeFileJson(join(tree, 'package.json'), meta);
   const pluginReadme = await readFile(join(tree, 'README.md'), 'utf8');
   await writeFileText(join(tree, 'README.md'), [
-    '# 电商广告（ClipForge）· DeepSeek Harness 插件', '',
+    '# 电商广告 · DeepSeek Harness 插件', '',
     '在 DeepSeek Harness 里，给一个商品链接或几张商品图，直接生成带货短视频。', '',
     '## 安装', '',
     '1. 打开 Harness 的「插件」页，点「添加插件」。',
