@@ -11,7 +11,7 @@ export function changeLines({ pullRepository, changes, pullRequests = [] }) {
   return changes.map(change => `* ${change}`);
 }
 
-export function releaseNotes({ repository, pullRepository, releaseRepository = pullRepository, tag, changes, pullRequests, archive, previous }) {
+export function releaseNotes({ pullRepository, releaseRepository = pullRepository, tag, changes, pullRequests, archive, previous }) {
   const download = `https://github.com/${releaseRepository}/releases/download/${tag}`;
   return [
     '## What\'s Changed', ...changeLines({ pullRepository, changes, pullRequests }), '',
@@ -20,12 +20,12 @@ export function releaseNotes({ repository, pullRepository, releaseRepository = p
     `- [\`${archive.name}\`](${download}/${archive.name})（${megabytes(archive.bytes)}）`,
     `- 校验值：[\`${archive.name}.sha256\`](${download}/${archive.name}.sha256)`, '',
     '## 安装 / 更新', '',
-    '在 Harness 的「插件」页点「添加插件」，输入仓库地址并确认，装到的是最新版本：', '',
-    `\`https://github.com/${repository}\``, '',
-    '用命令行按包名从插件源安装或更新：', '',
+    '在 Harness 的「插件」页点「添加插件」，输入上面的安装包地址并确认；也可以直接用命令行从插件源安装或更新：', '',
     '```sh',
     `dsh plugin --profile web add ${PACKAGE_NAME}@latest --registry ${DEFAULT_BASE}/registry`,
     '```', '',
+    '已经装过旧版本的，在插件详情页的「版本」一栏点「更新」即可，不需要重新输入地址。', '',
+
     previous ? `**完整改动**：https://github.com/${releaseRepository}/compare/${previous}...${tag}` : '',
     '',
   ].join('\n');
