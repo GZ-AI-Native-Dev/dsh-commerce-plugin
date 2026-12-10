@@ -8,7 +8,7 @@ English | [中文](README.md)
 
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek-Harness%20plugin-4D6BFE?style=flat-square)](https://github.com/GZ-AI-Native-Dev/dsh-plugin)
 [![Version](https://img.shields.io/badge/version-0.8.88-2EA44F?style=flat-square)](https://github.com/GZ-AI-Native-Dev/dsh-plugin/releases)
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue?style=flat-square)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-x64%20%2F%20arm64-555?style=flat-square)](#other)
 [![Languages](https://img.shields.io/badge/languages-56-8957E5?style=flat-square)](#other)
 
@@ -28,9 +28,21 @@ English | [中文](README.md)
 
 ---
 
+## Architecture
+
+<p align="center"><a href="docs/architecture.png"><img src="docs/architecture.png" width="1080" alt="Commerce Ads plugin production architecture: four modes, nine-stage pipeline, project memory and hard gates"></a></p>
+
+<p align="center"><sub>Click to enlarge · diagram labels are in Chinese · editable source: <code>docs/architecture.svg</code> (needs Ma Shan Zheng / LXGW WenKai installed)</sub></p>
+
+- **Nine stages, one path.** Analyze → script → judge panel → keyframes → motion → voice → compose → QC → release gate. Every stage reruns alone, an interrupted run resumes from its checkpoint, and a paid cloud task is never submitted twice.
+- **Project memory shared across stages.** Creative intent, the visual bible, the shot contract and person/product/scene anchors compile into every prompt; scripts, assets, tasks and renders form one version record.
+- **Hard gates across the chain.** Pre-spend confirmation (model / purpose / cost) → prompt validation → QC → delivery in chat. Nothing runs unconfirmed, and a failure means rewriting the prompt, not skipping the gate.
+
 ## Inside Harness
 
-<p align="center"><img src="docs/harness-plugin.png" width="1000" alt="The Commerce Ads plugin page inside DeepSeek Harness (Chinese UI)"></p>
+<p align="center"><img src="docs/plugin-ui.png" width="1000" alt="Commerce Ads plugin UI: creation settings on the left, durations, recent jobs and render preset on the right"></p>
+
+<p align="center"><sub>The interface is rendered from the plugin's own components; sample job data is for illustration only</sub></p>
 
 Once installed, the plugin lives in Harness's own sidebar — no separate web app:
 
@@ -136,16 +148,6 @@ Fill in the model and endpoint settings in the 「电商广告」 panel, or writ
 | Reference-image refinement | `CLIPFORGE_IMAGE_*` |
 | Video | `CLIPFORGE_VIDEO_*` |
 
-## Architecture
-
-<p align="center"><a href="docs/architecture.png"><img src="docs/architecture.png" width="1080" alt="Commerce Ads plugin production architecture: four modes, nine-stage pipeline, project memory and hard gates"></a></p>
-
-<p align="center"><sub>Click to enlarge · diagram labels are in Chinese · editable source: <code>docs/architecture.svg</code> (needs Ma Shan Zheng / LXGW WenKai installed)</sub></p>
-
-- **Nine stages, one path.** Analyze → script → judge panel → keyframes → motion → voice → compose → QC → release gate. Every stage reruns alone, an interrupted run resumes from its checkpoint, and a paid cloud task is never submitted twice.
-- **Project memory shared across stages.** Creative intent, the visual bible, the shot contract and person/product/scene anchors compile into every prompt; scripts, assets, tasks and renders form one version record.
-- **Hard gates across the chain.** Pre-spend confirmation (model / purpose / cost) → prompt validation → QC → delivery in chat. Nothing runs unconfirmed, and a failure means rewriting the prompt, not skipping the gate.
-
 ## Update
 
 - **In Harness**: open the plugin's detail page and click **Update** in the **Version** section at the bottom.
@@ -161,7 +163,9 @@ An update downloads and verifies the new package (components and runtimes for ev
 
 ## License
 
-[AGPL-3.0](LICENSE) © 2026 GZ-AI-Native-Dev
+[MIT](LICENSE) © 2026 GZ-AI-Native-Dev
+
+The plugin is released under MIT; the `clipforge/` and `openmotion/` modules in this repository keep their own licenses.
 
 ---
 

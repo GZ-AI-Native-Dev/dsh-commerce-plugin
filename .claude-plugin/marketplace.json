@@ -12,7 +12,7 @@
       "version": "0.9.7",
       "author": { "name": "xixihhhh" },
       "homepage": "https://github.com/xixihhhh/clipforge",
-      "license": "AGPL-3.0-only",
+      "license": "MIT",
       "category": "media",
       "tags": ["video", "ai-video", "short-video", "tiktok", "douyin", "ecommerce", "ffmpeg", "mcp"],
       "strict": false,

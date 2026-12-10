@@ -8,7 +8,7 @@
 
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek-Harness%20插件-4D6BFE?style=flat-square)](https://github.com/GZ-AI-Native-Dev/dsh-plugin)
 [![Version](https://img.shields.io/badge/version-0.8.88-2EA44F?style=flat-square)](https://github.com/GZ-AI-Native-Dev/dsh-plugin/releases)
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue?style=flat-square)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-x64%20%2F%20arm64-555?style=flat-square)](#其他)
 [![Languages](https://img.shields.io/badge/语言-56%20种-8957E5?style=flat-square)](#其他)
 
@@ -28,9 +28,21 @@
 
 ---
 
+## 架构
+
+<p align="center"><a href="docs/architecture.png"><img src="docs/architecture.png" width="1080" alt="电商广告插件生产架构：四种模式、九阶段流水线、项目记忆与硬闸门"></a></p>
+
+<p align="center"><sub>点击放大 · 可编辑源文件：<code>docs/architecture.svg</code>（本地需安装 Ma Shan Zheng / 霞鹜文楷字体）</sub></p>
+
+- **九阶段，一条主链路。** 素材分析 → 脚本生成 → 判官团 → 关键帧 → 动态镜头 → 声音 → 合成 → 质检 → 发布门禁。每段都能单独重跑，失败从断点续起，已付费的云端任务不会重复提交。
+- **项目记忆跨节点复用。** 创作意图、视觉圣经、镜头契约、人物 / 商品 / 场景锚点编译进每一条提示词；脚本、素材、任务、成片组成一条版本记录。
+- **硬闸门贯穿全链。** 付费前确认（模型 / 用途 / 费用）→ 提示词校验 → 质检 → 对话交付。未确认不执行，失败就改稿重跑。
+
 ## 在 Harness 里
 
-<p align="center"><img src="docs/harness-plugin.png" width="1000" alt="DeepSeek Harness 插件页中的电商广告插件"></p>
+<p align="center"><img src="docs/plugin-ui.png" width="1000" alt="电商广告插件界面：左侧创作配置，右侧任务耗时、最近任务与成片预设"></p>
+
+<p align="center"><sub>界面由插件自身的界面组件渲染，示例任务数据仅用于展示</sub></p>
 
 装好之后，插件就在 Harness 的侧边栏里，不用另开网页：
 
@@ -136,16 +148,6 @@ dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ec
 | 参考图精修 | `CLIPFORGE_IMAGE_*` |
 | 视频 | `CLIPFORGE_VIDEO_*` |
 
-## 架构
-
-<p align="center"><a href="docs/architecture.png"><img src="docs/architecture.png" width="1080" alt="电商广告插件生产架构：四种模式、九阶段流水线、项目记忆与硬闸门"></a></p>
-
-<p align="center"><sub>点击放大 · 可编辑源文件：<code>docs/architecture.svg</code>（本地需安装 Ma Shan Zheng / 霞鹜文楷字体）</sub></p>
-
-- **九阶段，一条主链路。** 素材分析 → 脚本生成 → 判官团 → 关键帧 → 动态镜头 → 声音 → 合成 → 质检 → 发布门禁。每段都能单独重跑，失败从断点续起，已付费的云端任务不会重复提交。
-- **项目记忆跨节点复用。** 创作意图、视觉圣经、镜头契约、人物 / 商品 / 场景锚点编译进每一条提示词；脚本、素材、任务、成片组成一条版本记录。
-- **硬闸门贯穿全链。** 付费前确认（模型 / 用途 / 费用）→ 提示词校验 → 质检 → 对话交付。未确认不执行，失败就改稿重跑。
-
 ## 更新
 
 - **在 Harness 里**：打开「插件」页本插件的详情页，在底部「版本」一栏点「更新」。
@@ -161,7 +163,9 @@ dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ec
 
 ## License
 
-[AGPL-3.0](LICENSE) © 2026 GZ-AI-Native-Dev
+[MIT](LICENSE) © 2026 GZ-AI-Native-Dev
+
+插件本体以 MIT 许可发布；仓库内 `clipforge/`、`openmotion/` 模块沿用各自许可证。
 
 ---
 
