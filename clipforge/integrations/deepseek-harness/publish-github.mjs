@@ -3,7 +3,7 @@
 // its checksum; and the plugin source, which serves the update registry. The package and the install tree both carry
 // every system's components, so one file serves macOS, Windows and Linux.
 import { readFileSync } from 'node:fs';
-import { cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +14,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 const OSS = 'oss://ecjoy-media-us-20260921/plugins';
 const OSS_ENDPOINT = '--endpoint=oss-us-west-1.aliyuncs.com';
 const KEEP = 3;
-const INSTALL_REPOSITORY = 'GZ-AI-Native-Dev/dsh-plugin';
+const INSTALL_REPOSITORY = 'GZ-AI-Native-Dev/dsh-commerce-plugin';
 const installAddress = `https://github.com/${INSTALL_REPOSITORY}`;
 const RUNTIME_DEPENDENCIES = ['@deepseek-ai/schemastery', 'pinyin-pro', 'playwright', 'undici', 'yaml'];
 const run = (command, args, options = {}) => options.capture ? execFileSync(command, args, { stdio: 'pipe', encoding: 'utf8', cwd: options.cwd }).trim() : execFileSync(command, args, { stdio: 'inherit', cwd: options.cwd });
@@ -116,7 +116,13 @@ async function publishRelease(payload, version, changes, pullRequests, archivePa
   const tags = gh(['release', 'list', '--repo', releaseRepository, '--json', 'tagName', '--jq', '.[].tagName', '--limit', '100'], { capture: true }).split('\n');
   const previous = tags.filter(name => versionOf(name) && compareVersions(version, versionOf(name)) > 0).sort((a, b) => compareVersions(versionOf(b), versionOf(a)))[0];
   const manifest = JSON.parse(await readFile(join(payload, 'native-manifest.json'), 'utf8'));
-  const assets = [archivePath, `${archivePath}.sha256`];
+  // A version-free copy of the universal package: the plugin market's tarball field points at
+  // releases/latest/download/dsh-clipforge-commerce-universal.tgz, which must keep working
+  // across releases (a versioned filename under latest/download rots on the next release).
+  const plain = join(dirname(archivePath), 'dsh-clipforge-commerce-universal.tgz');
+  await copyFile(archivePath, plain);
+  await copyFile(`${archivePath}.sha256`, `${plain}.sha256`);
+  const assets = [archivePath, `${archivePath}.sha256`, plain, `${plain}.sha256`];
   const notes = releaseNotes({ pullRepository: releaseRepository, releaseRepository, installRepository: INSTALL_REPOSITORY, tag, changes, pullRequests,
     archive: { name: basename(archivePath), bytes: (await stat(archivePath)).size }, previous });
   if (tags.includes(tag)) {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { changeLines, releaseNotes } from '../release-notes.mjs';
 
 const pullRepository = 'GZ-AI-Native-Dev/dsh-plugin';
-const installRepository = 'GZ-AI-Native-Dev/dsh-plugin';
+const installRepository = 'GZ-AI-Native-Dev/dsh-commerce-plugin';
 const tag = 'v9.9.9';
 const archive = { name: 'dsh-clipforge-commerce-9.9.9-universal.tgz', bytes: 509639150 };
 
@@ -33,7 +33,7 @@ test('the notes open with the What\'s Changed list, then one universal package t
   assert.ok(notes.includes('- [`dsh-clipforge-commerce-9.9.9-universal.tgz`](https://github.com/GZ-AI-Native-Dev/dsh-plugin/releases/download/v9.9.9/dsh-clipforge-commerce-9.9.9-universal.tgz)（486 MB）'));
   assert.ok(notes.includes('- 校验值：[`dsh-clipforge-commerce-9.9.9-universal.tgz.sha256`](https://github.com/GZ-AI-Native-Dev/dsh-plugin/releases/download/v9.9.9/dsh-clipforge-commerce-9.9.9-universal.tgz.sha256)'));
   assert.ok(!notes.includes('| 系统 | 架构 | 文件 |'));
-  assert.ok(notes.includes('`https://github.com/GZ-AI-Native-Dev/dsh-plugin`'));
+  assert.ok(notes.includes('`https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin`'));
   assert.ok(notes.includes('dsh plugin --profile web add dsh-clipforge-commerce@latest'));
   assert.ok(!notes.includes('dsh-clipforge-commerce.git'));
   assert.ok(notes.trimEnd().endsWith('**完整改动**：https://github.com/GZ-AI-Native-Dev/dsh-plugin/compare/v9.9.8...v9.9.9'));
