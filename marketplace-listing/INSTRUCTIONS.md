@@ -1,69 +1,39 @@
-# dsh-market 上架准备（2026-12-10）
+# dsh-market 上架（已提交 PR）
 
-## 路径说明
+**PR：https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/22150**（2026-12-10 提交，收录仓库 `GZ-AI-Native-Dev/dsh-plugin`）
 
-`dsh-market/dsh-market` 仓库**不收插件条目**（README 明说）。上架路径是向
-**awesome-dsh-plugin/awesome-dsh-plugin** 注册表提 PR，合并后 dsh-market 市场与站点会在一天内自动收录。
+## 架构（三通道各司其职）
 
-## 已完成的准备
-
-| 事项 | 状态 | 说明 |
+| 通道 | 仓库 | 作用 |
 | --- | --- | --- |
-| `dsh.bundle` manifest | ✅ 已具备 | 安装仓库根 `package.json` 声明 `dsh.bundle.patch: ./cordis.patch.yml`，`cordis.patch.yml` 在根目录（CI 硬性检查，只声明 `dsh.client` 会被拒） |
-| `dsh-plugin` topic | ✅ 已添加 | 已给 `GZ-AI-Native-Dev/dsh-plugin` 加上 `dsh-plugin` + `deepseek-harness` |
-| 市场卡片图标 | ✅ 已推送 | `docs/icon.png`（512×512，从 icon.svg 渲染），已提交到安装仓库并验证 raw URL 200 |
-| 截图声明 | ✅ 已推送 | 安装仓库根 `screenshots.json`（6 张：banner + 5 张成品帧），全部为仓库内已有图片，raw 验证通过 |
-| 修 404 链接 | ✅ 已推送 | 安装仓库 README 链接的 `HISTORY.md` 之前 404，已生成（16 条版本记录）并推送 |
-| 打包链持久化 | ✅ 已改源码 | `pack.mjs` 复制清单新增 `screenshots.json`、`docs/icon.png`，并自动从 README「版本记录」生成 `HISTORY.md`——下次发版整树重建时这些文件不会被抹掉；`package.json` files 同步 |
-| 条目文件 | ✅ 已验证 | `data/plugins/GZ-AI-Native-Dev__dsh-plugin.yml` 已写入 fork 分支，本地跑过 `node scripts/generate-readme.mjs`（与 CI 同套校验，15275 条目通过） |
-| PR 分支 | ✅ 已就绪 | fork `Gsgysjvx/awesome-dsh-plugin` 分支 `add-dsh-plugin` 已推远端（提交 64c799d，仅含那一个 yml 文件） |
-| 测试 | ✅ 4/4 通过 | `icon.test.mjs`、`detail-page.test.mjs`；`pack.mjs` 语法检查通过 |
+| 市场条目 / CI 合规 | `GZ-AI-Native-Dev/dsh-commerce-plugin`（源码仓） | 根 `package.json` 声明 `dsh.bundle` + 根 `cordis.patch.yml` + 根 `screenshots.json`；topic 已加 |
+| 一键安装 / tarball | dsh-commerce-plugin 的 GitHub Release | 每版附**无版本名** `dsh-commerce-plugin-universal.tgz`（`latest/download/` 永不 404）；v0.8.88 已重命名并验证 200 |
+| 命令行 / 在线更新 | OSS registry（`dsh-clipforge-commerce@latest`） | 包名保持不变以兼容已装用户；registry 清单兼容新旧文件名前缀 |
 
-## 剩下唯一一步：提交 PR
+整树安装通道（把插件树推进独立安装仓库、供「输入仓库地址直装」）已于 2026-12-10 移除：目标仓库已删除，且该方式会把 1GB 源码仓当 npm 包安装（pnpm 依赖解析 + 原生构建被阻），不可行。
 
-**年龄闸门**：注册表 CI 要求仓库创建满 1 天。安装仓库创建于
-**2026-12-11T01:37:04Z 之后**（北京时间 12 月 11 日 09:37 后）提交 PR。
+## 发版注意事项
 
-（提前提交也不会废：gate 会自动重跑达标，但最好直接等过了再提。）
-
-提交命令：
-
-```sh
-cd /tmp/opencode/adp-fork
-gh pr create \
-  --repo awesome-dsh-plugin/awesome-dsh-plugin \
-  --head Gsgysjvx:add-dsh-plugin \
-  --title "Add GZ-AI-Native-Dev/dsh-plugin" \
-  --body-file /root/video-make/marketplace-listing/pr-body.md
-```
-
-若 `/tmp/opencode/adp-fork` 已被清理，重新克隆并 cherry-pick：
-
-```sh
-git clone https://github.com/Gsgysjvx/awesome-dsh-plugin.git && cd awesome-dsh-plugin
-git checkout -b add-dsh-plugin 64c799d 2>/dev/null || git checkout add-dsh-plugin
-git push -u origin add-dsh-plugin
-```
+- 发版走完整 `pack.mjs`（**勿用 `--ui-base`**，否则归档不含市场文件）；`publish-github.mjs` 已自动上传无版本名安装包副本，无需手动操作。
+- README.md 的「版本记录」一节必须含当版本条目（发布脚本依赖它生成 HISTORY.md 与 release notes）。
 
 ## 提交后流程
 
-1. **CI 检查**（自动，红叉不经过人）：条目数 ≤3、`dsh.bundle`、仓库年龄、格式。
-2. **维护者评审**（人工，会实际读插件源码）：描述是否与代码一致（四个模式名与
-   `docs/detail.en.md` 一一对应）、分类是否贴切、是否可疑代码。预计 1–3 天。
-3. 若需修改：PR 被打 `held: author` 标签，改好后**推到同一分支 + 留一条评论**即可，不要重开 PR。
-4. **合并后**：README 自动重新生成，dsh-market 与 awesome-dsh-plugin.com 一天内自动收录。
+1. CI 自动检查（条目格式、dsh.bundle、年龄、README 再生成）。
+2. 维护者人审（读源码、核对描述与安装）——预计 1–3 天。
+3. 若被 `held: author`：改完推到**同一分支**（`Gsgysjvx/awesome-dsh-plugin` 的 `add-dsh-plugin`）+ 留一条评论即可，**不要重开 PR**。
+4. 合并后 dsh-market 与 awesome-dsh-plugin.com 一天内自动收录。
 
-## 长期维护（合并后）
+## 合并后维护
 
-- **改描述/分类**：改 fork 里的 `data/plugins/GZ-AI-Native-Dev__dsh-plugin.yml`，再提一个只动这一个文件的 PR。
-- **换截图**：直接改自己安装仓库的 `screenshots.json` 并推送，无需 PR，下次构建自动生效。
-- **换图标**：替换安装仓库 `docs/icon.png` 即可（YML 里的 URL 不含版本，指向 main）。
-- **发新版本**：走现有发布流程即可；`pack.mjs` 已确保 icon/screenshots/HISTORY 随版进入安装仓库整树。
-- **保持维护状态**：注册表定期扫描，仓库消失/归档/长期停更会被移除。
+- 改描述/分类：改本目录 `GZ-AI-Native-Dev__dsh-plugin.yml` 副本 → 在 fork 分支上同步该文件 → 提 PR（只动这一个文件）。
+- 换截图：改 dsh-plugin 仓库根 `screenshots.json` 直接推，无需 PR。
+- 换图标：替换 dsh-plugin 仓库 `docs/icon.png`（YML 的 icon URL 指向 main，无版本）。
+- 保持仓库活跃（注册表定期扫描，长期停更会被移除）。
 
-## 相关文件
+## 本次相关提交
 
+- 源码仓 `GZ-AI-Native-Dev/dsh-plugin`：`d70d40a0`（根目录合规化三件套 + 安装文案 + 发布脚本安全回滚与无版本名资产）；`5d277bad`（插件打包携带市场文件，此前会话已提交）
+- Release v0.8.88：补传 `dsh-clipforge-commerce-universal.tgz(.sha256)`
+- fork 分支：`Gsgysjvx/awesome-dsh-plugin@add-dsh-plugin`（提交 `eebe191`，仅含条目文件；旧分支 add-dsh-commerce-plugin 已删除）
 - 本目录：`GZ-AI-Native-Dev__dsh-plugin.yml`（条目副本）、`pr-body.md`（PR 描述）
-- 源码改动：`clipforge/integrations/deepseek-harness/{pack.mjs, package.json, screenshots.json, docs/icon.png}`
-- 安装仓库新增提交：`34b614c`（icon.png / screenshots.json / HISTORY.md）
-- fork 分支：`Gsgysjvx/awesome-dsh-plugin@add-dsh-plugin`（提交 `64c799d`）
