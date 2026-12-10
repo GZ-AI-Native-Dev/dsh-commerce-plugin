@@ -11,7 +11,7 @@ export function changeLines({ pullRepository, changes, pullRequests = [] }) {
   return changes.map(change => `* ${change}`);
 }
 
-export function releaseNotes({ pullRepository, releaseRepository = pullRepository, installRepository, tag, changes, pullRequests, archive, previous }) {
+export function releaseNotes({ pullRepository, releaseRepository = pullRepository, tag, changes, pullRequests, archive, previous }) {
   const download = `https://github.com/${releaseRepository}/releases/download/${tag}`;
   return [
     '## What\'s Changed', ...changeLines({ pullRepository, changes, pullRequests }), '',

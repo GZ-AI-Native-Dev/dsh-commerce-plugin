@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { changeLines, releaseNotes } from '../release-notes.mjs';
 
 const pullRepository = 'GZ-AI-Native-Dev/dsh-commerce-plugin';
-const installRepository = 'GZ-AI-Native-Dev/dsh-commerce-install';
 const tag = 'v9.9.9';
 const archive = { name: 'dsh-commerce-plugin-9.9.9-universal.tgz', bytes: 509639150 };
 
@@ -19,7 +18,7 @@ test('a version names the pull requests that carried it, one bullet each, in the
 });
 
 test('the notes open with the What\'s Changed list, then one universal package to download, then how to install', () => {
-  const notes = releaseNotes({ pullRepository, installRepository, tag, changes: ['第一处改动。'], pullRequests: [
+  const notes = releaseNotes({ pullRepository, tag, changes: ['第一处改动。'], pullRequests: [
     { number: 12, title: '发布：改为一个通用安装包', author: 'GSgysjvx' },
   ], archive, previous: 'v9.9.8' });
   const lines = notes.split('\n');
