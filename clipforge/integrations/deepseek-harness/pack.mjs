@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { buildNative } from './build-native.mjs';
+import { sanitizeVendoredManifests, verifyClosure } from './pack-closure.mjs';
 const root=dirname(fileURLToPath(import.meta.url)),sourceRoot=resolve(root,'../..');
 const pkg=JSON.parse(await readFile(join(root,'package.json'),'utf8'));const destination=resolve(process.argv[2]||root);
 const uiBaseIndex=process.argv.indexOf('--ui-base');
@@ -51,6 +52,6 @@ const catalog=JSON.parse(await readFile(join(root,'languages.json'),'utf8'));con
  const dependencyRoots=[join(root,'node_modules'),join(sourceRoot,'node_modules'),join(sourceRoot,'../node_modules'),join(sourceRoot,'../openmotion/node_modules')];
  async function dependencySource(name){for(const base of dependencyRoots){const candidate=join(base,name);try{if((await stat(join(candidate,'package.json'))).isFile())return candidate;}catch{}}throw new Error('Packaged dependency not installed: '+name);}
  const bundled=new Set();async function dependency(name){if(bundled.has(name))return;bundled.add(name);const source=await dependencySource(name),meta=JSON.parse(await readFile(join(source,'package.json'),'utf8'));await mkdir(dirname(join(payload,'node_modules',name)),{recursive:true});await cp(source,join(payload,'node_modules',name),{recursive:true,dereference:true});for(const dep of Object.keys(meta.dependencies||{}))await dependency(dep);}
- for(const name of Object.keys(pkg.dependencies||{}))await dependency(name);await buildNative(payload,sourceRoot);
+ for(const name of Object.keys(pkg.dependencies||{}))await dependency(name);await buildNative(payload,sourceRoot);await sanitizeVendoredManifests(join(payload,'node_modules'));await verifyClosure(join(payload,'node_modules'),join(payload,'package.json'));
  await mkdir(destination,{recursive:true});const archive=join(destination,`dsh-commerce-plugin-${pkg.version}-universal.tgz`);execFileSync('tar',['-I','gzip -1','-cf',archive+'.tmp','-C',stage,'package']);await rename(archive+'.tmp',archive);console.log(archive);
 }finally{await rm(stage,{recursive:true,force:true});}
