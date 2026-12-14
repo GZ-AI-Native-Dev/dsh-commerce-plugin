@@ -605,7 +605,7 @@ test('collapsed text editors retain values and reset discards only unsaved edits
  assert.equal(control(render(),'button','保存设置').props.disabled,true);
 });
 
-test('creative controls persist and model connection fields stay out of the panel',async()=>{
+test('creative controls persist and script model connection fields stay out of the panel',async()=>{
  const {render,nodes,control,state}=await panel();
  for (const [name,value] of [['广告语言','en-US'],['主播性别','male'],['广告时长','18'],['视频分辨率','1080P'],['生成模式','generate'],['图片文字翻译','off']]){control(render(),'select',name).props.onChange({target:{value}});}
  control(render(),'button','成片字幕').props.onClick();
@@ -740,6 +740,50 @@ test('dashboard renders real job records from the Harness connection instead of 
   assert.match(jobs[0].children[1].children[1].children[0], /^复刻爆款 · 6 秒 · \d\d-\d\d \d\d:\d\d$/);
   assert.ok(nodes(tree, 'span').some(node => node.props.className === 'cf-feed-state' && /4 个任务 · 更新于 \d\d:\d\d:\d\d/.test(node.children[0])));
   assert.equal(rpcCalls.filter(call => call.endpoint === 'clipforge-commerce/jobs').length, 1, 'a running job keeps the feed polling');
+});
+
+test('the config model button opens the video model dialog and saving persists the connection fields',async()=>{
+  const {render,nodes,state}=await panel();
+  const open=nodes(render(),'button').find(node=>node.props['aria-label']==='模型');
+  assert.ok(open,'a model button sits in the config head');
+  open.props.onClick();
+  const modal=()=>nodes(render(),'div').find(node=>node.props.className==='cf-modal cf-model-modal');
+  assert.ok(modal(),'clicking it opens the video model dialog');
+  const field=key=>nodes(render(),'input').concat(nodes(render(),'textarea')).find(node=>node.props.id==='cf-model-'+key);
+  const values={videoModel:'wan3.0-video-prime',videoProvider:'alibaba',videoBaseUrl:'https://dashscope.aliyuncs.com/api/v1',videoApiKeyEnv:'MY_VIDEO_KEY'};
+  for(const [key,value] of Object.entries(values))field(key).props.onChange({target:{value}});
+  await nodes(render(),'form')[0].props.onSubmit({preventDefault(){}});
+  for(const [key,value] of Object.entries(values))assert.equal(state.value[key],value,key);
+});
+
+test('the model dialog refuses a non-https base url',async()=>{
+  const {render,nodes}=await panel();
+  nodes(render(),'button').find(node=>node.props['aria-label']==='模型').props.onClick();
+  const save=()=>nodes(render(),'button').find(node=>node.props.id==='cf-model-save');
+  assert.equal(save().props.disabled,false);
+  nodes(render(),'input').find(node=>node.props.id==='cf-model-videoBaseUrl').props.onChange({target:{value:'http://example.com/api'}});
+  assert.equal(save().props.disabled,true,'an insecure endpoint cannot be saved');
+  assert.match(JSON.stringify(render()),/接口地址必须使用 HTTPS/);
+});
+
+test('a recent task opens its input and output materials',async()=>{
+  const now=Date.now();
+  const detail={...progressDetail(),delivery:{qualityStage:'finished',artifact:{name:'ad.mp4',bytes:2048},published:true,deliveredAt:new Date(now-1000).toISOString(),finishedAt:new Date(now-2000).toISOString()}};
+  const {render,nodes,rpcCalls}=await panel({feed:progressFixture(now),detail});
+  render();await settled();
+  const row=nodes(render(),'ul').find(node=>node.props.className==='cf-jobs').children[0];
+  assert.equal(row.props.role,'button','every recent task row is clickable');
+  assert.match(row.props['aria-label'],/查看任务素材/);
+  row.props.onClick();render();await quiet();
+  const modal=()=>nodes(render(),'div').find(node=>node.props.className==='cf-modal cf-job-modal');
+  assert.ok(modal(),'clicking a task opens its materials view');
+  const text=JSON.stringify(modal());
+  assert.match(text,/输入素材/);assert.match(text,/输出素材/);
+  assert.match(text,/data:image\/jpeg;base64,AAA/,'input thumbnails come from the detail route');
+  assert.match(text,/ad\.mp4/);assert.match(text,/已交付/);
+  assert.equal(rpcCalls.filter(call=>call.endpoint==='clipforge-commerce/job').length,1,'the materials view reads the job detail once');
+  nodes(modal(),'button').find(node=>node.props['aria-label']==='关闭').props.onClick();
+  assert.equal(modal(),undefined);
 });
 
 const BUNDLE = { kind: 'bundle', pkg: PAGE_PKG };
