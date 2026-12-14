@@ -3,7 +3,7 @@
 // platform components; the current system's FFmpeg/libvips archive is downloaded and checksum-verified on first use.
 import { DEFAULT_BASE, PACKAGE_NAME } from './registry.mjs';
 
-const megabytes = bytes => `${Math.round(bytes / 1048576)} MB`;
+const megabytes = bytes => `${Math.round(bytes / 1000000)} MB`;
 
 // A version names the pull request that carried it; without one, the version record from the README stands in.
 export function changeLines({ pullRepository, changes, pullRequests = [] }) {
