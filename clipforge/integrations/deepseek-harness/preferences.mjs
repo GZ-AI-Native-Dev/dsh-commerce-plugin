@@ -7,6 +7,7 @@ export const preferenceDefaults = {
   adMode: 'commerce', language: 'th-TH', presenterGender: 'female', durationSec: 30,
   subtitles: true, generationMode: 'prepare', videoGenerationEnabled: false,
   presenter: '', voice: '', requirements: '',
+  priceCurrency: 'USD', priceVideoPerSecond: 0, priceImage: 0, priceScript: 0,
   imageTranslationMode: 'auto', imageTranslationRegion: 'intl', imageTranslationEnvFile: '',
   wan3PromptEnhance: true,
   presenterSheet: 'single',
@@ -42,6 +43,10 @@ export const Preferences = s.object({
   presenter: s.string().default('').description('主播外观与场景'),
   voice: s.string().default('').description('音色与语速'),
   requirements: s.string().default('').description('其他创作要求'),
+  priceCurrency: choice(['USD', 'CNY']).default('USD').description('消费金额货币单位'),
+  priceVideoPerSecond: s.number().min(0).max(100000).step(0.001).default(0).description('视频单价（每秒；用于「本月消费」估算，0=未配置）'),
+  priceImage: s.number().min(0).max(100000).step(0.001).default(0).description('图片生成/精修单价（每张；用于「本月消费」估算，0=未配置）'),
+  priceScript: s.number().min(0).max(100000).step(0.001).default(0).description('脚本/审核模型单价（每次；用于「本月消费」估算，0=未配置）'),
 });
 export function resolvePreferences(input = {}) {
   const p = Object.fromEntries(Object.entries(preferenceDefaults).map(([key, value]) => [key, input[key] ?? value]));
@@ -66,5 +71,9 @@ export function resolvePreferences(input = {}) {
   if (!['single', 'turnaround'].includes(p.presenterSheet)) throw new Error('Invalid presenterSheet');
   if (!['intl', 'cn'].includes(p.imageTranslationRegion)) throw new Error('Invalid imageTranslationRegion');
   if (typeof p.imageTranslationEnvFile !== 'string' || p.imageTranslationEnvFile.length > 4096) throw new Error('Invalid imageTranslationEnvFile');
+  if (!['USD', 'CNY'].includes(p.priceCurrency)) throw new Error('Invalid priceCurrency');
+  for (const key of ['priceVideoPerSecond', 'priceImage', 'priceScript']) {
+    if (typeof p[key] !== 'number' || !Number.isFinite(p[key]) || p[key] < 0 || p[key] > 100000) throw new Error(`Invalid ${key}`);
+  }
   return p;
 }
