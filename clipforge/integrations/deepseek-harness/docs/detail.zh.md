@@ -18,7 +18,7 @@
 1. 打开 Harness 的「插件」页，点「添加插件」。
 2. 输入安装包地址并确认：`https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases/latest/download/dsh-commerce-plugin-universal.tgz`。
 
-安装文件里已经带上 FFmpeg 和图片处理组件（各系统一份），第一次使用不需要下载，也无需手动安装。
+安装包只含插件代码与清单；FFmpeg 和图片处理组件按当前系统在首次使用时下载并校验（约 47–66 MB，之后复用缓存），不需要手动安装。
 
 ## 使用命令行安装
 
