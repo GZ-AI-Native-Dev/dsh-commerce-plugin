@@ -56,6 +56,7 @@ dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ec
 
 ## 版本记录
 
+- 0.8.92：配置页与任务素材三项改进：① Config 区新增「模型」按钮，打开生成视频模型配置（模型名称、服务商、接口地址、密钥环境变量名，高级项含轮询端点、提交参数 JSON、密钥文件路径），保存立即生效；密钥仍只从密钥文件读取，不写入插件设置。②「最近任务」每行可点击（或键盘回车/空格）打开任务素材：输入素材（商品信息、参考图/商品图、复刻参考片目检帧、分镜台词）与输出素材（成片回执、附件送达状态、质检结论与问题），只读查看，不改动任何文件。③ 转场 show 模式标注 Coming soon。
 - 0.8.91：修复全新安装被拒（`generation peer validation failed: hyperframes: sharp resolves outside the generation and installation closure`）并加机制防线：① 安装包重新纳入 sharp 0.35.5 依赖，hyperframes 的可选依赖 sharp（^0.35.0，仅用于 SVG 字幕增强，加载失败自动跳过、不影响出片）在插件自己的闭包内解析，与 Harness 内置版本一致；② 打包流程新增「闭包净化 + 构建闸门」：所有随包分发的第三方包，可选/同伴依赖只保留包内真实存在的声明（Harness 宿主单例 `@deepseek-ai/*` 除外），构建时校验依赖声明与实物严格一致，否则打包失败——同类「依赖解析到宿主目录导致拒装」的问题从机制上不再复发。
 - 0.8.90：侧边栏进度面板三项修复：① 同一会话连发多个任务时，面板与对话里的工具卡改为跟随「最近创建」的任务（原来跟 updatedAt，旧任务每保存一次就把面板顶回去，来回跳）；② 进行中的节点圆点带呼吸灯，等待视频模型等运行中的步骤显示走秒的实时计时（M:SS，每秒刷新，视频节点详情同样显示），对话工具卡也带计时；③ 交付状态对齐事实：只有成片附件真正回到对话（助手查询任务进度的那一刻）才显示「已交付」，此前显示「成片已生成 · 等待发送到对话」并提示如何在对话里取片，杜绝「显示已交付但没收到视频」。
 - 0.8.89：修复 Windows 上使用插件时图片组件报 `ERR_DLOPEN_FAILED: The specified procedure could not be found`、本轮运行失败的问题。原因：Windows 同一进程里加载两份不同版本的 sharp 时，后加载的会被先加载的 `libvips-42.dll` 顶掉导出符号（插件自带 0.34.5 / libvips 8.17.3，Harness 内置 0.35.5 / libvips 8.18.7，两边冲突）。三层修复：① 运行时优先复用 Harness 宿主进程里同一份 sharp（按宿主 resources 路径探测，Node 模块缓存保证两边共用一个实例，之后 Harness 升级 sharp 版本也不会再撞）；② 自带 sharp 组件升到 0.35.5（libvips 8.18.7）与 Harness 内置版本对齐，作为探测不到宿主副本时的兜底；③ 移除安装包里未被任何插件代码引用的 `@huggingface/transformers` 运行库（连带 onnxruntime），安装包显著减小，同时消掉其顶层 `import sharp` 带来的二次加载隐患。升级插件并重启 Harness 后生效。
