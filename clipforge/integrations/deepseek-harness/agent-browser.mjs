@@ -1,6 +1,6 @@
 import {resolveRuntimeOptions,timedSignal} from './runtime-options.mjs';
 // Portable browser-backed product ingestion. Each task owns an isolated browser context.
-import { chromium } from 'playwright';
+// Playwright 只在需要抓商品链接时加载：它是插件里最重的一组依赖，启动时不该为它付内存和解析成本。
 import { existsSync } from 'node:fs';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
@@ -11,16 +11,21 @@ import { promisify } from 'node:util';
 import { assertPublicUrl } from '../../src/lib/ssrf-guard.ts';
 import { UNIVERSAL_EXTRACT_JS, REAL_CHROME_UA, buildImagePlan, isAllowedBrowserImageUrl, sniffImageExt } from '../../src/lib/agent-browser-scrape.ts';
 const run = promisify(execFile);
-let installation;
+let installation, chromiumLoader;
+async function chromium() {
+  chromiumLoader ||= import('playwright').then(module => module.chromium);
+  return chromiumLoader;
+}
 async function launch(runtime=resolveRuntimeOptions()) {
+  const chromiumApi = await chromium();
   const executablePath = process.env.CLIPFORGE_BROWSER_EXECUTABLE;
   const options = { headless:true, timeout:runtime.browserTimeoutMs, ...(process.getuid?.()===0?{args:['--no-sandbox']}:{}), ...(executablePath?{executablePath}:{channel:'chromium'}) };
-  if (!executablePath && !existsSync(chromium.executablePath())) {
+  if (!executablePath && !existsSync(chromiumApi.executablePath())) {
     const require = createRequire(import.meta.url);
     installation ||= run(process.execPath,[join(dirname(require.resolve('playwright/package.json')),'cli.js'),'install','chromium'],{timeout:runtime.browserInstallTimeoutMs,maxBuffer:2*1024*1024}).catch(e=>{installation=undefined;throw new Error('浏览器安装失败，请检查网络或设置 CLIPFORGE_BROWSER_EXECUTABLE', {cause:e});});
     await installation;
   }
-  return chromium.launch(options);
+  return chromiumApi.launch(options);
 }
 export async function scrapeProductViaAgentBrowser(url, { signal, timeoutMs, runtime, maxImages=60, launchBrowser=launch, validateUrl=assertPublicUrl } = {}) {
   runtime=resolveRuntimeOptions(runtime);

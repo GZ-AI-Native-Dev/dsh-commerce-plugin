@@ -1,7 +1,7 @@
 // Publishes one built version to three places: the install repository, whose default branch is the plugin package a
 // user adds as a plugin address; the source repository's release page, which carries the one universal package and
-// its checksum; and the plugin source, which serves the update registry. The package and the install tree both carry
-// every system's components, so one file serves macOS, Windows and Linux.
+// its checksum; and the plugin source, which serves the update registry. The package carries the plugin code and the
+// platform manifest; the per-system archives are uploaded next to it and fetched by the runtime on first use.
 import { readFileSync } from 'node:fs';
 import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
@@ -53,7 +53,12 @@ async function publishRelease(payload, version, changes, pullRequests, archivePa
   ossutil(['cp', '-f', archivePath, `${OSS}/`]);
   ossutil(['cp', '-f', `${archivePath}.sha256`, `${OSS}/`]);
   const prefix = `${OSS}/native/${version}/`;
-  ossutil(['cp', '-r', '-f', join(payload, 'native-assets') + '/', prefix]);
+  // 安装包不再内联平台二进制，归档随包一起产出在 dist/native-<version>/，从这里上传。
+  const nativeDirectory = join(dirname(archivePath), `native-${version}`);
+  const nativeFiles = await readdir(nativeDirectory).catch(() => { throw new Error(`缺少 ${nativeDirectory}：请先用 pack.mjs 重新构建该版本`); });
+  const expected = Object.keys(manifest.targets).length + 1;
+  if (nativeFiles.length !== expected) throw new Error(`${nativeDirectory} 有 ${nativeFiles.length} 个文件，应为 ${expected}`);
+  ossutil(['cp', '-r', '-f', nativeDirectory + '/', prefix]);
   const listing = ossutil(['ls', prefix.replace(/\/$/, '') + '/', '-s'], { capture: true }).split('\n').filter(line => line.startsWith('oss://'));
   if (listing.length !== Object.keys(manifest.targets).length + 1) throw new Error(`OSS 上 ${prefix} 有 ${listing.length} 个文件，应为 ${Object.keys(manifest.targets).length + 1}`);
   console.log(`OSS ${prefix} 已确认 ${listing.length} 个组件，安装包与校验值已上传`);

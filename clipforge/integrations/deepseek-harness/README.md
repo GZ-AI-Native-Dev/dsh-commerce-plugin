@@ -13,7 +13,7 @@
 
 ## 安装
 
-在 Harness 的「插件」页点「添加插件」，输入安装包地址并确认：`https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases/latest/download/dsh-commerce-plugin-universal.tgz`，装到的是最新版本。也可以直接用命令行从插件源安装。安装文件里已带 FFmpeg 和图片处理组件（macOS Intel、macOS Apple 芯片、Windows x64、Linux x64、Linux arm64 各一份），第一次使用不需要下载。
+在 Harness 的「插件」页点「添加插件」，输入安装包地址并确认：`https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases/latest/download/dsh-commerce-plugin-universal.tgz`，装到的是最新版本。也可以直接用命令行从插件源安装。安装包只含插件代码与清单；FFmpeg 和图片处理组件按当前系统在首次使用时下载并校验（约 47–66 MB，之后复用缓存），不需要手动安装。
 
 用命令行按包名从插件源安装或更新：
 
@@ -50,12 +50,13 @@ dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://sp
 
 - 支持带字幕成片、56 种语言，默认 720P。
 - 自进化经验池：把客户反馈沉淀为写稿约束，同类商品自动避开已知问题，记录保存在本机。交付质检坏点自动记入台账；对话中反馈的坏点经 `clipforge_commerce_rsi capture` 记录后，命中教训会在规划/台词写稿与提示词编译（约束段+负面词）三处自动注入，同类新任务无需人工干预即避开已知错误。
-- 运行环境：Node 22 及以上；Windows x64、macOS（Intel / Apple 芯片）、Linux x64 / arm64。安装包内自带 FFmpeg 和图片处理组件。
+- 运行环境：Node 22 及以上；Windows x64、macOS（Intel / Apple 芯片）、Linux x64 / arm64。FFmpeg 和图片处理组件在首次使用时按当前系统自动下载并校验。
 
 完整版本记录和开发说明见 [HISTORY.md](HISTORY.md)。
 
 ## 版本记录
 
+- 0.8.93：安装包瘦身，功能与成片质量不变。① 平台组件不再塞进安装包：包内只留组件清单，FFmpeg 与图片处理组件在首次使用时按当前系统从插件源下载并做 sha256 校验（约 47–66 MB，之后复用缓存）；安装包从 380 MB 降到约 4.7 MB。② 依赖改为在 `package.json` 里正常声明、交给安装器安装，不再内联 `node_modules`（与插件市场里其他插件一致；Windows 双 sharp 冲突已由复用宿主实例 + 版本对齐解决，不再需要内联）。③ 展示样片从 29 MB 压到 3.3 MB（720p、6 秒循环、无音轨），详情页加载更快。④ Playwright 改为按需加载，只在使用商品链接抓取时引入，启动更轻。安装方式、模型配置、出片流程与画质均未改变。
 - 0.8.92：配置页与任务素材三项改进：① Config 区新增「模型」按钮，打开生成视频模型配置（模型名称、服务商、接口地址、密钥环境变量名，高级项含轮询端点、提交参数 JSON、密钥文件路径），保存立即生效；密钥仍只从密钥文件读取，不写入插件设置。②「最近任务」每行可点击（或键盘回车/空格）打开任务素材：输入素材（商品信息、参考图/商品图、复刻参考片目检帧、分镜台词）与输出素材（成片回执、附件送达状态、质检结论与问题），只读查看，不改动任何文件。③ 转场 show 模式标注 Coming soon。
 - 0.8.91：修复全新安装被拒（`generation peer validation failed: hyperframes: sharp resolves outside the generation and installation closure`）并加机制防线：① 安装包重新纳入 sharp 0.35.5 依赖，hyperframes 的可选依赖 sharp（^0.35.0，仅用于 SVG 字幕增强，加载失败自动跳过、不影响出片）在插件自己的闭包内解析，与 Harness 内置版本一致；② 打包流程新增「闭包净化 + 构建闸门」：所有随包分发的第三方包，可选/同伴依赖只保留包内真实存在的声明（Harness 宿主单例 `@deepseek-ai/*` 除外），构建时校验依赖声明与实物严格一致，否则打包失败——同类「依赖解析到宿主目录导致拒装」的问题从机制上不再复发。
 - 0.8.90：侧边栏进度面板三项修复：① 同一会话连发多个任务时，面板与对话里的工具卡改为跟随「最近创建」的任务（原来跟 updatedAt，旧任务每保存一次就把面板顶回去，来回跳）；② 进行中的节点圆点带呼吸灯，等待视频模型等运行中的步骤显示走秒的实时计时（M:SS，每秒刷新，视频节点详情同样显示），对话工具卡也带计时；③ 交付状态对齐事实：只有成片附件真正回到对话（助手查询任务进度的那一刻）才显示「已交付」，此前显示「成片已生成 · 等待发送到对话」并提示如何在对话里取片，杜绝「显示已交付但没收到视频」。

@@ -1,6 +1,6 @@
 // The release page follows the usual release convention: a What's Changed list of the pull requests that made the
-// version, then the one universal package to download. That package carries every system's components, so a single
-// file serves macOS, Windows and Linux installations.
+// version, then the one universal package to download. The package carries the plugin code and a manifest of the
+// platform components; the current system's FFmpeg/libvips archive is downloaded and checksum-verified on first use.
 import { DEFAULT_BASE, PACKAGE_NAME } from './registry.mjs';
 
 const megabytes = bytes => `${Math.round(bytes / 1048576)} MB`;
@@ -16,7 +16,7 @@ export function releaseNotes({ pullRepository, releaseRepository = pullRepositor
   return [
     '## What\'s Changed', ...changeLines({ pullRepository, changes, pullRequests }), '',
     '## 下载', '',
-    '一个安装包通用：包内已带 macOS（Intel 芯片 / Apple 芯片）、Windows x64、Linux（x64 / arm64）的 FFmpeg 和图片处理组件，运行时取用对应的一份，不需要另外下载。', '',
+    '一个安装包通用，内含插件代码与平台组件清单；FFmpeg 和图片处理组件在首次使用时按当前系统下载并校验（约 47–66 MB，之后复用缓存），macOS（Intel / Apple 芯片）、Windows x64、Linux（x64 / arm64）均无需手动安装。', '',
     `- [\`${archive.name}\`](${download}/${archive.name})（${megabytes(archive.bytes)}）`,
     `- 校验值：[\`${archive.name}.sha256\`](${download}/${archive.name}.sha256)`, '',
     '## 安装 / 更新', '',
