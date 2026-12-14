@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { buildNative } from './build-native.mjs';
+import { sanitizeVendoredManifests, verifyClosure } from './pack-closure.mjs';
 const root=dirname(fileURLToPath(import.meta.url)),sourceRoot=resolve(root,'../..');
 const pkg=JSON.parse(await readFile(join(root,'package.json'),'utf8'));const destination=resolve(process.argv[2]||root);
 const uiBaseIndex=process.argv.indexOf('--ui-base');
@@ -44,13 +45,18 @@ const stage=await mkdtemp(join(tmpdir(),'clipforge-native-package-'));try{const 
     await writeFile(join(payload,'HISTORY.md'),`# 版本记录\n\n本文件由打包脚本从 README.md 的「版本记录」一节生成，发版时只需更新 README.md。\n\n${readmeText.slice(markerAt).trim()}\n`);
   }
  await mkdir(join(payload,'runtime'));for(const name of ['gate-video-prompt.mjs','gate-dialogue.mjs','transcribe-local.mjs'])await cp(join(sourceRoot,'../scripts',name),join(payload,'runtime',name));
- // 依赖交给安装器：市场/CLI 会用 pnpm 按 package.json 安装，包里不再内联 node_modules。
- // 只去掉构建期才需要的东西（scripts/prepare、devDependencies），依赖本身必须保留，否则安装后起不来。
- const {scripts,devDependencies,bundledDependencies,bundleDependencies,...published}=pkg;await writeFile(join(payload,'package.json'),JSON.stringify(published,null,2)+'\n');
+ // 依赖内联进包内 node_modules：插件源是静态 npm registry，pnpm 会拿它解析 tarball 声明的每一个依赖，
+ // 而它只托管本插件，声明依赖会让「命令行按包名安装 / 应用内更新」整条链路 404。因此发布清单不声明依赖。
+ const {dependencies,bundledDependencies,bundleDependencies,...published}=pkg;await writeFile(join(payload,'package.json'),JSON.stringify(published,null,2)+'\n');
 const catalog=JSON.parse(await readFile(join(root,'languages.json'),'utf8'));const client=await readFile(join(payload,'client.js'),'utf8');await writeFile(join(payload,'client.js'),client.replace(/const languages = .*?;\n/,`const languages = ${JSON.stringify(catalog)};\n`));
+ const dependencyRoots=[join(root,'node_modules'),join(sourceRoot,'node_modules'),join(sourceRoot,'../node_modules'),join(sourceRoot,'../openmotion/node_modules')];
+ async function dependencySource(name){for(const base of dependencyRoots){const candidate=join(base,name);try{if((await stat(join(candidate,'package.json'))).isFile())return candidate;}catch{}}throw new Error('Packaged dependency not installed: '+name);}
+ const bundled=new Set();async function dependency(name){if(bundled.has(name))return;bundled.add(name);const source=await dependencySource(name),meta=JSON.parse(await readFile(join(source,'package.json'),'utf8'));await mkdir(dirname(join(payload,'node_modules',name)),{recursive:true});await cp(source,join(payload,'node_modules',name),{recursive:true,dereference:true});for(const dep of Object.keys(meta.dependencies||{}))await dependency(dep);}
+ for(const name of Object.keys(pkg.dependencies||{}))await dependency(name);
  // 平台二进制不进包体：manifest 记录每个平台的归档名与 sha256，运行时按平台从插件源下载并校验。
  // 归档同时写到 destination/native-<version>/，发版脚本从那里上传，再作为发布物的旁路资产保留。
  await buildNative(payload,sourceRoot);
+ await sanitizeVendoredManifests(join(payload,'node_modules'));await verifyClosure(join(payload,'node_modules'),join(payload,'package.json'));
  const nativeDirectory=join(destination,`native-${pkg.version}`);
  await rm(nativeDirectory,{recursive:true,force:true});await mkdir(nativeDirectory,{recursive:true});
  await cp(join(payload,'native-assets'),nativeDirectory,{recursive:true});
