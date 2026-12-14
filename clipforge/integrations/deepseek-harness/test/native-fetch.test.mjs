@@ -36,7 +36,7 @@ async function fixture({ packed = false, sources = [], tampered = false, without
 }
 
 test('the default sources are the plugin source alone, so a release carries no components', () => {
-  assert.deepEqual(assetBases('9.9.9'), ['https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/plugins/native/9.9.9']);
+  assert.deepEqual(assetBases('9.9.9'), ['https://spicy-cc-us.oss-us-west-1.aliyuncs.com/plugins/native/9.9.9']);
   assert.deepEqual(assetBases('9.9.9', 'https://mirror.invalid/plugins'), ['https://mirror.invalid/plugins/native/9.9.9']);
 });
 

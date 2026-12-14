@@ -100,7 +100,7 @@ FFmpeg and the image components ship inside the installed files — one set each
 Install the newest version from the plugin source by package name (`dsh-clipforge-commerce` is this package's technical identifier):
 
 ```sh
-dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/plugins/registry
+dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://spicy-cc-us.oss-us-west-1.aliyuncs.com/plugins/registry
 ```
 
 Run the same command again to update. Do not re-add the same package address to update: some Harness versions report "cannot determine which package was installed"; uninstall and reinstall, or use the **Update** button at the bottom of the plugin page.

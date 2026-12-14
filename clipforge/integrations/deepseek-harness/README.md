@@ -18,7 +18,7 @@
 用命令行按包名从插件源安装或更新：
 
 ```sh
-dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/plugins/registry
+dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://spicy-cc-us.oss-us-west-1.aliyuncs.com/plugins/registry
 ```
 
 ## 使用

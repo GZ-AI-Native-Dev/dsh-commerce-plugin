@@ -11,7 +11,7 @@ import { DEFAULT_BASE, PACKAGE_NAME, compareVersions } from './registry.mjs';
 import { releaseNotes } from './release-notes.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
-const OSS = 'oss://ecjoy-media-us-20260921/plugins';
+const OSS = 'oss://spicy-cc-us/plugins';
 const OSS_ENDPOINT = '--endpoint=oss-us-west-1.aliyuncs.com';
 const KEEP = 3;
 const run = (command, args, options = {}) => options.capture ? execFileSync(command, args, { stdio: 'pipe', encoding: 'utf8', cwd: options.cwd }).trim() : execFileSync(command, args, { stdio: 'inherit', cwd: options.cwd });

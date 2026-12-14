@@ -100,7 +100,7 @@
 按包名从插件源安装或更新最新版（`dsh-clipforge-commerce` 是这个包的技术标识）：
 
 ```sh
-dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/plugins/registry
+dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://spicy-cc-us.oss-us-west-1.aliyuncs.com/plugins/registry
 ```
 
 更新时再运行一次同一条命令即可。不要重复添加同一个安装包地址来更新：部分版本的 Harness 会报「无法从依赖变更中确定安装了哪一个包」；遇到这个提示，先卸载插件再重新安装，或改用「插件」页详情底部的「更新」按钮。

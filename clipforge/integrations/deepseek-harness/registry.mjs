@@ -7,7 +7,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const PACKAGE_NAME = 'dsh-clipforge-commerce';
-export const DEFAULT_BASE = 'https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/plugins';
+export const DEFAULT_BASE = 'https://spicy-cc-us.oss-us-west-1.aliyuncs.com/plugins';
 const MANIFEST_FIELDS = ['description', 'license', 'engines', 'dependencies', 'peerDependencies', 'peerDependenciesMeta', 'dsh'];
 
 export function parseVersion(value) {

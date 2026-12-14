@@ -25,7 +25,7 @@
 按包名从插件源安装最新版本：
 
 ```sh
-dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/plugins/registry
+dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://spicy-cc-us.oss-us-west-1.aliyuncs.com/plugins/registry
 ```
 
 ## 更新
@@ -34,7 +34,7 @@ dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ec
 - **用命令行**：再运行一次安装命令，就会换成最新版本：
 
 ```sh
-dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/plugins/registry
+dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://spicy-cc-us.oss-us-west-1.aliyuncs.com/plugins/registry
 ```
 
 更新时会先下载并校验新版本的安装包，期间可以照常使用。不要重复添加同一个安装包地址来更新：部分版本的 Harness 会报「无法从依赖变更中确定安装了哪一个包」；遇到这个提示，先卸载本插件再重新安装，或改用上面的「更新」按钮。
