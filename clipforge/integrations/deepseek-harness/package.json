@@ -44,7 +44,6 @@
     "product-images.mjs",
     "cli.mjs",
     "native",
-    "native-assets",
     "native-manifest.json",
     "dsh-plugin.json",
     "cordis.patch.yml",

@@ -57,6 +57,8 @@ window.__ModuleLoader__.load({
       inbox: '<path d="M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z"/>',
       chevron: '<path d="m6 9 6 6 6-6"/>',
       edit: '<path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z"/>',
+      image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-2.5 4 3.5"/>',
+      wallet: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2.5"/>',
     };
     const styles = `
 .cf{--bg:#f5f5f6;--card:#fff;--ink:#1f2025;--muted:#6f727b;--faint:#a3a6ae;--line:#ececef;--accent:#3a64e4;--accent-soft:#e9effc;--tile:#f3f4f6;--tile-ink:#5b6270;--foot:#f7f7f9;--strong:#1b1c21}
@@ -65,6 +67,7 @@ window.__ModuleLoader__.load({
 .cf [data-kind=broken]{--c1:#e2558a}
 .cf [data-kind=idle]{--c1:#aeb6c5}
 .cf [data-kind=clean],.cf [data-kind=image]{--c1:#1aa574}
+.cf [data-kind=spend]{--c1:#14a3a3}
 .cf [data-kind=calls],.cf [data-kind=usage]{--c1:#8b5cf6}
 .cf, .cf *{box-sizing:border-box}
 .cf{min-height:100%;padding:28px 30px 24px;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
@@ -85,10 +88,6 @@ window.__ModuleLoader__.load({
 .cf-meter{display:flex;gap:3px;width:100%;height:6px;margin-top:16px}
 .cf-meter-seg{display:block;height:100%;border-radius:3px;flex-basis:0;min-width:6px;background:var(--c1)}
 .cf-meter-seg[data-kind=track]{min-width:0;background:var(--line)}
-.cf-quality-dots{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;width:100%;height:30px;margin-top:12px;align-items:end}
-.cf-quality-day{height:100%;display:flex;flex-direction:column-reverse;justify-content:flex-start;align-items:center;gap:3px}
-.cf-quality-day i{display:block;flex:none;width:6px;height:6px;border-radius:50%;background:var(--c1)}
-.cf-quality-day i[data-kind=track]{background:var(--line)}
 .cf-stat-note{font-size:11px;color:var(--muted);margin-top:4px}
 .cf-body{--panel-height:clamp(610px,calc(100vh - 340px),850px);display:grid;grid-template-columns:minmax(374px,29fr) minmax(0,71fr);gap:22px;align-items:stretch}
 .cf-card{background:var(--card);border-radius:24px;box-shadow:0 1px 2px #141e3c0a,0 12px 34px #141e3c0d;min-width:0}
@@ -239,6 +238,10 @@ window.__ModuleLoader__.load({
 .cf .cf-model-open:hover{background:var(--bg);border-color:var(--line)}
 .cf-model-modal{width:min(560px,100%)}
 .cf-model-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.cf-model-section{display:flex;flex-direction:column;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.cf-model-section + .cf-model-section{margin-top:2px}
+.cf-model-section h4{margin:0;font-size:12.5px;font-weight:650}
+.cf-model-note{margin:-6px 0 0;font-size:10.5px;color:var(--muted);line-height:1.5}
 .cf-field{display:flex;flex-direction:column;gap:5px}
 .cf-field label{font-size:12px;font-weight:600}
 .cf-field small{font-size:10.5px;color:var(--muted);line-height:1.5}
@@ -267,8 +270,18 @@ window.__ModuleLoader__.load({
 .cf-kv-note{margin:6px 0 0;font-size:11px;color:var(--muted)}
 .cf-issues{margin:6px 0 0;padding-left:18px;font-size:11.5px;color:#b97a2a}
 .cf-empty-inline{margin:0;font-size:11.5px;color:var(--muted)}
-.cf-job-scenes{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:12px}
-.cf-job-scenes blockquote{margin:4px 0 0;padding:6px 10px;border-left:2px solid var(--line);color:var(--muted);font-size:11.5px}
+.cf-job-modal-body h4.cf-subhead{margin:14px 0 8px}
+.cf-prompt{border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.cf-prompt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}
+.cf-prompt-head b{font-size:11.5px;color:var(--ink);font-weight:650}
+.cf-prompt-text{margin:0;padding:10px;height:132px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:11.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cfd6e4 transparent}
+.cf-prompt-text:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.cf-output{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.cf-output-icon{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:10px;background:var(--accent-soft);color:var(--accent)}
+.cf-output-copy{min-width:0;display:flex;flex-direction:column;gap:2px}
+.cf-output-copy b{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf-output-copy small{font-size:10.5px;color:var(--muted)}
+.cf-output-poster{width:46px;height:82px;flex:none;object-fit:cover;border-radius:8px;background:#0b102066;border:1px solid var(--line)}
 @media(max-width:1050px){.cf{padding:22px 20px}.cf-body{grid-template-columns:1fr}.cf-config{height:auto;max-height:780px}.cf-monitor{height:720px}}
 @media(max-width:560px){.cf{padding:18px 12px}.cf h2{font-size:24px}.cf-stats{gap:10px}.cf-stat{padding:14px 12px;min-height:126px}.cf-stat-label{font-size:10px;gap:6px}.cf-stat-icon{width:24px;height:24px;border-radius:8px}.cf-stat-value{font-size:30px}.cf-stat-note{font-size:10px}.cf-monitor-bottom{grid-template-columns:1fr;gap:12px}.cf-monitor{grid-template-rows:minmax(0,.7fr) minmax(0,1.3fr);height:820px}.cf-config{--control-width:120px}.cf-config-head{padding:20px 16px 12px;gap:8px}.cf-config-list{padding:0 16px 8px}.cf-row{gap:10px;grid-template-columns:32px minmax(0,1fr) var(--control-width)}.cf-tile{width:32px;height:34px}.cf-card{border-radius:20px}.cf-config-foot{margin:8px 10px 10px}.cf-preset-title{font-size:24px}}
 @media(prefers-color-scheme:dark){.cf{--bg:#171a22;--card:#202530;--ink:#e7eaf3;--muted:#9da7bb;--faint:#6f7a90;--line:#323949;--accent:#7582f4;--accent-soft:#2a3252;--tile:#2a2f3a;--tile-ink:#a9b1c2;--foot:#1b1f28;--strong:#f2f3f7;background:var(--bg)}.cf-switch{background:#454d5e}.cf button.cf-primary{color:#fff}.cf-preset{background:linear-gradient(196deg,#8a5535 0%,#6d5a55 15%,#3c434f 40%,#27406a 68%,#16305a 100%);color:#f1e9e2}.cf-preset-label{color:#c9bfd1}.cf-preset-meta,.cf-preset-row span{color:#c3c8da}.cf-preset-row strong{color:#f2f3f7}.cf-preset-row{background:#ffffff14}}
@@ -399,7 +412,7 @@ window.__ModuleLoader__.load({
               h('span', { className: 'cf-tpl-meta' }, Math.round(t.duration || 0) + ' 秒 · ' + (t.category || '爆款效果'))))),
           h('div', { className: 'cf-modal-foot' }, templates ? '共 ' + templates.length + ' 个爆款模板（来自模板库）' : '')));
     }
-    // 生成视频模型配置：连接字段写入插件设置（scope），密钥仍只从密钥文件/环境变量读取。
+    // 模型配置（图片精修 + 生成视频）：连接字段写入插件设置（scope），密钥仍只从密钥文件/环境变量读取。
     function ModelModal({ value, change, onClose, saving }) {
       const dialogRef = React.useRef(null);
       React.useEffect(() => { const dialog = dialogRef.current; if (!dialog) return; const trigger = dialog.ownerDocument.activeElement; dialog.focus(); return () => { if (trigger?.isConnected) trigger.focus(); }; }, []);
@@ -413,31 +426,62 @@ window.__ModuleLoader__.load({
         if (event.shiftKey && (active === first || active === dialog)) { event.preventDefault(); last.focus(); }
         else if (!event.shiftKey && active === last) { event.preventDefault(); first.focus(); }
       }
-      const base = String(value.videoBaseUrl || '').trim();
-      const urlOk = !base || /^https:\/\/[^\s]+$/i.test(base) || /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/i.test(base);
+      const urlOk = text => { const base = String(text || '').trim(); return !base || /^https:\/\/[^\s]+$/i.test(base) || /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/i.test(base); };
+      const imageUrlOk = urlOk(value.imageBaseUrl), videoUrlOk = urlOk(value.videoBaseUrl);
       const field = (key, label, help, placeholder, multiline) => h('div', { className: 'cf-field', key },
         h('label', { htmlFor: 'cf-model-' + key }, label),
         h(multiline ? 'textarea' : 'input', { id: 'cf-model-' + key, className: 'cf-control', ...(multiline ? { rows: 3 } : { type: 'text' }), value: value[key] ?? '', placeholder, onChange: event => change(key, event.target.value) }),
         help ? h('small', null, help) : null);
-      return h('div', { className: 'cf-modal-root', role: 'dialog', 'aria-label': '生成视频模型配置', 'aria-modal': 'true', ref: dialogRef, tabIndex: -1, onKeyDown: modalKeyDown, onClick: event => { if (event.target === event.currentTarget) onClose(); } },
+      // 计价字段写进设置时保持数字类型，便于面板与运行环境按同一份数据统计。
+      const priceField = (key, label, placeholder, help) => h('div', { className: 'cf-field', key },
+        h('label', { htmlFor: 'cf-model-' + key }, label),
+        h('input', { id: 'cf-model-' + key, className: 'cf-control', type: 'number', min: 0, step: '0.001', inputMode: 'decimal', value: value[key] ?? 0, placeholder, onChange: event => { const next = Number(event.target.value); change(key, Number.isFinite(next) && next > 0 ? next : 0); } }),
+        help ? h('small', null, help) : null);
+      const currencyField = h('div', { className: 'cf-field', key: 'priceCurrency' },
+        h('label', { htmlFor: 'cf-model-priceCurrency' }, '货币单位'),
+        h('select', { id: 'cf-model-priceCurrency', className: 'cf-control', value: value.priceCurrency || 'USD', onChange: event => change('priceCurrency', event.target.value) },
+          h('option', { value: 'USD' }, '美元 USD（$）'), h('option', { value: 'CNY' }, '人民币 CNY（¥）')),
+        h('small', null, '只影响「本月消费」的显示单位'));
+      const section = (id, title, note, rows) => h('section', { className: 'cf-model-section', key: id, 'aria-label': title },
+        h('h4', null, title), note ? h('p', { className: 'cf-model-note' }, note) : null, ...rows);
+      return h('div', { className: 'cf-modal-root', role: 'dialog', 'aria-label': '模型配置', 'aria-modal': 'true', ref: dialogRef, tabIndex: -1, onKeyDown: modalKeyDown, onClick: event => { if (event.target === event.currentTarget) onClose(); } },
         h('div', { className: 'cf-modal cf-model-modal' },
-          h('div', { className: 'cf-modal-head' }, h('div', null, h('h3', null, '生成视频模型'), h('p', null, '提交视频任务使用的模型与接口，保存后立即生效。密钥不写入插件设置，仍从密钥文件或环境变量读取。')),
+          h('div', { className: 'cf-modal-head' }, h('div', null, h('h3', null, '模型'), h('p', null, '图片精修与生成视频各自使用的模型与接口，保存后立即生效。密钥不写入插件设置，仍从密钥文件或环境变量读取。')),
             h('button', { type: 'button', className: 'cf-modal-x', 'aria-label': '关闭', onClick: onClose }, '×')),
           h('div', { className: 'cf-model-body' },
-            field('videoModel', '模型名称', '留空时回退到环境变量 CLIPFORGE_VIDEO_MODEL', '例如 wan3.0-video-prime'),
-            field('videoProvider', '服务商', '提交与轮询走同一家服务商', '例如 alibaba'),
-            field('videoBaseUrl', '接口地址', 'HTTPS；本机调试可用 http://localhost', '例如 https://dashscope.aliyuncs.com/api/v1'),
-            !urlOk && h('p', { className: 'cf-note cf-warning', role: 'status' }, '接口地址必须使用 HTTPS（本机调试可用 localhost）。'),
-            field('videoApiKeyEnv', '密钥环境变量名', '密钥放在密钥文件里；这里填写读取它的环境变量名', '默认 CLIPFORGE_VIDEO_API_KEY'),
-            h('details', { className: 'cf-model-advanced' }, h('summary', null, '高级选项'),
-              field('videoPollEndpoint', '轮询端点', '默认 /tasks/{id}；{id} 为任务号占位符', '/tasks/{id}'),
-              field('videoOptionsJson', '提交参数 JSON', '例如 {"audio": true}；分辨率在创作面板选择', '{"audio": true}', true),
-              field('videoEnvFile', '密钥文件路径', '留空使用默认密钥文件（.env 或 ~/.dsh/.env）', '例如 /path/to/.env'))),
+            section('image', '图片精修', '参考图/商品图的生成、精修与审核（不含生视频）。', [
+              field('imageModel', '模型名称', '留空时回退到环境变量 CLIPFORGE_IMAGE_MODEL', '例如 qwen-image-edit'),
+              field('imageProvider', '服务商', '生图、精修与参考图审核走同一家服务商', '例如 alibaba'),
+              field('imageBaseUrl', '接口地址', 'HTTPS；本机调试可用 http://localhost', '例如 https://dashscope.aliyuncs.com/api/v1'),
+              !imageUrlOk && h('p', { className: 'cf-note cf-warning', role: 'status' }, '图片精修的接口地址必须使用 HTTPS（本机调试可用 localhost）。'),
+              field('imageApiKeyEnv', '密钥环境变量名', '密钥放在密钥文件里；这里填写读取它的环境变量名', '默认 CLIPFORGE_IMAGE_API_KEY'),
+              h('details', { className: 'cf-model-advanced' }, h('summary', null, '高级选项'),
+                field('imageEndpoint', '接口路径', '默认 /services/aigc/multimodal-generation/generation', '/services/aigc/multimodal-generation/generation'),
+                field('imageOptionsJson', '提交参数 JSON', '例如 {"watermark": false}；尺寸由精修流程决定', '{}', true),
+                field('imageEnvFile', '密钥文件路径', '留空使用默认密钥文件（.env 或 ~/.dsh/.env）', '例如 /path/to/.env')),
+            ]),
+            section('video', '生成视频', '提交视频任务使用的模型与接口。', [
+              field('videoModel', '模型名称', '留空时回退到环境变量 CLIPFORGE_VIDEO_MODEL', '例如 wan3.0-video-prime'),
+              field('videoProvider', '服务商', '提交与轮询走同一家服务商', '例如 alibaba'),
+              field('videoBaseUrl', '接口地址', 'HTTPS；本机调试可用 http://localhost', '例如 https://dashscope.aliyuncs.com/api/v1'),
+              !videoUrlOk && h('p', { className: 'cf-note cf-warning', role: 'status' }, '生成视频的接口地址必须使用 HTTPS（本机调试可用 localhost）。'),
+              field('videoApiKeyEnv', '密钥环境变量名', '密钥放在密钥文件里；这里填写读取它的环境变量名', '默认 CLIPFORGE_VIDEO_API_KEY'),
+              h('details', { className: 'cf-model-advanced' }, h('summary', null, '高级选项'),
+                field('videoPollEndpoint', '轮询端点', '默认 /tasks/{id}；{id} 为任务号占位符', '/tasks/{id}'),
+                field('videoOptionsJson', '提交参数 JSON', '例如 {"audio": true}；分辨率在创作面板选择', '{"audio": true}', true),
+                field('videoEnvFile', '密钥文件路径', '留空使用默认密钥文件（.env 或 ~/.dsh/.env）', '例如 /path/to/.env')),
+            ]),
+            section('pricing', '计价', '「本月消费」按这里的单价 × 本月用量估算；留 0 表示未配置，卡片会提示填写。', [
+              currencyField,
+              priceField('priceVideoPerSecond', '视频单价（每秒）', '例如 0.28', '生成视频按成片秒数计费'),
+              priceField('priceImage', '图片单价（每张）', '例如 0.05', '参考图生成、精修与商品图评估按张数计费'),
+              priceField('priceScript', '脚本/审核单价（每次）', '例如 0.002', '脚本、规划与审核模型的调用按次数计费'),
+            ])),
           h('div', { className: 'cf-modal-foot cf-model-foot' },
-            h('span', { className: 'cf-model-hint' }, '保存后，面板里的「视频模型调用」需保持开启才会提交。'),
+            h('span', { className: 'cf-model-hint' }, '图片精修需开启面板里的「参考图精修」，「视频模型调用」需开启才会提交视频。'),
             h('div', { className: 'cf-model-actions' },
               h('button', { type: 'button', className: 'cf-secondary', onClick: onClose }, '取消'),
-              h('button', { id: 'cf-model-save', type: 'submit', className: 'cf-primary', disabled: !urlOk || saving, onClick: onClose }, saving ? '保存中…' : '保存')))));
+              h('button', { id: 'cf-model-save', type: 'submit', className: 'cf-primary', disabled: !imageUrlOk || !videoUrlOk || saving, onClick: onClose }, saving ? '保存中…' : '保存')))));
     }
     // 最近任务的输入/输出素材：只读，走与进度面板相同的详情路由（不含本地路径）。
     function JobMaterialsModal({ job, rpc, onClose }) {
@@ -467,8 +511,9 @@ window.__ModuleLoader__.load({
       const imageAssets = d ? d.images.map(image => ({ key: image.id, url: image.url, alt: image.description || `参考图 ${image.id}`,
         caption: `[Image ${image.id}]${image.referenceRole ? ' · ' + (ROLE_TEXT[image.referenceRole] || image.referenceRole) : ''}${image.qualityVerified === true ? ' · 已审核' : image.qualityVerified === false ? ' · 未审核' : ''}` })) : [];
       const frameAssets = d?.replicate?.frames?.length ? d.replicate.frames.map((frame, index) => ({ key: 'f' + index, url: frame.url, alt: `参考帧 ${index + 1}`, caption: frame.seconds != null ? `参考帧 · ${frame.seconds} 秒` : `参考帧 ${index + 1}` })) : [];
-      const result = d ? (d.delivery.deliveredAt ? (d.delivery.qualityStage === 'finished_with_issues' ? '已交付（带有质检问题）' : '已交付') : d.delivery.published ? '已生成 · 等待发送到对话' : d.status === 'done' ? '已生成 · 附件未发布' : '尚未交付') : '';
-      const quality = d ? (QUALITY_TEXT[d.quality.status] || d.quality.status || '未出具') : '';
+      const result = d ? (d.delivery.deliveredAt ? '已交付' : d.delivery.published ? '已生成 · 等待发送到对话' : d.status === 'done' ? '已生成 · 附件未发布' : '尚未交付') : '';
+      const prompt = d?.prompts?.final ? String(d.prompts.final) : d?.prompts?.native ? String(d.prompts.native) : '';
+      const promptLabel = d?.prompts?.source === 'wan3-pe' ? 'wan3-pe 五段式' : '原生提示词';
       return h('div', { className: 'cf-modal-root', role: 'dialog', 'aria-label': '任务素材', 'aria-modal': 'true', ref: dialogRef, tabIndex: -1, onKeyDown: modalKeyDown, onClick: event => { if (event.target === event.currentTarget) onClose(); } },
         h('div', { className: 'cf-modal cf-job-modal' },
           h('div', { className: 'cf-modal-head' }, h('div', null, h('h3', null, job.title), h('p', null, [modes.find(([id]) => id === job.adMode)?.[1], job.durationSec ? `${job.durationSec} 秒` : '', clock(job.createdAt), JOB_STATUS[job.status] || job.status].filter(Boolean).join(' · '))),
@@ -476,25 +521,24 @@ window.__ModuleLoader__.load({
           state.status === 'loading' ? h('div', { className: 'cf-modal-empty' }, '正在读取任务素材…')
           : state.status === 'error' ? h('div', { className: 'cf-modal-empty', role: 'status' }, `无法读取任务素材：${state.message}`)
           : h('div', { className: 'cf-job-modal-body' },
-              h('section', { 'aria-label': '输入素材' }, h('h4', null, '输入素材'),
+              h('section', { 'aria-label': '输入' }, h('h4', null, '输入'),
                 d.product?.title ? h('dl', { className: 'cf-kv' }, h('dt', null, '商品'), h('dd', null, d.product.title), d.product.description ? [h('dt', { key: 'd' }, '说明'), h('dd', { key: 'v' }, d.product.description)] : null) : null,
-                imageAssets.length ? assets(imageAssets) : h('p', { className: 'cf-empty-inline' }, '该任务没有参考图。'),
-                frameAssets.length ? h('div', null, h('h4', { style: { marginTop: '12px' } }, '参考片目检帧'), assets(frameAssets)) : null),
-              d.plan?.scenes?.length ? h('details', { className: 'cf-model-advanced' }, h('summary', null, `分镜与台词（${d.plan.scenes.length} 镜）`),
-                h('ol', { className: 'cf-job-scenes' }, d.plan.scenes.map((scene, index) => h('li', { key: index },
-                  `镜 ${index + 1} · ${scene.start}–${scene.end} 秒${scene.framing ? ' · ' + scene.framing : ''}`,
-                  scene.dialogue ? h('blockquote', null, scene.dialogue) : null)))) : null,
-              h('section', { 'aria-label': '输出素材' }, h('h4', null, '输出素材'),
-                h('dl', { className: 'cf-kv' },
-                  h('dt', null, '结果'), h('dd', null, result),
-                  d.delivery.artifact?.name ? [h('dt', { key: 'n' }, '成片'), h('dd', { key: 'v' }, d.delivery.artifact.name)] : null,
-                  d.delivery.artifact?.bytes != null ? [h('dt', { key: 's' }, '大小'), h('dd', { key: 'w' }, bytes(d.delivery.artifact.bytes))] : null,
-                  d.delivery.finishedAt ? [h('dt', { key: 'f' }, '完成时间'), h('dd', { key: 'g' }, clock(Date.parse(d.delivery.finishedAt)))] : null,
-                  d.delivery.deliveredAt ? [h('dt', { key: 'a' }, '附件送达'), h('dd', { key: 'b' }, clock(when(d.delivery.deliveredAt)))] : null),
-                h('p', { className: 'cf-kv-note' }, `质检：${quality}${d.quality.dialogue.recall != null ? ` · 台词完整率 ${d.quality.dialogue.recall}` : ''}${d.quality.dialogue.precision != null ? ` · 纯净率 ${d.quality.dialogue.precision}` : ''}`),
-                d.quality.issues.length ? h('ul', { className: 'cf-issues' }, d.quality.issues.map((issue, index) => h('li', { key: index }, issue))) : null,
+                imageAssets.length ? assets(imageAssets) : null,
+                frameAssets.length ? h('div', { key: 'frames' }, h('h4', { className: 'cf-subhead' }, '参考片目检帧'), assets(frameAssets)) : null,
+                !imageAssets.length && !frameAssets.length ? h('p', { className: 'cf-empty-inline' }, '该任务没有参考图或参考视频。') : null,
+                prompt ? h('div', { className: 'cf-prompt', key: 'prompt' },
+                  h('div', { className: 'cf-prompt-head' }, h('b', null, '提示词'), h('span', null, `${promptLabel} · ${prompt.length} 字`)),
+                  h('pre', { className: 'cf-prompt-text', tabIndex: 0, 'aria-label': '提示词全文，可在框内滚动' }, prompt))
+                : h('p', { className: 'cf-empty-inline' }, '该任务还没有提示词。')),
+              h('section', { 'aria-label': '输出' }, h('h4', null, '输出'),
+                d.delivery.artifact?.name ? h('div', { className: 'cf-output' },
+                  d.delivery.poster ? h('img', { className: 'cf-output-poster', src: d.delivery.poster, alt: '成片首帧', loading: 'lazy' })
+                    : h('span', { className: 'cf-output-icon', 'aria-hidden': true }, h(Icon, { name: 'film', size: 22 })),
+                  h('div', { className: 'cf-output-copy' }, h('b', null, d.delivery.artifact.name),
+                    h('small', null, [d.delivery.artifact.bytes != null ? bytes(d.delivery.artifact.bytes) : '', result, d.delivery.deliveredAt ? '附件送达 ' + clock(when(d.delivery.deliveredAt)) : ''].filter(Boolean).join(' · '))))
+                : h('p', { className: 'cf-empty-inline' }, result || '该任务还没有成片。'),
                 d.error ? h('p', { className: 'cf-note cf-warning', role: 'status' }, d.error) : null,
-                h('p', { className: 'cf-kv-note' }, '成片以对话附件交付：在对话里打开对应附件即可播放；本面板只读，不会改动任何文件。'))),
+                h('p', { className: 'cf-kv-note' }, '成片以对话附件交付：在对话里打开对应附件即可播放。本面板只读，不会改动任何文件。'))),
           h('div', { className: 'cf-modal-foot' }, '素材与回执来自本机任务记录')));
     }
     function Panel({ scope, jobFeed, rpc }) {
@@ -575,10 +619,23 @@ window.__ModuleLoader__.load({
       const pendingValue = feed.status === 'loading' ? '…' : '—';
       const share = (part, whole) => whole ? part / whole : 0;
       const calls = stats ? stats.modelCalls + stats.imageSubmissions + stats.videoSubmissions : 0;
+      // 本月消费：单价来自面板「模型 · 计价」，按本月任务的视频秒数、图片张数、脚本审核次数估算。
+      const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
+      const month = feed.jobs.filter(job => job.createdAt >= monthStart.getTime()).reduce((sum, job) => {
+        sum.videoSeconds += job.usage?.videoSubmissions ? (job.durationSec || 0) : 0;
+        sum.images += job.usage?.imageSubmissions || 0;
+        sum.calls += job.usage?.modelCalls || 0;
+        return sum;
+      }, { videoSeconds: 0, images: 0, calls: 0 });
+      const price = key => { const n = Number(value[key]); return Number.isFinite(n) && n > 0 ? n : 0; };
+      const prices = { video: price('priceVideoPerSecond'), image: price('priceImage'), script: price('priceScript') };
+      const priced = prices.video > 0 || prices.image > 0 || prices.script > 0;
+      const spend = month.videoSeconds * prices.video + month.images * prices.image + month.calls * prices.script;
+      const money = amount => (value.priceCurrency === 'CNY' ? '¥' : '$') + ' ' + amount.toFixed(2);
       const statCards = [
         ['film', 'done', '成片产出', hasJobs ? String(stats.delivered) : pendingValue, hasJobs ? `${stats.total} 个任务 · 成片率 ${Math.round(stats.delivered / stats.total * 100)}%` : pendingNote, hasJobs ? [['done', share(stats.delivered, stats.total)]] : null],
         ['spark', 'usage', '生成用量', hasJobs ? String(calls) : pendingValue, hasJobs ? `视频 ${stats.videoSubmissions} · 图片 ${stats.imageSubmissions} · 脚本审核 ${stats.modelCalls} 次` : pendingNote, hasJobs && calls ? [['video', share(stats.videoSubmissions, calls)], ['image', share(stats.imageSubmissions, calls)], ['calls', share(stats.modelCalls, calls)]] : null],
-        ['shield', 'clean', '质检表现', stats?.delivered ? `${stats.clean}/${stats.delivered}` : pendingValue, stats?.delivered ? (stats.issues ? `${stats.issues} 个成片带有质检问题` : '已完成成片质检全部通过') : hasJobs ? '尚无已完成成片' : pendingNote, stats?.delivered ? [['clean', share(stats.clean, stats.delivered)]] : null],
+        ['wallet', 'spend', '本月消费', priced ? money(spend) : hasJobs ? '未配置' : pendingValue, !priced ? '在「模型 · 计价」填写单价后统计' : hasJobs ? `视频 ${month.videoSeconds} 秒 · 图片 ${month.images} 张 · 脚本审核 ${month.calls} 次` : pendingNote, null],
       ];
       const meter = bar => bar && h('div', { className: 'cf-meter', 'aria-hidden': true },
         bar.filter(([, part]) => part > 0).map(([kind, part]) => h('span', { key: kind, className: 'cf-meter-seg', 'data-kind': kind, style: { flexGrow: Math.max(part, 0.06) } })),
@@ -589,32 +646,27 @@ window.__ModuleLoader__.load({
           ? h('div', { className: 'cf-empty', role: 'status' }, h('span', { className: 'cf-empty-icon' }, h(Icon, { name: 'inbox', size: 24 })), h('strong', null, '无法读取任务记录'), h('p', null, '面板通过 Harness 连接读取本机任务目录。', feed.message ? ` ${feed.message}` : '', ' 在对话中发送商品链接或上传商品图创建任务，再在对话中查询进度与成片。'))
           : content || emptyNode;
       const feedState = feed.status === 'error' ? '读取失败' : feed.status === 'loading' && !feed.jobs.length ? '读取中…' : `${feed.total} 个任务${feed.truncated ? `（显示最近 ${feed.jobs.length} 个）` : ''} · 更新于 ${pad(new Date(feed.updatedAt).getHours())}:${pad(new Date(feed.updatedAt).getMinutes())}:${pad(new Date(feed.updatedAt).getSeconds())}`;
-      const qualityDots = stats?.delivered ? h('div', { className: 'cf-quality-dots', role: 'img', 'aria-label': `近 ${TREND_DAYS} 天成片质检点阵` }, stats.days.map(day => {
-        const filled = Math.min(3, day.done);
-        return h('span', { key: day.key, className: 'cf-quality-day', title: `${clock(day.key).slice(0, 5)}：${day.done} 个成片${day.issues ? ` · ${day.issues} 个有问题` : ''}` },
-          [0, 1, 2].map(level => h('i', { key: level, 'data-kind': level < filled ? (day.issues ? 'broken' : 'clean') : 'track' })));
-      })) : null;
       return h('form', { onSubmit: save, className: 'cf' },
         h('style', null, styles), h(Sprite, null),
         templateModal && h(TemplateModal, { openmotionUrl: value.openmotionUrl || 'http://localhost:4173', onClose: () => setTemplateModal(false), onSelect: t => { change('replicateTemplateId', t.id); setTemplateModal(false); } }),
         modelModal && h(ModelModal, { value, change, onClose: () => setModelModal(false), saving }),
         materialJob && h(JobMaterialsModal, { job: materialJob, rpc, onClose: () => setMaterialJob(null) }),
         h('header', null, h('div', null, h('div', { className: 'cf-eyebrow' }, 'CLIPFORGE WORKSPACE'),
-          h('h2', null, '创作概览'), h('p', null, '选择创作模式与成片偏好；生成视频的模型在「模型」里配置，其余连接仍由运行环境管理。'))),
+          h('h2', null, '创作概览'), h('p', null, '选择创作模式与成片偏好；图片精修与生成视频的模型都在「模型」里配置，密钥仍由运行环境管理。'))),
         !ready && h('p', { role: 'status', className: 'cf-banner' }, state.status === 'loading' ? '正在加载设置…' : '暂时无法加载插件设置，请检查 Harness 连接。'),
         ready && !state.writable && h('p', { role: 'status', className: 'cf-banner' }, '当前连接仅可查看设置，请在本机 Harness 中修改。'),
         h('fieldset', { disabled: !ready || !state.writable || saving },
           h('div', { className: 'cf-layout' },
             h('div', { className: 'cf-stats' }, statCards.map(([icon, tone, label, number, note, bar]) =>
               h('section', { key: label, className: 'cf-card cf-stat', 'aria-label': label },
-                h('div', { className: 'cf-stat-label' }, h('span', { className: 'cf-stat-icon', 'data-kind': tone }, h(Icon, { name: icon })), label),
-                h('div', { className: 'cf-stat-value' }, number), label === '质检表现' && qualityDots ? qualityDots : meter(bar), h('div', { className: 'cf-stat-note' }, note)))),
+                h('div', { className: 'cf-stat-label', title: label === '本月消费' ? '按「模型 · 计价」里的单价 × 本月用量估算，最终以供应商账单为准' : undefined }, h('span', { className: 'cf-stat-icon', 'data-kind': tone }, h(Icon, { name: icon })), label),
+                h('div', { className: 'cf-stat-value' }, number), meter(bar), h('div', { className: 'cf-stat-note' }, note)))),
             h('div', { className: 'cf-body' },
               h('section', { className: 'cf-card cf-config', 'aria-label': 'Config' },
                 h('div', { className: 'cf-config-head' },
                   h('h3', null, 'Config'),
                   h('span', { className: 'cf-state', 'data-dirty': String(dirty) }, dirty ? '未保存' : '已同步'),
-                  h('button', { type: 'button', className: 'cf-model-open', 'aria-label': '模型', title: '配置生成视频的模型', onClick: () => setModelModal(true) }, h(Icon, { name: 'video', size: 14 }), '模型'),
+                  h('button', { type: 'button', className: 'cf-model-open', 'aria-label': '模型', title: '配置图片精修与生成视频模型', onClick: () => setModelModal(true) }, h(Icon, { name: 'image', size: 14 }), '模型'),
                   h('button', { type: 'button', className: 'cf-reset', 'aria-label': '重新载入设置', title: '撤销未保存的修改', disabled: !dirty, onClick: () => { setDraft({}); setRevision(undefined); setMessage(''); setFailed(false); } }, h(Icon, { name: 'retry', size: 15 })),
                   h('button', { type: 'submit', 'aria-label': '保存设置', disabled: !dirty, className: 'cf-primary' }, saving ? '保存中…' : '保存')),
                 h('p', { role: 'status', 'aria-live': 'polite', className: 'cf-msg' + (failed ? ' cf-error' : '') }, message),
@@ -652,7 +704,12 @@ window.__ModuleLoader__.load({
                     picker('retry', 'referenceReviewRetries', '精修返修次数', replicate ? '复刻模式不执行参考图精修' : '审核不合格时自动返修', retries, value.referenceReviewRetries ?? 2, locked),
                     toggle('spark', 'wan3PromptEnhance', '提示词优化', '按 wan3-pe 五段式重整提示词', value.wan3PromptEnhance !== false),
                   ]),
-                  group('生成视频模型', [
+                  group('模型', [
+                    h('div', { key: 'image-model', className: 'cf-row' },
+                      h('span', { className: 'cf-tile', 'data-icon': 'image', 'aria-hidden': true }, h(Icon, { name: 'image' })),
+                      h('div', { className: 'cf-row-copy' }, h('b', null, '图片精修模型'),
+                        h('small', { title: value.imageModel || '' }, [value.imageModel, value.imageProvider].filter(Boolean).join(' · ') || '未配置时回退到运行环境变量')),
+                      h('button', { type: 'button', className: 'cf-template', 'aria-label': '配置图片精修模型', onClick: () => setModelModal(true) }, value.imageModel ? '修改' : '配置', h(Icon, { name: 'chevron', size: 12 }))),
                     h('div', { key: 'video-model', className: 'cf-row' },
                       h('span', { className: 'cf-tile', 'data-icon': 'video', 'aria-hidden': true }, h(Icon, { name: 'video' })),
                       h('div', { className: 'cf-row-copy' }, h('b', null, '生成视频模型'),

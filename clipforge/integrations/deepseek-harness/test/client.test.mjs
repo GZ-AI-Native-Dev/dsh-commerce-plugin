@@ -689,7 +689,7 @@ test('dashboard renders real job records from the Harness connection instead of 
   const note = label => nodes(stat(tree, label), 'div').find(node => node.props.className === 'cf-stat-note').children[0];
   assert.equal(value('成片产出'), '2'); assert.equal(note('成片产出'), '4 个任务 · 成片率 50%');
   assert.equal(value('生成用量'), '6'); assert.equal(note('生成用量'), '视频 1 · 图片 2 · 脚本审核 3 次');
-  assert.equal(value('质检表现'), '1/2'); assert.equal(note('质检表现'), '1 个成片带有质检问题');
+  assert.equal(value('本月消费'), '未配置'); assert.equal(note('本月消费'), '在「模型 · 计价」填写单价后统计');
   assert.equal(nodes(tree, 'div').some(node => ['cf-duration-head', 'cf-duration-value'].includes(node.props.className)), false, 'the chart carries no label row above it, like the Retention reference');
   const hits = nodes(tree, 'button').filter(node => node.props.className === 'cf-duration-hit');
   assert.deepEqual(hits.map(hit => hit.props['aria-label']), ['done-issues-4，耗时 3 分 00 秒', 'failed-job-3，耗时 20 秒', 'done-clean-2，耗时 1 分 00 秒', 'running-job-1，耗时 1 分 35 秒'], 'every task is a step from the oldest to the newest');
@@ -723,16 +723,11 @@ test('dashboard renders real job records from the Harness connection instead of 
   assert.match(styles, /\.cf-duration-chart:hover \.cf-duration-hit\[data-peak=true\]:not\(:hover\)\+\.cf-duration-tip[^}]*opacity:0/, 'only one pill shows while another step is hovered');
   assert.doesNotMatch(styles, /\.cf-duration-tip:after/, 'the value pill floats above the point without an arrow tail');
   assert.equal(nodes(tree, 'div').filter(node => node.props.className === 'cf-col').length, 0, 'daily columns are replaced by per-task durations');
-  const statIcons = ['成片产出', '生成用量', '质检表现'].map(label => { const tile = nodes(stat(tree, label), 'span').find(node => node.props.className === 'cf-stat-icon'); return [tile.props['data-kind'], tile.children[0].tag, tile.children[0].children[0].props.href]; });
-  assert.deepEqual(statIcons, [['done', 'svg', '#cf-icon-film'], ['usage', 'svg', '#cf-icon-spark'], ['clean', 'svg', '#cf-icon-shield']], 'each overview card carries a flat icon tile in its own hue');
+  const statIcons = ['成片产出', '生成用量', '本月消费'].map(label => { const tile = nodes(stat(tree, label), 'span').find(node => node.props.className === 'cf-stat-icon'); return [tile.props['data-kind'], tile.children[0].tag, tile.children[0].children[0].props.href]; });
+  assert.deepEqual(statIcons, [['done', 'svg', '#cf-icon-film'], ['usage', 'svg', '#cf-icon-spark'], ['spend', 'svg', '#cf-icon-wallet']], 'each overview card carries a flat icon tile in its own hue');
   assert.match(styles, /\.cf-stat-icon\{[^}]*background:color-mix\(in srgb,var\(--c1\)/, 'the icon tile is tinted with the card hue');
   assert.match(styles, /\.cf-meter-seg\{[^}]*height:100%;border-radius:3px[^}]*background:var\(--c1\)/, 'the meters are flat single-colour bars');
-  assert.match(styles, /\.cf-quality-day i\{[^}]*background:var\(--c1\)\}/, 'the quality dots are flat');
   assert.doesNotMatch(styles, /cf-hatch|--c2|linear-gradient\(180deg,var/, 'the striped and shaded stat graphics are replaced by flat colours');
-  const qualityDays = nodes(stat(tree, '质检表现'), 'span').filter(node => node.props.className === 'cf-quality-day');
-  assert.equal(qualityDays.length, 14);
-  assert.equal(qualityDays[12].children.filter(dot => dot.props['data-kind'] === 'clean').length, 1, 'a clean delivery lights one green dot');
-  assert.ok(qualityDays.every(day => day.children.length === 3), 'the dot matrix stays compact and aligned');
   const jobs = nodes(tree, 'ul').find(node => node.props.className === 'cf-jobs').children;
   assert.deepEqual(jobs.map(job => job.children[1].children[0].children[0]), ['running-job-1', 'done-clean-2', 'failed-job-3', 'done-issues-4']);
   assert.deepEqual(jobs.map(job => job.children[2].children[0]), ['进行中', '已完成', '失败', '已完成']);
@@ -742,28 +737,57 @@ test('dashboard renders real job records from the Harness connection instead of 
   assert.equal(rpcCalls.filter(call => call.endpoint === 'clipforge-commerce/jobs').length, 1, 'a running job keeps the feed polling');
 });
 
-test('the config model button opens the video model dialog and saving persists the connection fields',async()=>{
+test('the spend card totals the current month from the configured unit prices',async()=>{
+  const now=Date.now();
+  const job=(jobId,createdAt,durationSec,usage)=>({jobId,status:'done',stage:'finished',adMode:'commerce',durationSec,title:jobId,createdAt,updatedAt:createdAt,elapsedSec:10,delivered:true,qualityStage:'finished',qualityIssues:0,error:'',usage});
+  const previousMonth=new Date(now);previousMonth.setDate(1);previousMonth.setMonth(previousMonth.getMonth()-1);
+  const feed={total:3,truncated:false,jobs:[
+    job('this-a',now,15,{modelCalls:4,imageSubmissions:2,videoSubmissions:1}),
+    job('this-b',now,10,{modelCalls:1,imageSubmissions:1,videoSubmissions:0}),
+    job('last-month',previousMonth.getTime(),30,{modelCalls:9,imageSubmissions:9,videoSubmissions:1})]};
+  const {render,nodes,state}=await panel({feed});
+  Object.assign(state.value,{priceCurrency:'USD',priceVideoPerSecond:0.5,priceImage:0.1,priceScript:0.01});
+  render();await settled();
+  let tree=render();
+  const value=label=>nodes(stat(tree,label),'div').find(node=>node.props.className==='cf-stat-value').children[0];
+  const note=label=>nodes(stat(tree,label),'div').find(node=>node.props.className==='cf-stat-note').children[0];
+  assert.equal(value('本月消费'),'$ 7.85','15s video + 3 images + 5 script calls at the configured prices');
+  assert.equal(note('本月消费'),'视频 15 秒 · 图片 3 张 · 脚本审核 5 次','only this month counts');
+  state.value.priceCurrency='CNY';tree=render();
+  assert.equal(value('本月消费'),'¥ 7.85','the currency follows the setting');
+});
+
+test('the config model button opens the model dialog and saving persists image and video connection fields',async()=>{
   const {render,nodes,state}=await panel();
   const open=nodes(render(),'button').find(node=>node.props['aria-label']==='模型');
   assert.ok(open,'a model button sits in the config head');
+  assert.ok(nodes(render(),'button').some(node=>node.props['aria-label']==='配置图片精修模型'),'the config list also offers an image refinement model row');
   open.props.onClick();
   const modal=()=>nodes(render(),'div').find(node=>node.props.className==='cf-modal cf-model-modal');
-  assert.ok(modal(),'clicking it opens the video model dialog');
-  const field=key=>nodes(render(),'input').concat(nodes(render(),'textarea')).find(node=>node.props.id==='cf-model-'+key);
-  const values={videoModel:'wan3.0-video-prime',videoProvider:'alibaba',videoBaseUrl:'https://dashscope.aliyuncs.com/api/v1',videoApiKeyEnv:'MY_VIDEO_KEY'};
+  assert.ok(modal(),'clicking it opens the model dialog');
+  const sections=nodes(modal(),'section').map(node=>node.props['aria-label']);
+  assert.deepEqual(sections,['图片精修','生成视频','计价'],'the dialog configures both models and the unit prices behind the spend card');
+  const field=key=>nodes(render(),'input').concat(nodes(render(),'textarea'),nodes(render(),'select')).find(node=>node.props.id==='cf-model-'+key);
+  const values={imageModel:'qwen-image-edit',imageProvider:'alibaba',imageBaseUrl:'https://dashscope.aliyuncs.com/api/v1',imageApiKeyEnv:'MY_IMAGE_KEY',imageEndpoint:'/services/aigc/multimodal-generation/generation',videoModel:'wan3.0-video-prime',videoProvider:'alibaba',videoBaseUrl:'https://dashscope.aliyuncs.com/api/v1',videoApiKeyEnv:'MY_VIDEO_KEY',priceCurrency:'CNY',priceVideoPerSecond:'0.5',priceImage:'0.1',priceScript:'0.01'};
   for(const [key,value] of Object.entries(values))field(key).props.onChange({target:{value}});
   await nodes(render(),'form')[0].props.onSubmit({preventDefault(){}});
-  for(const [key,value] of Object.entries(values))assert.equal(state.value[key],value,key);
+  for(const [key,value] of Object.entries(values))assert.equal(String(state.value[key]),String(value),key);
+  assert.deepEqual([state.value.priceVideoPerSecond,state.value.priceImage,state.value.priceScript],[0.5,0.1,0.01],'prices are saved as numbers, not strings');
 });
 
-test('the model dialog refuses a non-https base url',async()=>{
+test('the model dialog refuses a non-https base url for either model',async()=>{
   const {render,nodes}=await panel();
   nodes(render(),'button').find(node=>node.props['aria-label']==='模型').props.onClick();
   const save=()=>nodes(render(),'button').find(node=>node.props.id==='cf-model-save');
   assert.equal(save().props.disabled,false);
   nodes(render(),'input').find(node=>node.props.id==='cf-model-videoBaseUrl').props.onChange({target:{value:'http://example.com/api'}});
-  assert.equal(save().props.disabled,true,'an insecure endpoint cannot be saved');
-  assert.match(JSON.stringify(render()),/接口地址必须使用 HTTPS/);
+  assert.equal(save().props.disabled,true,'an insecure video endpoint cannot be saved');
+  assert.match(JSON.stringify(render()),/生成视频的接口地址必须使用 HTTPS/);
+  nodes(render(),'input').find(node=>node.props.id==='cf-model-videoBaseUrl').props.onChange({target:{value:'https://dashscope.aliyuncs.com/api/v1'}});
+  assert.equal(save().props.disabled,false);
+  nodes(render(),'input').find(node=>node.props.id==='cf-model-imageBaseUrl').props.onChange({target:{value:'http://example.com/api'}});
+  assert.equal(save().props.disabled,true,'an insecure image endpoint cannot be saved either');
+  assert.match(JSON.stringify(render()),/图片精修的接口地址必须使用 HTTPS/);
 });
 
 test('a recent task opens its input and output materials',async()=>{
@@ -777,10 +801,16 @@ test('a recent task opens its input and output materials',async()=>{
   row.props.onClick();render();await quiet();
   const modal=()=>nodes(render(),'div').find(node=>node.props.className==='cf-modal cf-job-modal');
   assert.ok(modal(),'clicking a task opens its materials view');
+  const sections=nodes(modal(),'section').map(node=>node.props['aria-label']);
+  assert.deepEqual(sections,['输入','输出'],'the view only splits into input and output');
   const text=JSON.stringify(modal());
-  assert.match(text,/输入素材/);assert.match(text,/输出素材/);
   assert.match(text,/data:image\/jpeg;base64,AAA/,'input thumbnails come from the detail route');
+  const prompt=nodes(modal(),'pre').find(node=>node.props.className==='cf-prompt-text');
+  assert.ok(prompt,'the prompt sits in its own fixed-height scroll box');
+  assert.match(prompt.children[0],/女性手持保温杯/,'the box shows the compiled prompt');
+  assert.match(JSON.stringify(modal()),/wan3-pe 五段式 · \d+ 字/,'the box reports its source and length');
   assert.match(text,/ad\.mp4/);assert.match(text,/已交付/);
+  assert.doesNotMatch(text,/质检|台词完整率|纯净率|分镜与台词/,'quality feedback is not shown in this view');
   assert.equal(rpcCalls.filter(call=>call.endpoint==='clipforge-commerce/job').length,1,'the materials view reads the job detail once');
   nodes(modal(),'button').find(node=>node.props['aria-label']==='关闭').props.onClick();
   assert.equal(modal(),undefined);
