@@ -49,7 +49,7 @@ Progress is shown in the Production panel on the right. The finished video and i
 
 ## Configuration
 
-Fill in the models and endpoints in the Commerce Ads panel, or write them to the local `.env` file (`CLIPFORGE_ENV_FILE` selects its path). Model names, endpoints and parameters are all customizable and not tied to one provider. Keys stay on this machine and are never shipped with the plugin. The interface is available in Chinese and English, follows the Harness locale by default, and can be switched manually under Interface language in the panel.
+Fill in the models and endpoints in the Commerce Ads panel, or write them to the local `.env` file (`CLIPFORGE_ENV_FILE` selects its path). Model names, endpoints and parameters are all customizable and not tied to one provider. Keys stay on this machine and are never shipped with the plugin. The interface supports 17 common languages (Simplified Chinese, Traditional Chinese, English, Japanese, Korean, Spanish, French, German, Portuguese, Russian, Italian, Arabic, Hindi, Thai, Vietnamese, Indonesian and Turkish), follows the Harness locale by default, and can be switched manually under Interface language in the panel. The plugin detail page follows the selected interface language as well.
 
 | Purpose | Panel fields / environment prefix |
 | --- | --- |

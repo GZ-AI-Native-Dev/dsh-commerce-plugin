@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { preferenceDefaults, resolvePreferences } from '../preferences.mjs';
+import { preferenceDefaults, resolvePreferences, UI_LANGUAGES } from '../preferences.mjs';
 
 // 「本月消费」不能凭空出现数字：单价未配置时必须保持 0，由面板提示去填写。
 test('unit prices default to zero and are resolved as numbers', () => {
@@ -16,9 +16,11 @@ test('an invalid unit price or currency is rejected instead of silently estimati
   assert.throws(() => resolvePreferences({ priceCurrency: 'EUR' }), /Invalid priceCurrency/);
 });
 
-test('interface language defaults to auto and only accepts auto, zh or en', () => {
+test('interface language defaults to auto and accepts the common language set', () => {
   assert.equal(preferenceDefaults.uiLanguage, 'auto');
   assert.equal(resolvePreferences().uiLanguage, 'auto');
-  for (const uiLanguage of ['auto', 'zh', 'en']) assert.equal(resolvePreferences({ uiLanguage }).uiLanguage, uiLanguage);
-  assert.throws(() => resolvePreferences({ uiLanguage: 'th' }), /Invalid uiLanguage/);
+  assert.deepEqual(UI_LANGUAGES, ['zh', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'pt', 'ru', 'it', 'ar', 'hi', 'th', 'vi', 'id', 'tr']);
+  for (const uiLanguage of ['auto', ...UI_LANGUAGES]) assert.equal(resolvePreferences({ uiLanguage }).uiLanguage, uiLanguage);
+  assert.throws(() => resolvePreferences({ uiLanguage: 'nl' }), /Invalid uiLanguage/);
+  assert.throws(() => resolvePreferences({ uiLanguage: 'english' }), /Invalid uiLanguage/);
 });

@@ -354,7 +354,7 @@ test('plugin manager keeps its rows free of configuration sections; only the Ver
  const {registeredSlots,render,nodes}=await panel();
  assert.ok(registeredSlots.includes('main[clipforge-commerce]'));
  assert.ok(registeredSlots.includes('sidebar.panellist[clipforge-commerce]'));
- assert.deepEqual(registeredSlots.filter(name=>name.startsWith('plugins.')), ['plugins.detail.section[clipforge-commerce]', 'plugins.detail.section[clipforge-showcase]'], 'the plugin page carries the Versions section and the showcase');
+ assert.deepEqual(registeredSlots.filter(name=>name.startsWith('plugins.')), ['plugins.detail.section[clipforge-doc]', 'plugins.detail.section[clipforge-commerce]', 'plugins.detail.section[clipforge-showcase]'], 'the plugin page carries the localized detail, Versions section and the showcase');
  render(); await settled();
  assert.equal(nodes(render(), 'button').some(node => node.children.includes('检查更新')), false, 'the commerce panel has no check button');
  assert.equal(nodes(render(), 'div').some(node => node.props.className === 'cf-update'), false);
@@ -1077,7 +1077,10 @@ test('the interface language is configurable and localizes the config panel, sid
   const sidebarLabel = () => slotOptions.find(option => option.name === 'sidebar.panellist' && option.id === 'clipforge-commerce').label();
   let tree = render();
   assert.equal(control(tree, 'select', '界面语言').props.value, 'auto');
-  assert.deepEqual(nodes(control(tree, 'select', '界面语言'), 'option').map(option => [option.props.value, option.children[0]]), [['auto', '跟随 Harness'], ['zh', '中文'], ['en', 'English']]);
+  const uiLanguages = ['zh', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'pt', 'ru', 'it', 'ar', 'hi', 'th', 'vi', 'id', 'tr'];
+  const languageNames = ['简体中文', '繁體中文', 'English', '日本語', '한국어', 'Español', 'Français', 'Deutsch', 'Português', 'Русский', 'Italiano', 'العربية', 'हिन्दी', 'ไทย', 'Tiếng Việt', 'Bahasa Indonesia', 'Türkçe'];
+  const expectedOptions = [['auto', '跟随 Harness'], ...uiLanguages.map((code, i) => [code, languageNames[i]])];
+  assert.deepEqual(nodes(control(tree, 'select', '界面语言'), 'option').map(option => [option.props.value, option.children[0]]), expectedOptions);
   assert.equal(sidebarLabel(), '电商广告');
   assert.equal(tabTypes.at(-1).title(), '制作进度');
 
@@ -1087,7 +1090,7 @@ test('the interface language is configurable and localizes the config panel, sid
   await quiet();
   tree = render();
   assert.equal(control(tree, 'select', 'Interface language').props.value, 'en');
-  assert.deepEqual(nodes(control(tree, 'select', 'Interface language'), 'option').map(option => [option.props.value, option.children[0]]), [['auto', 'Follow Harness'], ['zh', 'Chinese'], ['en', 'English']]);
+  assert.deepEqual(nodes(control(tree, 'select', 'Interface language'), 'option').map(option => [option.props.value, option.children[0]]), [['auto', 'Follow Harness'], ...uiLanguages.map((code, i) => [code, languageNames[i]])]);
   assert.equal(control(tree, 'select', 'Ad language').props.value, 'th-TH');
   assert.equal(control(tree, 'select', 'Ad language').props.title, 'Thai');
   assert.ok(control(tree, 'button', 'Save settings'));
@@ -1132,6 +1135,78 @@ test('auto follows the Harness locale while an explicit interface language wins'
   tree = explicit.render();
   assert.equal(explicit.control(tree, 'select', 'Interface language').props.value, 'en');
   assert.ok(JSON.stringify(tree).includes('Creation overview'));
+});
+
+test('common interface languages translate the panel, follow regional host locales, and set right-to-left direction', async () => {
+  const japanese = await panel({ locale: 'ja-JP' });
+  let tree = japanese.render();
+  assert.equal(japanese.control(tree, 'select', 'インターフェース言語').props.value, 'auto');
+  assert.ok(JSON.stringify(tree).includes('作成の概要'));
+  assert.equal(japanese.slotOptions.find(option => option.name === 'sidebar.panellist' && option.id === 'clipforge-commerce').label(), 'コマース広告');
+
+  const german = await panel({ locale: 'zh-CN' });
+  german.state.value.uiLanguage = 'de';
+  tree = german.render();
+  assert.ok(JSON.stringify(tree).includes('Erstellungsübersicht'));
+  assert.ok(JSON.stringify(tree).includes('Einstellungen speichern'));
+  assert.equal(german.nodes(formOf(german, tree), 'option').filter(option => option.props.value === 'de' && option.children[0] === 'Deutsch').length, 1);
+
+  const arabic = await panel({ locale: 'fr-FR' });
+  arabic.state.value.uiLanguage = 'ar';
+  tree = arabic.render();
+  assert.equal(arabic.nodes(tree, 'form')[0].props.dir, 'rtl');
+  assert.ok(JSON.stringify(tree).includes('نظرة عامة على الخلق'));
+
+  const traditional = await panel({ locale: 'zh-TW' });
+  tree = traditional.render();
+  assert.ok(JSON.stringify(tree).includes('創作概覽'));
+  assert.equal(traditional.components.has('plugins.detail.section[clipforge-doc]'), true);
+});
+function formOf(harness, tree) { return harness.nodes(tree, 'form')[0]; }
+
+test('the plugin detail page renders localized title, banner, markdown and selected language in RTL', async () => {
+  const now = Date.now();
+  const detail = await panel({
+    feed: progressFixture(now),
+    rpcImpl: async ({ endpoint, payload }) => {
+      if (endpoint === 'clipforge-commerce/detail') return { ok: true, value: {
+        language: payload.language, title: 'Handelsanzeigen', description: 'Ein Produktlink rein.',
+        markdown: '## Installieren\n\nPaket hinzufügen.\n\n| Feld | Wert |\n| --- | --- |\n| `llm*` | Modell |',
+        banner: { type: 'image/jpeg', bytes: '/9j/4AAQ' },
+      } };
+      return { ok: true, value: payload };
+    },
+  });
+  detail.state.value.uiLanguage = 'de';
+  const subject = { kind: 'bundle', pkg: { name: 'dsh-clipforge-commerce' } };
+  assert.ok(detail.registeredSlots.includes('plugins.detail.section[clipforge-doc]'));
+  detail.draw('plugins.detail.section[clipforge-doc]', { subject });
+  await quiet();
+  const section = detail.draw('plugins.detail.section[clipforge-doc]', { subject });
+  assert.equal(section.tag, 'section');
+  assert.equal(section.props['data-plugin-doc'], '');
+  assert.equal(section.props.dir, 'ltr');
+  assert.ok(detail.rpcCalls.some(call => call.endpoint === 'clipforge-commerce/detail' && call.payload?.language === 'de'));
+  const image = detail.nodes(section, 'img')[0];
+  assert.match(image.props.src, /^data:image\/jpeg;base64,\/9j\/4AAQ$/);
+  assert.equal(detail.nodes(section, 'h2')[0].children[0], 'Installieren');
+  assert.ok(detail.nodes(section, 'table').length === 1);
+  assert.ok(detail.nodes(section, 'code').some(node => node.children[0] === 'llm*'));
+
+  detail.state.value.uiLanguage = 'ar';
+  detail.draw('plugins.detail.section[clipforge-doc]', { subject });
+  await quiet();
+  const rtl = detail.draw('plugins.detail.section[clipforge-doc]', { subject });
+  assert.equal(rtl.props.dir, 'rtl');
+});
+
+test('long values in the video preset card wrap and the card scrolls instead of clipping', async () => {
+  const { render } = await panel({ feed: progressFixture(Date.now()) });
+  const tree = render();
+  const styles = JSON.stringify(tree);
+  assert.ok(styles.includes('grid-template-columns:repeat(auto-fit,minmax(132px,1fr))'));
+  assert.ok(styles.includes('.cf-preset-row strong{font-weight:600;color:#2b3140;min-width:0;margin-left:auto;text-align:end;overflow-wrap:anywhere'));
+  assert.ok(styles.includes('overflow-y:auto;overflow-x:hidden;padding:18px 20px 20px'));
 });
 
 test('the plugin detail page localizes the showcase, versions section and update dialog in English', async () => {
