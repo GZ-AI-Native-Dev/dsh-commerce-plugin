@@ -2,281 +2,337 @@
   {
     "locale": "zh-CN",
     "label": "简体中文（普通话）",
-    "target": "zh"
+    "target": "zh",
+    "labelEn": "Simplified Chinese"
   },
   {
     "locale": "zh-TW",
     "label": "繁体中文（普通话）",
-    "target": "zh-tw"
+    "target": "zh-tw",
+    "labelEn": "Traditional Chinese"
   },
   {
     "locale": "en-US",
     "label": "英语",
-    "target": "en"
+    "target": "en",
+    "labelEn": "English (US)"
   },
   {
     "locale": "ja-JP",
     "label": "日语",
-    "target": "ja"
+    "target": "ja",
+    "labelEn": "Japanese"
   },
   {
     "locale": "ko-KR",
     "label": "韩语",
-    "target": "ko"
+    "target": "ko",
+    "labelEn": "Korean"
   },
   {
     "locale": "th-TH",
     "label": "泰语",
-    "target": "th"
+    "target": "th",
+    "labelEn": "Thai"
   },
   {
     "locale": "vi-VN",
     "label": "越南语",
-    "target": "vi"
+    "target": "vi",
+    "labelEn": "Vietnamese"
   },
   {
     "locale": "id-ID",
     "label": "印度尼西亚语",
-    "target": "id"
+    "target": "id",
+    "labelEn": "Indonesian"
   },
   {
     "locale": "ms-MY",
     "label": "马来语",
-    "target": "ms"
+    "target": "ms",
+    "labelEn": "Malay"
   },
   {
     "locale": "fr-FR",
     "label": "法语",
-    "target": "fr"
+    "target": "fr",
+    "labelEn": "French"
   },
   {
     "locale": "de-DE",
     "label": "德语",
-    "target": "de"
+    "target": "de",
+    "labelEn": "German"
   },
   {
     "locale": "es-ES",
     "label": "西班牙语",
-    "target": "es"
+    "target": "es",
+    "labelEn": "Spanish (Spain)"
   },
   {
     "locale": "pt-BR",
     "label": "葡萄牙语（巴西）",
-    "target": "pt"
+    "target": "pt",
+    "labelEn": "Portuguese (Brazil)"
   },
   {
     "locale": "pt-PT",
     "label": "葡萄牙语（葡萄牙）",
-    "target": "pt"
+    "target": "pt",
+    "labelEn": "Portuguese (Portugal)"
   },
   {
     "locale": "it-IT",
     "label": "意大利语",
-    "target": "it"
+    "target": "it",
+    "labelEn": "Italian"
   },
   {
     "locale": "ru-RU",
     "label": "俄语",
-    "target": "ru"
+    "target": "ru",
+    "labelEn": "Russian"
   },
   {
     "locale": "ar-SA",
     "label": "阿拉伯语",
-    "target": "ar"
+    "target": "ar",
+    "labelEn": "Arabic"
   },
   {
     "locale": "hi-IN",
     "label": "印地语",
-    "target": "hi"
+    "target": "hi",
+    "labelEn": "Hindi"
   },
   {
     "locale": "tr-TR",
     "label": "土耳其语",
-    "target": "tr"
+    "target": "tr",
+    "labelEn": "Turkish"
   },
   {
     "locale": "nl-NL",
     "label": "荷兰语",
-    "target": "nl"
+    "target": "nl",
+    "labelEn": "Dutch"
   },
   {
     "locale": "pl-PL",
     "label": "波兰语",
-    "target": "pl"
+    "target": "pl",
+    "labelEn": "Polish"
   },
   {
     "locale": "uk-UA",
     "label": "乌克兰语",
-    "target": "uk"
+    "target": "uk",
+    "labelEn": "Ukrainian"
   },
   {
     "locale": "el-GR",
     "label": "希腊语",
-    "target": "el"
+    "target": "el",
+    "labelEn": "Greek"
   },
   {
     "locale": "hu-HU",
     "label": "匈牙利语",
-    "target": "hu"
+    "target": "hu",
+    "labelEn": "Hungarian"
   },
   {
     "locale": "ro-RO",
     "label": "罗马尼亚语",
-    "target": "ro"
+    "target": "ro",
+    "labelEn": "Romanian"
   },
   {
     "locale": "cs-CZ",
     "label": "捷克语",
-    "target": "cs"
+    "target": "cs",
+    "labelEn": "Czech"
   },
   {
     "locale": "sv-SE",
     "label": "瑞典语",
-    "target": "sv"
+    "target": "sv",
+    "labelEn": "Swedish"
   },
   {
     "locale": "da-DK",
     "label": "丹麦语",
-    "target": "da"
+    "target": "da",
+    "labelEn": "Danish"
   },
   {
     "locale": "fi-FI",
     "label": "芬兰语",
-    "target": "fi"
+    "target": "fi",
+    "labelEn": "Finnish"
   },
   {
     "locale": "nb-NO",
     "label": "挪威语",
-    "target": "no"
+    "target": "no",
+    "labelEn": "Norwegian"
   },
   {
     "locale": "ta-IN",
     "label": "泰米尔语",
-    "target": "ta"
+    "target": "ta",
+    "labelEn": "Tamil"
   },
   {
     "locale": "te-IN",
     "label": "泰卢固语",
-    "target": "te"
+    "target": "te",
+    "labelEn": "Telugu"
   },
   {
     "locale": "ne-NP",
     "label": "尼泊尔语",
-    "target": "ne"
+    "target": "ne",
+    "labelEn": "Nepali"
   },
   {
     "locale": "fa-IR",
     "label": "波斯语",
-    "target": "fa"
+    "target": "fa",
+    "labelEn": "Persian"
   },
   {
     "locale": "az-AZ",
     "label": "阿塞拜疆语",
-    "target": "az"
+    "target": "az",
+    "labelEn": "Azerbaijani"
   },
   {
     "locale": "kk-KZ",
     "label": "哈萨克语",
-    "target": "kk"
+    "target": "kk",
+    "labelEn": "Kazakh"
   },
   {
     "locale": "uz-UZ",
     "label": "乌兹别克语",
-    "target": "uz"
+    "target": "uz",
+    "labelEn": "Uzbek"
   },
   {
     "locale": "mn-MN",
     "label": "蒙古语",
-    "target": "mn"
+    "target": "mn",
+    "labelEn": "Mongolian"
   },
   {
     "locale": "ug-CN",
     "label": "维吾尔语",
-    "target": "ug"
+    "target": "ug",
+    "labelEn": "Uyghur"
   },
   {
     "locale": "be-BY",
     "label": "白俄罗斯语",
-    "target": "be"
+    "target": "be",
+    "labelEn": "Belarusian"
   },
   {
     "locale": "bg-BG",
     "label": "保加利亚语",
-    "target": "bg"
+    "target": "bg",
+    "labelEn": "Bulgarian"
   },
   {
     "locale": "sr-RS",
     "label": "塞尔维亚语",
-    "target": "sr"
+    "target": "sr",
+    "labelEn": "Serbian"
   },
   {
     "locale": "hr-HR",
     "label": "克罗地亚语",
-    "target": "hr"
+    "target": "hr",
+    "labelEn": "Croatian"
   },
   {
     "locale": "bs-BA",
     "label": "波斯尼亚语",
-    "target": "bs"
+    "target": "bs",
+    "labelEn": "Bosnian"
   },
   {
     "locale": "sl-SI",
     "label": "斯洛文尼亚语",
-    "target": "sl"
+    "target": "sl",
+    "labelEn": "Slovenian"
   },
   {
     "locale": "sk-SK",
     "label": "斯洛伐克语",
-    "target": "sk"
+    "target": "sk",
+    "labelEn": "Slovak"
   },
   {
     "locale": "mk-MK",
     "label": "马其顿语",
-    "target": "mk"
+    "target": "mk",
+    "labelEn": "Macedonian"
   },
   {
     "locale": "lv-LV",
     "label": "拉脱维亚语",
-    "target": "lv"
+    "target": "lv",
+    "labelEn": "Latvian"
   },
   {
     "locale": "lt-LT",
     "label": "立陶宛语",
-    "target": "lt"
+    "target": "lt",
+    "labelEn": "Lithuanian"
   },
   {
     "locale": "ga-IE",
     "label": "爱尔兰语",
-    "target": "ga"
+    "target": "ga",
+    "labelEn": "Irish"
   },
   {
     "locale": "lb-LU",
     "label": "卢森堡语",
-    "target": "lb"
+    "target": "lb",
+    "labelEn": "Luxembourgish"
   },
   {
     "locale": "af-ZA",
     "label": "南非荷兰语",
-    "target": "af"
+    "target": "af",
+    "labelEn": "Afrikaans"
   },
   {
     "locale": "la",
     "label": "拉丁语",
-    "target": "la"
+    "target": "la",
+    "labelEn": "Latin"
   },
   {
     "locale": "ce-RU",
     "label": "车臣语",
-    "target": "ce"
+    "target": "ce",
+    "labelEn": "Chechen"
   },
   {
     "locale": "inh-RU",
     "label": "印古什语",
-    "target": "inh"
+    "target": "inh",
+    "labelEn": "Ingush"
   },
   {
     "locale": "chm-RU",
     "label": "马里语",
-    "target": "chm"
+    "target": "chm",
+    "labelEn": "Mari"
   }
 ]

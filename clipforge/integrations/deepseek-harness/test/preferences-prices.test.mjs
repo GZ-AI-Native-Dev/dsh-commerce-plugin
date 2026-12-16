@@ -15,3 +15,10 @@ test('an invalid unit price or currency is rejected instead of silently estimati
   assert.throws(() => resolvePreferences({ priceScript: 100001 }), /Invalid priceScript/);
   assert.throws(() => resolvePreferences({ priceCurrency: 'EUR' }), /Invalid priceCurrency/);
 });
+
+test('interface language defaults to auto and only accepts auto, zh or en', () => {
+  assert.equal(preferenceDefaults.uiLanguage, 'auto');
+  assert.equal(resolvePreferences().uiLanguage, 'auto');
+  for (const uiLanguage of ['auto', 'zh', 'en']) assert.equal(resolvePreferences({ uiLanguage }).uiLanguage, uiLanguage);
+  assert.throws(() => resolvePreferences({ uiLanguage: 'th' }), /Invalid uiLanguage/);
+});

@@ -4,6 +4,7 @@ import s from '@deepseek-ai/schemastery';
 
 export const SETTINGS_NAMESPACE = 'clipforge-commerce';
 export const preferenceDefaults = {
+  uiLanguage: 'auto',
   adMode: 'commerce', language: 'th-TH', presenterGender: 'female', durationSec: 30,
   subtitles: true, generationMode: 'prepare', videoGenerationEnabled: false,
   presenter: '', voice: '', requirements: '',
@@ -17,6 +18,7 @@ export const preferenceDefaults = {
 };
 const choice = values => s.union(values.map(value => s.const(value)));
 export const Preferences = s.object({
+  uiLanguage: choice(['auto', 'zh', 'en']).default('auto').description('插件界面语言：auto 跟随 Harness，zh 中文，en English'),
   adMode: choice(['commerce', 'fashion', 'replicate', 'show']).default('commerce').description('广告模式：电商口播、时尚广告、复刻爆款视频、转场show'),
   imageTranslationMode: choice(['auto', 'required', 'off']).default('auto').description('商品图片文字翻译'),
   presenterSheet: choice(['single', 'turnaround']).default('single').description('主播参考图布局：single 单张白底高清（默认）；turnaround 脸部特写+正侧背三视图。创作要求明确写三视图/多视角/turnaround 时自动按三视图'),
@@ -50,6 +52,7 @@ export const Preferences = s.object({
 });
 export function resolvePreferences(input = {}) {
   const p = Object.fromEntries(Object.entries(preferenceDefaults).map(([key, value]) => [key, input[key] ?? value]));
+  if (!['auto', 'zh', 'en'].includes(p.uiLanguage)) throw new Error('Invalid uiLanguage');
   if (!['commerce', 'fashion', 'replicate', 'show'].includes(p.adMode)) throw new Error('Invalid adMode');
   if (input.subtitles === undefined && (p.adMode === 'fashion' || p.adMode === 'replicate')) p.subtitles = false;
   if (!languageCodes.includes(p.language)) throw new Error('Invalid language');
