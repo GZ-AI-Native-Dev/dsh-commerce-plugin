@@ -1509,6 +1509,24 @@ body[data-ds-dark-theme] .cfp{--cfp-ok-ink:#5fd0a5;--cfp-warn-ink:#e8b56a;--cfp-
         // The Host halves of the panel speak over the Harness connection RPC, never a second HTTP server.
         const connection = () => (typeof ctx.get === 'function' ? ctx.get('connection') : undefined) || ctx.connection;
         const rpc = createRpc(connection);
+        Promise.resolve().then(() => {
+          detailMetaLoader = language => {
+            const code = language || currentLanguage;
+            if (detailMetaCache.has(code) || detailMetaLoading.has(code)) return;
+            detailMetaLoading.add(code);
+            rpc('clipforge-commerce/detail', { language: code }).then(value => {
+              detailMetaLoading.delete(code);
+              if (value && typeof value === 'object') {
+                const meta = { title: value.title, description: value.description };
+                detailMetaCache.set(value.language || code, meta);
+                detailMetaCache.set(code, meta);
+              }
+              syncHostDetail();
+            }, () => { detailMetaLoading.delete(code); });
+          };
+          startDetailObserver();
+          ui.subscribe(() => syncHostDetail());
+        });
         const feed = createFeed(() => rpc('clipforge-commerce/jobs', null));
         const loadDetail = (jobId, signal) => rpc('clipforge-commerce/job', { jobId }, signal);
         const update = createUpdate(rpc);
@@ -1737,37 +1755,84 @@ body[data-ds-dark-theme] .cf-doc th, body[data-ds-dark-theme] .cf-doc td, body[d
 body[data-ds-dark-theme] .cf-doc code, body[data-ds-dark-theme] .cf-doc pre, :where(.dark,[data-theme="dark"]) .cf-doc code, :where(.dark,[data-theme="dark"]) .cf-doc pre{background:#23262f}
 `;
     const detailMetaCache = new Map();
+    const detailMetaLoading = new Set();
+    let detailMetaLoader = null;
     let detailObserverStarted = false;
+    const hostPluginTargets = () => {
+      if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return null;
+      const detail = document.querySelector('[data-plugin-detail="dsh-clipforge-commerce"]');
+      const card = document.querySelector('[data-plugin-package="dsh-clipforge-commerce"]');
+      const row = document.querySelector('[data-plugin-row="clipforge-commerce"]') || document.querySelector('[data-plugin-row="dsh-clipforge-commerce"]');
+      const rowDetail = document.querySelector('[data-plugin-row-detail*="clipforge"]');
+      return detail || card || row || rowDetail ? { detail, card, row, rowDetail } : null;
+    };
     const syncHostDetail = () => {
-      if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
+      const targets = hostPluginTargets();
+      if (!targets) return;
+      const meta = detailMetaCache.get(currentLanguage);
+      if (!meta && detailMetaLoader) detailMetaLoader(currentLanguage);
       try {
-        const root = document.querySelector('[data-plugin-detail="dsh-clipforge-commerce"]');
-        if (!root) return;
-        const meta = detailMetaCache.get(currentLanguage);
-        if (meta) {
-          const title = root.querySelector('h3');
+        if (targets.detail) {
+          const root = targets.detail;
+          if (meta) {
+            const title = root.querySelector('h3');
+            if (title && meta.title && title.textContent !== meta.title) title.textContent = meta.title;
+            const main = title?.closest?.('[class*="detailMain"]') || title?.parentElement?.parentElement || root;
+            let desc = root.querySelector('[class*="detailDesc"]');
+            if (!desc && typeof main.querySelectorAll === 'function') for (const p of main.querySelectorAll('p')) if (!p.querySelector?.('code') && !String(p.textContent || '').includes('dsh-clipforge-commerce')) desc = p;
+            if (desc && meta.description && desc.textContent !== meta.description) desc.textContent = meta.description;
+          }
+          const sections = root.querySelector('[class*="detailSections"]');
+          const first = sections?.firstElementChild;
+          if (first && !first.hasAttribute?.('data-plugin-doc') && !first.hasAttribute?.('data-plugin-config') && !first.hasAttribute?.('data-plugin-showcase') && !first.hasAttribute?.('data-plugin-versions') && !first.hasAttribute?.('data-plugin-source')) {
+            if (first.style && first.style.display !== 'none') first.style.display = 'none';
+          }
+        }
+        if (targets.card && meta) {
+          const card = targets.card;
+          const button = card.querySelector?.('button');
+          if (button && meta.title) {
+            const oldTitle = String(button.textContent || '');
+            if (oldTitle !== meta.title) button.textContent = meta.title;
+            const aria = button.getAttribute?.('aria-label');
+            if (aria && oldTitle && aria.includes(oldTitle)) button.setAttribute('aria-label', aria.replace(oldTitle, meta.title));
+          }
+          if (meta.description) {
+            const descId = button?.getAttribute?.('aria-describedby');
+            let desc = null;
+            if (descId && typeof document.getElementById === 'function') desc = document.getElementById(descId);
+            if (!desc && descId && typeof card.querySelectorAll === 'function') for (const node of card.querySelectorAll('[id]')) if (node.getAttribute?.('id') === descId) { desc = node; break; }
+            if (!desc) desc = card.querySelector?.('[class*="cardDesc"]');
+            if (desc && desc.textContent !== meta.description) desc.textContent = meta.description;
+          }
+        }
+        if (targets.row && meta) {
+          const title = targets.row.querySelector?.('[class*="rowId"]');
           if (title && meta.title && title.textContent !== meta.title) title.textContent = meta.title;
-          const main = title?.closest?.('[class*="detailMain"]') || title?.parentElement?.parentElement || root;
-          let desc = root.querySelector('[class*="detailDesc"]');
-          if (!desc && typeof main.querySelectorAll === 'function') for (const p of main.querySelectorAll('p')) if (!p.querySelector?.('code') && !String(p.textContent || '').includes('dsh-clipforge-commerce')) desc = p;
+          const desc = targets.row.querySelector?.('span[class*="rowModule"]');
           if (desc && meta.description && desc.textContent !== meta.description) desc.textContent = meta.description;
         }
-        const sections = root.querySelector('[class*="detailSections"]');
-        const first = sections?.firstElementChild;
-        if (first && !first.hasAttribute?.('data-plugin-doc') && !first.hasAttribute?.('data-plugin-config') && !first.hasAttribute?.('data-plugin-showcase') && !first.hasAttribute?.('data-plugin-versions') && !first.hasAttribute?.('data-plugin-source')) {
-          if (first.style && first.style.display !== 'none') first.style.display = 'none';
+        if (targets.rowDetail && meta) {
+          const title = targets.rowDetail.querySelector?.('h3');
+          if (title && meta.title && title.textContent !== meta.title) title.textContent = meta.title;
+          const desc = targets.rowDetail.querySelector?.('[class*="detailDesc"]');
+          if (desc && meta.description && desc.textContent !== meta.description) desc.textContent = meta.description;
         }
       } catch {}
     };
     const startDetailObserver = () => {
       if (detailObserverStarted) return;
+      if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
       detailObserverStarted = true;
-      if (typeof document === 'undefined') return;
       const sweep = () => syncHostDetail();
       try {
-        sweep();
-        const Observer = typeof MutationObserver === 'undefined' ? undefined : MutationObserver;
-        if (Observer && document.body) new Observer(sweep).observe(document.body, { childList: true, subtree: true, characterData: true });
+        const install = () => {
+          sweep();
+          const Observer = typeof MutationObserver === 'undefined' ? undefined : MutationObserver;
+          if (Observer && document.body) new Observer(sweep).observe(document.body, { childList: true, subtree: true, characterData: true });
+          else if (!document.body && typeof document.addEventListener === 'function') document.addEventListener('DOMContentLoaded', install, { once: true });
+        };
+        install();
       } catch {}
     };
     const inlineMarkdown = text => {

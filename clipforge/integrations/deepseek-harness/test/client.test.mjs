@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { preferenceDefaults } from '../preferences.mjs';
 
-async function panel({ reject = false, writable = true, feed, feedError, detail, noSidebar = false, rpcImpl, locale } = {}) {
+async function panel({ reject = false, writable = true, feed, feedError, detail, noSidebar = false, rpcImpl, locale, dom } = {}) {
   let plugin, component;
   const registeredSlots=[], slotOptions=[], rpcCalls=[], opened=[], tabTypes=[], effects=[];
   const calls = [], timers = [], intervals = [], windowEvents = new Map(), documentEvents = new Map();
@@ -44,7 +44,7 @@ async function panel({ reject = false, writable = true, feed, feedError, detail,
   function withFrame(own, render) { const outer = current; own.cursor = 0; own.at = 0; current = own; try { return render(); } finally { current = outer; } }
   vm.runInNewContext(await readFile(new URL('../client.js', import.meta.url), 'utf8'), {
     window: { __ModuleLoader__: { load({ id, factory }) { assert.equal(id, 'dsh-clipforge-commerce'); plugin = factory(name => { assert.equal(name, 'react'); return react; }); } }, addEventListener: (type, fn) => windowEvents.set(type, fn), removeEventListener: (type, fn) => { if (windowEvents.get(type) === fn) windowEvents.delete(type); } },
-    document: { addEventListener: (type, fn) => documentEvents.set(type, fn), removeEventListener: (type, fn) => { if (documentEvents.get(type) === fn) documentEvents.delete(type); } },
+    document: dom ?? { addEventListener: (type, fn) => documentEvents.set(type, fn), removeEventListener: (type, fn) => { if (documentEvents.get(type) === fn) documentEvents.delete(type); } },
     fetch: async () => ({ ok: true, json: async () => ({ templates: [{ id: 't1', title: '项链开箱' }] }) }),
     AbortController, URL, Blob, atob,
     // Manual timers: a test fires the poll and timeout callbacks itself instead of waiting real seconds.
@@ -1198,6 +1198,54 @@ test('the plugin detail page renders localized title, banner, markdown and selec
   await quiet();
   const rtl = detail.draw('plugins.detail.section[clipforge-doc]', { subject });
   assert.equal(rtl.props.dir, 'rtl');
+});
+
+test('the plugin list card and plugin detail header follow the selected UI language', async () => {
+  const el = (text = '') => {
+    const attrs = {};
+    return {
+      textContent: text, style: {},
+      getAttribute: name => attrs[name] ?? null,
+      setAttribute: (name, value) => { attrs[name] = value; },
+      hasAttribute: name => Object.prototype.hasOwnProperty.call(attrs, name),
+      querySelector: () => null, querySelectorAll: () => [],
+    };
+  };
+  const cardTitle = el('电商广告');
+  const cardDesc = el('给一个商品链接或几张商品图，直接生成短视频：支持 56 种语言');
+  cardTitle.setAttribute('aria-label', '打开电商广告详情');
+  cardTitle.setAttribute('aria-describedby', 'desc-1');
+  const card = { querySelector: sel => sel === 'button' ? cardTitle : sel === '[class*="cardDesc"]' ? cardDesc : null, querySelectorAll: () => [] };
+  const detailTitle = el('电商广告');
+  const detailDesc = el('中文简介');
+  const hostMarkdown = el('中文正文');
+  const sections = { firstElementChild: hostMarkdown };
+  const detailRoot = { querySelector: sel => sel === 'h3' ? detailTitle : sel === '[class*="detailDesc"]' ? detailDesc : sel === '[class*="detailSections"]' ? sections : null };
+  const page = {
+    addEventListener: () => {}, removeEventListener: () => {},
+    getElementById: id => id === 'desc-1' ? cardDesc : null,
+    querySelector: sel => sel === '[data-plugin-detail="dsh-clipforge-commerce"]' ? detailRoot : sel === '[data-plugin-package="dsh-clipforge-commerce"]' ? card : null,
+    querySelectorAll: () => [],
+  };
+  const now = Date.now();
+  const p = await panel({
+    feed: progressFixture(now), dom: page, locale: 'en-US',
+    rpcImpl: async ({ endpoint, payload }) => {
+      if (endpoint === 'clipforge-commerce/detail') {
+        assert.equal(payload.language, 'en');
+        return { ok: true, value: { language: 'en', title: 'Commerce Ads', description: 'Turn a product link into a short sales video.' } };
+      }
+      return { ok: true, value: progressFixture(now) };
+    },
+  });
+  await quiet();
+  assert.equal(cardTitle.textContent, 'Commerce Ads');
+  assert.equal(cardTitle.getAttribute('aria-label'), '打开Commerce Ads详情');
+  assert.equal(cardDesc.textContent, 'Turn a product link into a short sales video.');
+  assert.equal(detailTitle.textContent, 'Commerce Ads');
+  assert.equal(detailDesc.textContent, 'Turn a product link into a short sales video.');
+  assert.equal(hostMarkdown.style.display, 'none');
+  assert.ok(p.rpcCalls.some(call => call.endpoint === 'clipforge-commerce/detail' && call.payload?.language === 'en'));
 });
 
 test('long values in the video preset card wrap and the card scrolls instead of clipping', async () => {
