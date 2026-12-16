@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { harnessImageReader } from './product-images.mjs';
 import s from '@deepseek-ai/schemastery';
-import { Preferences } from './preferences.mjs';
+import { Preferences, UI_LANGUAGES } from './preferences.mjs';
 import { resolveConfig } from './config.mjs';
 import { CommerceJobs, toolDefinitions } from './jobs.mjs';
 import { Updater, DEFAULT_REGISTRY, pickService } from './update.mjs';
@@ -62,6 +62,7 @@ export function apply(ctx, config = {}) {
       return jobs.detail(args);
     }) }));
     connectionContext.effect(() => register({ ...SHOWCASE_ROUTE, fetch: async request => rpcReply(request, SHOWCASE_ENDPOINT, payload => showcaseFile(String(payload?.name || ''))) }));
+    connectionContext.effect(() => register({ ...DETAIL_ROUTE, fetch: async request => rpcReply(request, DETAIL_ENDPOINT, payload => detailFile(payload?.language)) }));
   });
 }
 
@@ -100,6 +101,33 @@ export async function showcaseFile(name) {
   const type = SHOWCASE_TYPES[name.slice(name.lastIndexOf('.'))];
   if (!/^[a-z0-9-]+\.(mp4|jpg)$/.test(name) || !type) throw new Error('未知的展示文件');
   return { type, bytes: (await readFile(join(showcaseDirectory, name))).toString('base64') };
+}
+
+const DETAIL_ENDPOINT = 'clipforge-commerce/detail';
+export const DETAIL_ROUTE = { path: `/api/${DETAIL_ENDPOINT}`, methods: ['POST'], requestBody: 'buffered' };
+const pluginDirectory = join(dirname(fileURLToPath(import.meta.url)));
+const uiLanguageByLower = new Map(UI_LANGUAGES.map(code => [code.toLowerCase(), code]));
+const readDetailFile = async (relative, fallbackRelative, encode) => {
+  try { return await readFile(join(pluginDirectory, relative)); }
+  catch { return fallbackRelative ? readFile(join(pluginDirectory, fallbackRelative)) : Buffer.alloc(0); }
+};
+// Locale assets are packed with the plugin; only allowlisted language codes map to file names.
+export async function detailFile(language) {
+  const code = uiLanguageByLower.get(String(language || '').trim().toLowerCase()) || 'en';
+  const asset = code.toLowerCase();
+  const fallback = asset === 'en' ? null : 'en';
+  const localeText = await readDetailFile(`locale/${asset}.json`, fallback ? `locale/${fallback}.json` : null);
+  const docText = await readDetailFile(`docs/detail.${asset}.md`, fallback ? `docs/detail.${fallback}.md` : null);
+  const banner = await readDetailFile(`docs/banner.${asset}.jpg`, fallback ? `docs/banner.${fallback}.jpg` : null);
+  let meta = { title: '', description: '' };
+  try { meta = JSON.parse(localeText.toString('utf8')).meta || meta; } catch {}
+  return {
+    language: code,
+    title: typeof meta.title === 'string' ? meta.title : '',
+    description: typeof meta.description === 'string' ? meta.description : '',
+    markdown: docText.toString('utf8'),
+    banner: { type: 'image/jpeg', bytes: banner.toString('base64') },
+  };
 }
 
 export const updateResponse = (request, updater, isBusy) => rpcReply(request, UPDATE_ENDPOINT, payload => {

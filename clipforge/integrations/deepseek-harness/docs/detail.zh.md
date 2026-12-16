@@ -49,7 +49,7 @@ dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://sp
 
 ## 配置
 
-在「电商广告」面板填写模型和接口信息，或写入本机 `.env`（`CLIPFORGE_ENV_FILE` 可指定路径）。模型名称、接口地址和参数都可以自定义，不绑定某一家服务商。密钥只保存在本机，不随插件分发。界面支持中文与 English，默认跟随 Harness 语言，也可以在面板的「界面语言」里手动切换。
+在「电商广告」面板填写模型和接口信息，或写入本机 `.env`（`CLIPFORGE_ENV_FILE` 可指定路径）。模型名称、接口地址和参数都可以自定义，不绑定某一家服务商。密钥只保存在本机，不随插件分发。界面支持简体中文、繁體中文、English、日本語、한국어、Español、Français、Deutsch、Português、Русский、Italiano、العربية、हिन्दी、ไทย、Tiếng Việt、Bahasa Indonesia、Türkçe 共 17 种常用语言，默认跟随 Harness 语言，也可以在面板的「界面语言」里手动切换；插件详情页也会随所选界面语言切换。
 
 | 用途 | 面板字段 / 环境变量前缀 |
 | --- | --- |
