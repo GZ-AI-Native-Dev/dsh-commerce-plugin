@@ -4,9 +4,9 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { preferenceDefaults } from '../preferences.mjs';
 
-async function panel({ reject = false, writable = true, feed, feedError, detail, noSidebar = false, rpcImpl } = {}) {
+async function panel({ reject = false, writable = true, feed, feedError, detail, noSidebar = false, rpcImpl, locale } = {}) {
   let plugin, component;
-  const registeredSlots=[], rpcCalls=[], opened=[], tabTypes=[], effects=[];
+  const registeredSlots=[], slotOptions=[], rpcCalls=[], opened=[], tabTypes=[], effects=[];
   const calls = [], timers = [], intervals = [], windowEvents = new Map(), documentEvents = new Map();
   const state = { status: 'ready', value: { ...preferenceDefaults }, writable, revision: 'rev-1' };
   const scope = {
@@ -70,9 +70,12 @@ async function panel({ reject = false, writable = true, feed, feedError, detail,
       sidebarRightTabs: { register(definition) { tabTypes.push(definition); return () => {}; } },
       sidebarRight: { openTab(kind, options) { opened.push({ kind, options }); } },
     }),
-    ...(feed === undefined && !feedError ? {} : { connection: { rpc: { call: rpc } } }), slots: {
+    ...(feed === undefined && !feedError ? {} : { connection: { rpc: { call: rpc } } }),
+    ...(locale ? { locale: { getSnapshot: () => ({ active: locale }), subscribe: () => () => {} } } : {}),
+    slots: {
       inject(_name, callback) { return callback(); },
       register(options, render) {
+        slotOptions.push(options);
         // The host tells list entries apart by id.
         registeredSlots.push(options.id ? `${options.name}[${options.id}]` : options.key ? `${options.name}[${options.key}]` : options.name);
         components.set(`${options.name}[${options.id ?? options.key ?? ''}]`, render);
@@ -92,7 +95,7 @@ async function panel({ reject = false, writable = true, feed, feedError, detail,
     assert.ok(node, name);
     return node;
   };
-  return { render, draw, nodes, control, calls, state, registeredSlots, rpcCalls, opened, tabTypes, components, timers, intervals, windowEvents, documentEvents };
+  return { render, draw, nodes, control, calls, state, registeredSlots, slotOptions, rpcCalls, opened, tabTypes, components, timers, intervals, windowEvents, documentEvents };
 }
 test('while a job waits for a paid approval the asking step is held, not done; wan3_compile maps to the script node', async () => {
   const now = Date.now(), fixture = progressFixture(now);
@@ -501,7 +504,7 @@ test('the notice that an update finished is shown once: the first time the plugi
 test('Harness panel saves typed select values atomically with a revision fence', async () => {
  const { render, nodes, control, calls, state } = await panel();
  let tree = render();
- assert.equal(nodes(tree, 'select').length, 10);
+ assert.equal(nodes(tree, 'select').length, 11);
  assert.equal(control(tree,'select','主播参考图').props.value,'single');
  control(tree, 'select', '广告语言').props.onChange({ target: { value: 'zh-CN' } });
  tree = render(); control(tree, 'select', '广告时长').props.onChange({ target: { value: '20' } });
@@ -546,12 +549,12 @@ test('fashion selection atomically saves mode, short runtime and clean-frame def
 
 test('replicate mode exposes its workflow rows and reference link', async () => {
  const {render,nodes,control,state}=await panel();
- assert.equal(nodes(render(),'select').length,10);
+ assert.equal(nodes(render(),'select').length,11);
  assert.ok(!nodes(render(),'select').some(node=>node.props['aria-label']==='复刻工作流'));
  assert.equal(control(render(),'button','成片字幕').props['aria-checked'],true);
  control(render(),'select','广告模式').props.onChange({target:{value:'replicate'}});
  let tree=render();
- assert.equal(nodes(tree,'select').length,11);
+ assert.equal(nodes(tree,'select').length,12);
  assert.equal(control(tree,'select','广告时长').props.value,'30');
  control(tree,'select','复刻工作流').props.onChange({target:{value:'reference_video'}});
  nodes(tree,'input').find(node=>node.props.id==='cf-replicateReferenceVideo').props.onChange({target:{value:'https://example.com/viral.mp4'}});
@@ -1066,4 +1069,104 @@ test('a failed refresh keeps the last data and says so; the tool card carries it
   assert.equal(card.children[0].tag, 'style', 'the tool card is styled even when the progress tab was never opened');
   assert.match(card.children[0].children[0], /\.cfp-tool\{/); assert.match(card.children[0].children[0], /\.cfp-tool-link/);
   assert.equal(card.children.at(-1).children[0], '查看进度');
+});
+
+test('the interface language is configurable and localizes the config panel, sidebar entry and progress tab', async () => {
+  const fixture = progressFixture(Date.now());
+  const { render, draw, nodes, control, state, slotOptions, tabTypes } = await panel({ feed: fixture, rpcImpl: async ({ endpoint }) => ({ ok: true, value: endpoint === 'clipforge-commerce/job' ? progressDetail() : fixture }) });
+  const sidebarLabel = () => slotOptions.find(option => option.name === 'sidebar.panellist' && option.id === 'clipforge-commerce').label();
+  let tree = render();
+  assert.equal(control(tree, 'select', '界面语言').props.value, 'auto');
+  assert.deepEqual(nodes(control(tree, 'select', '界面语言'), 'option').map(option => [option.props.value, option.children[0]]), [['auto', '跟随 Harness'], ['zh', '中文'], ['en', 'English']]);
+  assert.equal(sidebarLabel(), '电商广告');
+  assert.equal(tabTypes.at(-1).title(), '制作进度');
+
+  control(tree, 'select', '界面语言').props.onChange({ target: { value: 'en' } });
+  await nodes(render(), 'form')[0].props.onSubmit({ preventDefault() {} });
+  assert.equal(state.value.uiLanguage, 'en');
+  await quiet();
+  tree = render();
+  assert.equal(control(tree, 'select', 'Interface language').props.value, 'en');
+  assert.deepEqual(nodes(control(tree, 'select', 'Interface language'), 'option').map(option => [option.props.value, option.children[0]]), [['auto', 'Follow Harness'], ['zh', 'Chinese'], ['en', 'English']]);
+  assert.equal(control(tree, 'select', 'Ad language').props.value, 'th-TH');
+  assert.equal(control(tree, 'select', 'Ad language').props.title, 'Thai');
+  assert.ok(control(tree, 'button', 'Save settings'));
+  assert.ok(control(tree, 'select', 'Ad mode'));
+  const panelText = JSON.stringify(tree);
+  for (const text of ['Creation overview', 'Videos delivered', 'Generation usage', 'Monthly spend']) assert.ok(panelText.includes(text), text);
+  assert.deepEqual(nodes(tree, 'div').filter(node => node.props.className === 'cf-group-title').map(node => node.children[0]), ['Interface', 'Creative direction', 'Production preferences', 'Models', 'Product image text']);
+  const jobs = nodes(tree, 'li').filter(node => node.props.className === 'cf-job');
+  assert.equal(nodes(jobs[0], 'span').find(node => node.props.className === 'cf-job-status').children[0], 'Awaiting approval');
+  assert.match(nodes(jobs[0], 'div').find(node => node.props.className === 'cf-job-meta').children[0], /^E-commerce talking · 20s/);
+  assert.equal(nodes(jobs[1], 'span').find(node => node.props.className === 'cf-job-status').children[0], 'Done');
+  assert.match(nodes(jobs[1], 'div').find(node => node.props.className === 'cf-job-meta').children[0], /^Fashion ad · 10s/);
+  assert.equal(sidebarLabel(), 'Commerce ads');
+  const tab = tabTypes.at(-1);
+  assert.equal(tab.title(), 'Production progress');
+  assert.equal(tab.guide[0].title(), 'Commerce ads production progress');
+  assert.equal(tab.guide[0].description(), 'Node-by-node progress from product parsing to delivery, prompts, and QA');
+  assert.equal(draw('tool.call.toolview[clipforge_commerce_status]', { toolName: 'clipforge_commerce_status', callId: 'c1' }).children.at(-1).children[0], 'View progress');
+  const tabTree = render(PROGRESS_TAB); await quiet();
+  const rows = nodes(tabTree, 'li').filter(node => node.children[0]?.props.className === 'cfp-node');
+  assert.equal(rows[0].children[0].props['aria-label'], 'Product: Done');
+  assert.equal(rows[1].children[0].props['aria-label'], 'References: Not started');
+});
+
+test('auto follows the Harness locale while an explicit interface language wins', async () => {
+  const auto = await panel({ locale: 'en-US' });
+  let tree = auto.render();
+  assert.equal(auto.control(tree, 'select', 'Interface language').props.value, 'auto');
+  assert.ok(JSON.stringify(tree).includes('Creation overview'));
+  auto.state.value.uiLanguage = 'zh';
+  tree = auto.render();
+  assert.equal(auto.control(tree, 'select', '界面语言').props.value, 'zh');
+  assert.ok(JSON.stringify(tree).includes('创作概览'));
+
+  const chinese = await panel({ locale: 'zh-CN' });
+  tree = chinese.render();
+  assert.equal(chinese.control(tree, 'select', '界面语言').props.value, 'auto');
+  assert.ok(JSON.stringify(tree).includes('创作概览'));
+
+  const explicit = await panel({ locale: 'zh-CN' });
+  explicit.state.value.uiLanguage = 'en';
+  tree = explicit.render();
+  assert.equal(explicit.control(tree, 'select', 'Interface language').props.value, 'en');
+  assert.ok(JSON.stringify(tree).includes('Creation overview'));
+});
+
+test('the plugin detail page localizes the showcase, versions section and update dialog in English', async () => {
+  const now = Date.now();
+  const { draw, nodes, state } = await panel({
+    feed: progressFixture(now),
+    rpcImpl: async ({ endpoint }) => {
+      if (endpoint === 'clipforge-commerce/showcase') return { ok: true, value: { bytes: '', type: 'video/mp4' } };
+      if (endpoint === 'clipforge-commerce/update') return { ok: true, value: { state: 'idle', current: '0.8.93', hasUpdate: true, latest: '0.8.94', publishedAt: '2026-12-10T00:00:00.000Z', registry: 'https://registry.npmjs.org', checkedAt: new Date(now).toISOString(), newer: [] } };
+      return { ok: true, value: progressFixture(now) };
+    },
+  });
+  state.value.uiLanguage = 'en';
+  const subject = { kind: 'bundle', pkg: { name: 'dsh-clipforge-commerce' } };
+  const showcase = draw('plugins.detail.section[clipforge-showcase]', { subject });
+  assert.deepEqual(nodes(showcase, 'div').filter(node => node.props.className === 'cf-show-mode').map(node => node.children[0]), ['E-commerce talking', 'Viral remake', 'Fashion ad']);
+  assert.deepEqual(nodes(showcase, 'span').filter(node => node.props.className === 'cf-show-title').map(node => node.children[0]), ['Espresso machine', 'No-rinse shampoo towel', 'Clear drink tote bag', 'LV OnTheGo tote', 'Chandi Bei yellow croaker crisps', 'Cream halter dress', 'Rose-gold watch']);
+  assert.deepEqual(nodes(showcase, 'span').filter(node => node.props.className === 'cf-show-meta').map(node => node.children[0]), ['30s', '15s · subtitled', '15s · subtitled', '15s', '20s']);
+  assert.deepEqual(nodes(showcase, 'span').filter(node => node.props.className === 'cf-show-tag').map(node => node.children[0]), ['Original', 'Remake', 'Original', 'Remake']);
+  assert.equal(nodes(showcase, 'h4')[0].children[0], 'Showcase');
+  assert.ok(nodes(showcase, 'span').some(node => node.props.className === 'cf-show-hint' && node.children[0] === 'Hover to play, move away to pause'));
+  assert.ok(nodes(showcase, 'button').some(node => node.props.className === 'cf-show-sound' && node.children[0] === 'Sound: on'));
+  assert.ok(nodes(showcase, 'div').some(node => node.props.className === 'cf-show-card' && node.props['aria-label'] === 'Hover or focus to play Espresso machine'));
+
+  draw('plugins.detail.section[clipforge-commerce]', { subject });
+  await quiet();
+  let versions = draw('plugins.detail.section[clipforge-commerce]', { subject });
+  assert.ok(nodes(versions, 'button').some(node => node.children.includes('Check again')));
+  assert.ok(JSON.stringify(versions).includes('Update available: 0.8.94'));
+  const update = nodes(versions, 'button').find(node => node.children.length === 1 && node.children[0] === 'Update');
+  assert.ok(update);
+  update.props.onClick();
+  versions = draw('plugins.detail.section[clipforge-commerce]', { subject });
+  assert.ok(JSON.stringify(versions).includes('Update Commerce Ads plugin'));
+  assert.ok(JSON.stringify(versions).includes('Install source'));
+  assert.ok(JSON.stringify(versions).includes('The new version (about 480 MB)'));
+  assert.ok(nodes(versions, 'button').some(node => node.children[0] === 'Cancel'));
 });
