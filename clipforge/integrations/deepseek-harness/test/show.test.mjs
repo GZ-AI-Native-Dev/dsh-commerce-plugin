@@ -139,6 +139,6 @@ test('其他三种模式仍要求商品链接或商品图',async()=>{
  await assert.rejects(jobs.start({requestId:'commerce-request-1',adMode:'commerce'}),/商品链接或商品图/);
  await assert.rejects(jobs.start({requestId:'commerce-request-2',adMode:'show'}),/2–9/);
  const tool=toolDefinitions(jobs).find(x=>x.name==='clipforge_commerce_create');
- assert.deepEqual(tool.parameters.properties.adMode.enum,['commerce','fashion','replicate','show']);
+ assert.deepEqual(tool.parameters.properties.adMode.enum,['commerce','fashion','replicate','show','promote']);
  assert.ok(tool.parameters.properties.showVideos);
 });

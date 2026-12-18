@@ -33,7 +33,8 @@ const jobsRequest = (body = JOBS_ENVELOPE, method = 'POST', path = 'jobs') => ne
 async function connectionHarness(connection) {
  const ctx=new Context(),registered=new Map(),routes=new Map();ctx.provide('tools',{register(tool){registered.set(tool.name,tool);return()=>registered.delete(tool.name);}});
  if(connection)ctx.provide('connection',{fetch:{register(route){routes.set(route.path,route);return()=>routes.delete(route.path);}}});
- const fiber=ctx.plugin(plugin,connection?{jobsDir:await mkdtemp(join(tmpdir(),'commerce-route-'))}:{});await new Promise(resolve=>setTimeout(resolve,30));
+ const jobsDir=process.env.CLIPFORGE_JOBS_DIR||await mkdtemp(join(tmpdir(),'commerce-route-'));
+ const fiber=ctx.plugin(plugin,connection?{jobsDir}:{});await new Promise(resolve=>setTimeout(resolve,30));
  return {ctx,fiber,registered,routes};
 }
 

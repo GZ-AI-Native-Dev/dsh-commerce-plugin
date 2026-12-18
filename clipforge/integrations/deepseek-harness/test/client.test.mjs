@@ -1293,3 +1293,43 @@ test('the plugin detail page localizes the showcase, versions section and update
   assert.ok(JSON.stringify(versions).includes('The new version (about 480 MB)'));
   assert.ok(nodes(versions, 'button').some(node => node.children[0] === 'Cancel'));
 });
+
+test('promote mode exposes site-styled poster workflow and locks inapplicable media settings', async () => {
+  const { render, nodes, control, state } = await panel();
+  const initial = control(render(), 'select', '广告模式');
+  assert.ok(Array.from(initial.children, option => option.props.value).includes('promote'));
+  control(render(), 'select', '广告模式').props.onChange({ target: { value: 'promote' } });
+  let tree = render();
+  const duration = control(tree, 'select', '广告时长');
+  assert.equal(duration.props.disabled, false);
+  assert.equal(duration.props.value, '30');
+  const durationValues = Array.from(duration.children, option => option.props.value);
+  assert.equal(durationValues[0], '6');
+  assert.equal(durationValues.at(-1), '30');
+  assert.equal(control(tree, 'button', '成片字幕').props['aria-checked'], false);
+  assert.equal(control(tree, 'button', '成片字幕').props.disabled, true);
+  for (const name of ['主播性别', '主播参考图', '精修返修次数', '图片文字翻译', '翻译服务地域']) {
+    const field = nodes(tree, 'select').find(node => node.props['aria-label'] === name);
+    assert.ok(field, name);
+    assert.equal(field.props.disabled, true, name);
+  }
+  const refine = nodes(tree, 'button').find(node => node.props['aria-label'] === '参考图精修');
+  assert.ok(refine);
+  assert.equal(refine.props.disabled, true);
+  for (const key of ['voice', 'presenter']) {
+    const field = nodes(tree, 'textarea').concat(nodes(tree, 'input')).find(node => node.props.id === 'cf-' + key);
+    assert.ok(field, key);
+    assert.equal(field.props.disabled, true, key);
+  }
+  const serialized = JSON.stringify(tree);
+  assert.match(serialized, /网页推广：在对话中只发送一个公开网页链接/);
+  assert.match(serialized, /clipforge-web-promote/);
+  assert.match(serialized, /网页推广 · 网站风格差异化海报 · 宣传视频/);
+  control(render(), 'select', '广告时长').props.onChange({ target: { value: '12' } });
+  tree = render();
+  assert.equal(control(tree, 'select', '广告时长').props.value, '12');
+  await nodes(render(), 'form')[0].props.onSubmit({ preventDefault() {} });
+  assert.equal(state.value.adMode, 'promote');
+  assert.equal(state.value.subtitles, false);
+  assert.equal(state.value.durationSec, 12);
+});
