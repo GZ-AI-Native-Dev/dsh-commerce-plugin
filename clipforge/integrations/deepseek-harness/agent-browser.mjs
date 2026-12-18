@@ -27,6 +27,7 @@ async function launch(runtime=resolveRuntimeOptions()) {
   }
   return chromiumApi.launch(options);
 }
+export { launch as launchBrowser };
 export async function scrapeProductViaAgentBrowser(url, { signal, timeoutMs, runtime, maxImages=60, launchBrowser=launch, validateUrl=assertPublicUrl } = {}) {
   runtime=resolveRuntimeOptions(runtime);
   await validateUrl(url);signal?.throwIfAborted();

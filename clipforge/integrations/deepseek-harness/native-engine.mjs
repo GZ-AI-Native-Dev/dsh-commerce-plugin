@@ -15,7 +15,9 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { prepareNativeRuntime } from './native-runtime.mjs';
 import { readSeed, readLocal, selectLessons, renderLessons, renderConstraints } from './rsi/lessons.mjs';
 import { scrapeProductViaAgentBrowser } from './agent-browser.mjs';
+import { promoteCapture as runPromoteCapture, promoteAnalyze as runPromoteAnalyze, promotePosters as runPromotePosters, promotePlan as runPromotePlan } from './web-promote.mjs';
 export { scrapeProductViaAgentBrowser } from './agent-browser.mjs';
+export { PROMOTE_ARCHETYPES, SCREEN_CONTENT_RULE, SCREEN_PROPORTION_RULE, extractPalette, buildPosterPrompt, normalizePromoteBrief, buildAnalysisContent, planPromoteVideo } from './web-promote.mjs';
 import { safeFetch } from '../../src/lib/ssrf-guard.ts';
 import languages from './languages.json' with { type: 'json' };
 import { runShow } from './show-engine.mjs';
@@ -43,7 +45,7 @@ const EXTRA_NEGATIVES='plastic waxy skin, airbrushed skin, beauty filter, porcel
 const BODY_MECHANICS='Body motion follows real physics: each gesture begins with a small weight shift, the head leads a turn and the shoulders follow, elbows and wrists move on continuous arcs with relaxed hands, and no pose snaps or resets';
 
 export class NativeEngine{
- constructor({fetchImpl=fetch,downloadImpl=safeFetch,runtime=prepareNativeRuntime,pollMs,scrapeBrowser=scrapeProductViaAgentBrowser}={}){this.fetch=fetchImpl;this.download=downloadImpl;this.runtime=runtime;this.pollMs=pollMs;this.scrapeBrowser=scrapeBrowser;
+ constructor({fetchImpl=fetch,downloadImpl=safeFetch,runtime=prepareNativeRuntime,pollMs,scrapeBrowser=scrapeProductViaAgentBrowser,captureBrowser}={}){this.fetch=fetchImpl;this.download=downloadImpl;this.runtime=runtime;this.pollMs=pollMs;this.scrapeBrowser=scrapeBrowser;this.captureBrowser=captureBrowser;
   // 前置流程提速（不改变模型调用语义）：visionImage 按 path+mtime 记忆化；纯测量（look/cuts/events）
   // 按文件内容哈希缓存（同进程跨任务复用，复刻两段式重建任务不再重测）；参考片按来源记忆化避免重复下载。
   this.visionMemo=new Map();this.mediaMemo=new Map();this.shaMemo=new Map();this.inflight=new Map();this.refVideoMemo=new Map();}
@@ -118,6 +120,10 @@ export class NativeEngine{
   const promise=(async()=>{try{const value=await producer();try{await mkdir(dirname(path),{recursive:true,mode:0o700});await writeFile(path,JSON.stringify({value,createdAt:new Date().toISOString()}),{mode:0o600});}catch{}return value;}finally{this.inflight.delete(path);}})();
   this.inflight.set(path,promise);return promise;}
  async dataImage(path){return 'data:image/png;base64,'+(await readFile(path)).toString('base64');}
+ async promoteCapture(c,job,signal){return runPromoteCapture(this,c,job,signal);}
+ async promoteAnalyze(c,job,capture,signal){return runPromoteAnalyze(this,c,job,capture,signal);}
+ async promotePosters(c,job,brief,capture,signal){return runPromotePosters(this,c,job,brief,capture,signal);}
+ async promotePlan(c,job,brief,posters,signal){return runPromotePlan(this,c,job,brief,posters,signal);}
  async plan(c,job,signal){
   // —— 前置流程提速：逐图盘点批次并行发起 + 内容寻址持久缓存（同一批图+商品跨任务复用，
   //     迭代重跑不再重复付费问视觉模型；缓存命中按当前批次顺序重编号，语义与逐次现算一致）——
