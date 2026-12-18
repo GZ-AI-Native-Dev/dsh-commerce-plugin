@@ -2,7 +2,7 @@
 
 Plugin DeepSeek Harness biến liên kết sản phẩm hoặc một vài hình ảnh sản phẩm thành một video bán hàng ngắn. Đầu ra là 720P, với 56 ngôn ngữ và phụ đề tùy chọn.
 
-## Bốn chế độ
+## Năm chế độ
 
 |  Cách thức  |  Nó làm gì  |  Chiều dài  |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ Plugin DeepSeek Harness biến liên kết sản phẩm hoặc một vài hình 
 |  Thời trang  |  Đóng khung thời trang đường phố và cận cảnh chất liệu, không tường thuật  |  6–30 giây  |
 |  làm lại  |  Chụp lại cảnh, ánh sáng và máy ảnh của video tham chiếu bằng sản phẩm và người thuyết trình mới  |  6–120 giây  |
 |  Trình diễn chuyển tiếp  |  Sắp xếp 2–9 clip hiện có thành một video có hiệu ứng chuyển tiếp; không có mô hình thế hệ nào được gọi  |  2–10 giây mỗi clip  |
+|  Quảng bá trang web  |  Phân tích tính năng và phong cách hình ảnh của trang web công khai, tạo nhiều poster quảng bá với phong cách khác nhau rồi tạo video quảng bá  |  6–30 giây  |
 
 Các ví dụ hoàn chỉnh của từng chế độ nằm trong phần trưng bày ở cuối trang này. Đặt con trỏ lên một clip để phát nó.
 

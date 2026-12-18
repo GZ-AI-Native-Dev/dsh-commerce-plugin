@@ -2,7 +2,7 @@
 
 Un plugin DeepSeek Harness che trasforma il collegamento di un prodotto o alcune immagini di prodotto in un breve video di vendita. L'output è 720P, con 56 lingue e sottotitoli opzionali.
 
-## Quattro modalità
+## Cinque modalità
 
 |  Modalità  |  Cosa fa  |  Lunghezza  |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ Un plugin DeepSeek Harness che trasforma il collegamento di un prodotto o alcune
 |  Moda  |  Inquadrature di moda street-style e primi piani materici, nessuna narrazione  |  6–30 secondi  |
 |  Remake  |  Riprende la scena, l'illuminazione e il lavoro della telecamera di un video di riferimento con un nuovo prodotto e presentatore  |  6–120 secondi  |
 |  Spettacolo di transizione  |  Dispone da 2 a 9 clip esistenti in un video con transizioni; non viene chiamato alcun modello di generazione  |  2–10 s per clip  |
+|  Promozione web  |  Analizza le funzioni e lo stile visivo di una pagina web pubblica, genera diversi poster promozionali con stili diversi e poi un video promozionale  |  6–30 secondi  |
 
 Gli esempi finiti di ciascuna modalità sono nella vetrina in fondo a questa pagina. Posiziona il puntatore su una clip per riprodurla.
 
