@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { buildNative } from './build-native.mjs';
-import { sanitizeVendoredManifests, verifyClosure } from './pack-closure.mjs';
+import { collectPackages, HOST_SINGLETON, payloadNames, sanitizeVendoredManifests, verifyClosure } from './pack-closure.mjs';
 const root=dirname(fileURLToPath(import.meta.url)),sourceRoot=resolve(root,'../..');
 const pkg=JSON.parse(await readFile(join(root,'package.json'),'utf8'));const destination=resolve(process.argv[2]||root);
 const uiBaseIndex=process.argv.indexOf('--ui-base');
@@ -53,6 +53,12 @@ const catalog=JSON.parse(await readFile(join(root,'languages.json'),'utf8'));con
  async function dependencySource(name){for(const base of dependencyRoots){const candidate=join(base,name);try{if((await stat(join(candidate,'package.json'))).isFile())return candidate;}catch{}}throw new Error('Packaged dependency not installed: '+name);}
  const bundled=new Set();async function dependency(name){if(bundled.has(name))return;bundled.add(name);const source=await dependencySource(name),meta=JSON.parse(await readFile(join(source,'package.json'),'utf8'));await mkdir(dirname(join(payload,'node_modules',name)),{recursive:true});await cp(source,join(payload,'node_modules',name),{recursive:true,dereference:true});for(const dep of Object.keys(meta.dependencies||{}))await dependency(dep);}
  for(const name of Object.keys(pkg.dependencies||{}))await dependency(name);
+ // npm 把版本冲突的依赖嵌套在声明方目录里（cliui/wrap-ansi 各带一份 string-width），这些嵌套副本的 manifest
+ // 可能声明顶层遍历从未请求过的依赖；闭包检查前，把剩余声明从同一棵源树补进包内顶层，复现当前可运行布局。
+ {const top=await payloadNames(join(payload,'node_modules'));const missing=new Set();
+  for(const {raw} of (await collectPackages(join(payload,'node_modules'))).values()){let m;try{m=JSON.parse(raw);}catch{continue;}
+   for(const dep of Object.keys(m.dependencies||{}))if(!top.has(dep)&&!HOST_SINGLETON.test(dep))missing.add(dep);}
+  for(const name of missing)await dependency(name);}
  // 平台二进制不进包体：manifest 记录每个平台的归档名与 sha256，运行时按平台从插件源下载并校验。
  // 归档同时写到 destination/native-<version>/，发版脚本从那里上传，再作为发布物的旁路资产保留。
  await buildNative(payload,sourceRoot);
