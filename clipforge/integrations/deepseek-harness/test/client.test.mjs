@@ -1294,7 +1294,7 @@ test('the plugin detail page localizes the showcase, versions section and update
   assert.ok(nodes(versions, 'button').some(node => node.children[0] === 'Cancel'));
 });
 
-test('promote mode exposes site-styled poster workflow and locks inapplicable media settings', async () => {
+test('promote mode exposes source-to-storyboard video workflow and locks inapplicable media settings', async () => {
   const { render, nodes, control, state } = await panel();
   const initial = control(render(), 'select', '广告模式');
   assert.ok(Array.from(initial.children, option => option.props.value).includes('promote'));
@@ -1304,7 +1304,7 @@ test('promote mode exposes site-styled poster workflow and locks inapplicable me
   assert.equal(duration.props.disabled, false);
   assert.equal(duration.props.value, '30');
   const durationValues = Array.from(duration.children, option => option.props.value);
-  assert.equal(durationValues[0], '6');
+  assert.equal(durationValues[0], '5');
   assert.equal(durationValues.at(-1), '30');
   assert.equal(control(tree, 'button', '成片字幕').props['aria-checked'], false);
   assert.equal(control(tree, 'button', '成片字幕').props.disabled, true);
@@ -1324,7 +1324,7 @@ test('promote mode exposes site-styled poster workflow and locks inapplicable me
   const serialized = JSON.stringify(tree);
   assert.match(serialized, /网页推广：在对话中只发送一个公开网页链接/);
   assert.match(serialized, /clipforge-web-promote/);
-  assert.match(serialized, /网页推广 · 网站风格差异化海报 · 宣传视频/);
+  assert.match(serialized, /网页推广 · 来源简报 · 创意概念三选一 · 分镜 · 视频生成/);
   control(render(), 'select', '广告时长').props.onChange({ target: { value: '12' } });
   tree = render();
   assert.equal(control(tree, 'select', '广告时长').props.value, '12');

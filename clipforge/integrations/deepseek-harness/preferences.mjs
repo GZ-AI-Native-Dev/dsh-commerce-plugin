@@ -14,14 +14,13 @@ export const preferenceDefaults = {
   wan3PromptEnhance: true,
   presenterSheet: 'single',
   openmotionUrl: 'http://localhost:4173', openmotionDir: '', replicateTemplateId: '', replicateReferenceVideo: '',
-  replicateMode: 'motion', videoResolution: '720P', promotePosterCount: 4,
+  replicateMode: 'motion', videoResolution: '720P',
   showClipSeconds: 4, showAudio: 'keep', showIntro: true, showStyle: 'transitions', showMattePython: '',
 };
 const choice = values => s.union(values.map(value => s.const(value)));
 export const Preferences = s.object({
   uiLanguage: choice(['auto', ...UI_LANGUAGES]).default('auto').description('插件界面语言：auto 跟随 Harness，或选择常用语言'),
   adMode: choice(['commerce', 'fashion', 'replicate', 'show', 'promote']).default('commerce').description('广告模式：电商口播、时尚广告、复刻爆款视频、转场show、网页推广'),
-  promotePosterCount: s.number().min(1).max(6).step(1).default(4).description('网页推广：生成的多样化宣传图张数（1–6）'),
   imageTranslationMode: choice(['auto', 'required', 'off']).default('auto').description('商品图片文字翻译'),
   presenterSheet: choice(['single', 'turnaround']).default('single').description('主播参考图布局：single 单张白底高清（默认）；turnaround 脸部特写+正侧背三视图。创作要求明确写三视图/多视角/turnaround 时自动按三视图'),
   imageTranslationRegion: choice(['intl', 'cn']).default('intl').description('图片翻译服务地域'),
@@ -40,7 +39,7 @@ export const Preferences = s.object({
   showMattePython: s.string().default('').description('转场show：装有 rembg 的 Python 解释器路径（留空则自动查找；找不到时不加贴纸动效）'),
   language: choice(languageCodes).default('th-TH').description('广告语言'),
   presenterGender: choice(['female', 'male', 'auto']).default('female').description('主播性别'),
-  durationSec: s.number().min(6).max(120).step(1).default(30).description('广告时长（秒）；网页推广/时尚 6–30 秒，replicate 模式允许至 120 秒'),
+  durationSec: s.number().min(5).max(120).step(1).default(30).description('广告时长（秒）；网页推广 5–30 秒，时尚 6–30 秒，replicate 模式允许至 120 秒'),
   subtitles: s.boolean().default(true).description('成片字幕'),
   generationMode: choice(['prepare', 'generate']).default('prepare').description('默认生成模式'),
   videoGenerationEnabled: s.boolean().default(false).description('允许调用视频模型'),
@@ -57,10 +56,9 @@ export function resolvePreferences(input = {}) {
   if (!['auto', ...UI_LANGUAGES].includes(p.uiLanguage)) throw new Error('Invalid uiLanguage');
   if (!['commerce', 'fashion', 'replicate', 'show', 'promote'].includes(p.adMode)) throw new Error('Invalid adMode');
   if (input.subtitles === undefined && (p.adMode === 'fashion' || p.adMode === 'replicate' || p.adMode === 'promote')) p.subtitles = false;
-  if (!Number.isInteger(p.promotePosterCount) || p.promotePosterCount < 1 || p.promotePosterCount > 6) throw new Error('Invalid promotePosterCount');
   if (!languageCodes.includes(p.language)) throw new Error('Invalid language');
   if (!['female', 'male', 'auto'].includes(p.presenterGender)) throw new Error('Invalid presenterGender');
-  if (!Number.isInteger(p.durationSec) || p.durationSec < (p.adMode === 'commerce' ? 15 : 6) || p.durationSec > (p.adMode === 'replicate' ? 120 : 30)) throw new Error('durationSec out of range for adMode');
+  if (!Number.isInteger(p.durationSec) || p.durationSec < (p.adMode === 'commerce' ? 15 : p.adMode === 'promote' ? 5 : 6) || p.durationSec > (p.adMode === 'replicate' ? 120 : 30)) throw new Error('durationSec out of range for adMode');
   if (!['prepare', 'generate'].includes(p.generationMode)) throw new Error('Invalid generationMode');
   for (const key of ['subtitles', 'videoGenerationEnabled', 'wan3PromptEnhance']) if (typeof p[key] !== 'boolean') throw new Error(`Invalid ${key}`);
   for (const [key, max] of [['presenter', 8000], ['voice', 100], ['requirements', 20000], ['openmotionUrl', 2048], ['openmotionDir', 4096], ['replicateTemplateId', 200], ['replicateReferenceVideo', 2000]]) {
