@@ -10,7 +10,7 @@ Un complemento DeepSeek Harness que convierte el enlace de un producto o algunas
 |  Moda  |  Encuadres de moda estilo callejero y primeros planos de materiales, sin narración.  |  6 a 30 segundos  |
 |  Rehacer  |  Retoma la escena, la iluminación y el trabajo de cámara de un vídeo de referencia con un nuevo producto y presentador.  |  6-120 segundos  |
 |  espectáculo de transición  |  Organiza de 2 a 9 clips existentes en un video con transiciones; no se llama ningún modelo de generación  |  2 a 10 s por clip  |
-|  Promoción web  |  Analiza las funciones y el estilo visual de una página web pública, genera varios carteles promocionales con estilos distintos y luego un vídeo promocional  |  6 a 30 segundos  |
+|  Promoción web  |  Analiza las funciones y el estilo visual de una página web pública, clasifica la fuente y crea un briefing, recopila la captura de pantalla y los recursos de marca, elige 1 de 3 conceptos creativos, redacta un storyboard cronometrado y luego genera un vídeo promocional  |  6 a 30 segundos  |
 
 Los ejemplos terminados de cada modo se encuentran en el escaparate al final de esta página. Coloque el puntero sobre un clip para reproducirlo.
 

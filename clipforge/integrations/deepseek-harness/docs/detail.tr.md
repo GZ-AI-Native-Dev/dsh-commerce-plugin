@@ -10,7 +10,7 @@ Bir ürün bağlantısını veya birkaç ürün görselini kısa bir satış vid
 |  Moda  |  Sokak tarzı moda çerçeveleme ve maddi yakın çekimler, anlatım yok  |  6–30 sn  |
 |  Yeniden Yapım  |  Referans videonun sahnesini, ışıklandırmasını ve kamera çalışmasını yeni bir ürün ve sunucuyla yeniden çeker  |  6–120 sn  |
 |  Geçiş gösterisi  |  Mevcut 2-9 klibi geçişlerle birlikte tek bir videoda düzenler; hiçbir nesil modeli çağrılmadı  |  Klip başına 2–10 sn  |
-|  Web tanıtımı  |  Herkese açık bir web sayfasının özelliklerini ve görsel stilini analiz eder, farklı stillerde birkaç tanıtım afişi ve ardından bir tanıtım videosu üretir  |  6–30 sn  |
+|  Web tanıtımı  |  Herkese açık bir web sayfasının özelliklerini ve görsel stilini analiz eder, kaynağı sınıflandırıp bir özet oluşturur, ekran görüntüsü ile marka varlıklarını toplar, 3 yaratıcı konseptten 1'ini seçer, zamanlı bir storyboard yazar ve ardından bir tanıtım videosu üretir  |  6–30 sn  |
 
 Her modun bitmiş örnekleri bu sayfanın alt kısmındaki vitrinde yer almaktadır. Oynatmak için işaretçiyi bir klibin üzerine getirin.
 

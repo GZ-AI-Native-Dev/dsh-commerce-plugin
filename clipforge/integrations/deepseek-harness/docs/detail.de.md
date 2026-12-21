@@ -10,7 +10,7 @@ Ein DeepSeek Harness-Plugin, das einen Produktlink oder ein paar Produktbilder i
 |  Mode  |  Streetstyle-Mode-Einrahmung und Material-Nahaufnahmen, keine Erzählung  |  6–30 s  |
 |  Neuauflage  |  Nimmt die Szene, Beleuchtung und Kameraführung eines Referenzvideos mit einem neuen Produkt und Moderator wieder auf  |  6–120 s  |
 |  Übergangsshow  |  Ordnet 2–9 vorhandene Clips mit Übergängen in einem Video an; Es wird kein Generationsmodell aufgerufen  |  2–10 s pro Clip  |
-|  Web-Promotion  |  Analysiert Funktionen und visuellen Stil einer öffentlichen Webseite, erstellt mehrere unterschiedlich gestaltete Werbeplakate und daraus ein Werbevideo  |  6–30 s  |
+|  Web-Promotion  |  Analysiert Funktionen und visuellen Stil einer öffentlichen Webseite, klassifiziert die Quelle und erstellt ein Briefing, sammelt Screenshot und Markenmaterial, wählt 1 von 3 Kreativkonzepten, schreibt ein getaktetes Storyboard und erzeugt dann ein Werbevideo  |  6–30 s  |
 
 Fertige Beispiele für jeden Modus finden Sie in der Vitrine unten auf dieser Seite. Platzieren Sie den Mauszeiger auf einem Clip, um ihn abzuspielen.
 

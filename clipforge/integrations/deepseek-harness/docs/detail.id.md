@@ -10,7 +10,7 @@ Plugin DeepSeek Harness yang mengubah tautan produk atau beberapa gambar produk 
 |  Mode  |  Pembingkaian fesyen bergaya jalanan dan close-up material, tanpa narasi  |  6–30 detik  |
 |  Membuat ulang  |  Mengambil ulang adegan video referensi, pencahayaan, dan pekerjaan kamera dengan produk dan presenter baru  |  6–120 detik  |
 |  Pertunjukan transisi  |  Menyusun 2–9 klip yang ada menjadi satu video dengan transisi; tidak ada model generasi yang dipanggil  |  2–10 detik per klip  |
-|  Promosi web  |  Menganalisis fitur dan gaya visual halaman web publik, membuat beberapa poster promosi dengan gaya berbeda, lalu video promosi  |  6–30 detik  |
+|  Promosi web  |  Menganalisis fitur dan gaya visual halaman web publik, mengklasifikasikan sumber dan menyusun ringkasan, mengumpulkan tangkapan layar serta aset merek, memilih 1 dari 3 konsep kreatif, menulis papan cerita berjangka waktu, lalu menghasilkan video promosi  |  6–30 detik  |
 
 Contoh lengkap dari setiap mode ada di etalase di bagian bawah halaman ini. Letakkan penunjuk pada klip untuk memutarnya.
 

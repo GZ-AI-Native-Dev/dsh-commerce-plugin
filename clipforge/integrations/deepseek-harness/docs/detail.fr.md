@@ -10,7 +10,7 @@ Un plugin DeepSeek Harness qui transforme un lien produit ou quelques images de 
 |  Mode  |  Cadrages de mode street style et gros plans de matières, pas de narration  |  6 à 30 s  |
 |  Remake  |  Reprise de la scène, de l'éclairage et du travail de la caméra d'une vidéo de référence avec un nouveau produit et un nouveau présentateur  |  6 à 120 s  |
 |  Spectacle de transition  |  Organise 2 à 9 clips existants en une seule vidéo avec des transitions ; aucun modèle de génération n'est appelé  |  2 à 10 s par clip  |
-|  Promotion web  |  Analyse les fonctionnalités et le style visuel d'une page web publique, génère plusieurs affiches promotionnelles de styles différents, puis une vidéo promotionnelle  |  6 à 30 s  |
+|  Promotion web  |  Analyse les fonctionnalités et le style visuel d'une page web publique, classe la source et rédige un brief, collecte la capture d'écran et les éléments de marque, choisit 1 concept créatif sur 3, écrit un storyboard minuté, puis génère une vidéo promotionnelle  |  6 à 30 s  |
 
 Des exemples terminés de chaque mode se trouvent dans la vitrine au bas de cette page. Placez le pointeur sur un clip pour le lire.
 
