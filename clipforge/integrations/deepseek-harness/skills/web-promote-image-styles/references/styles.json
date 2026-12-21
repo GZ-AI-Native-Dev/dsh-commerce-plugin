@@ -1,0 +1,6464 @@
+{
+  "version": 1,
+  "name": "web-promote-image-styles",
+  "updated": "2026-12-21",
+  "note": "Dribbble 常见视觉流派的原创归纳，供 web promote 宣传图/海报选卡与短提示词生成使用。所有卡片均须配合 web-promote-image-physics/SKILL.md 的物理逻辑预检；风格只负责视觉方向，不得覆盖正面平视、屏幕等比铺满与接触阴影等硬约束。",
+  "groups": [
+    {
+      "id": "typographic",
+      "zh": "字体与海报",
+      "description": "字体、网格、大字排版与强对比色块是画面主角，适合强调标题与信息层级。"
+    },
+    {
+      "id": "modernist",
+      "zh": "现代主义与极简",
+      "description": "几何秩序、克制配色与大留白，适合开发者工具、B2B 与效率类产品。"
+    },
+    {
+      "id": "postmodern",
+      "zh": "后现代与波普",
+      "description": "高饱和撞色、粗描边、漫画网点与趣味符号，视觉冲击强、记忆点直接。"
+    },
+    {
+      "id": "print",
+      "zh": "版画与印刷",
+      "description": "套色错位、纸张颗粒、刀刻与单色制图，带手工印刷质感和收藏感。"
+    },
+    {
+      "id": "handmade",
+      "zh": "手作与东方",
+      "description": "水墨、剪纸、拼贴与手绘线条，温度感强、叙事自然。"
+    },
+    {
+      "id": "dimensional",
+      "zh": "三维与材质",
+      "description": "软胶、微缩场景、玻璃与全息材质，适合表现产品质感与未来感。"
+    },
+    {
+      "id": "digital-retro",
+      "zh": "千禧与复古数字",
+      "description": "Y2K 铬金属、蒸汽波、Frutiger Aero 与像素游戏，带强烈年代记忆。"
+    },
+    {
+      "id": "illustration",
+      "zh": "插画与角色",
+      "description": "扁平插画、美漫墨线、植物自然与可爱粉彩，适合生活方式与消费产品。"
+    },
+    {
+      "id": "photo-layout",
+      "zh": "摄影与信息版式",
+      "description": "真实光影摄影、暗调电影感、Bento 模块与信息图，兼顾质感和信息传达。"
+    },
+    {
+      "id": "experimental",
+      "zh": "实验与装饰",
+      "description": "极光渐变、极繁图案、街头海报与新艺术曲线，适合需要强风格差异的系列。"
+    }
+  ],
+  "styles": [
+    {
+      "id": "swiss-international",
+      "aliases": [
+        "swiss-typographic-editorial"
+      ],
+      "name": "Swiss International Typographic",
+      "zh": "瑞士国际主义",
+      "group": "typographic",
+      "tags": [
+        "grid",
+        "typography",
+        "editorial",
+        "minimal",
+        "b2b"
+      ],
+      "mood": [
+        "理性",
+        "清晰",
+        "克制"
+      ],
+      "summary": "12 栏模块网格、左对齐粗黑无衬线与高对比留白，用字号和网格建立秩序。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#F4F1EA",
+          "role": "暖白底"
+        },
+        {
+          "name": "ink",
+          "hex": "#111111",
+          "role": "文字与网格"
+        },
+        {
+          "name": "red",
+          "hex": "#E2231A",
+          "role": "单一强调块"
+        }
+      ],
+      "elements": [
+        "12 栏模块网格",
+        "左对齐大字",
+        "粗红线或色块",
+        "充足留白"
+      ],
+      "typeStyle": "Helvetica 式无衬线，粗细对比明显",
+      "layout": "非对称网格，左对齐，大标题压住版面一侧",
+      "promptStyle": "瑞士国际主义海报，暖白底、黑字与朱红块，12栏网格、左对齐粗黑无衬线大字",
+      "negative": "柔和渐变, 居中对称, 多种字体, 花哨装饰",
+      "fits": [
+        "开发者工具",
+        "B2B SaaS",
+        "数据产品",
+        "效率工具"
+      ],
+      "avoid": [
+        "柔和渐变",
+        "居中对称版式",
+        "多字体混排",
+        "复杂纹理"
+      ]
+    },
+    {
+      "id": "constructivist-poster",
+      "aliases": [],
+      "name": "Constructivist Poster",
+      "zh": "构成主义海报",
+      "group": "typographic",
+      "tags": [
+        "poster",
+        "geometric",
+        "bold",
+        "red",
+        "manifesto"
+      ],
+      "mood": [
+        "有力",
+        "激进",
+        "直接"
+      ],
+      "summary": "米黄纸上的黑红几何块、放射线与粗体宣言字，版面像一张动员海报。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#E8DFC8",
+          "role": "旧纸底"
+        },
+        {
+          "name": "ink",
+          "hex": "#171512",
+          "role": "粗体字与线条"
+        },
+        {
+          "name": "red",
+          "hex": "#C9231B",
+          "role": "主行动色块"
+        }
+      ],
+      "elements": [
+        "大型几何楔形",
+        "放射线",
+        "粗体宣言字",
+        "红黑强对比"
+      ],
+      "typeStyle": "粗重无衬线，紧凑大字",
+      "layout": "几何块面切割版面，文字与图形互相咬合",
+      "promptStyle": "构成主义海报，米黄纸、黑与正红，强力几何色块、粗体宣言字与放射线",
+      "negative": "柔和插画, 细弱字体, 粉彩色, 写实摄影",
+      "fits": [
+        "发布预告",
+        "开发者活动",
+        "新品造势",
+        "开源项目"
+      ],
+      "avoid": [
+        "圆润可爱造型",
+        "低对比",
+        "细线装饰",
+        "温和渐变"
+      ]
+    },
+    {
+      "id": "kinetic-grotesque",
+      "aliases": [],
+      "name": "Kinetic Grotesque Type",
+      "zh": "动态字体海报",
+      "group": "typographic",
+      "tags": [
+        "typography",
+        "grotesque",
+        "bold",
+        "black-white",
+        "poster"
+      ],
+      "mood": [
+        "现代",
+        "节奏",
+        "锋利"
+      ],
+      "summary": "超大无衬线字错位分行，黑白高对比配少量纯色切片，像动态字体帧。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#F2F0EA",
+          "role": "浅底"
+        },
+        {
+          "name": "ink",
+          "hex": "#0D0D0D",
+          "role": "巨型文字"
+        },
+        {
+          "name": "accent",
+          "hex": "#FF4D2E",
+          "role": "切片强调色"
+        }
+      ],
+      "elements": [
+        "超大无衬线字",
+        "错位分行",
+        "色块切片",
+        "高对比黑白"
+      ],
+      "typeStyle": "紧缩型 Grotesque 无衬线，极大字号",
+      "layout": "文字占据主体，局部裁切与错位形成节奏",
+      "promptStyle": "动态字体海报，黑白高对比，超大无衬线字、错位分行与色块切片",
+      "negative": "小字号, 复杂背景, 模糊文字, 温柔粉彩",
+      "fits": [
+        "效率工具",
+        "AI 产品",
+        "设计工具",
+        "版本更新"
+      ],
+      "avoid": [
+        "模糊小字",
+        "繁杂场景",
+        "过多字体",
+        "低对比背景"
+      ]
+    },
+    {
+      "id": "art-deco",
+      "aliases": [
+        "art-deco-emerald"
+      ],
+      "name": "Art Deco",
+      "zh": "装饰艺术",
+      "group": "typographic",
+      "tags": [
+        "deco",
+        "luxury",
+        "geometric",
+        "symmetry",
+        "gold"
+      ],
+      "mood": [
+        "精致",
+        "华丽",
+        "复古"
+      ],
+      "summary": "祖母绿、象牙白与金属金，对称几何边框、放射扇形和细衬线大字。",
+      "palette": [
+        {
+          "name": "emerald",
+          "hex": "#0D4A3A",
+          "role": "主背景"
+        },
+        {
+          "name": "ivory",
+          "hex": "#F3E8CF",
+          "role": "文字与留白"
+        },
+        {
+          "name": "gold",
+          "hex": "#C9A24B",
+          "role": "金属线与装饰"
+        }
+      ],
+      "elements": [
+        "对称几何边框",
+        "放射扇形",
+        "阶梯纹样",
+        "细衬线大字"
+      ],
+      "typeStyle": "高对比装饰衬线，字距舒展",
+      "layout": "中轴对称的装饰边框，标题居中或置于拱形装饰内",
+      "promptStyle": "Art Deco装饰艺术海报，祖母绿、象牙白与金属金，对称几何边框、放射扇形与细衬线大字",
+      "negative": "涂鸦, 粗野描边, 像素风, 杂乱拼贴",
+      "fits": [
+        "高端服务",
+        "金融科技",
+        "会员产品",
+        "品牌升级"
+      ],
+      "avoid": [
+        "街头涂鸦",
+        "随机拼贴",
+        "低饱和灰暗",
+        "粗糙毛边"
+      ]
+    },
+    {
+      "id": "modern-serif-display",
+      "aliases": [],
+      "name": "Modern Serif Display",
+      "zh": "现代衬线标题",
+      "group": "typographic",
+      "tags": [
+        "serif",
+        "editorial",
+        "magazine",
+        "luxury",
+        "display"
+      ],
+      "mood": [
+        "优雅",
+        "理性",
+        "高级"
+      ],
+      "summary": "奶油白、墨黑与焦糖橙，超大高对比衬线字、细分隔线与期刊编号建立杂志感层级。",
+      "palette": [
+        {
+          "name": "cream",
+          "hex": "#F3EEE3",
+          "role": "暖白底"
+        },
+        {
+          "name": "ink",
+          "hex": "#171717",
+          "role": "主文字"
+        },
+        {
+          "name": "caramel",
+          "hex": "#C56A2D",
+          "role": "少量强调"
+        },
+        {
+          "name": "sand",
+          "hex": "#D9CFBE",
+          "role": "细线与辅助块"
+        }
+      ],
+      "elements": [
+        "超大高对比衬线字",
+        "细分隔线",
+        "期刊编号",
+        "小号图注"
+      ],
+      "typeStyle": "现代高对比衬线，大小字号反差强烈",
+      "layout": "大字压住版面一侧，图注与细线沿网格排列",
+      "promptStyle": "现代衬线标题海报，奶油白、墨黑与焦糖橙，超大高对比衬线字、细分隔线与期刊编号",
+      "negative": "发光霓虹, 粗描边卡通, 复杂纹理, 拥挤排版",
+      "fits": [
+        "内容平台",
+        "设计工具",
+        "高端服务",
+        "品牌官网"
+      ],
+      "avoid": [
+        "发光霓虹",
+        "粗描边卡通",
+        "复杂纹理",
+        "拥挤排版"
+      ]
+    },
+    {
+      "id": "condensed-sports-type",
+      "aliases": [],
+      "name": "Condensed Sports Type",
+      "zh": "窄体运动字体",
+      "group": "typographic",
+      "tags": [
+        "condensed",
+        "sport",
+        "bold-type",
+        "energetic",
+        "event"
+      ],
+      "mood": [
+        "有力",
+        "速度",
+        "直接"
+      ],
+      "summary": "纯黑、亮白与信号橙，超窄粗体大字、条纹色带与比分数字带来运动转播感。",
+      "palette": [
+        {
+          "name": "black",
+          "hex": "#0B0B0B",
+          "role": "深色底"
+        },
+        {
+          "name": "white",
+          "hex": "#F7F7F2",
+          "role": "大字与留白"
+        },
+        {
+          "name": "signal",
+          "hex": "#FF5A1F",
+          "role": "运动强调色"
+        },
+        {
+          "name": "steel",
+          "hex": "#B8C0C8",
+          "role": "辅助数字"
+        }
+      ],
+      "elements": [
+        "超窄粗体大字",
+        "条纹色带",
+        "比分数字",
+        "粗框标签"
+      ],
+      "typeStyle": "超窄重型无衬线，紧凑堆叠",
+      "layout": "标题纵向拉满，比分与标签沿边栏排列",
+      "promptStyle": "窄体运动字体海报，纯黑、亮白与信号橙，超窄粗体大字、条纹色带与比分数字",
+      "negative": "柔和粉彩, 细手写体, 花边装饰, 低对比配色",
+      "fits": [
+        "开发者活动",
+        "效率工具",
+        "运动品牌",
+        "发布会"
+      ],
+      "avoid": [
+        "柔和粉彩",
+        "细手写体",
+        "花边装饰",
+        "低对比配色"
+      ]
+    },
+    {
+      "id": "mono-technical-type",
+      "aliases": [],
+      "name": "Monospace Technical Type",
+      "zh": "等宽技术字体",
+      "group": "typographic",
+      "tags": [
+        "monospace",
+        "technical",
+        "developer",
+        "grid",
+        "terminal"
+      ],
+      "mood": [
+        "硬核",
+        "精确",
+        "冷静"
+      ],
+      "summary": "炭黑、荧光绿与冷灰，终端文本、坐标标注、细网格与等宽粗字营造开发者工具气质。",
+      "palette": [
+        {
+          "name": "charcoal",
+          "hex": "#111418",
+          "role": "深色底"
+        },
+        {
+          "name": "phosphor",
+          "hex": "#9CFF57",
+          "role": "终端强调"
+        },
+        {
+          "name": "cool-gray",
+          "hex": "#AAB4BE",
+          "role": "辅助文字"
+        },
+        {
+          "name": "line",
+          "hex": "#2B333D",
+          "role": "网格与边框"
+        }
+      ],
+      "elements": [
+        "终端文本行",
+        "坐标标注",
+        "细网格",
+        "等宽粗字"
+      ],
+      "typeStyle": "等宽字体，命令与说明混排",
+      "layout": "网格分栏，代码块与大字标题并列",
+      "promptStyle": "等宽技术字体海报，炭黑、荧光绿与冷灰，终端文本、坐标标注、细网格与等宽粗字",
+      "negative": "柔和渐变, 手绘涂鸦, 古典衬线, 花卉装饰",
+      "fits": [
+        "开发者工具",
+        "API 服务",
+        "开源项目",
+        "数据平台"
+      ],
+      "avoid": [
+        "柔和渐变",
+        "手绘涂鸦",
+        "古典衬线",
+        "花卉装饰"
+      ]
+    },
+    {
+      "id": "newspaper-masthead",
+      "aliases": [],
+      "name": "Newspaper Masthead",
+      "zh": "报纸头版",
+      "group": "typographic",
+      "tags": [
+        "newspaper",
+        "editorial",
+        "newsprint",
+        "columns",
+        "journal"
+      ],
+      "mood": [
+        "真实",
+        "信息密集",
+        "复古"
+      ],
+      "summary": "泛黄新闻纸、墨黑与印刷红，报头大字、多栏正文、细线与半调照片形成头版版面。",
+      "palette": [
+        {
+          "name": "newsprint",
+          "hex": "#E8DFC8",
+          "role": "报纸底色"
+        },
+        {
+          "name": "ink",
+          "hex": "#1A1A1A",
+          "role": "正文与标题"
+        },
+        {
+          "name": "press-red",
+          "hex": "#B3261E",
+          "role": "报头强调"
+        },
+        {
+          "name": "faded",
+          "hex": "#8C8372",
+          "role": "辅助灰"
+        }
+      ],
+      "elements": [
+        "报头大字",
+        "多栏正文",
+        "细线分隔",
+        "半调新闻照片"
+      ],
+      "typeStyle": "黑体报头配小号正文衬线",
+      "layout": "多栏报刊网格，主标题横跨栏位",
+      "promptStyle": "报纸头版海报，泛黄新闻纸、墨黑与印刷红，报头大字、多栏正文、细线与半调照片",
+      "negative": "霓虹赛博, 3D 塑料, 卡通贴纸, 大面积渐变",
+      "fits": [
+        "资讯产品",
+        "独立媒体",
+        "研究工具",
+        "内容社区"
+      ],
+      "avoid": [
+        "霓虹赛博",
+        "3D 塑料",
+        "卡通贴纸",
+        "大面积渐变"
+      ]
+    },
+    {
+      "id": "vintage-ticket-type",
+      "aliases": [],
+      "name": "Vintage Ticket Type",
+      "zh": "复古票根",
+      "group": "typographic",
+      "tags": [
+        "ticket",
+        "typography",
+        "vintage",
+        "print",
+        "event"
+      ],
+      "mood": [
+        "怀旧",
+        "工整",
+        "有趣"
+      ],
+      "summary": "米色、墨绿与朱红，粗框票券、打孔线、编号与粗衬线大字组成可收藏的票根版面。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#EFE2C6",
+          "role": "票纸底色"
+        },
+        {
+          "name": "forest",
+          "hex": "#245245",
+          "role": "主色与边框"
+        },
+        {
+          "name": "vermilion",
+          "hex": "#C74B32",
+          "role": "印章强调"
+        },
+        {
+          "name": "ink",
+          "hex": "#1D1B18",
+          "role": "编号文字"
+        }
+      ],
+      "elements": [
+        "粗框票券",
+        "打孔线",
+        "编号",
+        "圆角印章"
+      ],
+      "typeStyle": "粗衬线大字配等宽编号",
+      "layout": "票券分区，主券与副券由虚线分隔",
+      "promptStyle": "复古票根海报，米色、墨绿与朱红，粗框票券、打孔线、编号与粗衬线大字",
+      "negative": "透明玻璃, 霓虹灯管, 金属铬, 未来科技",
+      "fits": [
+        "活动报名",
+        "票务产品",
+        "咖啡品牌",
+        "独立商店"
+      ],
+      "avoid": [
+        "透明玻璃",
+        "霓虹灯管",
+        "金属铬",
+        "未来科技"
+      ]
+    },
+    {
+      "id": "minimal-luxury-type",
+      "aliases": [],
+      "name": "Minimal Luxury Type",
+      "zh": "极简奢华字体",
+      "group": "typographic",
+      "tags": [
+        "luxury",
+        "minimal",
+        "serif",
+        "elegant",
+        "premium"
+      ],
+      "mood": [
+        "克制",
+        "高级",
+        "精致"
+      ],
+      "summary": "象牙白、纯黑与香槟金，超大细衬线字、细金线框与大面积留白呈现克制奢华。",
+      "palette": [
+        {
+          "name": "ivory",
+          "hex": "#F6F1E7",
+          "role": "象牙白底"
+        },
+        {
+          "name": "black",
+          "hex": "#11100E",
+          "role": "主体文字"
+        },
+        {
+          "name": "champagne",
+          "hex": "#C8A96B",
+          "role": "细线强调"
+        },
+        {
+          "name": "warm-gray",
+          "hex": "#B9B0A1",
+          "role": "辅助文字"
+        }
+      ],
+      "elements": [
+        "超大细衬线字",
+        "细金线框",
+        "大面积留白",
+        "小号编号"
+      ],
+      "typeStyle": "高对比细衬线，字距舒展",
+      "layout": "居中或偏左极简构图，边框与留白呼应",
+      "promptStyle": "极简奢华字体海报，象牙白、纯黑与香槟金，超大细衬线字、细金线框与大面积留白",
+      "negative": "荧光色块, 粗描边, 涂鸦贴纸, 密集图案",
+      "fits": [
+        "高端服务",
+        "设计品牌",
+        "会员产品",
+        "精品电商"
+      ],
+      "avoid": [
+        "荧光色块",
+        "粗描边",
+        "涂鸦贴纸",
+        "密集图案"
+      ]
+    },
+    {
+      "id": "bauhaus-geometric",
+      "aliases": [],
+      "name": "Bauhaus Geometric",
+      "zh": "包豪斯几何",
+      "group": "modernist",
+      "tags": [
+        "bauhaus",
+        "geometry",
+        "primary-colors",
+        "school",
+        "modernist"
+      ],
+      "mood": [
+        "理性",
+        "明快",
+        "构成"
+      ],
+      "summary": "圆、方、三角与红黄蓝三原色在米白纸上构成，像一堂可计算的造型课。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#EFE8D8",
+          "role": "纸底"
+        },
+        {
+          "name": "ink",
+          "hex": "#161514",
+          "role": "线条与文字"
+        },
+        {
+          "name": "blue",
+          "hex": "#1F4FA3",
+          "role": "大几何块"
+        },
+        {
+          "name": "red",
+          "hex": "#D93A26",
+          "role": "主视觉色"
+        },
+        {
+          "name": "yellow",
+          "hex": "#F0B41E",
+          "role": "小面积强调"
+        }
+      ],
+      "elements": [
+        "圆方三角原色块",
+        "粗黑结构线",
+        "不对称平衡",
+        "几何无衬线字"
+      ],
+      "typeStyle": "几何无衬线粗体，可全小写",
+      "layout": "网格锁定，大小图形不对称平衡",
+      "promptStyle": "包豪斯几何海报，米白纸、黑、正红、明黄与蓝，圆方三角原色块与粗几何无衬线字",
+      "negative": "写实摄影, 柔焦, 华丽装饰, 低饱和粉彩",
+      "fits": [
+        "教育产品",
+        "设计工具",
+        "创意平台",
+        "品牌发布"
+      ],
+      "avoid": [
+        "写实照片",
+        "繁复纹理",
+        "多色渐变",
+        "装饰花边"
+      ]
+    },
+    {
+      "id": "mid-century-modern",
+      "aliases": [],
+      "name": "Mid-Century Modern",
+      "zh": "中世纪现代",
+      "group": "modernist",
+      "tags": [
+        "retro",
+        "warm",
+        "geometric",
+        "illustration",
+        "home"
+      ],
+      "mood": [
+        "温暖",
+        "复古",
+        "亲切"
+      ],
+      "summary": "芥末黄、砖红、墨绿与米色，复古几何插画、圆润造型和颗粒纸感。",
+      "palette": [
+        {
+          "name": "cream",
+          "hex": "#F0E2C4",
+          "role": "纸底"
+        },
+        {
+          "name": "mustard",
+          "hex": "#D8A02E",
+          "role": "主色块"
+        },
+        {
+          "name": "brick",
+          "hex": "#B7472A",
+          "role": "强调色"
+        },
+        {
+          "name": "forest",
+          "hex": "#234B3A",
+          "role": "深色图形"
+        }
+      ],
+      "elements": [
+        "复古几何插画",
+        "圆润造型",
+        "颗粒纸感",
+        "手绘几何字"
+      ],
+      "typeStyle": "圆润复古无衬线或手写感标题",
+      "layout": "插画居中或偏侧，标题与装饰图形错落排布",
+      "promptStyle": "中世纪现代海报，芥末黄、砖红、墨绿与米色，复古几何插画、圆润造型与颗粒纸感",
+      "negative": "赛博霓虹, 金属铬, 极端锐利线条, 暗黑背景",
+      "fits": [
+        "生活方式",
+        "家居产品",
+        "内容社区",
+        "消费品牌"
+      ],
+      "avoid": [
+        "霓虹霓虹感",
+        "金属高光",
+        "赛博朋克",
+        "过度极简"
+      ]
+    },
+    {
+      "id": "scandinavian-minimal",
+      "aliases": [],
+      "name": "Scandinavian Minimal",
+      "zh": "北欧极简",
+      "group": "modernist",
+      "tags": [
+        "minimal",
+        "calm",
+        "whitespace",
+        "nordic",
+        "clean"
+      ],
+      "mood": [
+        "安静",
+        "温和",
+        "克制"
+      ],
+      "summary": "暖白、浅灰、雾蓝与燕麦色，大留白、细线条和克制的无衬线字。",
+      "palette": [
+        {
+          "name": "white",
+          "hex": "#F7F5F0",
+          "role": "干净底"
+        },
+        {
+          "name": "oat",
+          "hex": "#D9CDBB",
+          "role": "辅助色块"
+        },
+        {
+          "name": "mist",
+          "hex": "#A8BCC2",
+          "role": "冷色点缀"
+        },
+        {
+          "name": "ink",
+          "hex": "#2C2F31",
+          "role": "文字"
+        }
+      ],
+      "elements": [
+        "大面积留白",
+        "细线条",
+        "低饱和色块",
+        "简洁图标"
+      ],
+      "typeStyle": "细到中等字重无衬线，字距宽松",
+      "layout": "宽松边距，元素少而精，重点明确",
+      "promptStyle": "北欧极简海报，暖白、浅灰、雾蓝与燕麦色，大留白、细线条与克制无衬线字",
+      "negative": "高饱和撞色, 粗野描边, 复杂图案, 霓虹光",
+      "fits": [
+        "效率工具",
+        "健康产品",
+        "订阅服务",
+        "设计品牌"
+      ],
+      "avoid": [
+        "高饱和撞色",
+        "密集装饰",
+        "粗重描边",
+        "暗黑重光效"
+      ]
+    },
+    {
+      "id": "editorial-monochrome",
+      "aliases": [],
+      "name": "Editorial Monochrome",
+      "zh": "黑白编辑排版",
+      "group": "modernist",
+      "tags": [
+        "editorial",
+        "monochrome",
+        "magazine",
+        "typography",
+        "minimal"
+      ],
+      "mood": [
+        "高级",
+        "冷静",
+        "专业"
+      ],
+      "summary": "纯白、炭黑与灰色，超大对比标题、细分割线、宽边距和杂志摄影排版。",
+      "palette": [
+        {
+          "name": "white",
+          "hex": "#FAFAF8",
+          "role": "纸面"
+        },
+        {
+          "name": "charcoal",
+          "hex": "#191919",
+          "role": "标题与细线"
+        },
+        {
+          "name": "grey",
+          "hex": "#8C8C88",
+          "role": "辅助文字"
+        }
+      ],
+      "elements": [
+        "超大对比标题",
+        "细分隔线",
+        "宽边距",
+        "杂志式图片框"
+      ],
+      "typeStyle": "高对比衬线标题配克制无衬线正文",
+      "layout": "编辑杂志网格，标题与图片大小对比强烈",
+      "promptStyle": "黑白编辑海报，纯白、炭黑与灰色，超大对比标题、细分割线、宽边距与杂志排版",
+      "negative": "糖果色, 卡通贴纸, 粗野涂鸦, 霓虹渐变",
+      "fits": [
+        "专业工具",
+        "AI 写作",
+        "咨询与研究",
+        "资讯产品"
+      ],
+      "avoid": [
+        "糖果色",
+        "卡通元素",
+        "粗重装饰",
+        "复杂背景"
+      ]
+    },
+    {
+      "id": "de-stijl-geometric",
+      "aliases": [],
+      "name": "De Stijl Geometric",
+      "zh": "风格派几何",
+      "group": "modernist",
+      "tags": [
+        "de-stijl",
+        "geometric",
+        "grid",
+        "primary",
+        "modernist"
+      ],
+      "mood": [
+        "秩序",
+        "纯粹",
+        "理性"
+      ],
+      "summary": "白底、纯黑粗线、正红、明黄与钴蓝，矩形色块与不对称网格构成纯粹几何秩序。",
+      "palette": [
+        {
+          "name": "white",
+          "hex": "#F7F5EE",
+          "role": "底色"
+        },
+        {
+          "name": "black",
+          "hex": "#111111",
+          "role": "粗线骨架"
+        },
+        {
+          "name": "red",
+          "hex": "#D62828",
+          "role": "主色块"
+        },
+        {
+          "name": "yellow",
+          "hex": "#F4C430",
+          "role": "辅助色块"
+        },
+        {
+          "name": "blue",
+          "hex": "#1D4ED8",
+          "role": "小面积色块"
+        }
+      ],
+      "elements": [
+        "粗黑网格线",
+        "原色矩形块",
+        "不对称分区",
+        "简洁无衬线字"
+      ],
+      "typeStyle": "几何无衬线，字号克制",
+      "layout": "粗细黑线切分矩形，原色块落在网格交点",
+      "promptStyle": "风格派几何海报，白底、纯黑粗线、正红、明黄与钴蓝，矩形色块与不对称网格",
+      "negative": "渐变光影, 手绘肌理, 柔和曲线, 复杂插画",
+      "fits": [
+        "设计工具",
+        "建筑服务",
+        "效率产品",
+        "创意平台"
+      ],
+      "avoid": [
+        "渐变光影",
+        "手绘肌理",
+        "柔和曲线",
+        "复杂插画"
+      ]
+    },
+    {
+      "id": "ulm-rational",
+      "aliases": [],
+      "name": "Ulm Rational",
+      "zh": "乌尔姆理性主义",
+      "group": "modernist",
+      "tags": [
+        "ulm",
+        "rational",
+        "grid",
+        "system",
+        "b2b"
+      ],
+      "mood": [
+        "客观",
+        "系统",
+        "清晰"
+      ],
+      "summary": "暖白、冷灰与信号橙，严格模块网格、客观无衬线字与图解符号建立系统化信息秩序。",
+      "palette": [
+        {
+          "name": "warm-white",
+          "hex": "#F2F0EA",
+          "role": "简洁底色"
+        },
+        {
+          "name": "steel",
+          "hex": "#8D949B",
+          "role": "网格与辅助"
+        },
+        {
+          "name": "signal",
+          "hex": "#F05A28",
+          "role": "单一强调"
+        },
+        {
+          "name": "ink",
+          "hex": "#202326",
+          "role": "标题与图标"
+        }
+      ],
+      "elements": [
+        "严格模块网格",
+        "客观无衬线字",
+        "图解符号",
+        "细编号"
+      ],
+      "typeStyle": "中性无衬线，字距均匀",
+      "layout": "模块化分栏，左对齐信息块与图解并列",
+      "promptStyle": "乌尔姆理性主义海报，暖白、冷灰与信号橙，严格模块网格、客观无衬线字与图解符号",
+      "negative": "手写花体, 孟菲斯图案, 霓虹渐变, 复古贴纸",
+      "fits": [
+        "B2B SaaS",
+        "企业软件",
+        "设计系统",
+        "工业产品"
+      ],
+      "avoid": [
+        "手写花体",
+        "孟菲斯图案",
+        "霓虹渐变",
+        "复古贴纸"
+      ]
+    },
+    {
+      "id": "japanese-ma-minimal",
+      "aliases": [],
+      "name": "Japanese Ma Minimal",
+      "zh": "日式留白极简",
+      "group": "modernist",
+      "tags": [
+        "japanese",
+        "minimal",
+        "ma",
+        "quiet",
+        "editorial"
+      ],
+      "mood": [
+        "安静",
+        "克制",
+        "自然"
+      ],
+      "summary": "和纸白、墨黑、苔绿与一点朱红，大留白、细线框与克制竖排字表达日式空间感。",
+      "palette": [
+        {
+          "name": "washi",
+          "hex": "#F4F0E6",
+          "role": "和纸底色"
+        },
+        {
+          "name": "sumi",
+          "hex": "#23231F",
+          "role": "文字与细线"
+        },
+        {
+          "name": "moss",
+          "hex": "#6E7B58",
+          "role": "自然点缀"
+        },
+        {
+          "name": "seal",
+          "hex": "#C44932",
+          "role": "印章朱红"
+        }
+      ],
+      "elements": [
+        "大面积留白",
+        "细线框",
+        "少量竖排字",
+        "一枚朱红印章"
+      ],
+      "typeStyle": "克制无衬线配细宋体竖排",
+      "layout": "不对称留白，主体偏置一角",
+      "promptStyle": "日式留白极简海报，和纸白、墨黑、苔绿与朱红，大留白、细线框与克制竖排字",
+      "negative": "高饱和撞色, 粗描边, 霓虹光效, 密集元素",
+      "fits": [
+        "效率工具",
+        "笔记产品",
+        "茶饮品牌",
+        "东方美学"
+      ],
+      "avoid": [
+        "高饱和撞色",
+        "粗描边",
+        "霓虹光效",
+        "密集元素"
+      ]
+    },
+    {
+      "id": "graph-paper-minimal",
+      "aliases": [],
+      "name": "Graph Paper Minimal",
+      "zh": "网格纸极简",
+      "group": "modernist",
+      "tags": [
+        "graph-paper",
+        "minimal",
+        "grid",
+        "notes",
+        "technical"
+      ],
+      "mood": [
+        "清晰",
+        "理性",
+        "手作感"
+      ],
+      "summary": "纸白、浅灰网格、钴蓝与黑，细线图表、手写标注与等宽小字像一页精确笔记。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#FAFAF6",
+          "role": "纸面底色"
+        },
+        {
+          "name": "grid",
+          "hex": "#D6DEE6",
+          "role": "浅灰网格"
+        },
+        {
+          "name": "cobalt",
+          "hex": "#2454C6",
+          "role": "主线条与强调"
+        },
+        {
+          "name": "ink",
+          "hex": "#151515",
+          "role": "文字"
+        }
+      ],
+      "elements": [
+        "细网格纸",
+        "细线图表",
+        "手写标注",
+        "等宽小字"
+      ],
+      "typeStyle": "等宽说明字配手写批注",
+      "layout": "网格上排布图表与标题，边缘留批注空间",
+      "promptStyle": "网格纸极简海报，纸白、浅灰网格、钴蓝与黑，细线图表、手写标注与等宽小字",
+      "negative": "厚涂油画, 3D 渲染, 霓虹光晕, 花哨装饰",
+      "fits": [
+        "开发工具",
+        "协作产品",
+        "教育产品",
+        "数据产品"
+      ],
+      "avoid": [
+        "厚涂油画",
+        "3D 渲染",
+        "霓虹光晕",
+        "花哨装饰"
+      ]
+    },
+    {
+      "id": "sculptural-monochrome",
+      "aliases": [],
+      "name": "Sculptural Monochrome",
+      "zh": "黑白雕塑极简",
+      "group": "modernist",
+      "tags": [
+        "monochrome",
+        "sculpture",
+        "minimal",
+        "contrast",
+        "gallery"
+      ],
+      "mood": [
+        "冷峻",
+        "立体",
+        "高级"
+      ],
+      "summary": "白、灰阶与纯黑，大面积几何体、硬边阴影与细衬线标题像展厅中的黑白雕塑。",
+      "palette": [
+        {
+          "name": "white",
+          "hex": "#F5F5F3",
+          "role": "展厅白底"
+        },
+        {
+          "name": "light-gray",
+          "hex": "#D5D5D2",
+          "role": "几何亮面"
+        },
+        {
+          "name": "mid-gray",
+          "hex": "#838383",
+          "role": "阴影过渡"
+        },
+        {
+          "name": "black",
+          "hex": "#0D0D0D",
+          "role": "硬边与文字"
+        }
+      ],
+      "elements": [
+        "大面积几何体",
+        "硬边阴影",
+        "细衬线标题",
+        "展厅式留白"
+      ],
+      "typeStyle": "细衬线标题配极简小字",
+      "layout": "几何主体占据一侧，标题沿留白对齐",
+      "promptStyle": "黑白雕塑极简海报，白、灰阶与纯黑，大面积几何体、硬边阴影与细衬线标题",
+      "negative": "彩色卡通, 霓虹渐变, 复杂纹理, 贴纸元素",
+      "fits": [
+        "设计工作室",
+        "建筑服务",
+        "硬件产品",
+        "高端品牌"
+      ],
+      "avoid": [
+        "彩色卡通",
+        "霓虹渐变",
+        "复杂纹理",
+        "贴纸元素"
+      ]
+    },
+    {
+      "id": "warm-modernist-editorial",
+      "aliases": [],
+      "name": "Warm Modernist Editorial",
+      "zh": "暖调现代编辑",
+      "group": "modernist",
+      "tags": [
+        "editorial",
+        "warm",
+        "modernist",
+        "columns",
+        "lifestyle"
+      ],
+      "mood": [
+        "温暖",
+        "知性",
+        "平衡"
+      ],
+      "summary": "奶油白、砖红、橄榄绿与炭黑，不对称分栏、衬线标题与细线构成温暖编辑版面。",
+      "palette": [
+        {
+          "name": "cream",
+          "hex": "#F3EBDD",
+          "role": "暖白底"
+        },
+        {
+          "name": "brick",
+          "hex": "#B4533C",
+          "role": "强调色块"
+        },
+        {
+          "name": "olive",
+          "hex": "#6D7751",
+          "role": "辅助色"
+        },
+        {
+          "name": "charcoal",
+          "hex": "#262421",
+          "role": "标题与细线"
+        }
+      ],
+      "elements": [
+        "不对称分栏",
+        "衬线标题",
+        "细线分隔",
+        "色块编号"
+      ],
+      "typeStyle": "优雅衬线标题配干净无衬线小字",
+      "layout": "左右错落分栏，标题横跨主视觉区域",
+      "promptStyle": "暖调现代编辑海报，奶油白、砖红、橄榄绿与炭黑，不对称分栏、衬线标题与细线",
+      "negative": "赛博霓虹, 重金属铬, 粗野涂鸦, 荧光撞色",
+      "fits": [
+        "生活方式品牌",
+        "内容产品",
+        "精品电商",
+        "咖啡馆"
+      ],
+      "avoid": [
+        "赛博霓虹",
+        "重金属铬",
+        "粗野涂鸦",
+        "荧光撞色"
+      ]
+    },
+    {
+      "id": "neo-brutalism",
+      "aliases": [],
+      "name": "Neo-Brutalism",
+      "zh": "新粗野主义",
+      "group": "postmodern",
+      "tags": [
+        "brutalist",
+        "bold",
+        "outline",
+        "hard-shadow",
+        "high-contrast"
+      ],
+      "mood": [
+        "大胆",
+        "直给",
+        "反精致"
+      ],
+      "summary": "亮黄底、纯黑粗描边、硬偏移阴影、原色块和粗大无衬线字，界面感强。",
+      "palette": [
+        {
+          "name": "yellow",
+          "hex": "#FFE14A",
+          "role": "高亮底"
+        },
+        {
+          "name": "black",
+          "hex": "#0A0A0A",
+          "role": "粗描边与文字"
+        },
+        {
+          "name": "blue",
+          "hex": "#2E5BFF",
+          "role": "撞色块"
+        },
+        {
+          "name": "pink",
+          "hex": "#FF6FAE",
+          "role": "辅助强调"
+        }
+      ],
+      "elements": [
+        "粗黑描边",
+        "硬偏移阴影",
+        "原色矩形块",
+        "粗大无衬线字"
+      ],
+      "typeStyle": "超粗无衬线，紧凑字距",
+      "layout": "块面直接堆叠，元素像贴纸与窗口卡片",
+      "promptStyle": "新粗野主义海报，亮黄底、纯黑粗描边、硬偏移阴影、原色块与粗大无衬线字",
+      "negative": "柔焦, 细腻渐变, 极简留白, 古典衬线",
+      "fits": [
+        "AI 工具",
+        "开发者社区",
+        "创意软件",
+        "潮流品牌"
+      ],
+      "avoid": [
+        "柔和阴影",
+        "优雅衬线",
+        "低对比配色",
+        "精细写实"
+      ]
+    },
+    {
+      "id": "memphis-postmodern",
+      "aliases": [],
+      "name": "Memphis Postmodern",
+      "zh": "孟菲斯后现代",
+      "group": "postmodern",
+      "tags": [
+        "memphis",
+        "80s",
+        "pattern",
+        "playful",
+        "colorful"
+      ],
+      "mood": [
+        "俏皮",
+        "热闹",
+        "夸张"
+      ],
+      "summary": "明黄、电光蓝、粉红与黑，波浪线、圆点、锯齿和撞色几何配俏皮大字。",
+      "palette": [
+        {
+          "name": "yellow",
+          "hex": "#FFD93D",
+          "role": "底色"
+        },
+        {
+          "name": "blue",
+          "hex": "#2F6BFF",
+          "role": "几何块"
+        },
+        {
+          "name": "pink",
+          "hex": "#FF5FA2",
+          "role": "强调色"
+        },
+        {
+          "name": "black",
+          "hex": "#111111",
+          "role": "描边与字"
+        }
+      ],
+      "elements": [
+        "波浪线",
+        "圆点阵列",
+        "锯齿图形",
+        "撞色几何块"
+      ],
+      "typeStyle": "粗黑描边或俏皮展示字",
+      "layout": "满版散布与自由拼贴，元素互相穿插",
+      "promptStyle": "孟菲斯后现代海报，明黄、电光蓝、粉红与黑，波浪线、圆点、锯齿、撞色几何与俏皮大字",
+      "negative": "写实摄影, 严肃商务, 单色极简, 古典装饰",
+      "fits": [
+        "消费应用",
+        "社交产品",
+        "教育娱乐",
+        "活动宣传"
+      ],
+      "avoid": [
+        "严肃商务感",
+        "低饱和极简",
+        "写实静物",
+        "古典对称"
+      ]
+    },
+    {
+      "id": "pop-art-halftone",
+      "aliases": [
+        "pop-art-comic-print"
+      ],
+      "name": "Pop Art Halftone",
+      "zh": "波普半调",
+      "group": "postmodern",
+      "tags": [
+        "pop-art",
+        "halftone",
+        "comic",
+        "bold",
+        "retro"
+      ],
+      "mood": [
+        "张扬",
+        "戏剧",
+        "复古"
+      ],
+      "summary": "洋红、明黄、青蓝与黑，粗黑描边、半调网点、放射爆炸框和漫画大字。",
+      "palette": [
+        {
+          "name": "yellow",
+          "hex": "#FFE436",
+          "role": "高亮底"
+        },
+        {
+          "name": "magenta",
+          "hex": "#E6296B",
+          "role": "主色块"
+        },
+        {
+          "name": "cyan",
+          "hex": "#1BA9D6",
+          "role": "辅助色"
+        },
+        {
+          "name": "black",
+          "hex": "#111111",
+          "role": "粗描边与字"
+        }
+      ],
+      "elements": [
+        "粗黑描边",
+        "半调网点",
+        "放射爆炸框",
+        "漫画式大字"
+      ],
+      "typeStyle": "粗壮漫画展示字，可带描边阴影",
+      "layout": "中心爆发式构图，标题压在图形之上",
+      "promptStyle": "波普艺术海报，洋红、明黄、青蓝与黑，粗黑描边、半调网点、放射爆炸框与漫画大字",
+      "negative": "极简留白, 低饱和莫兰迪, 写实照片, 细衬线优雅",
+      "fits": [
+        "营销活动",
+        "娱乐应用",
+        "电商大促",
+        "内容平台"
+      ],
+      "avoid": [
+        "极简留白",
+        "低饱和灰调",
+        "优雅细线",
+        "写实人像"
+      ]
+    },
+    {
+      "id": "psychedelic-60s",
+      "aliases": [],
+      "name": "Psychedelic 60s Poster",
+      "zh": "60 年代迷幻海报",
+      "group": "postmodern",
+      "tags": [
+        "psychedelic",
+        "60s",
+        "waves",
+        "colorful",
+        "music"
+      ],
+      "mood": [
+        "迷幻",
+        "热烈",
+        "自由"
+      ],
+      "summary": "橙红、芥末黄、紫与墨绿，扭曲波浪字、同心光环和流动花纹。",
+      "palette": [
+        {
+          "name": "cream",
+          "hex": "#F1DFB8",
+          "role": "暖底"
+        },
+        {
+          "name": "orange",
+          "hex": "#E85A24",
+          "role": "主暖色"
+        },
+        {
+          "name": "mustard",
+          "hex": "#D7A623",
+          "role": "辅助暖色"
+        },
+        {
+          "name": "purple",
+          "hex": "#653C8C",
+          "role": "冷色对比"
+        },
+        {
+          "name": "green",
+          "hex": "#1E5B45",
+          "role": "深色阴影"
+        }
+      ],
+      "elements": [
+        "扭曲波浪字",
+        "同心光环",
+        "流动花纹",
+        "手绘装饰边框"
+      ],
+      "typeStyle": "膨胀扭曲的复古展示字，粗有描边",
+      "layout": "中心放射或环绕式构图，文字融入图案",
+      "promptStyle": "60年代迷幻海报，橙红、芥末黄、紫与墨绿，扭曲波浪字、同心光环与流动花纹",
+      "negative": "商务极简, 冷蓝科技感, 写实静物, 锐利几何",
+      "fits": [
+        "音乐产品",
+        "创意社区",
+        "潮流活动",
+        "内容平台"
+      ],
+      "avoid": [
+        "商务极简",
+        "冷硬科技感",
+        "黑白单调",
+        "锐利直边"
+      ]
+    },
+    {
+      "id": "anti-design-punk",
+      "aliases": [],
+      "name": "Anti-Design Punk",
+      "zh": "反设计朋克",
+      "group": "postmodern",
+      "tags": [
+        "anti-design",
+        "punk",
+        "collage",
+        "raw",
+        "youth"
+      ],
+      "mood": [
+        "叛逆",
+        "生猛",
+        "直接"
+      ],
+      "summary": "冲突高饱和色、错位文本框、宋体与像素字混排、粗糙复印颗粒制造反设计冲击。",
+      "palette": [
+        {
+          "name": "acid-yellow",
+          "hex": "#E9FF3F",
+          "role": "冲突底色"
+        },
+        {
+          "name": "hot-pink",
+          "hex": "#FF2D87",
+          "role": "高饱和强调"
+        },
+        {
+          "name": "blue",
+          "hex": "#2447FF",
+          "role": "撞色块"
+        },
+        {
+          "name": "black",
+          "hex": "#0A0A0A",
+          "role": "文字与粗框"
+        }
+      ],
+      "elements": [
+        "错位文本框",
+        "宋体与像素字混排",
+        "粗糙复印颗粒",
+        "生硬裁切贴纸"
+      ],
+      "typeStyle": "多种字体故意冲撞，字号失衡",
+      "layout": "打破网格，文本块与贴纸叠压",
+      "promptStyle": "反设计朋克海报，冲突高饱和色、错位文本框、宋体与像素字混排、粗糙复印颗粒",
+      "negative": "精致极简, 柔和渐变, 高级留白, 对称网格",
+      "fits": [
+        "潮流品牌",
+        "独立音乐",
+        "青年社区",
+        "活动宣传"
+      ],
+      "avoid": [
+        "精致极简",
+        "柔和渐变",
+        "高级留白",
+        "对称网格"
+      ]
+    },
+    {
+      "id": "acid-graphics",
+      "aliases": [],
+      "name": "Acid Graphics",
+      "zh": "酸性图形",
+      "group": "postmodern",
+      "tags": [
+        "acid",
+        "neon",
+        "chrome",
+        "graphic",
+        "club"
+      ],
+      "mood": [
+        "前卫",
+        "刺眼",
+        "电子"
+      ],
+      "summary": "荧光绿、电光紫与纯黑，液态金属块、细网格、扭曲大字与高反差排版带来酸性视觉。",
+      "palette": [
+        {
+          "name": "black",
+          "hex": "#050505",
+          "role": "高反差底"
+        },
+        {
+          "name": "acid-green",
+          "hex": "#C6FF00",
+          "role": "荧光主色"
+        },
+        {
+          "name": "electric-purple",
+          "hex": "#8B5CF6",
+          "role": "电光辅助"
+        },
+        {
+          "name": "silver",
+          "hex": "#D7DCE2",
+          "role": "金属反光"
+        }
+      ],
+      "elements": [
+        "液态金属块",
+        "细网格",
+        "扭曲大字",
+        "高反差色块"
+      ],
+      "typeStyle": "拉伸变形的粗无衬线字",
+      "layout": "大字与金属图形挤压叠放",
+      "promptStyle": "酸性图形海报，荧光绿、电光紫与纯黑，液态金属块、细网格、扭曲大字与高反差排版",
+      "negative": "大地色系, 古典园林, 柔和手绘, 温馨家居",
+      "fits": [
+        "电子音乐",
+        "AI 产品",
+        "潮流活动",
+        "创意工具"
+      ],
+      "avoid": [
+        "大地色系",
+        "古典园林",
+        "柔和手绘",
+        "温馨家居"
+      ]
+    },
+    {
+      "id": "dada-collage",
+      "aliases": [],
+      "name": "Dada Collage",
+      "zh": "达达拼贴",
+      "group": "postmodern",
+      "tags": [
+        "dada",
+        "collage",
+        "surreal",
+        "cutout",
+        "editorial"
+      ],
+      "mood": [
+        "荒诞",
+        "机智",
+        "复古"
+      ],
+      "summary": "米白、黑、正红与灰蓝，旧照片剪贴、随机排版、印章与粗体字形成达达式拼贴。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#EDE7DA",
+          "role": "旧纸底"
+        },
+        {
+          "name": "ink",
+          "hex": "#151515",
+          "role": "剪贴与文字"
+        },
+        {
+          "name": "red",
+          "hex": "#C4231D",
+          "role": "印章强调"
+        },
+        {
+          "name": "slate-blue",
+          "hex": "#5B7184",
+          "role": "照片冷调"
+        }
+      ],
+      "elements": [
+        "旧照片剪贴",
+        "随机排版字块",
+        "橡皮印章",
+        "报纸碎片"
+      ],
+      "typeStyle": "粗黑无衬线与打字机字混排",
+      "layout": "自由拼贴构图，文字块斜向穿插",
+      "promptStyle": "达达主义拼贴海报，米白、黑、正红与灰蓝，旧照片剪贴、随机排版、印章与粗体字",
+      "negative": "规整网格, 透明玻璃, 霓虹发光, 3D 软胶",
+      "fits": [
+        "创意机构",
+        "独立出版",
+        "文化活动",
+        "播客"
+      ],
+      "avoid": [
+        "规整网格",
+        "透明玻璃",
+        "霓虹发光",
+        "3D 软胶"
+      ]
+    },
+    {
+      "id": "toy-pop-gloss",
+      "aliases": [],
+      "name": "Toy Pop Gloss",
+      "zh": "玩具波普",
+      "group": "postmodern",
+      "tags": [
+        "toy",
+        "pop",
+        "gloss",
+        "playful",
+        "bold"
+      ],
+      "mood": [
+        "欢乐",
+        "俏皮",
+        "闪亮"
+      ],
+      "summary": "亮蓝、泡泡糖粉、柠檬黄与白，圆润玩具造型、粗描边、亮面高光与弹跳大字。",
+      "palette": [
+        {
+          "name": "sky-blue",
+          "hex": "#31B7F5",
+          "role": "明亮底色"
+        },
+        {
+          "name": "bubblegum",
+          "hex": "#FF6FB5",
+          "role": "主色造型"
+        },
+        {
+          "name": "lemon",
+          "hex": "#FFE24A",
+          "role": "高光强调"
+        },
+        {
+          "name": "white",
+          "hex": "#FFFFFF",
+          "role": "反光与描边"
+        }
+      ],
+      "elements": [
+        "圆润玩具造型",
+        "粗描边",
+        "亮面高光",
+        "弹跳大字"
+      ],
+      "typeStyle": "圆胖粗体字，字距紧凑",
+      "layout": "玩具主体居中，大字在上下形成节奏",
+      "promptStyle": "玩具波普海报，亮蓝、泡泡糖粉、柠檬黄与白，圆润玩具造型、粗描边、亮面高光与弹跳大字",
+      "negative": "暗黑电影感, 做旧纸张, 细衬线, 低饱和灰调",
+      "fits": [
+        "消费应用",
+        "游戏产品",
+        "潮玩品牌",
+        "儿童教育"
+      ],
+      "avoid": [
+        "暗黑电影感",
+        "做旧纸张",
+        "细衬线",
+        "低饱和灰调"
+      ]
+    },
+    {
+      "id": "kitsch-retro-ad",
+      "aliases": [],
+      "name": "Kitsch Retro Ad",
+      "zh": "复古媚俗广告",
+      "group": "postmodern",
+      "tags": [
+        "kitsch",
+        "retro-ad",
+        "70s",
+        "playful",
+        "commercial"
+      ],
+      "mood": [
+        "热闹",
+        "怀旧",
+        "夸张"
+      ],
+      "summary": "橘红、棕褐、牛油果绿与奶油白，圆润衬线字、爆炸贴纸与价签排版重现复古广告。",
+      "palette": [
+        {
+          "name": "orange",
+          "hex": "#E9682D",
+          "role": "热情底色"
+        },
+        {
+          "name": "brown",
+          "hex": "#5B3A29",
+          "role": "深色文字"
+        },
+        {
+          "name": "avocado",
+          "hex": "#9AA84C",
+          "role": "复古辅助"
+        },
+        {
+          "name": "cream",
+          "hex": "#F6E8C8",
+          "role": "贴纸与留白"
+        }
+      ],
+      "elements": [
+        "圆润衬线字",
+        "爆炸贴纸",
+        "价签排版",
+        "粗弧装饰线"
+      ],
+      "typeStyle": "圆润复古衬线，字重饱满",
+      "layout": "中心爆炸框加环绕贴纸，信息层层堆叠",
+      "promptStyle": "复古媚俗广告海报，橘红、棕褐、牛油果绿与奶油白，圆润衬线字、爆炸贴纸与价签排版",
+      "negative": "极简留白, 冷峻科技, 透明玻璃, 暗黑奢华",
+      "fits": [
+        "餐饮品牌",
+        "零售促销",
+        "生活应用",
+        "社区活动"
+      ],
+      "avoid": [
+        "极简留白",
+        "冷峻科技",
+        "透明玻璃",
+        "暗黑奢华"
+      ]
+    },
+    {
+      "id": "graffiti-tag-pop",
+      "aliases": [],
+      "name": "Graffiti Tag Pop",
+      "zh": "涂鸦标签波普",
+      "group": "postmodern",
+      "tags": [
+        "graffiti",
+        "spray",
+        "urban",
+        "pop",
+        "rebellious"
+      ],
+      "mood": [
+        "街头",
+        "张扬",
+        "有活力"
+      ],
+      "summary": "水泥灰、荧光橙、亮紫与白，喷漆气泡字、滴落笔触与粗黑描边呈现城市涂鸦能量。",
+      "palette": [
+        {
+          "name": "concrete",
+          "hex": "#8B8F91",
+          "role": "墙面底色"
+        },
+        {
+          "name": "neon-orange",
+          "hex": "#FF6B1A",
+          "role": "喷漆主色"
+        },
+        {
+          "name": "violet",
+          "hex": "#7A3CFF",
+          "role": "撞色喷漆"
+        },
+        {
+          "name": "white",
+          "hex": "#F5F5F0",
+          "role": "高光与描边"
+        }
+      ],
+      "elements": [
+        "喷漆气泡字",
+        "滴落笔触",
+        "粗黑描边",
+        "星形标记"
+      ],
+      "typeStyle": "气泡涂鸦字，轮廓夸张",
+      "layout": "大字横贯画面，标签与箭头填补边缘",
+      "promptStyle": "涂鸦标签波普海报，水泥灰、荧光橙、亮紫与白，喷漆气泡字、滴落笔触与粗黑描边",
+      "negative": "古典衬线, 极简留白, 透明玻璃, 精致珠宝",
+      "fits": [
+        "街头品牌",
+        "音乐节",
+        "滑板店",
+        "青年社区"
+      ],
+      "avoid": [
+        "古典衬线",
+        "极简留白",
+        "透明玻璃",
+        "精致珠宝"
+      ]
+    },
+    {
+      "id": "risograph-print",
+      "aliases": [],
+      "name": "Risograph Print",
+      "zh": "孔版套印",
+      "group": "print",
+      "tags": [
+        "risograph",
+        "print",
+        "grain",
+        "duotone",
+        "indie"
+      ],
+      "mood": [
+        "独立",
+        "手作",
+        "鲜活"
+      ],
+      "summary": "荧光粉、湖蓝与米黄纸，双色套印错位、颗粒和扁平大字。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#F1E7D0",
+          "role": "米黄纸底"
+        },
+        {
+          "name": "pink",
+          "hex": "#FF4F87",
+          "role": "荧光主色"
+        },
+        {
+          "name": "teal",
+          "hex": "#178C9E",
+          "role": "套印副色"
+        },
+        {
+          "name": "ink",
+          "hex": "#1B2430",
+          "role": "深色文字"
+        }
+      ],
+      "elements": [
+        "双色套印错位",
+        "颗粒噪点",
+        "扁平插画",
+        "粗体大字"
+      ],
+      "typeStyle": "粗黑无衬线或手写感展示字",
+      "layout": "大面积扁平图形配粗标题，保留印刷错位",
+      "promptStyle": "Risograph孔版印刷海报，荧光粉、湖蓝、米黄纸，双色套印错位、颗粒与扁平大字",
+      "negative": "光滑3D, 金属高光, 赛博霓虹, 写实照片",
+      "fits": [
+        "独立产品",
+        "创意工具",
+        "播客与内容",
+        "年轻消费品牌"
+      ],
+      "avoid": [
+        "光滑 3D",
+        "金属反光",
+        "赛博霓虹",
+        "超写实照片"
+      ]
+    },
+    {
+      "id": "linocut-print",
+      "aliases": [],
+      "name": "Linocut Woodblock",
+      "zh": "木刻版画",
+      "group": "print",
+      "tags": [
+        "linocut",
+        "woodcut",
+        "handmade",
+        "ink",
+        "bold"
+      ],
+      "mood": [
+        "质朴",
+        "有力",
+        "手工"
+      ],
+      "summary": "黑、赭红与米纸，粗刀痕、套色色块、手工刻线和厚重油墨感。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#E9DCC2",
+          "role": "米纸底"
+        },
+        {
+          "name": "black",
+          "hex": "#17120E",
+          "role": "主墨色"
+        },
+        {
+          "name": "ochre",
+          "hex": "#B24A2E",
+          "role": "套色红"
+        },
+        {
+          "name": "cream",
+          "hex": "#F4EAD6",
+          "role": "留白"
+        }
+      ],
+      "elements": [
+        "粗刀刻痕",
+        "套色色块",
+        "手工线条",
+        "油墨不均"
+      ],
+      "typeStyle": "手工雕刻感粗体字",
+      "layout": "图形块面厚重，标题与画面压在同一版面上",
+      "promptStyle": "木刻版画海报，黑、赭红与米纸，粗刀痕、套色色块、手工刻线与厚重油墨感",
+      "negative": "光滑矢量, 金属渐变, 数字像素, 柔和塑料感",
+      "fits": [
+        "手工品牌",
+        "独立出版",
+        "地方文化",
+        "食品与咖啡"
+      ],
+      "avoid": [
+        "光滑矢量感",
+        "金属渐变",
+        "塑料 3D",
+        "精致 CG"
+      ]
+    },
+    {
+      "id": "cyanotype-blueprint",
+      "aliases": [],
+      "name": "Cyanotype Blueprint",
+      "zh": "蓝晒工程图",
+      "group": "print",
+      "tags": [
+        "blueprint",
+        "technical",
+        "grid",
+        "monochrome",
+        "developer"
+      ],
+      "mood": [
+        "技术",
+        "理性",
+        "工程"
+      ],
+      "summary": "深普鲁士蓝、白线、浅蓝网格，技术制图、尺寸标注和等宽小字。",
+      "palette": [
+        {
+          "name": "navy",
+          "hex": "#0B3A6E",
+          "role": "蓝晒底"
+        },
+        {
+          "name": "white",
+          "hex": "#F2F6F8",
+          "role": "线稿与文字"
+        },
+        {
+          "name": "sky",
+          "hex": "#7FB3D5",
+          "role": "网格与辅助线"
+        }
+      ],
+      "elements": [
+        "技术制图线稿",
+        "尺寸标注",
+        "浅蓝网格",
+        "等宽小字"
+      ],
+      "typeStyle": "等宽工程字与简洁无衬线标题",
+      "layout": "工程图纸网格，主图配标注线和图例",
+      "promptStyle": "蓝晒工程图海报，深普鲁士蓝、白线、浅蓝网格，技术制图、尺寸标注与等宽小字",
+      "negative": "卡通可爱, 粉彩糖果色, 粗野涂鸦, 写实摄影",
+      "fits": [
+        "开发者工具",
+        "API 产品",
+        "基础设施",
+        "开源硬件"
+      ],
+      "avoid": [
+        "可爱卡通",
+        "糖果色",
+        "粗野涂鸦",
+        "浪漫花饰"
+      ]
+    },
+    {
+      "id": "ukiyoe-woodblock",
+      "aliases": [
+        "ukiyoe-woodblock-print"
+      ],
+      "name": "Ukiyo-e Woodblock",
+      "zh": "浮世绘木版画",
+      "group": "print",
+      "tags": [
+        "ukiyoe",
+        "japanese",
+        "woodblock",
+        "wave",
+        "traditional"
+      ],
+      "mood": [
+        "东方",
+        "静谧",
+        "叙事"
+      ],
+      "summary": "靛蓝、朱红、米黄与墨黑，和纸纹理、平涂色块、浪纹云纹和题字。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#EDE0C4",
+          "role": "和纸底"
+        },
+        {
+          "name": "indigo",
+          "hex": "#1F3F66",
+          "role": "主冷色"
+        },
+        {
+          "name": "vermilion",
+          "hex": "#C8452D",
+          "role": "朱红点缀"
+        },
+        {
+          "name": "ink",
+          "hex": "#1C1A17",
+          "role": "墨线"
+        }
+      ],
+      "elements": [
+        "和纸纹理",
+        "平涂色块",
+        "浪纹云纹",
+        "竖排题字印章"
+      ],
+      "typeStyle": "毛笔感题字配克制小字",
+      "layout": "横向分层景物，留白与题字形成呼吸",
+      "promptStyle": "浮世绘木版画海报，靛蓝、朱红、米黄与墨黑，和纸纹理、平涂色块、浪纹云纹与题字",
+      "negative": "赛博霓虹, 金属铬, 照片写实, 粗野涂鸦",
+      "fits": [
+        "东方审美品牌",
+        "内容与阅读",
+        "旅行产品",
+        "茶饮与食品"
+      ],
+      "avoid": [
+        "赛博霓虹",
+        "金属高光",
+        "照片写实",
+        "涂鸦贴纸"
+      ]
+    },
+    {
+      "id": "screenprint-halftone",
+      "aliases": [],
+      "name": "Screenprint Halftone",
+      "zh": "丝网印刷半调",
+      "group": "print",
+      "tags": [
+        "screenprint",
+        "halftone",
+        "ink",
+        "poster",
+        "tactile"
+      ],
+      "mood": [
+        "粗粝",
+        "直接",
+        "手工"
+      ],
+      "summary": "黑、米白与亮橙，粗颗粒半调、厚油墨、套色错位与手撕纸边呈现丝网印刷质感。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#EFE6D5",
+          "role": "米白纸底"
+        },
+        {
+          "name": "black",
+          "hex": "#141414",
+          "role": "厚墨主版"
+        },
+        {
+          "name": "orange",
+          "hex": "#F05A28",
+          "role": "套色强调"
+        },
+        {
+          "name": "faded",
+          "hex": "#A99F8C",
+          "role": "辅助纹理"
+        }
+      ],
+      "elements": [
+        "粗颗粒半调",
+        "厚油墨块面",
+        "套色错位",
+        "手撕纸边"
+      ],
+      "typeStyle": "粗压缩无衬线，边缘微糙",
+      "layout": "大色块与粗标题错位叠印",
+      "promptStyle": "丝网印刷海报，黑、米白与亮橙，粗颗粒半调、厚油墨、套色错位与手撕纸边",
+      "negative": "平滑渐变, 透明玻璃, 精致金属, 数字荧光",
+      "fits": [
+        "独立品牌",
+        "展览活动",
+        "咖啡烘焙",
+        "出版物"
+      ],
+      "avoid": [
+        "平滑渐变",
+        "透明玻璃",
+        "精致金属",
+        "数字荧光"
+      ]
+    },
+    {
+      "id": "letterpress-ink",
+      "aliases": [],
+      "name": "Letterpress Ink",
+      "zh": "凸版活字",
+      "group": "print",
+      "tags": [
+        "letterpress",
+        "woodtype",
+        "craft",
+        "paper",
+        "editorial"
+      ],
+      "mood": [
+        "厚重",
+        "传统",
+        "可信"
+      ],
+      "summary": "棉纸米白、墨黑与酒红，厚重木板字、压印凹痕、细框线与纸纤维呼应凸版活字。",
+      "palette": [
+        {
+          "name": "cotton",
+          "hex": "#F2ECDF",
+          "role": "棉纸底色"
+        },
+        {
+          "name": "ink",
+          "hex": "#191818",
+          "role": "凸版文字"
+        },
+        {
+          "name": "burgundy",
+          "hex": "#7A2A35",
+          "role": "套色标题"
+        },
+        {
+          "name": "deboss",
+          "hex": "#CFC6B4",
+          "role": "压印阴影"
+        }
+      ],
+      "elements": [
+        "厚重木板字",
+        "压印凹痕",
+        "细框线",
+        "纸纤维"
+      ],
+      "typeStyle": "厚重木活字配小号衬线说明",
+      "layout": "边框式对称或偏左排版，标题压在版心",
+      "promptStyle": "凸版活字海报，棉纸米白、墨黑与酒红，厚重木板字、压印凹痕、细框线与纸纤维",
+      "negative": "霓虹灯管, 透明塑料, 像素游戏, 金属铬",
+      "fits": [
+        "精品咖啡",
+        "出版品牌",
+        "手工产品",
+        "文化活动"
+      ],
+      "avoid": [
+        "霓虹灯管",
+        "透明塑料",
+        "像素游戏",
+        "金属铬"
+      ]
+    },
+    {
+      "id": "etching-aquatint",
+      "aliases": [],
+      "name": "Etching Aquatint",
+      "zh": "铜版蚀刻",
+      "group": "print",
+      "tags": [
+        "etching",
+        "aquatint",
+        "engraving",
+        "classical",
+        "illustration"
+      ],
+      "mood": [
+        "古典",
+        "精密",
+        "沉静"
+      ],
+      "summary": "象牙纸、深褐与墨黑，细密排线、古典边框与雕版衬线题字形成收藏级铜版蚀刻感。",
+      "palette": [
+        {
+          "name": "ivory",
+          "hex": "#EFE8D8",
+          "role": "象牙纸底"
+        },
+        {
+          "name": "sepia",
+          "hex": "#4A3828",
+          "role": "主线条"
+        },
+        {
+          "name": "ink",
+          "hex": "#151412",
+          "role": "深阴影"
+        },
+        {
+          "name": "patina",
+          "hex": "#9B8B74",
+          "role": "淡褐调子"
+        }
+      ],
+      "elements": [
+        "细密排线",
+        "古典边框",
+        "雕版题字",
+        "留白高光"
+      ],
+      "typeStyle": "古典雕版衬线，字距舒展",
+      "layout": "边框环绕主图，标题置于下方牌匾区",
+      "promptStyle": "铜版蚀刻画海报，象牙纸、深褐与墨黑，细密排线、古典边框与雕版衬线题字",
+      "negative": "霓虹撞色, 扁平卡通, 液态金属, 像素块",
+      "fits": [
+        "文化展览",
+        "精品酒类",
+        "出版品牌",
+        "艺术服务"
+      ],
+      "avoid": [
+        "霓虹撞色",
+        "扁平卡通",
+        "液态金属",
+        "像素块"
+      ]
+    },
+    {
+      "id": "monotype-ink",
+      "aliases": [],
+      "name": "Monotype Ink",
+      "zh": "单版印刷",
+      "group": "print",
+      "tags": [
+        "monotype",
+        "ink",
+        "texture",
+        "expressive",
+        "organic"
+      ],
+      "mood": [
+        "自然",
+        "呼吸感",
+        "艺术"
+      ],
+      "summary": "米纸、靛蓝与铁锈红，水墨拓印肌理、漏印留白与手写感大标题保留单版印刷痕迹。",
+      "palette": [
+        {
+          "name": "rice-paper",
+          "hex": "#F0E9DA",
+          "role": "米纸底色"
+        },
+        {
+          "name": "indigo",
+          "hex": "#243B6B",
+          "role": "主墨色"
+        },
+        {
+          "name": "rust",
+          "hex": "#A94F32",
+          "role": "叠印强调"
+        },
+        {
+          "name": "ink",
+          "hex": "#1A1A1A",
+          "role": "深墨线条"
+        }
+      ],
+      "elements": [
+        "水墨拓印肌理",
+        "漏印留白",
+        "手写感大标题",
+        "纸边毛边"
+      ],
+      "typeStyle": "手写感粗字配小号印刷体",
+      "layout": "大块墨迹偏置，文字与留白相互咬合",
+      "promptStyle": "单版印刷海报，米纸、靛蓝与铁锈红，水墨拓印肌理、漏印留白与手写感大标题",
+      "negative": "光滑3D, 霓虹渐变, 硬边矢量, 金属质感",
+      "fits": [
+        "艺术活动",
+        "独立出版",
+        "茶与香氛",
+        "文化空间"
+      ],
+      "avoid": [
+        "光滑3D",
+        "霓虹渐变",
+        "硬边矢量",
+        "金属质感"
+      ]
+    },
+    {
+      "id": "stencil-poster",
+      "aliases": [],
+      "name": "Stencil Poster",
+      "zh": "漏印模板",
+      "group": "print",
+      "tags": [
+        "stencil",
+        "spray",
+        "industrial",
+        "poster",
+        "bold"
+      ],
+      "mood": [
+        "硬朗",
+        "工业",
+        "醒目"
+      ],
+      "summary": "米白、安全橙与纯黑，粗切模板字、喷漆毛边、编号与工业警示条带来模板漏印感。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#EDE8DA",
+          "role": "纸底"
+        },
+        {
+          "name": "safety-orange",
+          "hex": "#F25C1F",
+          "role": "警示强调"
+        },
+        {
+          "name": "black",
+          "hex": "#111111",
+          "role": "模板字与条带"
+        },
+        {
+          "name": "gray",
+          "hex": "#8C8C86",
+          "role": "辅助喷漆"
+        }
+      ],
+      "elements": [
+        "粗切模板字",
+        "喷漆毛边",
+        "编号",
+        "工业警示条"
+      ],
+      "typeStyle": "模板镂空粗字，笔画断开",
+      "layout": "大字分块占据版面，条带与编号形成秩序",
+      "promptStyle": "漏印模板海报，米白、安全橙与纯黑，粗切模板字、喷漆毛边、编号与工业警示条",
+      "negative": "柔和水彩, 洛可可花边, 透明玻璃, 粉彩渐变",
+      "fits": [
+        "工业产品",
+        "开发者活动",
+        "户外品牌",
+        "物流科技"
+      ],
+      "avoid": [
+        "柔和水彩",
+        "洛可可花边",
+        "透明玻璃",
+        "粉彩渐变"
+      ]
+    },
+    {
+      "id": "cmyk-misprint",
+      "aliases": [],
+      "name": "CMYK Misprint",
+      "zh": "CMYK 错版印刷",
+      "group": "print",
+      "tags": [
+        "cmyk",
+        "print",
+        "misregistration",
+        "grid",
+        "graphic"
+      ],
+      "mood": [
+        "实验",
+        "印刷感",
+        "鲜明"
+      ],
+      "summary": "白纸、青、品红、黄与黑，四色网点、套印标记与裁切线展示印刷校样的错版趣味。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#F7F4EA",
+          "role": "白纸底"
+        },
+        {
+          "name": "cyan",
+          "hex": "#00A6D6",
+          "role": "青版"
+        },
+        {
+          "name": "magenta",
+          "hex": "#E6007E",
+          "role": "品红版"
+        },
+        {
+          "name": "yellow",
+          "hex": "#FFD400",
+          "role": "黄版"
+        },
+        {
+          "name": "black",
+          "hex": "#111111",
+          "role": "黑版与标记"
+        }
+      ],
+      "elements": [
+        "四色网点",
+        "套印标记",
+        "裁切线",
+        "错版大字"
+      ],
+      "typeStyle": "粗无衬线字做四色叠印",
+      "layout": "校样网格排版，色标与裁切线留在边缘",
+      "promptStyle": "CMYK错版印刷海报，白纸、青、品红、黄与黑，四色网点、套印标记与裁切线",
+      "negative": "手绘涂鸦, 古典油画, 暗黑电影, 木质纹理",
+      "fits": [
+        "设计工具",
+        "印刷服务",
+        "创意机构",
+        "潮流品牌"
+      ],
+      "avoid": [
+        "手绘涂鸦",
+        "古典油画",
+        "暗黑电影",
+        "木质纹理"
+      ]
+    },
+    {
+      "id": "ink-wash-zen",
+      "aliases": [],
+      "name": "Ink Wash Zen",
+      "zh": "东方水墨",
+      "group": "handmade",
+      "tags": [
+        "ink-wash",
+        "zen",
+        "minimal",
+        "eastern",
+        "paper"
+      ],
+      "mood": [
+        "安静",
+        "留白",
+        "雅致"
+      ],
+      "summary": "宣纸米白、墨黑、淡青与朱砂，留白、枯笔晕染、细线印章和竖排题字。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#F4F0E6",
+          "role": "宣纸底"
+        },
+        {
+          "name": "ink",
+          "hex": "#1E1D1A",
+          "role": "墨色"
+        },
+        {
+          "name": "mist",
+          "hex": "#B9CBC6",
+          "role": "淡青晕染"
+        },
+        {
+          "name": "cinnabar",
+          "hex": "#B8462E",
+          "role": "朱砂印章"
+        }
+      ],
+      "elements": [
+        "大面积留白",
+        "枯笔晕染",
+        "细线印章",
+        "竖排题字"
+      ],
+      "typeStyle": "书法感标题配克制小字",
+      "layout": "留白为主，元素少，题字与印章点缀",
+      "promptStyle": "东方水墨海报，宣纸米白、墨黑、淡青与朱砂，留白、枯笔晕染、细线印章与竖排题字",
+      "negative": "高饱和撞色, 金属质感, 3D塑料, 赛博霓虹",
+      "fits": [
+        "内容阅读",
+        "健康与冥想",
+        "茶与生活方式",
+        "东方品牌"
+      ],
+      "avoid": [
+        "高饱和撞色",
+        "塑料 3D",
+        "金属光泽",
+        "密集图案"
+      ]
+    },
+    {
+      "id": "papercut-collage",
+      "aliases": [
+        "1970s-cut-paper-collage"
+      ],
+      "name": "1970s Cut-Paper Collage",
+      "zh": "剪纸拼贴",
+      "group": "handmade",
+      "tags": [
+        "papercut",
+        "collage",
+        "1970s",
+        "handmade",
+        "warm"
+      ],
+      "mood": [
+        "温暖",
+        "手作",
+        "复古"
+      ],
+      "summary": "钴蓝、珊瑚橙与奶油纸色，粗糙纸边、叠层投影、纸纹和手作大字。",
+      "palette": [
+        {
+          "name": "cream",
+          "hex": "#F7E5C9",
+          "role": "奶油纸底"
+        },
+        {
+          "name": "coral",
+          "hex": "#F17051",
+          "role": "珊瑚橙纸"
+        },
+        {
+          "name": "cobalt",
+          "hex": "#05398F",
+          "role": "钴蓝纸"
+        }
+      ],
+      "elements": [
+        "粗糙纸边",
+        "叠层投影",
+        "纸纹颗粒",
+        "手作拼贴大字"
+      ],
+      "typeStyle": "粗圆或手作剪纸感大字",
+      "layout": "多层纸片叠放，标题像剪下贴上去",
+      "promptStyle": "1970年代剪纸拼贴海报，钴蓝、珊瑚橙、奶油纸色，粗糙纸边、叠层投影、纸纹与手作大字",
+      "negative": "光滑3D, 金属铬, 霓虹发光, 写实摄影",
+      "fits": [
+        "创意工具",
+        "教育产品",
+        "生活方式",
+        "社区活动"
+      ],
+      "avoid": [
+        "光滑 3D",
+        "金属铬",
+        "霓虹发光",
+        "冷硬科技感"
+      ]
+    },
+    {
+      "id": "analog-zine-collage",
+      "aliases": [],
+      "name": "Analog Zine Collage",
+      "zh": "复古杂志拼贴",
+      "group": "handmade",
+      "tags": [
+        "zine",
+        "collage",
+        "analog",
+        "punk",
+        "photocopy"
+      ],
+      "mood": [
+        "叛逆",
+        "粗糙",
+        "独立"
+      ],
+      "summary": "黑白照片剪贴、荧光橙与钴蓝，撕纸边、胶带、网点和打字机字。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#E8E2D4",
+          "role": "旧纸底"
+        },
+        {
+          "name": "black",
+          "hex": "#121212",
+          "role": "照片与字"
+        },
+        {
+          "name": "orange",
+          "hex": "#FF5A1F",
+          "role": "荧光强调"
+        },
+        {
+          "name": "blue",
+          "hex": "#1F4FA3",
+          "role": "撞色块"
+        }
+      ],
+      "elements": [
+        "黑白照片剪贴",
+        "撕纸边",
+        "胶带",
+        "网点与打字机字"
+      ],
+      "typeStyle": "打字机字配粗剪报标题",
+      "layout": "自由拼贴，照片、色块、标签层叠",
+      "promptStyle": "复古杂志拼贴海报，黑白照片剪贴、荧光橙与钴蓝，撕纸边、胶带、网点与打字机字",
+      "negative": "精致3D, 柔和粉彩, 光滑矢量, 极简留白",
+      "fits": [
+        "独立媒体",
+        "潮流品牌",
+        "活动宣传",
+        "播客"
+      ],
+      "avoid": [
+        "精致 3D",
+        "柔和粉彩",
+        "光滑矢量",
+        "极简留白"
+      ]
+    },
+    {
+      "id": "hand-drawn-doodle",
+      "aliases": [],
+      "name": "Hand-drawn Doodle",
+      "zh": "手绘涂鸦",
+      "group": "handmade",
+      "tags": [
+        "doodle",
+        "marker",
+        "sketch",
+        "playful",
+        "handwritten"
+      ],
+      "mood": [
+        "轻松",
+        "随性",
+        "亲切"
+      ],
+      "summary": "白纸、黑马克笔、荧光黄与红，随手线条、箭头、草稿框和手写大字。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#FAF8F2",
+          "role": "白纸底"
+        },
+        {
+          "name": "ink",
+          "hex": "#1A1A1A",
+          "role": "马克笔线"
+        },
+        {
+          "name": "yellow",
+          "hex": "#FFE449",
+          "role": "荧光标记"
+        },
+        {
+          "name": "red",
+          "hex": "#F04A3A",
+          "role": "强调涂画"
+        }
+      ],
+      "elements": [
+        "随手线条",
+        "箭头与圈注",
+        "草稿框",
+        "手写大字"
+      ],
+      "typeStyle": "手写马克笔字，大小随手变化",
+      "layout": "草稿本式自由排版，箭头引导视线",
+      "promptStyle": "手绘涂鸦海报，白纸、黑马克笔、荧光黄与红，随手线条、箭头、草稿框与手写大字",
+      "negative": "精致3D, 金属高光, 写实摄影, 严肃网格",
+      "fits": [
+        "效率工具",
+        "教育产品",
+        "创意协作",
+        "个人开发者"
+      ],
+      "avoid": [
+        "精致 CG",
+        "金属高光",
+        "写实摄影",
+        "严肃商务网格"
+      ]
+    },
+    {
+      "id": "watercolor-sketch",
+      "aliases": [],
+      "name": "Watercolor Sketch",
+      "zh": "水彩速写",
+      "group": "handmade",
+      "tags": [
+        "watercolor",
+        "sketch",
+        "paper",
+        "soft",
+        "organic"
+      ],
+      "mood": [
+        "轻盈",
+        "自然",
+        "温柔"
+      ],
+      "summary": "冷压白纸、群青、赭石与草绿，透明晕染、钢笔线稿与手写标题保留水彩速写呼吸感。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#FAF7F0",
+          "role": "冷压纸底"
+        },
+        {
+          "name": "ultramarine",
+          "hex": "#2F5D9E",
+          "role": "水彩主色"
+        },
+        {
+          "name": "ochre",
+          "hex": "#C28B45",
+          "role": "暖色晕染"
+        },
+        {
+          "name": "leaf",
+          "hex": "#6E9B5A",
+          "role": "自然点缀"
+        }
+      ],
+      "elements": [
+        "透明水彩晕染",
+        "钢笔线稿",
+        "手写标题",
+        "纸面留白"
+      ],
+      "typeStyle": "手写标题配简洁小字",
+      "layout": "主图偏置，文字沿留白自然落位",
+      "promptStyle": "水彩速写海报，冷压白纸、群青、赭石与草绿，透明晕染、钢笔线稿与手写标题",
+      "negative": "硬边3D, 霓虹发光, 金属铬, 高对比粗描边",
+      "fits": [
+        "生活方式",
+        "教育产品",
+        "旅行品牌",
+        "健康应用"
+      ],
+      "avoid": [
+        "硬边3D",
+        "霓虹发光",
+        "金属铬",
+        "高对比粗描边"
+      ]
+    },
+    {
+      "id": "charcoal-gesture",
+      "aliases": [],
+      "name": "Charcoal Gesture",
+      "zh": "炭笔速写",
+      "group": "handmade",
+      "tags": [
+        "charcoal",
+        "gesture",
+        "kraft",
+        "expressive",
+        "sketch"
+      ],
+      "mood": [
+        "粗粝",
+        "真实",
+        "有力量"
+      ],
+      "summary": "牛皮纸、炭黑与白粉笔，粗粝笔触、擦抹痕迹、红笔标注与手写大字呈现炭笔速写。",
+      "palette": [
+        {
+          "name": "kraft",
+          "hex": "#C9A77D",
+          "role": "牛皮纸底"
+        },
+        {
+          "name": "charcoal",
+          "hex": "#1C1B1A",
+          "role": "主笔触"
+        },
+        {
+          "name": "chalk",
+          "hex": "#F2EEE4",
+          "role": "高光与文字"
+        },
+        {
+          "name": "red-pencil",
+          "hex": "#C63D2E",
+          "role": "批注强调"
+        }
+      ],
+      "elements": [
+        "粗粝炭笔笔触",
+        "擦抹痕迹",
+        "红笔标注",
+        "手写大字"
+      ],
+      "typeStyle": "粗手写大字配速写小字",
+      "layout": "主体占据中心，批注与箭头分布在边缘",
+      "promptStyle": "炭笔速写海报，牛皮纸、炭黑与白粉笔，粗粝笔触、擦抹痕迹、红笔标注与手写大字",
+      "negative": "光滑矢量, 霓虹渐变, 透明玻璃, 精密金属",
+      "fits": [
+        "设计工具",
+        "独立品牌",
+        "咖啡产品",
+        "创意课程"
+      ],
+      "avoid": [
+        "光滑矢量",
+        "霓虹渐变",
+        "透明玻璃",
+        "精密金属"
+      ]
+    },
+    {
+      "id": "felt-embroidery",
+      "aliases": [],
+      "name": "Felt Embroidery",
+      "zh": "毛毡刺绣",
+      "group": "handmade",
+      "tags": [
+        "felt",
+        "embroidery",
+        "soft",
+        "craft",
+        "tactile"
+      ],
+      "mood": [
+        "温暖",
+        "手工",
+        "可爱"
+      ],
+      "summary": "燕麦色羊毛毡、珊瑚红、芥末黄与墨绿，毛毡拼贴、十字绣边线与缝线字带柔软触感。",
+      "palette": [
+        {
+          "name": "oat",
+          "hex": "#E8DCC4",
+          "role": "羊毛毡底"
+        },
+        {
+          "name": "coral",
+          "hex": "#E56B5D",
+          "role": "毛毡主色"
+        },
+        {
+          "name": "mustard",
+          "hex": "#D8A53A",
+          "role": "暖色点缀"
+        },
+        {
+          "name": "forest",
+          "hex": "#3E5B45",
+          "role": "刺绣线色"
+        }
+      ],
+      "elements": [
+        "毛毡拼贴",
+        "十字绣边线",
+        "缝线字",
+        "毛毡纤维"
+      ],
+      "typeStyle": "缝线感圆体字，针脚清晰",
+      "layout": "块面拼贴居中，标题沿绣线边缘排列",
+      "promptStyle": "毛毡刺绣海报，燕麦色羊毛毡、珊瑚红、芥末黄与墨绿，毛毡拼贴、十字绣边线与缝线字",
+      "negative": "金属铬, 赛博霓虹, 硬边玻璃, 冷峻科技",
+      "fits": [
+        "手作品牌",
+        "儿童产品",
+        "宠物品牌",
+        "生活方式"
+      ],
+      "avoid": [
+        "金属铬",
+        "赛博霓虹",
+        "硬边玻璃",
+        "冷峻科技"
+      ]
+    },
+    {
+      "id": "origami-collage",
+      "aliases": [],
+      "name": "Origami Collage",
+      "zh": "折纸拼贴",
+      "group": "handmade",
+      "tags": [
+        "origami",
+        "paper",
+        "geometric",
+        "craft",
+        "layered"
+      ],
+      "mood": [
+        "巧思",
+        "干净",
+        "立体感"
+      ],
+      "summary": "白纸、靛蓝、朱红与金箔，折痕几何、纸片层叠、投影与简洁标题形成折纸拼贴。",
+      "palette": [
+        {
+          "name": "white",
+          "hex": "#F6F4EE",
+          "role": "白纸底"
+        },
+        {
+          "name": "indigo",
+          "hex": "#263C76",
+          "role": "折纸主色"
+        },
+        {
+          "name": "vermilion",
+          "hex": "#D34A33",
+          "role": "亮色折面"
+        },
+        {
+          "name": "gold-foil",
+          "hex": "#C7A255",
+          "role": "金箔点缀"
+        }
+      ],
+      "elements": [
+        "折痕几何",
+        "纸片层叠",
+        "柔和投影",
+        "简洁标题"
+      ],
+      "typeStyle": "干净无衬线，字距适中",
+      "layout": "几何折纸主体层叠，标题沿水平线展开",
+      "promptStyle": "折纸拼贴海报，白纸、靛蓝、朱红与金箔，折痕几何、纸片层叠、投影与简洁标题",
+      "negative": "霓虹发光, 透明玻璃, 厚重油画, 像素块",
+      "fits": [
+        "设计工具",
+        "建筑服务",
+        "教育产品",
+        "礼品品牌"
+      ],
+      "avoid": [
+        "霓虹发光",
+        "透明玻璃",
+        "厚重油画",
+        "像素块"
+      ]
+    },
+    {
+      "id": "chalkboard-poster",
+      "aliases": [],
+      "name": "Chalkboard Poster",
+      "zh": "黑板粉笔",
+      "group": "handmade",
+      "tags": [
+        "chalkboard",
+        "chalk",
+        "hand-lettering",
+        "school",
+        "playful"
+      ],
+      "mood": [
+        "亲切",
+        "随性",
+        "课堂感"
+      ],
+      "summary": "墨绿黑板、白、粉、黄与浅蓝粉笔，手绘边框、涂鸦箭头与手写大字呈现黑板报气质。",
+      "palette": [
+        {
+          "name": "board",
+          "hex": "#1E3A32",
+          "role": "黑板底色"
+        },
+        {
+          "name": "chalk-white",
+          "hex": "#F1F0E8",
+          "role": "主粉笔字"
+        },
+        {
+          "name": "chalk-pink",
+          "hex": "#F29BB0",
+          "role": "彩色粉笔"
+        },
+        {
+          "name": "chalk-yellow",
+          "hex": "#F4D56A",
+          "role": "重点强调"
+        },
+        {
+          "name": "chalk-blue",
+          "hex": "#9DC8E8",
+          "role": "辅助涂鸦"
+        }
+      ],
+      "elements": [
+        "手绘边框",
+        "粉笔涂鸦",
+        "箭头标注",
+        "手写大字"
+      ],
+      "typeStyle": "手写粉笔字，笔画带粉感",
+      "layout": "黑板报式分区，标题居中或环绕涂鸦",
+      "promptStyle": "黑板粉笔海报，墨绿黑板、白、粉、黄与浅蓝粉笔，手绘边框、涂鸦箭头与手写大字",
+      "negative": "光滑3D, 金属铬, 赛博霓虹, 透明玻璃",
+      "fits": [
+        "教育产品",
+        "咖啡品牌",
+        "社区活动",
+        "播客"
+      ],
+      "avoid": [
+        "光滑3D",
+        "金属铬",
+        "赛博霓虹",
+        "透明玻璃"
+      ]
+    },
+    {
+      "id": "vintage-ephemera",
+      "aliases": [],
+      "name": "Vintage Ephemera",
+      "zh": "复古纸品拼贴",
+      "group": "handmade",
+      "tags": [
+        "ephemera",
+        "collage",
+        "vintage",
+        "stamps",
+        "paper"
+      ],
+      "mood": [
+        "怀旧",
+        "细腻",
+        "故事感"
+      ],
+      "summary": "牛皮纸、褪色红、墨蓝与米白，旧票根、邮票、手写便条与印章构成复古纸品拼贴。",
+      "palette": [
+        {
+          "name": "kraft",
+          "hex": "#D5BC94",
+          "role": "牛皮纸底"
+        },
+        {
+          "name": "faded-red",
+          "hex": "#B65A4B",
+          "role": "旧印刷红"
+        },
+        {
+          "name": "ink-blue",
+          "hex": "#334A66",
+          "role": "邮票墨蓝"
+        },
+        {
+          "name": "cream",
+          "hex": "#F1E7D2",
+          "role": "便条纸色"
+        }
+      ],
+      "elements": [
+        "旧票根",
+        "邮票",
+        "手写便条",
+        "橡皮印章"
+      ],
+      "typeStyle": "打字机字与手写体混排",
+      "layout": "多层纸片拼贴，票根与便条错落叠放",
+      "promptStyle": "复古纸品拼贴海报，牛皮纸、褪色红、墨蓝与米白，旧票根、邮票、手写便条与印章",
+      "negative": "赛博霓虹, 透明玻璃, 3D 软胶, 金属铬",
+      "fits": [
+        "独立书店",
+        "咖啡品牌",
+        "旅行产品",
+        "文化展览"
+      ],
+      "avoid": [
+        "赛博霓虹",
+        "透明玻璃",
+        "3D 软胶",
+        "金属铬"
+      ]
+    },
+    {
+      "id": "soft-3d-clay",
+      "aliases": [],
+      "name": "Soft 3D Clay",
+      "zh": "软胶 3D",
+      "group": "dimensional",
+      "tags": [
+        "3d",
+        "clay",
+        "soft",
+        "cute",
+        "pastel"
+      ],
+      "mood": [
+        "柔软",
+        "友好",
+        "精致"
+      ],
+      "summary": "奶油色、蜜桃粉、浅蓝与淡紫，圆润黏土质感、柔和高光和玩具模型。",
+      "palette": [
+        {
+          "name": "cream",
+          "hex": "#F8E7D2",
+          "role": "柔光背景"
+        },
+        {
+          "name": "peach",
+          "hex": "#F5B6A8",
+          "role": "主模型色"
+        },
+        {
+          "name": "sky",
+          "hex": "#A8D8EA",
+          "role": "辅助色"
+        },
+        {
+          "name": "lilac",
+          "hex": "#C8B6E8",
+          "role": "点缀色"
+        }
+      ],
+      "elements": [
+        "圆润黏土模型",
+        "柔和高光",
+        "玩具比例",
+        "软阴影"
+      ],
+      "typeStyle": "圆润厚实无衬线或软胶立体字",
+      "layout": "单一主模型居中，周围少量小道具",
+      "promptStyle": "软胶3D海报，奶油色、蜜桃粉、浅蓝与淡紫，圆润黏土质感、柔和高光与玩具模型",
+      "negative": "尖锐金属, 粗野描边, 写实皮肤, 暗黑血腥",
+      "fits": [
+        "消费应用",
+        "AI 助手",
+        "教育产品",
+        "健康产品"
+      ],
+      "avoid": [
+        "尖锐金属",
+        "粗野涂鸦",
+        "写实人像",
+        "暗黑背景"
+      ]
+    },
+    {
+      "id": "isometric-3d-diorama",
+      "aliases": [
+        "papercraft-desk-diorama"
+      ],
+      "name": "Isometric 3D Diorama",
+      "zh": "等距 3D 微缩场景",
+      "group": "dimensional",
+      "tags": [
+        "3d",
+        "diorama",
+        "miniature",
+        "isometric",
+        "playful"
+      ],
+      "mood": [
+        "趣味",
+        "整洁",
+        "故事感"
+      ],
+      "summary": "薄荷绿、珊瑚橙与奶油白，盒状微缩场景、积木道具和柔和光影。",
+      "palette": [
+        {
+          "name": "mint",
+          "hex": "#BFE3D0",
+          "role": "场景底色"
+        },
+        {
+          "name": "coral",
+          "hex": "#F28C6B",
+          "role": "主道具色"
+        },
+        {
+          "name": "cream",
+          "hex": "#F6EBD7",
+          "role": "建筑与留白"
+        },
+        {
+          "name": "navy",
+          "hex": "#284B63",
+          "role": "阴影与字"
+        }
+      ],
+      "elements": [
+        "盒状微缩场景",
+        "积木式道具",
+        "等距排列",
+        "柔和环境光"
+      ],
+      "typeStyle": "圆角几何无衬线标题",
+      "layout": "场景像桌面模型盒，主体集中在中部",
+      "promptStyle": "等距3D微缩场景海报，薄荷绿、珊瑚橙、奶油白，盒状小场景、积木道具与柔和阴影",
+      "negative": "写实照片, 粗野涂鸦, 低多边形锯齿, 暗黑哥特",
+      "fits": [
+        "协作工具",
+        "项目管理",
+        "电商平台",
+        "教育产品"
+      ],
+      "avoid": [
+        "写实照片",
+        "粗野涂鸦",
+        "暗黑哥特",
+        "杂乱背景"
+      ]
+    },
+    {
+      "id": "liquid-glass",
+      "aliases": [],
+      "name": "Liquid Glass",
+      "zh": "液态玻璃",
+      "group": "dimensional",
+      "tags": [
+        "glassmorphism",
+        "luminous",
+        "translucent",
+        "modern",
+        "ui"
+      ],
+      "mood": [
+        "通透",
+        "未来",
+        "轻盈"
+      ],
+      "summary": "冰蓝、淡紫、银白与深蓝，半透明折射玻璃、柔焦光斑和圆角界面卡片。",
+      "palette": [
+        {
+          "name": "navy",
+          "hex": "#0B1D3A",
+          "role": "深色背景"
+        },
+        {
+          "name": "ice",
+          "hex": "#A9D6F5",
+          "role": "玻璃主色"
+        },
+        {
+          "name": "silver",
+          "hex": "#E8EEF4",
+          "role": "高光与字"
+        },
+        {
+          "name": "violet",
+          "hex": "#9B8CFF",
+          "role": "折射光斑"
+        }
+      ],
+      "elements": [
+        "半透明玻璃层",
+        "圆角卡片",
+        "柔焦光斑",
+        "折射高光"
+      ],
+      "typeStyle": "干净几何无衬线，细字重标题",
+      "layout": "多层玻璃卡片前后叠放，中心留出主体",
+      "promptStyle": "液态玻璃海报，冰蓝、淡紫、银白与深蓝，半透明折射玻璃、柔焦光斑与圆角界面卡片",
+      "negative": "粗糙纸纹, 复古做旧, 粗野描边, 低清颗粒",
+      "fits": [
+        "AI 产品",
+        "效率工具",
+        "云服务",
+        "设计工具"
+      ],
+      "avoid": [
+        "粗糙纸纹",
+        "复古做旧",
+        "粗野描边",
+        "脏旧色调"
+      ]
+    },
+    {
+      "id": "holographic-iridescent",
+      "aliases": [],
+      "name": "Holographic Iridescent",
+      "zh": "全息镭射",
+      "group": "dimensional",
+      "tags": [
+        "holographic",
+        "iridescent",
+        "chrome",
+        "futuristic",
+        "gradient"
+      ],
+      "mood": [
+        "未来",
+        "炫彩",
+        "潮流"
+      ],
+      "summary": "银白、青绿、紫粉虹彩渐变，金属箔光泽、棱镜光带和未来感大字。",
+      "palette": [
+        {
+          "name": "silver",
+          "hex": "#E9EDF2",
+          "role": "金属底"
+        },
+        {
+          "name": "aqua",
+          "hex": "#7FE7DD",
+          "role": "虹彩冷色"
+        },
+        {
+          "name": "violet",
+          "hex": "#B08CFF",
+          "role": "虹彩紫"
+        },
+        {
+          "name": "pink",
+          "hex": "#FF9ED2",
+          "role": "虹彩粉"
+        }
+      ],
+      "elements": [
+        "金属箔光泽",
+        "棱镜光带",
+        "虹彩渐变",
+        "未来感大字"
+      ],
+      "typeStyle": "厚重几何无衬线或金属质感字",
+      "layout": "大面积虹彩材质配大标题，局部棱镜光带切割",
+      "promptStyle": "镭射全息海报，银白、青绿、紫粉虹彩渐变，金属箔光泽、棱镜光带与未来感大字",
+      "negative": "复古做旧, 粗糙纸纹, 手绘涂鸦, 暗沉低饱和",
+      "fits": [
+        "AI 产品",
+        "新硬件",
+        "潮流品牌",
+        "会员服务"
+      ],
+      "avoid": [
+        "复古做旧",
+        "粗糙纸纹",
+        "手绘涂鸦",
+        "暗沉色调"
+      ]
+    },
+    {
+      "id": "inflatable-plastic",
+      "aliases": [],
+      "name": "Inflatable Plastic 3D",
+      "zh": "充气塑料 3D",
+      "group": "dimensional",
+      "tags": [
+        "inflatable",
+        "plastic",
+        "gloss",
+        "playful",
+        "3d"
+      ],
+      "mood": [
+        "弹跳",
+        "鲜亮",
+        "年轻"
+      ],
+      "summary": "亮粉、天蓝、柠檬黄与白，膨胀充气造型、强高光、圆角块面与粗体字呈现充气塑料感。",
+      "palette": [
+        {
+          "name": "pink",
+          "hex": "#FF5CA8",
+          "role": "主充气色"
+        },
+        {
+          "name": "sky",
+          "hex": "#38C6F4",
+          "role": "辅助充气色"
+        },
+        {
+          "name": "lemon",
+          "hex": "#FFE24D",
+          "role": "高光点缀"
+        },
+        {
+          "name": "white",
+          "hex": "#FFFFFF",
+          "role": "反光与文字"
+        }
+      ],
+      "elements": [
+        "膨胀充气造型",
+        "强烈高光",
+        "圆角块面",
+        "粗体字"
+      ],
+      "typeStyle": "圆胖充气感粗字",
+      "layout": "充气造型簇拥主体，大字压在上方",
+      "promptStyle": "充气塑料3D海报，亮粉、天蓝、柠檬黄与白，膨胀充气造型、强高光、圆角块面与粗体字",
+      "negative": "做旧纸张, 暗黑电影, 细衬线, 低饱和灰调",
+      "fits": [
+        "消费应用",
+        "活动宣传",
+        "潮玩品牌",
+        "社交产品"
+      ],
+      "avoid": [
+        "做旧纸张",
+        "暗黑电影",
+        "细衬线",
+        "低饱和灰调"
+      ]
+    },
+    {
+      "id": "ceramic-glaze",
+      "aliases": [],
+      "name": "Ceramic Glaze 3D",
+      "zh": "陶瓷釉面 3D",
+      "group": "dimensional",
+      "tags": [
+        "ceramic",
+        "glaze",
+        "craft",
+        "3d",
+        "premium"
+      ],
+      "mood": [
+        "温润",
+        "精致",
+        "安静"
+      ],
+      "summary": "奶油白、钴蓝与陶土红，光滑陶瓷器形、釉面反光与柔和棚光表现温润材质。",
+      "palette": [
+        {
+          "name": "cream",
+          "hex": "#F2EBDD",
+          "role": "奶油底色"
+        },
+        {
+          "name": "cobalt",
+          "hex": "#274B8E",
+          "role": "钴蓝釉色"
+        },
+        {
+          "name": "terracotta",
+          "hex": "#B85C3E",
+          "role": "陶土暖色"
+        },
+        {
+          "name": "glaze-white",
+          "hex": "#FBF9F4",
+          "role": "釉面高光"
+        }
+      ],
+      "elements": [
+        "光滑陶瓷器形",
+        "釉面反光",
+        "柔和棚光",
+        "简洁标题"
+      ],
+      "typeStyle": "优雅无衬线或细衬线小标题",
+      "layout": "陶瓷主体居中偏置，留白衬托材质",
+      "promptStyle": "陶瓷釉面3D海报，奶油白、钴蓝与陶土红，光滑陶瓷器形、釉面反光与柔和棚光",
+      "negative": "赛博霓虹, 粗野涂鸦, 像素块, 金属铬",
+      "fits": [
+        "生活方式",
+        "茶器品牌",
+        "家居产品",
+        "高端服务"
+      ],
+      "avoid": [
+        "赛博霓虹",
+        "粗野涂鸦",
+        "像素块",
+        "金属铬"
+      ]
+    },
+    {
+      "id": "paper-relief",
+      "aliases": [],
+      "name": "Paper Relief",
+      "zh": "纸雕层叠 3D",
+      "group": "dimensional",
+      "tags": [
+        "paper",
+        "relief",
+        "layered",
+        "craft",
+        "3d"
+      ],
+      "mood": [
+        "细腻",
+        "层次",
+        "温暖"
+      ],
+      "summary": "奶油白、珊瑚橙、松石绿与金，层叠纸雕、柔和阴影与精致镂空字形成纸艺浮雕。",
+      "palette": [
+        {
+          "name": "cream",
+          "hex": "#F3EDE1",
+          "role": "纸雕底色"
+        },
+        {
+          "name": "coral",
+          "hex": "#E67152",
+          "role": "前层纸色"
+        },
+        {
+          "name": "teal",
+          "hex": "#2F8F83",
+          "role": "中层纸色"
+        },
+        {
+          "name": "gold",
+          "hex": "#C9A35A",
+          "role": "细节点缀"
+        }
+      ],
+      "elements": [
+        "层叠纸雕",
+        "柔和阴影",
+        "镂空字",
+        "纸片边缘"
+      ],
+      "typeStyle": "镂空纸雕感粗字",
+      "layout": "多层纸景由前向后叠进，标题置于留白区",
+      "promptStyle": "纸雕层叠3D海报，奶油白、珊瑚橙、松石绿与金，层叠纸雕、柔和阴影与精致镂空字",
+      "negative": "赛博霓虹, 金属铬, 暗黑电影, 像素块",
+      "fits": [
+        "教育产品",
+        "文化展览",
+        "生活品牌",
+        "礼品电商"
+      ],
+      "avoid": [
+        "赛博霓虹",
+        "金属铬",
+        "暗黑电影",
+        "像素块"
+      ]
+    },
+    {
+      "id": "neon-tube",
+      "aliases": [],
+      "name": "Neon Tube",
+      "zh": "霓虹灯管",
+      "group": "dimensional",
+      "tags": [
+        "neon",
+        "tube",
+        "night",
+        "glow",
+        "signage"
+      ],
+      "mood": [
+        "夜晚",
+        "醒目",
+        "都市"
+      ],
+      "summary": "纯黑底、电光粉、青蓝与琥珀黄，弯曲灯管、玻璃反光与发光轮廓字营造夜景招牌。",
+      "palette": [
+        {
+          "name": "black",
+          "hex": "#07070A",
+          "role": "深色底"
+        },
+        {
+          "name": "hot-pink",
+          "hex": "#FF3EA5",
+          "role": "霓虹主色"
+        },
+        {
+          "name": "cyan",
+          "hex": "#35D6F5",
+          "role": "霓虹辅色"
+        },
+        {
+          "name": "amber",
+          "hex": "#FFB13B",
+          "role": "暖色强调"
+        }
+      ],
+      "elements": [
+        "弯曲灯管",
+        "玻璃反光",
+        "发光轮廓字",
+        "暗色墙面"
+      ],
+      "typeStyle": "霓虹灯管连笔字或粗轮廓字",
+      "layout": "灯管大字居中，光晕向四周衰减",
+      "promptStyle": "霓虹灯管海报，纯黑底、电光粉、青蓝与琥珀黄，弯曲灯管、玻璃反光与发光轮廓字",
+      "negative": "自然日光, 做旧纸张, 柔和粉彩, 极简留白",
+      "fits": [
+        "夜间活动",
+        "音乐产品",
+        "酒吧餐饮",
+        "潮流品牌"
+      ],
+      "avoid": [
+        "自然日光",
+        "做旧纸张",
+        "柔和粉彩",
+        "极简留白"
+      ]
+    },
+    {
+      "id": "blister-pack",
+      "aliases": [],
+      "name": "Blister Pack Toy",
+      "zh": "吸塑包装玩具",
+      "group": "dimensional",
+      "tags": [
+        "blister",
+        "toy",
+        "packaging",
+        "retail",
+        "gloss"
+      ],
+      "mood": [
+        "复古",
+        "趣味",
+        "商品感"
+      ],
+      "summary": "白、亮橙、湖蓝与银色，透明吸塑罩、卡纸背板、折光与粗体字模拟玩具吸塑包装。",
+      "palette": [
+        {
+          "name": "white",
+          "hex": "#F7F7F2",
+          "role": "卡纸底色"
+        },
+        {
+          "name": "orange",
+          "hex": "#FF7A1A",
+          "role": "主色块"
+        },
+        {
+          "name": "lake-blue",
+          "hex": "#2BA6C9",
+          "role": "辅助色块"
+        },
+        {
+          "name": "silver",
+          "hex": "#C9CED4",
+          "role": "吸塑反光"
+        }
+      ],
+      "elements": [
+        "透明吸塑罩",
+        "卡纸背板",
+        "折光边缘",
+        "粗体字"
+      ],
+      "typeStyle": "圆润粗体商品字",
+      "layout": "玩具主体置入包装框，标题与标签围绕卡纸",
+      "promptStyle": "吸塑包装玩具海报，白、亮橙、湖蓝与银色，透明吸塑罩、卡纸背板、折光与粗体字",
+      "negative": "暗黑奢华, 古典油画, 水彩晕染, 极简留白",
+      "fits": [
+        "潮玩品牌",
+        "消费应用",
+        "礼品电商",
+        "游戏产品"
+      ],
+      "avoid": [
+        "暗黑奢华",
+        "古典油画",
+        "水彩晕染",
+        "极简留白"
+      ]
+    },
+    {
+      "id": "architectural-model",
+      "aliases": [],
+      "name": "Architectural Model 3D",
+      "zh": "建筑模型 3D",
+      "group": "dimensional",
+      "tags": [
+        "architecture",
+        "model",
+        "maquette",
+        "studio",
+        "3d"
+      ],
+      "mood": [
+        "理性",
+        "精巧",
+        "空间感"
+      ],
+      "summary": "白卡纸、椴木、浅灰与苔绿，微缩建筑体块、模型底座与方向性棚光呈现建筑模型质感。",
+      "palette": [
+        {
+          "name": "card",
+          "hex": "#F1EEE6",
+          "role": "白卡纸体块"
+        },
+        {
+          "name": "basswood",
+          "hex": "#C9A06C",
+          "role": "木质体块"
+        },
+        {
+          "name": "gray",
+          "hex": "#A7A9A6",
+          "role": "底座阴影"
+        },
+        {
+          "name": "moss",
+          "hex": "#73845C",
+          "role": "景观点缀"
+        }
+      ],
+      "elements": [
+        "微缩建筑体块",
+        "模型底座",
+        "方向性棚光",
+        "细线标尺"
+      ],
+      "typeStyle": "细无衬线配技术编号",
+      "layout": "模型占据中心，标题与标尺沿底座排列",
+      "promptStyle": "建筑模型3D海报，白卡纸、椴木、浅灰与苔绿，微缩建筑体块、模型底座与方向性棚光",
+      "negative": "霓虹撞色, 卡通贴纸, 像素游戏, 厚重油画",
+      "fits": [
+        "建筑服务",
+        "设计工具",
+        "空间产品",
+        "开发者平台"
+      ],
+      "avoid": [
+        "霓虹撞色",
+        "卡通贴纸",
+        "像素游戏",
+        "厚重油画"
+      ]
+    },
+    {
+      "id": "y2k-chrome",
+      "aliases": [],
+      "name": "Y2K Chrome",
+      "zh": "Y2K 千禧铬金属",
+      "group": "digital-retro",
+      "tags": [
+        "y2k",
+        "chrome",
+        "retro-future",
+        "2000s",
+        "metallic"
+      ],
+      "mood": [
+        "千禧",
+        "闪亮",
+        "俏皮未来"
+      ],
+      "summary": "银色铬面、冰蓝、亮粉与黑，液态金属字、星芒、气泡圆球和科技网格。",
+      "palette": [
+        {
+          "name": "silver",
+          "hex": "#D9DEE5",
+          "role": "铬面主色"
+        },
+        {
+          "name": "ice",
+          "hex": "#8EDBFF",
+          "role": "冰蓝光"
+        },
+        {
+          "name": "pink",
+          "hex": "#FF6FC8",
+          "role": "亮粉强调"
+        },
+        {
+          "name": "black",
+          "hex": "#11131A",
+          "role": "深色背景"
+        }
+      ],
+      "elements": [
+        "液态金属字",
+        "星芒",
+        "气泡圆球",
+        "科技网格"
+      ],
+      "typeStyle": "圆润厚重的 Y2K 展示字，金属高光",
+      "layout": "中心字标配环绕星芒与气泡，网格作底",
+      "promptStyle": "Y2K千禧海报，银色铬面、冰蓝、亮粉与黑，液态金属字、星芒、气泡圆球与科技网格",
+      "negative": "东方水墨, 复古木刻, 极简留白, 暖黄旧纸",
+      "fits": [
+        "消费应用",
+        "音乐与潮流",
+        "社交产品",
+        "新品发布"
+      ],
+      "avoid": [
+        "东方水墨",
+        "木刻版画",
+        "极简留白",
+        "暖黄旧纸"
+      ]
+    },
+    {
+      "id": "vaporwave-synthwave",
+      "aliases": [],
+      "name": "Vaporwave Synthwave",
+      "zh": "蒸汽波合成波",
+      "group": "digital-retro",
+      "tags": [
+        "vaporwave",
+        "synthwave",
+        "neon",
+        "80s",
+        "retro-digital"
+      ],
+      "mood": [
+        "霓虹",
+        "怀旧",
+        "夜色"
+      ],
+      "summary": "紫红、霓虹青、日落橙与深蓝，网格地平线、渐变落日、老电脑窗口和像素字。",
+      "palette": [
+        {
+          "name": "midnight",
+          "hex": "#15103A",
+          "role": "夜空底"
+        },
+        {
+          "name": "magenta",
+          "hex": "#FF3EA5",
+          "role": "霓虹主色"
+        },
+        {
+          "name": "cyan",
+          "hex": "#35E7F2",
+          "role": "霓虹副色"
+        },
+        {
+          "name": "sunset",
+          "hex": "#FF8A3D",
+          "role": "落日暖色"
+        }
+      ],
+      "elements": [
+        "网格地平线",
+        "渐变落日",
+        "老电脑窗口",
+        "像素与霓虹字"
+      ],
+      "typeStyle": "像素字或霓虹管展示字",
+      "layout": "上方落日与下方网格，窗口与标题叠在中心",
+      "promptStyle": "蒸汽波合成波海报，紫红、霓虹青、日落橙与深蓝，网格地平线、渐变落日、老电脑窗口与像素字",
+      "negative": "自然纸质, 极简白底, 商务正式, 手绘水彩",
+      "fits": [
+        "音乐产品",
+        "游戏社区",
+        "潮流活动",
+        "AI 玩具"
+      ],
+      "avoid": [
+        "自然纸质",
+        "极简白底",
+        "商务正式",
+        "水彩手绘"
+      ]
+    },
+    {
+      "id": "frutiger-aero",
+      "aliases": [],
+      "name": "Frutiger Aero",
+      "zh": "Frutiger Aero",
+      "group": "digital-retro",
+      "tags": [
+        "aero",
+        "2000s",
+        "glossy",
+        "nature",
+        "optimistic"
+      ],
+      "mood": [
+        "清澈",
+        "乐观",
+        "科技自然"
+      ],
+      "summary": "天蓝、草绿、白色与亮黄，通透水珠、玻璃高光、绿叶和蓝天白云。",
+      "palette": [
+        {
+          "name": "sky",
+          "hex": "#69C8F2",
+          "role": "天空底"
+        },
+        {
+          "name": "grass",
+          "hex": "#69C24A",
+          "role": "自然绿"
+        },
+        {
+          "name": "white",
+          "hex": "#F4FBFD",
+          "role": "云与高光"
+        },
+        {
+          "name": "sun",
+          "hex": "#FFE45C",
+          "role": "亮黄点缀"
+        }
+      ],
+      "elements": [
+        "通透水珠",
+        "玻璃高光",
+        "绿叶",
+        "蓝天白云"
+      ],
+      "typeStyle": "圆润无衬线，带轻微玻璃高光",
+      "layout": "天空与草地分层，主体像漂浮在清新自然中",
+      "promptStyle": "Frutiger Aero海报，天蓝、草绿、白色与亮黄，通透水珠、玻璃高光、绿叶与蓝天白云",
+      "negative": "暗黑哥特, 做旧纸张, 粗野涂鸦, 低饱和灰调",
+      "fits": [
+        "消费应用",
+        "绿色科技",
+        "健康产品",
+        "操作系统工具"
+      ],
+      "avoid": [
+        "暗黑哥特",
+        "做旧纸张",
+        "粗野涂鸦",
+        "灰暗低饱和"
+      ]
+    },
+    {
+      "id": "pixel-art-8bit",
+      "aliases": [],
+      "name": "8-bit Pixel Art",
+      "zh": "8 位像素",
+      "group": "digital-retro",
+      "tags": [
+        "pixel",
+        "8bit",
+        "game",
+        "retro",
+        "blocky"
+      ],
+      "mood": [
+        "游戏",
+        "复古",
+        "趣致"
+      ],
+      "summary": "深蓝、亮青、橙红与奶白，大颗粒像素、游戏机窗口、阶梯描边和像素大字。",
+      "palette": [
+        {
+          "name": "navy",
+          "hex": "#1A2340",
+          "role": "夜色底"
+        },
+        {
+          "name": "cyan",
+          "hex": "#46E0E8",
+          "role": "亮青主色"
+        },
+        {
+          "name": "orange",
+          "hex": "#FF7A45",
+          "role": "橙红强调"
+        },
+        {
+          "name": "cream",
+          "hex": "#FFF4D6",
+          "role": "像素白"
+        }
+      ],
+      "elements": [
+        "大颗粒像素",
+        "游戏机窗口",
+        "阶梯描边",
+        "像素大字"
+      ],
+      "typeStyle": "点阵像素字体，边缘硬朗",
+      "layout": "游戏画面式构图，底部或顶部配状态栏",
+      "promptStyle": "8位像素艺术海报，深蓝、亮青、橙红与奶白，大颗粒像素、游戏机窗口、阶梯描边与像素大字",
+      "negative": "写实照片, 光滑3D, 细线条矢量, 优雅衬线",
+      "fits": [
+        "游戏产品",
+        "开发者工具",
+        "趣味应用",
+        "活动宣传"
+      ],
+      "avoid": [
+        "写实照片",
+        "光滑 3D",
+        "细线矢量",
+        "优雅衬线"
+      ]
+    },
+    {
+      "id": "win95-desktop",
+      "aliases": [],
+      "name": "Win95 Desktop",
+      "zh": "90 年代桌面系统",
+      "group": "digital-retro",
+      "tags": [
+        "win95",
+        "desktop",
+        "retro-ui",
+        "pixel",
+        "90s"
+      ],
+      "mood": [
+        "怀旧",
+        "功能感",
+        "趣味"
+      ],
+      "summary": "青绿、灰、深蓝与亮黄，复古窗口、立体按钮、像素图标与对话框组成 90 年代系统界面。",
+      "palette": [
+        {
+          "name": "teal",
+          "hex": "#008080",
+          "role": "经典桌面底"
+        },
+        {
+          "name": "gray",
+          "hex": "#C0C0C0",
+          "role": "窗口面板"
+        },
+        {
+          "name": "navy",
+          "hex": "#000080",
+          "role": "标题栏"
+        },
+        {
+          "name": "yellow",
+          "hex": "#FFD700",
+          "role": "图标强调"
+        }
+      ],
+      "elements": [
+        "复古窗口",
+        "立体按钮",
+        "像素图标",
+        "系统对话框"
+      ],
+      "typeStyle": "像素感系统字与粗体标题",
+      "layout": "多个窗口错落叠放，任务栏式信息区",
+      "promptStyle": "90年代桌面系统海报，青绿、灰、深蓝与亮黄，复古窗口、立体按钮、像素图标与对话框",
+      "negative": "透明玻璃, 柔和渐变, 极简奢华, 手绘水彩",
+      "fits": [
+        "效率工具",
+        "开发者产品",
+        "怀旧游戏",
+        "文件管理"
+      ],
+      "avoid": [
+        "透明玻璃",
+        "柔和渐变",
+        "极简奢华",
+        "手绘水彩"
+      ]
+    },
+    {
+      "id": "cassette-futurism",
+      "aliases": [],
+      "name": "Cassette Futurism",
+      "zh": "磁带未来主义",
+      "group": "digital-retro",
+      "tags": [
+        "cassette",
+        "futurism",
+        "crt",
+        "analog",
+        "sci-fi"
+      ],
+      "mood": [
+        "复古未来",
+        "冷静",
+        "叙事"
+      ],
+      "summary": "暖橙、棕褐、奶油白与青绿，磁带、扫描线、复古仪表与圆角大字呈现模拟未来感。",
+      "palette": [
+        {
+          "name": "warm-orange",
+          "hex": "#D97932",
+          "role": "主视觉暖色"
+        },
+        {
+          "name": "brown",
+          "hex": "#4A372B",
+          "role": "设备深色"
+        },
+        {
+          "name": "cream",
+          "hex": "#EFE2C8",
+          "role": "屏幕与纸色"
+        },
+        {
+          "name": "teal",
+          "hex": "#397C7A",
+          "role": "仪表辅色"
+        }
+      ],
+      "elements": [
+        "磁带",
+        "扫描线",
+        "复古仪表",
+        "圆角大字"
+      ],
+      "typeStyle": "圆角科技无衬线配等宽读数",
+      "layout": "设备与磁带横向排布，标题嵌入面板",
+      "promptStyle": "磁带未来主义海报，暖橙、棕褐、奶油白与青绿，磁带、扫描线、复古仪表与圆角大字",
+      "negative": "透明玻璃, 高饱和粉彩, 极简纯白, 古典花边",
+      "fits": [
+        "音频产品",
+        "开发者工具",
+        "科幻内容",
+        "独立游戏"
+      ],
+      "avoid": [
+        "透明玻璃",
+        "高饱和粉彩",
+        "极简纯白",
+        "古典花边"
+      ]
+    },
+    {
+      "id": "gameboy-monochrome",
+      "aliases": [],
+      "name": "Game Boy Monochrome",
+      "zh": "掌机单色像素",
+      "group": "digital-retro",
+      "tags": [
+        "gameboy",
+        "monochrome",
+        "pixel",
+        "lcd",
+        "handheld"
+      ],
+      "mood": [
+        "怀旧",
+        "轻快",
+        "游戏感"
+      ],
+      "summary": "橄榄绿液晶、深绿与黄绿，点阵像素、掌机框体与像素大字呈现单色掌机屏幕气质。",
+      "palette": [
+        {
+          "name": "lcd",
+          "hex": "#9BBC0F",
+          "role": "液晶亮部"
+        },
+        {
+          "name": "mid-green",
+          "hex": "#8BAC0F",
+          "role": "中间调"
+        },
+        {
+          "name": "dark-green",
+          "hex": "#306230",
+          "role": "像素阴影"
+        },
+        {
+          "name": "deep",
+          "hex": "#0F380F",
+          "role": "深色轮廓"
+        }
+      ],
+      "elements": [
+        "点阵像素",
+        "掌机框体",
+        "像素大字",
+        "小图标网格"
+      ],
+      "typeStyle": "点阵像素字，边缘阶梯清晰",
+      "layout": "像素场景居中，框体与按键元素环绕",
+      "promptStyle": "掌机单色像素海报，橄榄绿液晶、深绿与黄绿，点阵像素、掌机框体与像素大字",
+      "negative": "写实照片, 柔和渐变, 透明玻璃, 细衬线",
+      "fits": [
+        "游戏产品",
+        "独立开发者",
+        "怀旧活动",
+        "教育游戏"
+      ],
+      "avoid": [
+        "写实照片",
+        "柔和渐变",
+        "透明玻璃",
+        "细衬线"
+      ]
+    },
+    {
+      "id": "vhs-glitch",
+      "aliases": [],
+      "name": "VHS Glitch",
+      "zh": "VHS 录像带",
+      "group": "digital-retro",
+      "tags": [
+        "vhs",
+        "glitch",
+        "scanline",
+        "80s",
+        "video"
+      ],
+      "mood": [
+        "复古",
+        "故障感",
+        "夜生活"
+      ],
+      "summary": "黑、荧光粉、青色与米白，录像带标签、扫描线、时间码与粗体字呈现 VHS 录像带质感。",
+      "palette": [
+        {
+          "name": "black",
+          "hex": "#0A0A0C",
+          "role": "暗底"
+        },
+        {
+          "name": "hot-pink",
+          "hex": "#FF3C9E",
+          "role": "荧光强调"
+        },
+        {
+          "name": "cyan",
+          "hex": "#35D9E8",
+          "role": "冷色偏移"
+        },
+        {
+          "name": "cream",
+          "hex": "#EFE9DD",
+          "role": "标签与文字"
+        }
+      ],
+      "elements": [
+        "录像带标签",
+        "扫描线",
+        "时间码",
+        "粗体字"
+      ],
+      "typeStyle": "粗无衬线字加等宽时间码",
+      "layout": "录像带标签框分区，标题横贯画面",
+      "promptStyle": "VHS录像带复古海报，黑、荧光粉、青色与米白，录像带标签、扫描线、时间码与粗体字",
+      "negative": "自然日光, 水彩手绘, 古典奢华, 极简纯白",
+      "fits": [
+        "音乐产品",
+        "视频工具",
+        "潮流活动",
+        "独立游戏"
+      ],
+      "avoid": [
+        "自然日光",
+        "水彩手绘",
+        "古典奢华",
+        "极简纯白"
+      ]
+    },
+    {
+      "id": "web1-early-web",
+      "aliases": [],
+      "name": "Early Web 1.0",
+      "zh": "早期互联网风格",
+      "group": "digital-retro",
+      "tags": [
+        "web1",
+        "retro-web",
+        "pixel",
+        "html",
+        "90s"
+      ],
+      "mood": [
+        "直白",
+        "有趣",
+        "互联网考古"
+      ],
+      "summary": "米灰、链接蓝、荧光绿与黑，表格边框、像素按钮、访问计数与等宽字重现早期互联网页面。",
+      "palette": [
+        {
+          "name": "bg",
+          "hex": "#D8D3C8",
+          "role": "页面灰底"
+        },
+        {
+          "name": "link-blue",
+          "hex": "#0000EE",
+          "role": "链接蓝"
+        },
+        {
+          "name": "lime",
+          "hex": "#2ED573",
+          "role": "亮绿强调"
+        },
+        {
+          "name": "black",
+          "hex": "#111111",
+          "role": "边框文字"
+        }
+      ],
+      "elements": [
+        "表格边框",
+        "像素按钮",
+        "访问计数器",
+        "等宽小字"
+      ],
+      "typeStyle": "默认系统字与等宽字混排",
+      "layout": "表格式多栏布局，横线与按钮分隔信息",
+      "promptStyle": "早期互联网海报，米灰、链接蓝、荧光绿与黑，表格边框、像素按钮、访问计数与等宽字",
+      "negative": "透明玻璃, 3D 渲染, 极简奢华, 暗黑电影",
+      "fits": [
+        "开发者工具",
+        "建站产品",
+        "怀旧社区",
+        "独立游戏"
+      ],
+      "avoid": [
+        "透明玻璃",
+        "3D 渲染",
+        "极简奢华",
+        "暗黑电影"
+      ]
+    },
+    {
+      "id": "arcade-crt",
+      "aliases": [],
+      "name": "Arcade CRT",
+      "zh": "街机 CRT",
+      "group": "digital-retro",
+      "tags": [
+        "arcade",
+        "crt",
+        "pixel",
+        "neon",
+        "game"
+      ],
+      "mood": [
+        "热血",
+        "霓虹",
+        "游戏厅"
+      ],
+      "summary": "纯黑、霓虹黄、正红与青蓝，街机框体、分数排行、扫描线与像素大字呈现街机厅能量。",
+      "palette": [
+        {
+          "name": "black",
+          "hex": "#08080A",
+          "role": "街机暗底"
+        },
+        {
+          "name": "neon-yellow",
+          "hex": "#FFE600",
+          "role": "分数强调"
+        },
+        {
+          "name": "red",
+          "hex": "#FF3B30",
+          "role": "主视觉撞色"
+        },
+        {
+          "name": "cyan",
+          "hex": "#2ED9F0",
+          "role": "冷色霓虹"
+        }
+      ],
+      "elements": [
+        "街机框体",
+        "分数排行",
+        "扫描线",
+        "像素大字"
+      ],
+      "typeStyle": "像素大字配街机分数体",
+      "layout": "屏幕式主框居中，分数与按钮沿边缘排列",
+      "promptStyle": "街机CRT海报，纯黑、霓虹黄、正红与青蓝，街机框体、分数排行、扫描线与像素大字",
+      "negative": "自然日光, 柔和粉彩, 做旧纸张, 极简留白",
+      "fits": [
+        "游戏产品",
+        "电竞活动",
+        "开发者社区",
+        "潮流品牌"
+      ],
+      "avoid": [
+        "自然日光",
+        "柔和粉彩",
+        "做旧纸张",
+        "极简留白"
+      ]
+    },
+    {
+      "id": "flat-editorial-illustration",
+      "aliases": [],
+      "name": "Flat Editorial Illustration",
+      "zh": "扁平编辑插画",
+      "group": "illustration",
+      "tags": [
+        "flat",
+        "illustration",
+        "editorial",
+        "characters",
+        "friendly"
+      ],
+      "mood": [
+        "友好",
+        "清晰",
+        "故事"
+      ],
+      "summary": "奶油白、珊瑚红、雾蓝与深绿，大色块人物场景、简化几何形和无描边。",
+      "palette": [
+        {
+          "name": "cream",
+          "hex": "#F6EBDD",
+          "role": "背景"
+        },
+        {
+          "name": "coral",
+          "hex": "#E86A4A",
+          "role": "人物主色"
+        },
+        {
+          "name": "mist",
+          "hex": "#7DA7B8",
+          "role": "辅助色"
+        },
+        {
+          "name": "forest",
+          "hex": "#285943",
+          "role": "深色结构"
+        }
+      ],
+      "elements": [
+        "大色块人物场景",
+        "简化几何形",
+        "无描边扁平色块",
+        "叙事小道具"
+      ],
+      "typeStyle": "圆润无衬线标题",
+      "layout": "场景插画占据主体，标题放在留白区",
+      "promptStyle": "扁平编辑插画海报，奶油白、珊瑚红、雾蓝与深绿，大色块人物场景、简化几何形与无描边",
+      "negative": "写实照片, 金属质感, 粗野涂鸦, 暗黑恐怖",
+      "fits": [
+        "协作工具",
+        "内容平台",
+        "教育产品",
+        "消费服务"
+      ],
+      "avoid": [
+        "写实照片",
+        "金属高光",
+        "粗野涂鸦",
+        "恐怖暗黑"
+      ]
+    },
+    {
+      "id": "comic-ink",
+      "aliases": [],
+      "name": "Comic Ink",
+      "zh": "美漫墨线",
+      "group": "illustration",
+      "tags": [
+        "comic",
+        "ink",
+        "halftone",
+        "action",
+        "bold"
+      ],
+      "mood": [
+        "动感",
+        "戏剧",
+        "有力"
+      ],
+      "summary": "米白纸、纯黑粗线、正红与亮黄，速度线、爆炸框、网点阴影和漫画标题。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#F5EEDB",
+          "role": "漫画纸底"
+        },
+        {
+          "name": "black",
+          "hex": "#111111",
+          "role": "墨线与阴影"
+        },
+        {
+          "name": "red",
+          "hex": "#D92D20",
+          "role": "爆炸强调"
+        },
+        {
+          "name": "yellow",
+          "hex": "#FFD43B",
+          "role": "高亮点缀"
+        }
+      ],
+      "elements": [
+        "纯黑粗线",
+        "速度线",
+        "爆炸框",
+        "网点阴影"
+      ],
+      "typeStyle": "粗壮漫画标题字，可带描边",
+      "layout": "分格式漫画画面，标题压在爆炸框中",
+      "promptStyle": "美漫墨线海报，米白纸、纯黑粗线、正红与亮黄，速度线、爆炸框、网点阴影与漫画标题",
+      "negative": "柔和粉彩, 写实照片, 光滑3D, 极简留白",
+      "fits": [
+        "游戏产品",
+        "活动宣传",
+        "内容平台",
+        "开发者社区"
+      ],
+      "avoid": [
+        "柔和粉彩",
+        "写实照片",
+        "光滑 3D",
+        "极简留白"
+      ]
+    },
+    {
+      "id": "botanical-organic",
+      "aliases": [],
+      "name": "Botanical Organic",
+      "zh": "植物自然",
+      "group": "illustration",
+      "tags": [
+        "botanical",
+        "organic",
+        "nature",
+        "leaves",
+        "calm"
+      ],
+      "mood": [
+        "自然",
+        "清新",
+        "柔和"
+      ],
+      "summary": "鼠尾草绿、陶土红、奶油白与深棕，叶片插画、有机曲线、纸张纹理和优雅衬线字。",
+      "palette": [
+        {
+          "name": "cream",
+          "hex": "#F3ECDD",
+          "role": "纸底"
+        },
+        {
+          "name": "sage",
+          "hex": "#91A88B",
+          "role": "植物主色"
+        },
+        {
+          "name": "terracotta",
+          "hex": "#C86B4A",
+          "role": "暖色点缀"
+        },
+        {
+          "name": "brown",
+          "hex": "#3F3428",
+          "role": "文字与枝干"
+        }
+      ],
+      "elements": [
+        "叶片插画",
+        "有机曲线",
+        "纸张纹理",
+        "自然边框"
+      ],
+      "typeStyle": "优雅衬线标题配清爽小字",
+      "layout": "植物从边缘环绕，中心留给主体与标题",
+      "promptStyle": "植物自然海报，鼠尾草绿、陶土红、奶油白与深棕，叶片插画、有机曲线、纸张纹理与优雅衬线字",
+      "negative": "赛博霓虹, 金属铬, 粗野涂鸦, 暗黑科技",
+      "fits": [
+        "健康产品",
+        "茶饮食品",
+        "环保品牌",
+        "生活方式"
+      ],
+      "avoid": [
+        "赛博霓虹",
+        "金属铬",
+        "粗野涂鸦",
+        "暗黑科技"
+      ]
+    },
+    {
+      "id": "kawaii-pastel",
+      "aliases": [],
+      "name": "Kawaii Pastel",
+      "zh": "可爱粉彩",
+      "group": "illustration",
+      "tags": [
+        "kawaii",
+        "pastel",
+        "cute",
+        "sticker",
+        "playful"
+      ],
+      "mood": [
+        "萌",
+        "轻松",
+        "治愈"
+      ],
+      "summary": "马卡龙粉、薄荷绿、奶油黄与淡紫，圆润角色、贴纸白边、小星星和气泡大字。",
+      "palette": [
+        {
+          "name": "pink",
+          "hex": "#FFD6E5",
+          "role": "背景"
+        },
+        {
+          "name": "mint",
+          "hex": "#BDEBD6",
+          "role": "辅助色"
+        },
+        {
+          "name": "butter",
+          "hex": "#FFF0B8",
+          "role": "暖色点缀"
+        },
+        {
+          "name": "lilac",
+          "hex": "#D9C8F5",
+          "role": "阴影与装饰"
+        }
+      ],
+      "elements": [
+        "圆润角色",
+        "贴纸白边",
+        "小星星与气泡",
+        "圆角大字"
+      ],
+      "typeStyle": "圆润泡泡展示字",
+      "layout": "角色居中或成群，贴纸和星星环绕",
+      "promptStyle": "可爱粉彩海报，马卡龙粉、薄荷绿、奶油黄与淡紫，圆润角色、贴纸白边、小星星与气泡大字",
+      "negative": "暗黑血腥, 尖锐金属, 写实照片, 粗野涂鸦",
+      "fits": [
+        "消费应用",
+        "日历与待办",
+        "教育产品",
+        "社交产品"
+      ],
+      "avoid": [
+        "暗黑血腥",
+        "尖锐金属",
+        "写实照片",
+        "粗野涂鸦"
+      ]
+    },
+    {
+      "id": "ligne-claire",
+      "aliases": [],
+      "name": "Ligne Claire",
+      "zh": "清晰线条插画",
+      "group": "illustration",
+      "tags": [
+        "ligne-claire",
+        "ink",
+        "flat",
+        "comic",
+        "editorial"
+      ],
+      "mood": [
+        "清晰",
+        "轻快",
+        "叙事"
+      ],
+      "summary": "奶油白、砖红、灰蓝与墨黑，均匀细墨线、平涂色块与清晰轮廓呈现清线漫画风格。",
+      "palette": [
+        {
+          "name": "cream",
+          "hex": "#F5EEDC",
+          "role": "纸色底"
+        },
+        {
+          "name": "brick",
+          "hex": "#C95B42",
+          "role": "主色块"
+        },
+        {
+          "name": "slate-blue",
+          "hex": "#5E7E98",
+          "role": "辅助色"
+        },
+        {
+          "name": "ink",
+          "hex": "#20201D",
+          "role": "均匀墨线"
+        }
+      ],
+      "elements": [
+        "均匀细墨线",
+        "平涂色块",
+        "清晰轮廓",
+        "简化场景"
+      ],
+      "typeStyle": "手写感清晰标题配小号说明",
+      "layout": "角色与场景平铺，标题在留白区横排",
+      "promptStyle": "清晰线条插画海报，奶油白、砖红、灰蓝与墨黑，均匀细墨线、平涂色块与清晰轮廓",
+      "negative": "厚涂油画, 霓虹发光, 3D 塑料, 密集网点",
+      "fits": [
+        "教育产品",
+        "旅行品牌",
+        "内容平台",
+        "生活方式"
+      ],
+      "avoid": [
+        "厚涂油画",
+        "霓虹发光",
+        "3D 塑料",
+        "密集网点"
+      ]
+    },
+    {
+      "id": "gouache-storybook",
+      "aliases": [],
+      "name": "Gouache Storybook",
+      "zh": "水粉绘本",
+      "group": "illustration",
+      "tags": [
+        "gouache",
+        "storybook",
+        "painterly",
+        "warm",
+        "children"
+      ],
+      "mood": [
+        "温暖",
+        "故事感",
+        "柔和"
+      ],
+      "summary": "奶油白、森林绿、赭黄与灰蓝，手绘水粉肌理、柔和笔触与故事书构图充满温度。",
+      "palette": [
+        {
+          "name": "cream",
+          "hex": "#F4E9D4",
+          "role": "纸色底"
+        },
+        {
+          "name": "forest",
+          "hex": "#2F5544",
+          "role": "主色"
+        },
+        {
+          "name": "ochre",
+          "hex": "#D29A45",
+          "role": "暖色光感"
+        },
+        {
+          "name": "dusty-blue",
+          "hex": "#7B9AA8",
+          "role": "远景辅助"
+        }
+      ],
+      "elements": [
+        "手绘水粉肌理",
+        "柔和笔触",
+        "故事书构图",
+        "自然场景"
+      ],
+      "typeStyle": "柔和手写标题配绘本小字",
+      "layout": "自然场景铺满底色，标题融入天空或留白",
+      "promptStyle": "水粉绘本海报，奶油白、森林绿、赭黄与灰蓝，手绘水粉肌理、柔和笔触与故事书构图",
+      "negative": "赛博霓虹, 硬边矢量, 金属铬, 像素块",
+      "fits": [
+        "儿童教育",
+        "生活方式",
+        "出版品牌",
+        "旅行产品"
+      ],
+      "avoid": [
+        "赛博霓虹",
+        "硬边矢量",
+        "金属铬",
+        "像素块"
+      ]
+    },
+    {
+      "id": "anime-cel",
+      "aliases": [],
+      "name": "Anime Cel",
+      "zh": "赛璐璐动画",
+      "group": "illustration",
+      "tags": [
+        "anime",
+        "cel",
+        "animation",
+        "vivid",
+        "youth"
+      ],
+      "mood": [
+        "明快",
+        "青春",
+        "动感"
+      ],
+      "summary": "晴空蓝、珊瑚红、深蓝与奶油白，平涂赛璐璐、明快高光与速度线表现动画镜头感。",
+      "palette": [
+        {
+          "name": "sky",
+          "hex": "#4FB8F0",
+          "role": "晴空底色"
+        },
+        {
+          "name": "coral",
+          "hex": "#F26B5E",
+          "role": "主视觉暖色"
+        },
+        {
+          "name": "navy",
+          "hex": "#1F2E5A",
+          "role": "阴影与描线"
+        },
+        {
+          "name": "cream",
+          "hex": "#FFF4DF",
+          "role": "高光与文字"
+        }
+      ],
+      "elements": [
+        "赛璐璐平涂",
+        "明快高光",
+        "速度线",
+        "手绘标题"
+      ],
+      "typeStyle": "手绘动画标题字",
+      "layout": "人物或主体居中，速度线向边缘发散",
+      "promptStyle": "赛璐璐动画海报，晴空蓝、珊瑚红、深蓝与奶油白，平涂赛璐璐、明快高光与速度线",
+      "negative": "写实照片, 做旧纸张, 暗黑电影, 极简留白",
+      "fits": [
+        "游戏产品",
+        "青年社区",
+        "内容平台",
+        "活动宣传"
+      ],
+      "avoid": [
+        "写实照片",
+        "做旧纸张",
+        "暗黑电影",
+        "极简留白"
+      ]
+    },
+    {
+      "id": "folk-art-floral",
+      "aliases": [],
+      "name": "Folk Art Floral",
+      "zh": "民间装饰插画",
+      "group": "illustration",
+      "tags": [
+        "folk",
+        "floral",
+        "pattern",
+        "symmetric",
+        "handmade"
+      ],
+      "mood": [
+        "热烈",
+        "民俗",
+        "装饰"
+      ],
+      "summary": "朱红、靛蓝、草绿与米白，对称花卉、民俗纹样、平面造型与手写标题形成民间装饰感。",
+      "palette": [
+        {
+          "name": "vermilion",
+          "hex": "#C8402F",
+          "role": "主色"
+        },
+        {
+          "name": "indigo",
+          "hex": "#263E78",
+          "role": "深色纹样"
+        },
+        {
+          "name": "grass",
+          "hex": "#5E8B4D",
+          "role": "植物辅助"
+        },
+        {
+          "name": "cream",
+          "hex": "#F2E6CE",
+          "role": "底色与留白"
+        }
+      ],
+      "elements": [
+        "对称花卉",
+        "民俗纹样",
+        "平面造型",
+        "手写标题"
+      ],
+      "typeStyle": "手写装饰字配小号说明",
+      "layout": "中轴对称，花卉与边框环绕主视觉",
+      "promptStyle": "民间装饰插画海报，朱红、靛蓝、草绿与米白，对称花卉、民俗纹样、平面造型与手写标题",
+      "negative": "赛博霓虹, 透明玻璃, 极简科技, 金属铬",
+      "fits": [
+        "茶饮品牌",
+        "文旅产品",
+        "节庆活动",
+        "手作品牌"
+      ],
+      "avoid": [
+        "赛博霓虹",
+        "透明玻璃",
+        "极简科技",
+        "金属铬"
+      ]
+    },
+    {
+      "id": "vector-ribbon",
+      "aliases": [],
+      "name": "Vector Ribbon",
+      "zh": "几何丝带插画",
+      "group": "illustration",
+      "tags": [
+        "vector",
+        "ribbon",
+        "gradient",
+        "abstract",
+        "modern"
+      ],
+      "mood": [
+        "流畅",
+        "现代",
+        "轻盈"
+      ],
+      "summary": "珊瑚橙、靛蓝、薄荷绿与奶油白，流动丝带、平面渐变与抽象人物构成现代矢量插画。",
+      "palette": [
+        {
+          "name": "coral",
+          "hex": "#F0785A",
+          "role": "主丝带色"
+        },
+        {
+          "name": "indigo",
+          "hex": "#3346A8",
+          "role": "深色丝带"
+        },
+        {
+          "name": "mint",
+          "hex": "#7FD6B8",
+          "role": "清新辅助"
+        },
+        {
+          "name": "cream",
+          "hex": "#F7F0E0",
+          "role": "背景与留白"
+        }
+      ],
+      "elements": [
+        "流动丝带",
+        "平面渐变",
+        "抽象人物",
+        "圆润大字"
+      ],
+      "typeStyle": "圆润几何无衬线，字重饱满",
+      "layout": "丝带曲线贯穿画面，标题嵌入曲线留白",
+      "promptStyle": "几何丝带插画海报，珊瑚橙、靛蓝、薄荷绿与奶油白，流动丝带、平面渐变与抽象人物",
+      "negative": "做旧纸张, 粗野涂鸦, 暗黑电影, 硬边像素",
+      "fits": [
+        "协作工具",
+        "金融科技",
+        "健康应用",
+        "创意平台"
+      ],
+      "avoid": [
+        "做旧纸张",
+        "粗野涂鸦",
+        "暗黑电影",
+        "硬边像素"
+      ]
+    },
+    {
+      "id": "airbrush-fantasy",
+      "aliases": [],
+      "name": "Airbrush Fantasy",
+      "zh": "复古喷绘奇幻",
+      "group": "illustration",
+      "tags": [
+        "airbrush",
+        "fantasy",
+        "80s",
+        "gradient",
+        "sci-fi"
+      ],
+      "mood": [
+        "梦幻",
+        "复古",
+        "史诗"
+      ],
+      "summary": "深紫、青绿、落日橙与奶油白，柔和喷枪渐变、奇幻地貌与星点呈现复古科幻喷绘。",
+      "palette": [
+        {
+          "name": "deep-purple",
+          "hex": "#2B1B5A",
+          "role": "夜空底色"
+        },
+        {
+          "name": "teal",
+          "hex": "#2E9A94",
+          "role": "远景光感"
+        },
+        {
+          "name": "sunset-orange",
+          "hex": "#F28B46",
+          "role": "落日强调"
+        },
+        {
+          "name": "cream",
+          "hex": "#F5E8CF",
+          "role": "星点与大标题"
+        }
+      ],
+      "elements": [
+        "柔和喷枪渐变",
+        "奇幻地貌",
+        "星点",
+        "手写标题"
+      ],
+      "typeStyle": "复古科幻手写标题字",
+      "layout": "奇幻地平线横贯，标题放置于夜空留白",
+      "promptStyle": "复古喷绘奇幻海报，深紫、青绿、落日橙与奶油白，柔和喷枪渐变、奇幻地貌与星点",
+      "negative": "极简纯白, 硬边矢量, 粗野涂鸦, 写实产品棚拍",
+      "fits": [
+        "独立游戏",
+        "科幻内容",
+        "音乐产品",
+        "播客"
+      ],
+      "avoid": [
+        "极简纯白",
+        "硬边矢量",
+        "粗野涂鸦",
+        "写实产品棚拍"
+      ]
+    },
+    {
+      "id": "sunlit-editorial-photo",
+      "aliases": [],
+      "name": "Sunlit Editorial Photo",
+      "zh": "日光编辑摄影",
+      "group": "photo-layout",
+      "tags": [
+        "photo",
+        "sunlight",
+        "editorial",
+        "lifestyle",
+        "warm"
+      ],
+      "mood": [
+        "真实",
+        "温暖",
+        "生活"
+      ],
+      "summary": "暖米色、木色、奶油白与柔和阴影，真实窗光、浅景深静物和杂志排版。",
+      "palette": [
+        {
+          "name": "cream",
+          "hex": "#F4E9D8",
+          "role": "墙面与留白"
+        },
+        {
+          "name": "wood",
+          "hex": "#B8895A",
+          "role": "桌面材质"
+        },
+        {
+          "name": "sage",
+          "hex": "#9CAA8E",
+          "role": "植物点缀"
+        },
+        {
+          "name": "ink",
+          "hex": "#322B24",
+          "role": "文字"
+        }
+      ],
+      "elements": [
+        "真实窗光",
+        "浅景深静物",
+        "木桌与植物",
+        "杂志式标题"
+      ],
+      "typeStyle": "优雅衬线标题配简洁无衬线小字",
+      "layout": "真实桌面场景，标题置于留白或画面上方",
+      "promptStyle": "日光编辑摄影海报，暖米色、木色、奶油白与柔和阴影，真实窗光、浅景深静物与杂志排版",
+      "negative": "赛博霓虹, 卡通贴纸, 粗野描边, 金属铬",
+      "fits": [
+        "生活方式",
+        "效率工具",
+        "消费品牌",
+        "内容产品"
+      ],
+      "avoid": [
+        "赛博霓虹",
+        "卡通贴纸",
+        "粗野描边",
+        "金属铬"
+      ]
+    },
+    {
+      "id": "dark-luxury-cinematic",
+      "aliases": [
+        "midnight-studio-editorial"
+      ],
+      "name": "Dark Luxury Cinematic",
+      "zh": "暗调奢华电影感",
+      "group": "photo-layout",
+      "tags": [
+        "dark",
+        "luxury",
+        "cinematic",
+        "dramatic",
+        "premium"
+      ],
+      "mood": [
+        "高级",
+        "神秘",
+        "沉稳"
+      ],
+      "summary": "墨黑、深酒红、暗金与暖白，戏剧侧光、丝绒质感、大片留白和精致衬线字。",
+      "palette": [
+        {
+          "name": "black",
+          "hex": "#0D0C0F",
+          "role": "暗场背景"
+        },
+        {
+          "name": "wine",
+          "hex": "#4A1725",
+          "role": "深红层次"
+        },
+        {
+          "name": "gold",
+          "hex": "#B8965A",
+          "role": "金属点缀"
+        },
+        {
+          "name": "ivory",
+          "hex": "#EFE6D8",
+          "role": "文字"
+        }
+      ],
+      "elements": [
+        "戏剧侧光",
+        "丝绒质感",
+        "暗金线条",
+        "大片留白"
+      ],
+      "typeStyle": "精致高对比衬线标题",
+      "layout": "暗场中主体受光，标题与留白形成对比",
+      "promptStyle": "暗调奢华电影海报，墨黑、深酒红、暗金与暖白，戏剧侧光、丝绒质感、大片留白与精致衬线字",
+      "negative": "糖果色, 卡通贴纸, 粗糙涂鸦, 明亮白底",
+      "fits": [
+        "高端服务",
+        "付费会员",
+        "金融科技",
+        "品牌升级"
+      ],
+      "avoid": [
+        "糖果色",
+        "卡通贴纸",
+        "粗糙涂鸦",
+        "明亮白底"
+      ]
+    },
+    {
+      "id": "bento-modular",
+      "aliases": [],
+      "name": "Bento Modular",
+      "zh": "Bento 模块化",
+      "group": "photo-layout",
+      "tags": [
+        "bento",
+        "modular",
+        "cards",
+        "ui",
+        "organized"
+      ],
+      "mood": [
+        "清晰",
+        "现代",
+        "有序"
+      ],
+      "summary": "深蓝底、亮白、薄荷绿与橙色，圆角信息卡片、清晰分区、粗体数字和图标。",
+      "palette": [
+        {
+          "name": "navy",
+          "hex": "#111C33",
+          "role": "深色底"
+        },
+        {
+          "name": "white",
+          "hex": "#F7F9FB",
+          "role": "卡片"
+        },
+        {
+          "name": "mint",
+          "hex": "#7CE2C0",
+          "role": "功能强调"
+        },
+        {
+          "name": "orange",
+          "hex": "#FF7A45",
+          "role": "重点数字"
+        }
+      ],
+      "elements": [
+        "圆角信息卡片",
+        "清晰分区",
+        "粗体数字",
+        "简洁图标"
+      ],
+      "typeStyle": "现代无衬线，数字粗大",
+      "layout": "大小不一的圆角模块拼成完整版面",
+      "promptStyle": "Bento模块化海报，深蓝底、亮白、薄荷绿与橙色，圆角信息卡片、清晰分区、粗体数字与图标",
+      "negative": "写实照片, 古典花边, 粗糙纸纹, 迷幻扭曲",
+      "fits": [
+        "效率工具",
+        "AI 产品",
+        "数据面板",
+        "SaaS 产品"
+      ],
+      "avoid": [
+        "写实照片",
+        "古典花边",
+        "粗糙纸纹",
+        "迷幻扭曲"
+      ]
+    },
+    {
+      "id": "infographic-editorial",
+      "aliases": [],
+      "name": "Infographic Editorial",
+      "zh": "信息图编辑",
+      "group": "photo-layout",
+      "tags": [
+        "infographic",
+        "diagram",
+        "editorial",
+        "process",
+        "clear"
+      ],
+      "mood": [
+        "清晰",
+        "理性",
+        "说明"
+      ],
+      "summary": "米白、深蓝、橘红与浅灰，箭头流程、编号步骤、细线图表和清晰无衬线字。",
+      "palette": [
+        {
+          "name": "paper",
+          "hex": "#F8F4EA",
+          "role": "米白底"
+        },
+        {
+          "name": "navy",
+          "hex": "#153A5B",
+          "role": "主文字与图形"
+        },
+        {
+          "name": "orange",
+          "hex": "#F0653D",
+          "role": "关键步骤"
+        },
+        {
+          "name": "grey",
+          "hex": "#D7D5CE",
+          "role": "辅助线"
+        }
+      ],
+      "elements": [
+        "箭头流程",
+        "编号步骤",
+        "细线图表",
+        "清晰标签"
+      ],
+      "typeStyle": "清晰无衬线，数字醒目",
+      "layout": "流程或分栏图解，标题与步骤清晰分层",
+      "promptStyle": "信息图编辑海报，米白、深蓝、橘红与浅灰，箭头流程、编号步骤、细线图表与清晰无衬线字",
+      "negative": "写实摄影, 粗野涂鸦, 迷幻扭曲, 暗黑恐怖",
+      "fits": [
+        "开发者工具",
+        "工作流产品",
+        "API 文档",
+        "效率工具"
+      ],
+      "avoid": [
+        "写实摄影",
+        "粗野涂鸦",
+        "迷幻扭曲",
+        "暗黑恐怖"
+      ]
+    },
+    {
+      "id": "minimal-product-studio",
+      "aliases": [],
+      "name": "Minimal Product Studio",
+      "zh": "极简产品棚拍",
+      "group": "photo-layout",
+      "tags": [
+        "product",
+        "studio",
+        "minimal",
+        "clean",
+        "premium"
+      ],
+      "mood": [
+        "干净",
+        "专业",
+        "高级"
+      ],
+      "summary": "浅灰、纯白与一抹亮色，无缝背景、清晰接触阴影与大面积留白突出产品本身。",
+      "palette": [
+        {
+          "name": "light-gray",
+          "hex": "#E8E8E5",
+          "role": "无缝背景"
+        },
+        {
+          "name": "white",
+          "hex": "#FAFAF8",
+          "role": "高光与留白"
+        },
+        {
+          "name": "accent",
+          "hex": "#FF6B35",
+          "role": "单一亮色"
+        },
+        {
+          "name": "charcoal",
+          "hex": "#222222",
+          "role": "标题文字"
+        }
+      ],
+      "elements": [
+        "无缝背景",
+        "清晰接触阴影",
+        "大面积留白",
+        "简洁标签"
+      ],
+      "typeStyle": "中性无衬线，字距克制",
+      "layout": "主体居中或偏置，留白与文字保持呼吸感",
+      "promptStyle": "极简产品棚拍海报，浅灰、纯白与一抹亮色，无缝背景、清晰接触阴影与大面积留白",
+      "negative": "繁复花纹, 赛博霓虹, 粗野拼贴, 做旧纸感",
+      "fits": [
+        "硬件产品",
+        "B2B SaaS",
+        "设计工具",
+        "高端服务"
+      ],
+      "avoid": [
+        "繁复花纹",
+        "赛博霓虹",
+        "粗野拼贴",
+        "做旧纸感"
+      ]
+    },
+    {
+      "id": "documentary-street",
+      "aliases": [],
+      "name": "Documentary Street",
+      "zh": "纪实街拍",
+      "group": "photo-layout",
+      "tags": [
+        "documentary",
+        "street",
+        "grain",
+        "candid",
+        "editorial"
+      ],
+      "mood": [
+        "真实",
+        "粗粝",
+        "现场感"
+      ],
+      "summary": "水泥灰、暖红、黑与米白，自然街景、胶片颗粒、抓拍构图与粗体说明字呈现纪实气质。",
+      "palette": [
+        {
+          "name": "concrete",
+          "hex": "#7C7D79",
+          "role": "街景灰调"
+        },
+        {
+          "name": "warm-red",
+          "hex": "#C44B3A",
+          "role": "现场强调色"
+        },
+        {
+          "name": "black",
+          "hex": "#191919",
+          "role": "深阴影与文字"
+        },
+        {
+          "name": "off-white",
+          "hex": "#EFE9DD",
+          "role": "留白与标题"
+        }
+      ],
+      "elements": [
+        "自然街景",
+        "胶片颗粒",
+        "抓拍构图",
+        "粗体说明字"
+      ],
+      "typeStyle": "粗压缩无衬线配小号图注",
+      "layout": "照片满版，标题与图注压在留白角落",
+      "promptStyle": "纪实街拍海报，水泥灰、暖红、黑与米白，自然街景、胶片颗粒、抓拍构图与粗体说明字",
+      "negative": "塑料3D, 霓虹渐变, 卡通贴纸, 精致花边",
+      "fits": [
+        "内容平台",
+        "城市服务",
+        "独立媒体",
+        "潮流品牌"
+      ],
+      "avoid": [
+        "塑料3D",
+        "霓虹渐变",
+        "卡通贴纸",
+        "精致花边"
+      ]
+    },
+    {
+      "id": "duotone-portrait",
+      "aliases": [],
+      "name": "Duotone Portrait",
+      "zh": "双色调人像",
+      "group": "photo-layout",
+      "tags": [
+        "duotone",
+        "portrait",
+        "grain",
+        "editorial",
+        "bold"
+      ],
+      "mood": [
+        "强烈",
+        "现代",
+        "有态度"
+      ],
+      "summary": "钴蓝、珊瑚红、黑与白，双色网点、强烈明暗、大头像裁切与粗体标题形成双色人像版面。",
+      "palette": [
+        {
+          "name": "cobalt",
+          "hex": "#2148A8",
+          "role": "暗部色调"
+        },
+        {
+          "name": "coral",
+          "hex": "#F0604D",
+          "role": "亮部色调"
+        },
+        {
+          "name": "black",
+          "hex": "#111111",
+          "role": "深阴影"
+        },
+        {
+          "name": "white",
+          "hex": "#F8F4EC",
+          "role": "高光与文字"
+        }
+      ],
+      "elements": [
+        "双色网点",
+        "强烈明暗",
+        "大头像裁切",
+        "粗体标题"
+      ],
+      "typeStyle": "粗无衬线大标题配窄体说明",
+      "layout": "大头像占据主体，标题压在肩部留白",
+      "promptStyle": "双色调人像海报，钴蓝、珊瑚红、黑与白，双色网点、强烈明暗、大头像裁切与粗体标题",
+      "negative": "柔和粉彩, 手绘水彩, 透明玻璃, 极简纯白",
+      "fits": [
+        "内容平台",
+        "文化活动",
+        "播客",
+        "潮流品牌"
+      ],
+      "avoid": [
+        "柔和粉彩",
+        "手绘水彩",
+        "透明玻璃",
+        "极简纯白"
+      ]
+    },
+    {
+      "id": "polaroid-scrapbook",
+      "aliases": [],
+      "name": "Polaroid Scrapbook",
+      "zh": "拍立得手账",
+      "group": "photo-layout",
+      "tags": [
+        "polaroid",
+        "scrapbook",
+        "collage",
+        "memory",
+        "lifestyle"
+      ],
+      "mood": [
+        "亲切",
+        "日常",
+        "怀旧"
+      ],
+      "summary": "奶油白、雾蓝、亮橙与墨黑，白边拍立得、纸胶带、手写批注与拼贴排版像一页旅行手账。",
+      "palette": [
+        {
+          "name": "cream",
+          "hex": "#F4EDDF",
+          "role": "手账底色"
+        },
+        {
+          "name": "mist-blue",
+          "hex": "#9DB7C8",
+          "role": "照片冷调"
+        },
+        {
+          "name": "orange",
+          "hex": "#F58B3B",
+          "role": "胶带强调"
+        },
+        {
+          "name": "ink",
+          "hex": "#22201D",
+          "role": "手写与边框"
+        }
+      ],
+      "elements": [
+        "白边拍立得",
+        "纸胶带",
+        "手写批注",
+        "拼贴排版"
+      ],
+      "typeStyle": "手写批注配简洁小字",
+      "layout": "多张白边照片错落，胶带与手写字连接",
+      "promptStyle": "拍立得手账海报，奶油白、雾蓝、亮橙与墨黑，白边拍立得、纸胶带、手写批注与拼贴",
+      "negative": "暗黑奢华, 赛博霓虹, 硬边3D, 极简科技",
+      "fits": [
+        "生活应用",
+        "旅行产品",
+        "社交平台",
+        "咖啡品牌"
+      ],
+      "avoid": [
+        "暗黑奢华",
+        "赛博霓虹",
+        "硬边3D",
+        "极简科技"
+      ]
+    },
+    {
+      "id": "cinematic-widescreen",
+      "aliases": [],
+      "name": "Cinematic Widescreen",
+      "zh": "电影宽银幕",
+      "group": "photo-layout",
+      "tags": [
+        "cinematic",
+        "widescreen",
+        "dramatic",
+        "film",
+        "premium"
+      ],
+      "mood": [
+        "宏大",
+        "沉浸",
+        "紧张"
+      ],
+      "summary": "深蓝、暖橙、灰黑与米白，宽银幕黑边、逆光剪影与导演署名式排版营造电影画面。",
+      "palette": [
+        {
+          "name": "deep-blue",
+          "hex": "#14233C",
+          "role": "夜景深色"
+        },
+        {
+          "name": "warm-orange",
+          "hex": "#E88A45",
+          "role": "逆光暖色"
+        },
+        {
+          "name": "near-black",
+          "hex": "#0C0C0D",
+          "role": "黑边与阴影"
+        },
+        {
+          "name": "off-white",
+          "hex": "#F0E9DC",
+          "role": "字幕文字"
+        }
+      ],
+      "elements": [
+        "宽银幕黑边",
+        "逆光剪影",
+        "导演署名式排版",
+        "字幕条"
+      ],
+      "typeStyle": "细无衬线字幕配克制署名",
+      "layout": "上下黑边夹住主画面，标题置于下方字幕区",
+      "promptStyle": "电影宽银幕海报，深蓝、暖橙、灰黑与米白，宽银幕黑边、逆光剪影与导演署名式排版",
+      "negative": "像素游戏, 卡通贴纸, 柔和粉彩, 手绘涂鸦",
+      "fits": [
+        "视频工具",
+        "影视内容",
+        "游戏产品",
+        "高端品牌"
+      ],
+      "avoid": [
+        "像素游戏",
+        "卡通贴纸",
+        "柔和粉彩",
+        "手绘涂鸦"
+      ]
+    },
+    {
+      "id": "magazine-cover",
+      "aliases": [],
+      "name": "Magazine Cover",
+      "zh": "时尚杂志封面",
+      "group": "photo-layout",
+      "tags": [
+        "magazine",
+        "cover",
+        "fashion",
+        "glossy",
+        "pop"
+      ],
+      "mood": [
+        "时髦",
+        "醒目",
+        "商业"
+      ],
+      "summary": "亮粉、奶油白、墨黑与金色，超大刊头、封面导语、人物特写与条码组成时尚杂志封面。",
+      "palette": [
+        {
+          "name": "hot-pink",
+          "hex": "#F04A8B",
+          "role": "主背景色"
+        },
+        {
+          "name": "cream",
+          "hex": "#F7EFE1",
+          "role": "刊头与留白"
+        },
+        {
+          "name": "black",
+          "hex": "#121212",
+          "role": "正文与条码"
+        },
+        {
+          "name": "gold",
+          "hex": "#C9A45B",
+          "role": "小标题强调"
+        }
+      ],
+      "elements": [
+        "超大刊头",
+        "封面导语",
+        "人物特写",
+        "条码"
+      ],
+      "typeStyle": "高对比衬线刊头配粗无衬线导语",
+      "layout": "刊头压顶，人物特写居中，导语沿两侧排列",
+      "promptStyle": "时尚杂志封面海报，亮粉、奶油白、墨黑与金色，超大刊头、封面导语、人物特写与条码",
+      "negative": "做旧纸张, 极简留白, 水彩手绘, 暗黑恐怖",
+      "fits": [
+        "消费品牌",
+        "内容平台",
+        "时尚电商",
+        "活动宣传"
+      ],
+      "avoid": [
+        "做旧纸张",
+        "极简留白",
+        "水彩手绘",
+        "暗黑恐怖"
+      ]
+    },
+    {
+      "id": "grain-gradient-aurora",
+      "aliases": [],
+      "name": "Grain Gradient Aurora",
+      "zh": "颗粒极光渐变",
+      "group": "experimental",
+      "tags": [
+        "gradient",
+        "grain",
+        "aurora",
+        "dreamy",
+        "modern"
+      ],
+      "mood": [
+        "梦幻",
+        "柔和",
+        "潮流"
+      ],
+      "summary": "深紫、湖蓝、蜜桃粉与薄荷绿，柔和光晕、细颗粒噪点和大号简洁字。",
+      "palette": [
+        {
+          "name": "violet",
+          "hex": "#5B4B9A",
+          "role": "深紫底"
+        },
+        {
+          "name": "lake",
+          "hex": "#47B7D4",
+          "role": "湖蓝光晕"
+        },
+        {
+          "name": "peach",
+          "hex": "#FFB09C",
+          "role": "蜜桃粉光晕"
+        },
+        {
+          "name": "mint",
+          "hex": "#A6F0D2",
+          "role": "薄荷点缀"
+        }
+      ],
+      "elements": [
+        "柔和极光光晕",
+        "细颗粒噪点",
+        "圆润色团",
+        "大号简洁字"
+      ],
+      "typeStyle": "大号简洁无衬线，字重中等",
+      "layout": "光晕作背景，标题居中或左上，留出呼吸感",
+      "promptStyle": "颗粒极光渐变海报，深紫、湖蓝、蜜桃粉与薄荷绿，柔和光晕、细颗粒噪点与大号简洁字",
+      "negative": "粗野描边, 木刻刀痕, 写实照片, 暗黑恐怖",
+      "fits": [
+        "AI 产品",
+        "社交应用",
+        "内容平台",
+        "健康产品"
+      ],
+      "avoid": [
+        "粗野描边",
+        "木刻刀痕",
+        "写实照片",
+        "暗黑恐怖"
+      ]
+    },
+    {
+      "id": "maximalist-pattern",
+      "aliases": [],
+      "name": "Maximalist Pattern",
+      "zh": "极繁图案",
+      "group": "experimental",
+      "tags": [
+        "maximalist",
+        "pattern",
+        "dense",
+        "colorful",
+        "decorative"
+      ],
+      "mood": [
+        "热烈",
+        "繁复",
+        "大胆"
+      ],
+      "summary": "饱和红、宝蓝、明黄与绿，满版花纹、重复几何、密集装饰和夸张大字。",
+      "palette": [
+        {
+          "name": "red",
+          "hex": "#E23A2E",
+          "role": "主色"
+        },
+        {
+          "name": "blue",
+          "hex": "#2457C5",
+          "role": "对比色"
+        },
+        {
+          "name": "yellow",
+          "hex": "#F6C633",
+          "role": "亮点"
+        },
+        {
+          "name": "green",
+          "hex": "#1F7A54",
+          "role": "辅助色"
+        }
+      ],
+      "elements": [
+        "满版花纹",
+        "重复几何",
+        "密集装饰",
+        "夸张大字"
+      ],
+      "typeStyle": "粗重装饰展示字，可带描边",
+      "layout": "满版重复纹样，标题压在中心或边缘",
+      "promptStyle": "极繁图案海报，饱和红、宝蓝、明黄与绿，满版花纹、重复几何、密集装饰与夸张大字",
+      "negative": "极简留白, 灰暗低饱和, 写实摄影, 单调金属",
+      "fits": [
+        "潮流品牌",
+        "活动宣传",
+        "内容平台",
+        "消费应用"
+      ],
+      "avoid": [
+        "极简留白",
+        "灰暗低饱和",
+        "写实摄影",
+        "单调金属"
+      ]
+    },
+    {
+      "id": "streetwear-poster",
+      "aliases": [],
+      "name": "Streetwear Poster",
+      "zh": "街头服饰海报",
+      "group": "experimental",
+      "tags": [
+        "streetwear",
+        "bold-type",
+        "sticker",
+        "urban",
+        "sport"
+      ],
+      "mood": [
+        "酷",
+        "直接",
+        "街头"
+      ],
+      "summary": "黑、荧光绿、亮橙与白，超大粗体字、金属银编号、拼贴贴纸和运动感排版。",
+      "palette": [
+        {
+          "name": "black",
+          "hex": "#0C0C0C",
+          "role": "深色底"
+        },
+        {
+          "name": "lime",
+          "hex": "#B7FF2A",
+          "role": "荧光主色"
+        },
+        {
+          "name": "orange",
+          "hex": "#FF6A1A",
+          "role": "亮橙强调"
+        },
+        {
+          "name": "white",
+          "hex": "#F3F3EE",
+          "role": "文字与贴纸"
+        }
+      ],
+      "elements": [
+        "超大粗体字",
+        "金属银编号",
+        "拼贴贴纸",
+        "运动感条码"
+      ],
+      "typeStyle": "超粗扩展无衬线，紧凑堆叠",
+      "layout": "大字占满版面，贴纸与编号叠压",
+      "promptStyle": "街头服饰海报，黑、荧光绿、亮橙与白，超大粗体字、金属银编号、拼贴贴纸与运动感排版",
+      "negative": "柔和粉彩, 古典衬线, 优雅花边, 写实风景",
+      "fits": [
+        "潮流品牌",
+        "开发者周边",
+        "活动宣传",
+        "音乐产品"
+      ],
+      "avoid": [
+        "柔和粉彩",
+        "古典衬线",
+        "优雅花边",
+        "写实风景"
+      ]
+    },
+    {
+      "id": "art-nouveau",
+      "aliases": [],
+      "name": "Art Nouveau",
+      "zh": "新艺术运动",
+      "group": "experimental",
+      "tags": [
+        "nouveau",
+        "ornamental",
+        "curves",
+        "floral",
+        "vintage"
+      ],
+      "mood": [
+        "优雅",
+        "浪漫",
+        "装饰"
+      ],
+      "summary": "奶油黄、墨绿、酒红与金色，流动藤蔓曲线、花卉边框、装饰圆拱和优雅衬线字。",
+      "palette": [
+        {
+          "name": "cream",
+          "hex": "#F1E3BF",
+          "role": "暖纸底"
+        },
+        {
+          "name": "forest",
+          "hex": "#1F4A3A",
+          "role": "主深色"
+        },
+        {
+          "name": "wine",
+          "hex": "#7A2E3A",
+          "role": "花卉点缀"
+        },
+        {
+          "name": "gold",
+          "hex": "#C29B4A",
+          "role": "线条装饰"
+        }
+      ],
+      "elements": [
+        "流动藤蔓曲线",
+        "花卉边框",
+        "装饰圆拱",
+        "优雅衬线字"
+      ],
+      "typeStyle": "高对比优雅衬线，字形舒展",
+      "layout": "装饰边框环绕，主体与标题置于拱形结构中",
+      "promptStyle": "新艺术运动海报，奶油黄、墨绿、酒红与金色，流动藤蔓曲线、花卉边框、装饰圆拱与优雅衬线字",
+      "negative": "赛博霓虹, 像素方块, 粗野涂鸦, 金属铬",
+      "fits": [
+        "生活方式",
+        "茶饮与食品",
+        "文化艺术",
+        "高端品牌"
+      ],
+      "avoid": [
+        "赛博霓虹",
+        "像素方块",
+        "粗野涂鸦",
+        "金属铬"
+      ]
+    },
+    {
+      "id": "glitch-art",
+      "aliases": [],
+      "name": "Glitch Art",
+      "zh": "故障艺术",
+      "group": "experimental",
+      "tags": [
+        "glitch",
+        "rgb",
+        "digital",
+        "pixel",
+        "cyber"
+      ],
+      "mood": [
+        "数字",
+        "不安",
+        "前卫"
+      ],
+      "summary": "纯黑、青色、品红与白，RGB偏移、扫描线、数据碎片与像素大字呈现数字故障美学。",
+      "palette": [
+        {
+          "name": "black",
+          "hex": "#050507",
+          "role": "深色底"
+        },
+        {
+          "name": "cyan",
+          "hex": "#00F0FF",
+          "role": "冷通道偏移"
+        },
+        {
+          "name": "magenta",
+          "hex": "#FF2E88",
+          "role": "暖通道偏移"
+        },
+        {
+          "name": "white",
+          "hex": "#F2F2F2",
+          "role": "像素文字"
+        }
+      ],
+      "elements": [
+        "RGB偏移",
+        "扫描线",
+        "数据碎片",
+        "像素大字"
+      ],
+      "typeStyle": "像素字与断开重影大字",
+      "layout": "水平切片错位，标题横贯画面",
+      "promptStyle": "故障艺术海报，纯黑、青色、品红与白，RGB偏移、扫描线、数据碎片与像素大字",
+      "negative": "自然风光, 水彩手绘, 古典油画, 温馨家居",
+      "fits": [
+        "开发者工具",
+        "电子音乐",
+        "安全产品",
+        "游戏产品"
+      ],
+      "avoid": [
+        "自然风光",
+        "水彩手绘",
+        "古典油画",
+        "温馨家居"
+      ]
+    },
+    {
+      "id": "cyberpunk-neon",
+      "aliases": [],
+      "name": "Cyberpunk Neon",
+      "zh": "赛博朋克霓虹",
+      "group": "experimental",
+      "tags": [
+        "cyberpunk",
+        "neon",
+        "night",
+        "city",
+        "sci-fi"
+      ],
+      "mood": [
+        "未来",
+        "潮湿",
+        "强烈"
+      ],
+      "summary": "午夜蓝、霓虹青、品红与琥珀黄，雨夜街景、发光招牌、雾气与科技感大字构成赛博都市。",
+      "palette": [
+        {
+          "name": "midnight",
+          "hex": "#0B1026",
+          "role": "夜色底"
+        },
+        {
+          "name": "neon-cyan",
+          "hex": "#2DE2E6",
+          "role": "霓虹冷光"
+        },
+        {
+          "name": "magenta",
+          "hex": "#F6378F",
+          "role": "霓虹暖光"
+        },
+        {
+          "name": "amber",
+          "hex": "#F7B548",
+          "role": "招牌点缀"
+        }
+      ],
+      "elements": [
+        "雨夜街景",
+        "发光招牌",
+        "雾气",
+        "科技感大字"
+      ],
+      "typeStyle": "窄体重科技感无衬线，带发光",
+      "layout": "城市纵深街景，标题压在霓虹招牌区",
+      "promptStyle": "赛博朋克霓虹海报，午夜蓝、霓虹青、品红与琥珀黄，雨夜街景、发光招牌、雾气与大字",
+      "negative": "自然日光, 柔和粉彩, 水彩手绘, 极简留白",
+      "fits": [
+        "游戏产品",
+        "AI 产品",
+        "电子音乐",
+        "科幻内容"
+      ],
+      "avoid": [
+        "自然日光",
+        "柔和粉彩",
+        "水彩手绘",
+        "极简留白"
+      ]
+    },
+    {
+      "id": "solarpunk",
+      "aliases": [],
+      "name": "Solarpunk",
+      "zh": "太阳朋克",
+      "group": "experimental",
+      "tags": [
+        "solarpunk",
+        "green",
+        "optimistic",
+        "organic",
+        "future"
+      ],
+      "mood": [
+        "明亮",
+        "希望",
+        "自然"
+      ],
+      "summary": "草绿、暖金、天蓝与奶油白，有机建筑、繁茂植物、明亮日光与圆润大字描绘乐观未来。",
+      "palette": [
+        {
+          "name": "grass",
+          "hex": "#5FA85A",
+          "role": "植物主色"
+        },
+        {
+          "name": "warm-gold",
+          "hex": "#F2C15A",
+          "role": "日光强调"
+        },
+        {
+          "name": "sky",
+          "hex": "#7FC8E8",
+          "role": "天空辅助"
+        },
+        {
+          "name": "cream",
+          "hex": "#F7F1DF",
+          "role": "建筑与留白"
+        }
+      ],
+      "elements": [
+        "有机建筑",
+        "繁茂植物",
+        "明亮日光",
+        "圆润大字"
+      ],
+      "typeStyle": "圆润无衬线，亲切舒展",
+      "layout": "建筑与植物层叠，标题融入天空留白",
+      "promptStyle": "太阳朋克海报，草绿、暖金、天蓝与奶油白，有机建筑、繁茂植物、明亮日光与圆润大字",
+      "negative": "暗黑电影, 赛博故障, 做旧废土, 粗野涂鸦",
+      "fits": [
+        "清洁能源",
+        "健康生活",
+        "教育产品",
+        "社区平台"
+      ],
+      "avoid": [
+        "暗黑电影",
+        "赛博故障",
+        "做旧废土",
+        "粗野涂鸦"
+      ]
+    },
+    {
+      "id": "wabi-sabi",
+      "aliases": [],
+      "name": "Wabi Sabi",
+      "zh": "侘寂",
+      "group": "experimental",
+      "tags": [
+        "wabi-sabi",
+        "calm",
+        "texture",
+        "asymmetry",
+        "natural"
+      ],
+      "mood": [
+        "安静",
+        "质朴",
+        "时间感"
+      ],
+      "summary": "灰褐、陶土、炭黑与沙色，粗粝肌理、不对称留白、自然器物与克制题字传达侘寂美学。",
+      "palette": [
+        {
+          "name": "taupe",
+          "hex": "#8A7F70",
+          "role": "灰褐底色"
+        },
+        {
+          "name": "clay",
+          "hex": "#B07A5B",
+          "role": "陶土主色"
+        },
+        {
+          "name": "charcoal",
+          "hex": "#2B2927",
+          "role": "深色器物"
+        },
+        {
+          "name": "sand",
+          "hex": "#DDD1BC",
+          "role": "留白与文字"
+        }
+      ],
+      "elements": [
+        "粗粝肌理",
+        "不对称留白",
+        "自然器物",
+        "克制题字"
+      ],
+      "typeStyle": "克制细宋体或手写题字",
+      "layout": "器物偏置，大面积安静留白",
+      "promptStyle": "侘寂海报，灰褐、陶土、炭黑与沙色，粗粝肌理、不对称留白、自然器物与克制题字",
+      "negative": "高饱和撞色, 霓虹灯管, 金属铬, 卡通贴纸",
+      "fits": [
+        "茶饮品牌",
+        "生活方式",
+        "艺术空间",
+        "健康产品"
+      ],
+      "avoid": [
+        "高饱和撞色",
+        "霓虹灯管",
+        "金属铬",
+        "卡通贴纸"
+      ]
+    },
+    {
+      "id": "surreal-montage",
+      "aliases": [],
+      "name": "Surreal Montage",
+      "zh": "超现实蒙太奇",
+      "group": "experimental",
+      "tags": [
+        "surreal",
+        "montage",
+        "dreamlike",
+        "scale",
+        "editorial"
+      ],
+      "mood": [
+        "梦境",
+        "想象",
+        "张力"
+      ],
+      "summary": "晴空蓝、沙色、朱红与墨黑，尺度反差、异想建筑、云层与电影感大字构成超现实蒙太奇。",
+      "palette": [
+        {
+          "name": "sky",
+          "hex": "#78B8E0",
+          "role": "天空底色"
+        },
+        {
+          "name": "sand",
+          "hex": "#E4C89F",
+          "role": "地面暖色"
+        },
+        {
+          "name": "vermilion",
+          "hex": "#D94B36",
+          "role": "视觉焦点"
+        },
+        {
+          "name": "ink",
+          "hex": "#17191C",
+          "role": "深阴影与文字"
+        }
+      ],
+      "elements": [
+        "尺度反差",
+        "异想建筑",
+        "云层",
+        "电影感大字"
+      ],
+      "typeStyle": "电影感粗衬线或窄体无衬线",
+      "layout": "主体置于超现实场景，标题压在天空区域",
+      "promptStyle": "超现实蒙太奇海报，晴空蓝、沙色、朱红与墨黑，尺度反差、异想建筑、云层与电影感大字",
+      "negative": "日常写实, 极简纯白, 像素游戏, 手账拼贴",
+      "fits": [
+        "创意工具",
+        "影视内容",
+        "文化活动",
+        "AI 产品"
+      ],
+      "avoid": [
+        "日常写实",
+        "极简纯白",
+        "像素游戏",
+        "手账拼贴"
+      ]
+    },
+    {
+      "id": "neo-tribal",
+      "aliases": [],
+      "name": "Neo Tribal",
+      "zh": "新部落图腾",
+      "group": "experimental",
+      "tags": [
+        "tribal",
+        "totem",
+        "pattern",
+        "bold",
+        "street"
+      ],
+      "mood": [
+        "粗犷",
+        "神秘",
+        "有力"
+      ],
+      "summary": "陶土红、墨黑、松石绿与米色，粗犷抽象符号、手绘纹样与大胆排版带来当代部落图腾感。",
+      "palette": [
+        {
+          "name": "terracotta",
+          "hex": "#B45536",
+          "role": "陶土主色"
+        },
+        {
+          "name": "black",
+          "hex": "#111010",
+          "role": "图腾线条"
+        },
+        {
+          "name": "turquoise",
+          "hex": "#2F9C8F",
+          "role": "松石绿点缀"
+        },
+        {
+          "name": "beige",
+          "hex": "#E8D9BC",
+          "role": "底色与留白"
+        }
+      ],
+      "elements": [
+        "抽象图腾符号",
+        "手绘纹样",
+        "粗黑线条",
+        "大胆排版"
+      ],
+      "typeStyle": "粗重手绘字或雕刻感无衬线",
+      "layout": "图腾符号对称或环绕，标题压住中心",
+      "promptStyle": "新部落图腾海报，陶土红、墨黑、松石绿与米色，粗犷抽象符号、手绘纹样与大胆排版",
+      "negative": "透明玻璃, 极简科技, 柔和粉彩, 精致珠宝",
+      "fits": [
+        "潮流品牌",
+        "音乐节",
+        "户外产品",
+        "独立游戏"
+      ],
+      "avoid": [
+        "透明玻璃",
+        "极简科技",
+        "柔和粉彩",
+        "精致珠宝"
+      ]
+    }
+  ]
+}
