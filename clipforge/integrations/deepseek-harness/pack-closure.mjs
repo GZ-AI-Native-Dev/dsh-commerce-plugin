@@ -27,7 +27,7 @@ const isDir = async path => { try { return (await stat(path)).isDirectory(); } c
 
 // Every package directory under a node_modules tree: direct children plus one level of scope dirs,
 // recursing into each package's own nested node_modules (pnpm keeps any conflicting copies there).
-async function collectPackages(nodeModules, found = new Map()) {
+export async function collectPackages(nodeModules, found = new Map()) {
   let entries;
   try { entries = await readdir(nodeModules); } catch { return found; }
   const visit = async dir => {
