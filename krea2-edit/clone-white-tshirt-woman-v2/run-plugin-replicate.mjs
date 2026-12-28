@@ -4,8 +4,8 @@
  * 场景：[Image 3] 为原片 10.5s 静帧（只复制房间）。
  * 转场：不传手写 transitions，由引擎按 ai-transition-prompts 设计（遮挡换装）。
  */
-import { resolveStandaloneConfig } from '/root/.dsh/profiles/web/node_modules/dsh-clipforge-commerce/config.mjs';
-import { CommerceJobs } from '/root/.dsh/profiles/web/node_modules/dsh-clipforge-commerce/jobs.mjs';
+import { resolveStandaloneConfig } from '/root/.dsh/profiles/web/node_modules/dsh-xdesign-commerce/config.mjs';
+import { CommerceJobs } from '/root/.dsh/profiles/web/node_modules/dsh-xdesign-commerce/jobs.mjs';
 
 const jobId = 'white-tshirt-v2-motion-20261130a';
 const base = '/root/video-make/krea2-edit/clone-white-tshirt-woman-v2';

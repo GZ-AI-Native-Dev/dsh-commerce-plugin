@@ -3,8 +3,8 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const env = readFileSync('/root/video-make/clipforge/data/wan-private.env', 'utf8');
-const KEY = env.match(/CLIPFORGE_VIDEO_API_KEY=(\S+)/)?.[1];
+const env = readFileSync('/root/video-make/xdesign/data/wan-private.env', 'utf8');
+const KEY = env.match(/XDESIGN_VIDEO_API_KEY=(\S+)/)?.[1];
 const BASE = 'https://dashscope-intl.aliyuncs.com/api/v1';
 const OUT = '/root/video-make/krea2-edit/kdenlive-shards/gen';
 mkdirSync(OUT, { recursive: true });

@@ -1,6 +1,6 @@
 {
  "jobId": "dryshampoo-th-plugin-commerce-15s-v4",
- "plugin": "dsh-clipforge-commerce 0.8.44 source tree (uncommitted: supportingCast, integer-second plan, fill empty referenceIds, wan3-pe dialogue quotes/voiceover placement/packagingLock verbatim + post-check, content-check bindings fix, gate Thai recognition)",
+ "plugin": "dsh-xdesign-commerce 0.8.44 source tree (uncommitted: supportingCast, integer-second plan, fill empty referenceIds, wan3-pe dialogue quotes/voiceover placement/packagingLock verbatim + post-check, content-check bindings fix, gate Thai recognition)",
  "mode": "commerce / explicit references / planner-written Thai script & shots",
  "references": {
   "image1_presenter": "cb4e1f7c32ca977af120357b35a90b20475d158247d7d7abe98ab5128dfc1d83",

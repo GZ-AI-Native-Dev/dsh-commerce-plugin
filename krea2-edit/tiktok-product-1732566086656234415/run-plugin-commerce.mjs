@@ -7,8 +7,8 @@
  * EXPLICIT_REFS=1：不用链接抓图，直接传已确认的四视图（主播）+ 包装图 + 实穿图，
  * 需求改为「给宝宝换纸尿裤」的使用演示（宝宝同框、不说话），走 referenceSetMode=off 不再生图。
  */
-import { resolveStandaloneConfig } from '/root/video-make/clipforge/integrations/deepseek-harness/config.mjs';
-import { CommerceJobs } from '/root/video-make/clipforge/integrations/deepseek-harness/jobs.mjs';
+import { resolveStandaloneConfig } from '/root/video-make/xdesign/integrations/deepseek-harness/config.mjs';
+import { CommerceJobs } from '/root/video-make/xdesign/integrations/deepseek-harness/jobs.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

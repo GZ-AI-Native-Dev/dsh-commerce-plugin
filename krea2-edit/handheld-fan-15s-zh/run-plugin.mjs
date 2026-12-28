@@ -7,8 +7,8 @@
  *   node run-plugin.mjs resume  commerce|fashion [approvalId]
  *   node run-plugin.mjs status  commerce|fashion
  */
-import { resolveStandaloneConfig } from '/root/video-make/clipforge/integrations/deepseek-harness/config.mjs';
-import { CommerceJobs } from '/root/video-make/clipforge/integrations/deepseek-harness/jobs.mjs';
+import { resolveStandaloneConfig } from '/root/video-make/xdesign/integrations/deepseek-harness/config.mjs';
+import { CommerceJobs } from '/root/video-make/xdesign/integrations/deepseek-harness/jobs.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

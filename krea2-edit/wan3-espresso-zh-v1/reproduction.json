@@ -12,11 +12,11 @@
   "taskId": "a5890984-ef6e-42bb-8396-8e02188010c6",
   "referenceImages": {
     "image1_presenter": {
-      "path": "/root/video-make/clipforge/data/harness-jobs/happywan-espresso-zh-v2b/product-1.png",
+      "path": "/root/video-make/xdesign/data/harness-jobs/happywan-espresso-zh-v2b/product-1.png",
       "sha256": "337aca367bed7062e970562cec16239497a41be6658180b8b4b3e71e75bf5fa1"
     },
     "image2_product": {
-      "path": "/root/video-make/clipforge/data/harness-jobs/happywan-espresso-zh-v2b/product-2.png",
+      "path": "/root/video-make/xdesign/data/harness-jobs/happywan-espresso-zh-v2b/product-2.png",
       "sha256": "927fd72113c7eee890b9c5529ad39d6b7dcc63036f4c8c463ef1a404137f8e48"
     }
   },

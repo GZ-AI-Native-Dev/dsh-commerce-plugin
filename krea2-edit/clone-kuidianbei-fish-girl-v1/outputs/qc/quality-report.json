@@ -1,6 +1,6 @@
 {
   "status": "delivered_with_issues",
-  "videoPath": "/root/video-make/clipforge/data/harness-jobs/kuidianbei-fish-girl-v1-motion-20261201-s2/replicate.mp4",
+  "videoPath": "/root/video-make/xdesign/data/harness-jobs/kuidianbei-fish-girl-v1-motion-20261201-s2/replicate.mp4",
   "issues": [
     {
       "check": "aspect_ratio",
@@ -22,8 +22,8 @@
     }
   ],
   "dialogue": {
-    "video": "/root/video-make/clipforge/data/harness-jobs/kuidianbei-fish-girl-v1-motion-20261201-s2/replicate.mp4",
-    "scriptFile": "/root/video-make/clipforge/data/harness-jobs/kuidianbei-fish-girl-v1-motion-20261201-s2/script.json",
+    "video": "/root/video-make/xdesign/data/harness-jobs/kuidianbei-fish-girl-v1-motion-20261201-s2/replicate.mp4",
+    "scriptFile": "/root/video-make/xdesign/data/harness-jobs/kuidianbei-fish-girl-v1-motion-20261201-s2/script.json",
     "bounds": [
       0,
       4.5,
@@ -101,22 +101,22 @@
       {
         "t": 4.433,
         "frame": 133,
-        "path": "/root/video-make/clipforge/data/harness-jobs/kuidianbei-fish-girl-v1-motion-20261201-s2/transition-review/at-00.png"
+        "path": "/root/video-make/xdesign/data/harness-jobs/kuidianbei-fish-girl-v1-motion-20261201-s2/transition-review/at-00.png"
       },
       {
         "t": 4.533,
         "frame": 136,
-        "path": "/root/video-make/clipforge/data/harness-jobs/kuidianbei-fish-girl-v1-motion-20261201-s2/transition-review/at-01.png"
+        "path": "/root/video-make/xdesign/data/harness-jobs/kuidianbei-fish-girl-v1-motion-20261201-s2/transition-review/at-01.png"
       },
       {
         "t": 9.933,
         "frame": 298,
-        "path": "/root/video-make/clipforge/data/harness-jobs/kuidianbei-fish-girl-v1-motion-20261201-s2/transition-review/at-02.png"
+        "path": "/root/video-make/xdesign/data/harness-jobs/kuidianbei-fish-girl-v1-motion-20261201-s2/transition-review/at-02.png"
       },
       {
         "t": 10.033,
         "frame": 301,
-        "path": "/root/video-make/clipforge/data/harness-jobs/kuidianbei-fish-girl-v1-motion-20261201-s2/transition-review/at-03.png"
+        "path": "/root/video-make/xdesign/data/harness-jobs/kuidianbei-fish-girl-v1-motion-20261201-s2/transition-review/at-03.png"
       }
     ],
     "instruction": "逐对检查上一镜尾帧与下一镜首帧：使用手、道具、视线、身体朝向、商品状态、构图与光线是否连续；机器切点检测不能替代动态目检"

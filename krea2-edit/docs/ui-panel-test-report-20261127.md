@@ -1,6 +1,6 @@
-# ClipForge 新面板控件实测与修复报告（0.8.35，2026-11-27）
+# Xdesign 新面板控件实测与修复报告（0.8.35，2026-11-27）
 
-范围：`clipforge/integrations/deepseek-harness/client.js` 新面板（截图同款）。  
+范围：`xdesign/integrations/deepseek-harness/client.js` 新面板（截图同款）。  
 约束：**未发起任何付费请求**；下游用 stub engine / stub fetch / 本地 whisper + ffmpeg 验证。  
 测试：`node --test test/client.test.mjs test/jobs.test.mjs test/replicate-motion.test.mjs test/transitions.test.mjs` → **64/64 通过**。  
 真实字幕链路：用已完成任务的 native 视频跑 `postprocess(subtitles:true)`，本地 ASR + ffmpeg 实际烧录并人工看帧（无付费）。
@@ -9,7 +9,7 @@
 
 - 面板参数、模式切换、保存/重置、只读禁用、时长范围、复刻固定项：**真实有效**。
 - **成片字幕已改为自动烧录**：commerce/fashion 选择字幕后，生成完成自动产出带字幕版本；时间轴用本地 whisper 逐句对齐，字体为 Noto Sans CJK SC 9 号白字黑边，底部居中，已明显小于原来的大字号。复刻模式仍固定无字幕。
-- **视频分辨率已改为面板优先**：面板选择覆盖运行环境 `CLIPFORGE_VIDEO_OPTIONS.resolution`；commerce/fashion/replicate 均按面板值提交（默认 720P）。
+- **视频分辨率已改为面板优先**：面板选择覆盖运行环境 `XDESIGN_VIDEO_OPTIONS.resolution`；commerce/fashion/replicate 均按面板值提交（默认 720P）。
 - 参考图精修/返修：真实控制 `imageRefinement.enabled` 与 `reviewRetries`；开启会产生付费图像编辑（本测试只用 stub）。
 - 图片文字翻译/地域：选择真实写入配置；当前环境已配置 `qwen-mt-image-2.0`（DashScope 国际站，key 来自 DASHSCOPE_API_KEY），profile 里保存的是 `off`；面板选 `auto`/`required` 即会启用。`必须翻译` 在服务未配置时直接报错，`自动` 未配置时保留原图。未发起付费翻译请求。
 
@@ -58,7 +58,7 @@
 ## 复跑
 
 ```bash
-cd /root/video-make/clipforge/integrations/deepseek-harness
+cd /root/video-make/xdesign/integrations/deepseek-harness
 node --test test/client.test.mjs test/jobs.test.mjs test/replicate-motion.test.mjs test/transitions.test.mjs
 ```
 
@@ -66,4 +66,4 @@ node --test test/client.test.mjs test/jobs.test.mjs test/replicate-motion.test.m
 
 0.8.35 额外修复：universal 包内 `transcribe-local.mjs` 通过 NODE_PATH 使用原生运行时 sharp，避免包内 sharp 平台不匹配导致 ASR 失败、字幕回退分镜时间；已在解包后的 0.8.35 包内重跑 postprocess 验证时间轴仍为 0–4.05 / 4.07–10.05 / 10.07–15s。
 
-包：`/root/video-make/dist/dsh-clipforge-commerce-0.8.35-universal.tgz`（sha256 `a0bf3e5e…18c775`）。
+包：`/root/video-make/dist/dsh-xdesign-commerce-0.8.35-universal.tgz`（sha256 `a0bf3e5e…18c775`）。

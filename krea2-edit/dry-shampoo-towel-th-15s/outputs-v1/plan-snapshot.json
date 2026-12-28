@@ -116,16 +116,16 @@
       }
     ]
   },
-  "planPath": "/root/video-make/clipforge/data/harness-jobs/dry-shampoo-towel-th-15s-v1/plan.json",
-  "promptPath": "/root/video-make/clipforge/data/harness-jobs/dry-shampoo-towel-th-15s-v1/prompt.txt",
+  "planPath": "/root/video-make/xdesign/data/harness-jobs/dry-shampoo-towel-th-15s-v1/plan.json",
+  "promptPath": "/root/video-make/xdesign/data/harness-jobs/dry-shampoo-towel-th-15s-v1/prompt.txt",
   "images": [
     {
       "id": 1,
-      "path": "/root/video-make/clipforge/data/harness-jobs/dry-shampoo-towel-th-15s-v1/product-1.png"
+      "path": "/root/video-make/xdesign/data/harness-jobs/dry-shampoo-towel-th-15s-v1/product-1.png"
     },
     {
       "id": 2,
-      "path": "/root/video-make/clipforge/data/harness-jobs/dry-shampoo-towel-th-15s-v1/product-2.png"
+      "path": "/root/video-make/xdesign/data/harness-jobs/dry-shampoo-towel-th-15s-v1/product-2.png"
     }
   ]
 }

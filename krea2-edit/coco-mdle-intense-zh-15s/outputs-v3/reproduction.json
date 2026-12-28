@@ -1,6 +1,6 @@
 {
   "title": "CHANEL COCO MADEMOISELLE EAU DE PARFUM INTENSE",
-  "plugin": "dsh-clipforge-commerce 0.8.49 universal；本单用同源码归档运行，最终包 sha256 d8d9537891d77ce54e0dc099c55d13b0cf25f445668972ad9a9eb778a834c400（本单跑完后仅加强了写手 brief 的道具状态措辞，提示词产出路径未变）",
+  "plugin": "dsh-xdesign-commerce 0.8.49 universal；本单用同源码归档运行，最终包 sha256 d8d9537891d77ce54e0dc099c55d13b0cf25f445668972ad9a9eb778a834c400（本单跑完后仅加强了写手 brief 的道具状态措辞，提示词产出路径未变）",
   "model": "wan3.0-video-prime",
   "provider": "alibaba",
   "options": {

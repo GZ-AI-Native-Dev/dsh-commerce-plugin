@@ -105,8 +105,8 @@
         "底座旁侧小字不清晰，未识别"
       ],
       "referenceRole": "product-views",
-      "path": "/root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-4.png",
-      "url": "file:///root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-4.png"
+      "path": "/root/video-make/xdesign/data/harness-jobs/controller-us-15s-en-v3/product-4.png",
+      "url": "file:///root/video-make/xdesign/data/harness-jobs/controller-us-15s-en-v3/product-4.png"
     },
     {
       "id": 2,
@@ -121,8 +121,8 @@
         "背面标签含条形码及细小说明文字，其余不可辨"
       ],
       "referenceRole": "product-views",
-      "path": "/root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-5.png",
-      "url": "file:///root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-5.png"
+      "path": "/root/video-make/xdesign/data/harness-jobs/controller-us-15s-en-v3/product-5.png",
+      "url": "file:///root/video-make/xdesign/data/harness-jobs/controller-us-15s-en-v3/product-5.png"
     },
     {
       "id": 3,
@@ -131,8 +131,8 @@
       "advertisingText": [],
       "uncertainText": [],
       "referenceRole": "product-detail",
-      "path": "/root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-6.png",
-      "url": "file:///root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-6.png"
+      "path": "/root/video-make/xdesign/data/harness-jobs/controller-us-15s-en-v3/product-6.png",
+      "url": "file:///root/video-make/xdesign/data/harness-jobs/controller-us-15s-en-v3/product-6.png"
     },
     {
       "id": 4,
@@ -141,8 +141,8 @@
       "advertisingText": [],
       "uncertainText": [],
       "referenceRole": "product-detail",
-      "path": "/root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-7.png",
-      "url": "file:///root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-7.png"
+      "path": "/root/video-make/xdesign/data/harness-jobs/controller-us-15s-en-v3/product-7.png",
+      "url": "file:///root/video-make/xdesign/data/harness-jobs/controller-us-15s-en-v3/product-7.png"
     },
     {
       "id": 5,
@@ -166,8 +166,8 @@
         "包装/手柄上的中文书法字样（具体字形未能确认）"
       ],
       "referenceRole": "product-kit",
-      "path": "/root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-9.png",
-      "url": "file:///root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/product-9.png"
+      "path": "/root/video-make/xdesign/data/harness-jobs/controller-us-15s-en-v3/product-9.png",
+      "url": "file:///root/video-make/xdesign/data/harness-jobs/controller-us-15s-en-v3/product-9.png"
     },
     {
       "id": 6,
@@ -178,8 +178,8 @@
         "GAMESIR（手柄本体上的品牌文字，非包装/广告文字）"
       ],
       "referenceRole": "presenter-product",
-      "path": "/root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/reference-6.png",
-      "url": "file:///root/video-make/clipforge/data/harness-jobs/controller-us-15s-en-v3/reference-6.png"
+      "path": "/root/video-make/xdesign/data/harness-jobs/controller-us-15s-en-v3/reference-6.png",
+      "url": "file:///root/video-make/xdesign/data/harness-jobs/controller-us-15s-en-v3/reference-6.png"
     }
   ],
   "prompt": "First-person UGC demo: presenter introduces the teal WUCHANG G7 Pro, demonstrates the left stick, then lowers it onto the dock; calm clear pacing. 15 seconds, 9:16. One continuous selfie take with seamless timed beats. Presenter: Adult woman matching Image 6: black tied-back hair, dark teal long-sleeve top, black trousers, natural makeup.. Setting: Indoor home desk by a window, neutral daylight, clean background, quiet room tone. Presenter appearance references Image 6. Product appearance references Image 1. Product: Teal GameSir G7 Pro WUCHANG controller, gold/mint feather-scale grips, circular face panel.; Black charging dock with white calligraphy and red seal, front face visible.; Dock lettering stays as printed; no extra advertising graphics added. Dialogue language: en-US. Voice: en-US; warm mid-pitched female, clear articulation, natural conversational pace, close-mic.\n\nShot 1 (00:00-00:05): Close-up selfie; face and teal controller front in frame. She holds the teal controller in her left hand beside her face, front facing the phone. 80mm look, soft window light, shallow depth, steady handheld. adult woman, black tied-back hair. teal controller, gold feather grips. Voice: en-US; warm mid-pitched female, clear articulation, natural conversational pace, close-mic. Sound: Close-mic presenter voice; soft hand grip on controller; quiet room tone.; only these physical sounds and the specified voice. End cue: Controller front-facing beside her face, left hand gripping the teal shell. The presenter says: \"Tired of cable clutter? Meet the wireless GameSir G7 Pro WUCHANG Edition.\" (lip sync).\n\nShot 2 (00:05-00:10): Same close-up selfie; right thumb and left stick visible. Opening (continuous): Same left-hand grip; right thumb moves onto the left stick. She eases her right thumb forward on the left stick while the controller stays front-facing. 80mm look, soft window light, shallow depth, steady handheld. adult woman, black tied-back hair. teal controller, left TMR stick. Voice: en-US; warm mid-pitched female, clear articulation, natural conversational pace, close-mic. Sound: Close-mic presenter voice; soft thumb-pad press and stick click; quiet room tone.; only these physical sounds and the specified voice. End cue: Right thumb rests on left stick; controller remains front-facing. The presenter says: \"It has TMR sticks, Hall triggers, remappable buttons, and tri-mode connectivity.\" (lip sync).\n\nShot 3 (00:10-00:15): Close-up selfie over desk; face, controller, and dock visible. Opening (motivated_cut): Same left-hand grip lowers controller toward the dock now visible on desk. She lowers the controller with her left hand onto the charging dock. 80mm look, soft daylight, shallow depth, slight handheld pause. adult woman, dark teal top. teal controller, black dock. Voice: en-US; warm mid-pitched female, clear articulation, natural conversational pace, close-mic. Sound: Close-mic presenter voice; soft plastic set-down click on dock; quiet room tone.; only these physical sounds and the specified voice. The presenter says: \"And here's the charging dock. Check out the G7 Pro WUCHANG Edition.\" (lip sync).\n\nStyle and mood: Hasselblad natural-color realism; soft daylight with teal-gold accents; calm, clear, direct-to-camera UGC mood. Only close-mic presenter voice, soft thumb/stick click, controller set-down on dock, and quiet room tone.\n\nNegative prompt list: No subtitles or advertising overlays, no watermarks, controller shell deforming, gold grip texture morphing, dock calligraphy text changing."

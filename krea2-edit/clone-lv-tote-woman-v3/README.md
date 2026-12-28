@@ -9,7 +9,7 @@ V2 成片 `clone-lv-tote-woman/outputs/clone-lv-tote-woman-v2.mp4` 的 **4–5s�
 
 ## V3 的修复内容
 
-使用 **ClipForge 官方安装包 `dist/dsh-clipforge-commerce-0.8.43-universal.tgz`（最新 0.8.43）的复刻爆款视频 / `motion` 模式**，整片 16s 单次重生成，保持声画连续。
+使用 **Xdesign 官方安装包 `dist/dsh-xdesign-commerce-0.8.43-universal.tgz`（最新 0.8.43）的复刻爆款视频 / `motion` 模式**，整片 16s 单次重生成，保持声画连续。
 
 只改镜头 2 的动作：
 

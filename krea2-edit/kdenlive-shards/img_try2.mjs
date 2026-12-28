@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-const env = readFileSync('/root/video-make/clipforge/data/wan-private.env','utf8');
-const KEY = env.match(/CLIPFORGE_VIDEO_API_KEY=(\S+)/)[1];
+const env = readFileSync('/root/video-make/xdesign/data/wan-private.env','utf8');
+const KEY = env.match(/XDESIGN_VIDEO_API_KEY=(\S+)/)[1];
 const prompt = 'Product photo of a professional black DSLR camera, exact front view, centered, whole camera fully visible, on a perfectly flat pure chroma-green background (#00FF00), even studio lighting, sharp details, no text, no watermark';
 const tries = [
   ['https://dashscope-intl.aliyuncs.com/api/v1', 'wan2.7-image'],

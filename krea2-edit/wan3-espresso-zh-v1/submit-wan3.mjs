@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const base = dirname(fileURLToPath(import.meta.url));
-const JOBS = '/root/video-make/clipforge/data/harness-jobs/happywan-espresso-zh-v2b';
+const JOBS = '/root/video-make/xdesign/data/harness-jobs/happywan-espresso-zh-v2b';
 const OUT_DIR = join(base, 'outputs');
 const MODEL = 'wan3.0-video-prime';
 const BASE_URL = 'https://dashscope-intl.aliyuncs.com/api/v1';
@@ -26,9 +26,9 @@ function loadEnv(file) {
   }
   return out;
 }
-const env = { ...loadEnv('/root/video-make/.env'), ...loadEnv('/root/video-make/clipforge/data/wan-private.env') };
-const apiKey = env.CLIPFORGE_VIDEO_API_KEY;
-if (!apiKey) { console.error('缺少 CLIPFORGE_VIDEO_API_KEY'); process.exit(1); }
+const env = { ...loadEnv('/root/video-make/.env'), ...loadEnv('/root/video-make/xdesign/data/wan-private.env') };
+const apiKey = env.XDESIGN_VIDEO_API_KEY;
+if (!apiKey) { console.error('缺少 XDESIGN_VIDEO_API_KEY'); process.exit(1); }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const dataImage = async (p) => 'data:image/png;base64,' + (await readFile(p)).toString('base64');

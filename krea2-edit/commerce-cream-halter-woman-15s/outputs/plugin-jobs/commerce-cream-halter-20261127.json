@@ -3,8 +3,8 @@
   "engine": "harness-native-v1",
   "configurationSource": {
     "kind": "host-profile",
-    "path": "/root/video-make/test6/clipforge.profile.yml",
-    "entryId": "clipforge-commerce"
+    "path": "/root/video-make/test6/xdesign.profile.yml",
+    "entryId": "xdesign-commerce"
   },
   "input": {
     "adMode": "commerce",

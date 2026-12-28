@@ -1,13 +1,13 @@
 /**
- * 复刻爆款视频：走宿主已安装的 ClipForge 插件「replicate / motion」完整流程（含 ffmpeg 场景参考图，规则26）。
+ * 复刻爆款视频：走宿主已安装的 Xdesign 插件「replicate / motion」完整流程（含 ffmpeg 场景参考图，规则26）。
  * 任务参数读本目录 task.json。
  *
  * 用法：node run-plugin-replicate.mjs scene | submit | resume <approvalId> | status
  *   scene  = 第一步：只抽参考片目检帧，返回 needsScene（不写稿、不提交）
  *   submit = 第二步：目检后手写 scene/script/bounds + replicateSceneFrame，走到付费审批暂停
  */
-import { resolveStandaloneConfig } from '/root/.dsh/profiles/web/node_modules/dsh-clipforge-commerce/config.mjs';
-import { CommerceJobs } from '/root/.dsh/profiles/web/node_modules/dsh-clipforge-commerce/jobs.mjs';
+import { resolveStandaloneConfig } from '/root/.dsh/profiles/web/node_modules/dsh-xdesign-commerce/config.mjs';
+import { CommerceJobs } from '/root/.dsh/profiles/web/node_modules/dsh-xdesign-commerce/jobs.mjs';
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

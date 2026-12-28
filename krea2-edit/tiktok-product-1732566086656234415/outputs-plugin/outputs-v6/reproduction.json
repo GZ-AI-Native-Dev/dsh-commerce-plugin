@@ -1,6 +1,6 @@
 {
  "jobId": "diapers-th-plugin-commerce-15s-v6",
- "plugin": "dsh-clipforge-commerce 0.8.44 (source tree, uncommitted changes: supportingCast input, wan3-pe dialogue quote normalization, content-check bindings)",
+ "plugin": "dsh-xdesign-commerce 0.8.44 (source tree, uncommitted changes: supportingCast input, wan3-pe dialogue quote normalization, content-check bindings)",
  "mode": "commerce / referenceSetMode=off / explicit references",
  "references": {
   "image1_presenter": "3afd246c751f9d86030114f755f51df1746e0ea9931dc39e19eefdfae1e51c56",

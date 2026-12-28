@@ -1,6 +1,6 @@
 {
   "status": "delivered_with_issues",
-  "videoPath": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/replicate.mp4",
+  "videoPath": "/root/video-make/xdesign/data/harness-jobs/huangyusu-v1-motion-20261204-s5/replicate.mp4",
   "issues": [
     {
       "check": "dialogue",
@@ -16,8 +16,8 @@
     }
   ],
   "dialogue": {
-    "video": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/replicate.mp4",
-    "scriptFile": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/script.json",
+    "video": "/root/video-make/xdesign/data/harness-jobs/huangyusu-v1-motion-20261204-s5/replicate.mp4",
+    "scriptFile": "/root/video-make/xdesign/data/harness-jobs/huangyusu-v1-motion-20261204-s5/script.json",
     "bounds": [
       0,
       2.1,
@@ -198,62 +198,62 @@
       {
         "t": 2.033,
         "frame": 61,
-        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-00.png"
+        "path": "/root/video-make/xdesign/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-00.png"
       },
       {
         "t": 2.133,
         "frame": 64,
-        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-01.png"
+        "path": "/root/video-make/xdesign/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-01.png"
       },
       {
         "t": 4.333,
         "frame": 130,
-        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-02.png"
+        "path": "/root/video-make/xdesign/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-02.png"
       },
       {
         "t": 4.433,
         "frame": 133,
-        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-03.png"
+        "path": "/root/video-make/xdesign/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-03.png"
       },
       {
         "t": 6.433,
         "frame": 193,
-        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-04.png"
+        "path": "/root/video-make/xdesign/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-04.png"
       },
       {
         "t": 6.533,
         "frame": 196,
-        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-05.png"
+        "path": "/root/video-make/xdesign/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-05.png"
       },
       {
         "t": 8.433,
         "frame": 253,
-        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-06.png"
+        "path": "/root/video-make/xdesign/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-06.png"
       },
       {
         "t": 8.533,
         "frame": 256,
-        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-07.png"
+        "path": "/root/video-make/xdesign/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-07.png"
       },
       {
         "t": 10.533,
         "frame": 316,
-        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-08.png"
+        "path": "/root/video-make/xdesign/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-08.png"
       },
       {
         "t": 10.633,
         "frame": 319,
-        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-09.png"
+        "path": "/root/video-make/xdesign/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-09.png"
       },
       {
         "t": 12.533,
         "frame": 376,
-        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-10.png"
+        "path": "/root/video-make/xdesign/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-10.png"
       },
       {
         "t": 12.633,
         "frame": 379,
-        "path": "/root/video-make/clipforge/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-11.png"
+        "path": "/root/video-make/xdesign/data/harness-jobs/huangyusu-v1-motion-20261204-s5/transition-review/at-11.png"
       }
     ],
     "instruction": "逐对检查上一镜尾帧与下一镜首帧：使用手、道具、视线、身体朝向、商品状态、构图与光线是否连续；机器切点检测不能替代动态目检"

@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-const env = readFileSync('/root/video-make/clipforge/data/wan-private.env','utf8');
-const KEY = env.match(/CLIPFORGE_VIDEO_API_KEY=(\S+)/)[1];
+const env = readFileSync('/root/video-make/xdesign/data/wan-private.env','utf8');
+const KEY = env.match(/XDESIGN_VIDEO_API_KEY=(\S+)/)[1];
 const BASE = 'https://dashscope-intl.aliyuncs.com/api/v1';
 const tasks = { bg_street:'9fd629b6-04df-45e7-a0f0-188b1339e48d', bg_city:'015479ef-2406-4a13-8009-c93ff89aaabe' };
 const sleep = ms => new Promise(r=>setTimeout(r,ms));

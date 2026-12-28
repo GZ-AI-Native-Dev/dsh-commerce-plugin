@@ -1,6 +1,6 @@
 {
   "jobId": "dryshampoo-th-plugin-happywan-15s-v3b",
-  "engine": "clipforge plugin 0.8.60 standalone CommerceJobs",
+  "engine": "xdesign plugin 0.8.60 standalone CommerceJobs",
   "model": "happywan-prime",
   "provider": "dashscope-intl",
   "mode": "commerce 口播（手写全文 replicatePrompt 路径，复用 v1 已评审内容）",

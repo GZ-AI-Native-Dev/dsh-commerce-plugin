@@ -21,7 +21,7 @@
  },
  "videoTaskId": "0a73174a-1257-4204-abc4-e37140615ffd",
  "nativeVideo": {
-  "path": "/root/video-make/clipforge/data/harness-jobs/ninja-blender-zh-30s-happywan-v3/native.mp4",
+  "path": "/root/video-make/xdesign/data/harness-jobs/ninja-blender-zh-30s-happywan-v3/native.mp4",
   "sha256": "f5f91021774e0c4aafeccf4d673aea4d613c4460d12af873c66d7598f7bcb3b2"
  },
  "finalVideo": {
@@ -32,7 +32,7 @@
  "promptFingerprint": {
   "sha256": "67ed382e739eea6018b0aded34a24475a8eb3a7b0468023bf31ad5e8cdeea369",
   "source": "native",
-  "path": "/root/video-make/clipforge/data/harness-jobs/ninja-blender-zh-30s-happywan-v3/prompt.txt"
+  "path": "/root/video-make/xdesign/data/harness-jobs/ninja-blender-zh-30s-happywan-v3/prompt.txt"
  },
  "scenes": [
   {

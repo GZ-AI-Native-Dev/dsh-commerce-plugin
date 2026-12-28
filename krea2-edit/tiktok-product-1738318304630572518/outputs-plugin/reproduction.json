@@ -3,7 +3,7 @@
  "deliverable_sha256": "76720b24d5e6d893e176209ff457b80e5aee6a3721c42ed1f558ef37041025e3",
  "raw": "krea2-edit/tiktok-product-1738318304630572518/outputs-plugin/raw-plugin.mp4",
  "raw_sha256": "1ecb6a3689a6bec086d0ff7be1747bf7b1008445cf97d32d54f9f97c4ee6cc63",
- "pipeline": "dsh-clipforge-commerce 0.8.43 插件 commerce（口播）标准流程：ingest → ugc_plan(deepseek-v4.1-flash 草稿+审核) → wan3_pe_optimize → 原生提交 → 内容质检(跳过：未启用参考集) → 烧字幕 → 交付",
+ "pipeline": "dsh-xdesign-commerce 0.8.43 插件 commerce（口播）标准流程：ingest → ugc_plan(deepseek-v4.1-flash 草稿+审核) → wan3_pe_optimize → 原生提交 → 内容质检(跳过：未启用参考集) → 烧字幕 → 交付",
  "job": {
   "jobId": "bag-th-plugin-commerce-15s-v2",
   "videoTaskId": "a5a6b701-1a3e-4383-a037-6c8196dc13fb",

@@ -1,5 +1,5 @@
 /**
- * 复刻 mmexport1796177844677.mp4：走 ClipForge 插件 0.8.58「replicate / motion」流程。
+ * 复刻 mmexport1796177844677.mp4：走 Xdesign 插件 0.8.58「replicate / motion」流程。
  * 任务参数读本目录 task.json。
  *
  * 用法：node run-plugin-replicate.mjs scene | submit | resume <approvalId> | status

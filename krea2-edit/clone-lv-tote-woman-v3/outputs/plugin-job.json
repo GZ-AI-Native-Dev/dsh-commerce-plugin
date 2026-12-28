@@ -4,7 +4,7 @@
   "configurationSource": {
     "kind": "host-profile",
     "path": "/root/.dsh/profiles/web/cordis.patch.yml",
-    "entryId": "clipforge-commerce"
+    "entryId": "xdesign-commerce"
   },
   "input": {
     "adMode": "replicate",
@@ -182,15 +182,15 @@
   "images": [
     {
       "id": 1,
-      "path": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v3-motion-20261130/product-1.png"
+      "path": "/root/video-make/xdesign/data/harness-jobs/lv-tote-v3-motion-20261130/product-1.png"
     },
     {
       "id": 2,
-      "path": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v3-motion-20261130/product-2.png"
+      "path": "/root/video-make/xdesign/data/harness-jobs/lv-tote-v3-motion-20261130/product-2.png"
     },
     {
       "id": 3,
-      "path": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v3-motion-20261130/product-3.png"
+      "path": "/root/video-make/xdesign/data/harness-jobs/lv-tote-v3-motion-20261130/product-3.png"
     }
   ],
   "modelCalls": [
@@ -471,19 +471,19 @@
   ],
   "replicateScriptSource": "written",
   "warnings": [],
-  "reproductionPath": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v3-motion-20261130/reproduction.json",
+  "reproductionPath": "/root/video-make/xdesign/data/harness-jobs/lv-tote-v3-motion-20261130/reproduction.json",
   "next": "成片已交付；请查看 qualityReport.issues 中的质检问题。",
   "submissionStarted": true,
   "videoTaskId": "92dd8a13-2ef8-419e-9a59-b502c67bc5e0",
-  "nativeVideoPath": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v3-motion-20261130/replicate.mp4",
+  "nativeVideoPath": "/root/video-make/xdesign/data/harness-jobs/lv-tote-v3-motion-20261130/replicate.mp4",
   "openmotionExport": {
     "state": "completed",
     "checks": 0
   },
-  "videoPath": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v3-motion-20261130/replicate.mp4",
+  "videoPath": "/root/video-make/xdesign/data/harness-jobs/lv-tote-v3-motion-20261130/replicate.mp4",
   "qualityReport": {
     "status": "delivered_with_issues",
-    "videoPath": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v3-motion-20261130/replicate.mp4",
+    "videoPath": "/root/video-make/xdesign/data/harness-jobs/lv-tote-v3-motion-20261130/replicate.mp4",
     "issues": [
       {
         "check": "dialogue",
@@ -508,37 +508,37 @@
         {
           "t": 3.933,
           "frame": 118,
-          "path": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v3-motion-20261130/transition-review/at-00.png"
+          "path": "/root/video-make/xdesign/data/harness-jobs/lv-tote-v3-motion-20261130/transition-review/at-00.png"
         },
         {
           "t": 4.033,
           "frame": 121,
-          "path": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v3-motion-20261130/transition-review/at-01.png"
+          "path": "/root/video-make/xdesign/data/harness-jobs/lv-tote-v3-motion-20261130/transition-review/at-01.png"
         },
         {
           "t": 7.433,
           "frame": 223,
-          "path": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v3-motion-20261130/transition-review/at-02.png"
+          "path": "/root/video-make/xdesign/data/harness-jobs/lv-tote-v3-motion-20261130/transition-review/at-02.png"
         },
         {
           "t": 7.533,
           "frame": 226,
-          "path": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v3-motion-20261130/transition-review/at-03.png"
+          "path": "/root/video-make/xdesign/data/harness-jobs/lv-tote-v3-motion-20261130/transition-review/at-03.png"
         },
         {
           "t": 10.933,
           "frame": 328,
-          "path": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v3-motion-20261130/transition-review/at-04.png"
+          "path": "/root/video-make/xdesign/data/harness-jobs/lv-tote-v3-motion-20261130/transition-review/at-04.png"
         },
         {
           "t": 11.033,
           "frame": 331,
-          "path": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v3-motion-20261130/transition-review/at-05.png"
+          "path": "/root/video-make/xdesign/data/harness-jobs/lv-tote-v3-motion-20261130/transition-review/at-05.png"
         }
       ],
       "instruction": "逐对检查上一镜尾帧与下一镜首帧：使用手、道具、视线、身体朝向、商品状态、构图与光线是否连续；机器切点检测不能替代动态目检"
     },
-    "path": "/root/video-make/clipforge/data/harness-jobs/lv-tote-v3-motion-20261130/quality-report.json"
+    "path": "/root/video-make/xdesign/data/harness-jobs/lv-tote-v3-motion-20261130/quality-report.json"
   },
   "contentCheck": {
     "status": "skipped",
@@ -546,5 +546,5 @@
     "issues": [],
     "reason": "没有人物或商品参考图，跳过成片内容一致性核对"
   },
-  "videoUrl": "file:///root/video-make/clipforge/data/harness-jobs/lv-tote-v3-motion-20261130/replicate.mp4"
+  "videoUrl": "file:///root/video-make/xdesign/data/harness-jobs/lv-tote-v3-motion-20261130/replicate.mp4"
 }

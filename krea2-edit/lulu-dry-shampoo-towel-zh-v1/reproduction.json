@@ -1,7 +1,7 @@
 {
  "task": "lulu monster 柔·醒免洗洗发巾 15s 中文口播（中文字幕），口播模式，无参考视频",
  "createdAt": "2026-12-04T10:20:50.296Z",
- "plugin": "dsh-clipforge-commerce 0.8.59（本地打包，含口播 replicatePrompt 手写路径）",
+ "plugin": "dsh-xdesign-commerce 0.8.59（本地打包，含口播 replicatePrompt 手写路径）",
  "inputs": {
   "character": {
    "path": "inputs/1-character.png",

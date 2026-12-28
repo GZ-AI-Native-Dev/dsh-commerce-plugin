@@ -14,17 +14,17 @@
  "references": [
   {
    "id": 1,
-   "path": "/root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v2/product-1.png",
+   "path": "/root/video-make/xdesign/data/harness-jobs/handheld-fan-zh-commerce-15s-v2/product-1.png",
    "sha256": "337aca367bed7062e970562cec16239497a41be6658180b8b4b3e71e75bf5fa1"
   },
   {
    "id": 2,
-   "path": "/root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v2/product-2.png",
+   "path": "/root/video-make/xdesign/data/harness-jobs/handheld-fan-zh-commerce-15s-v2/product-2.png",
    "sha256": "977758288b03d7a07cb644ced7c4fb5cb86c0e25ec7fa41ba6738a951845eb82"
   },
   {
    "id": 3,
-   "path": "/root/video-make/clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v2/product-3.png",
+   "path": "/root/video-make/xdesign/data/harness-jobs/handheld-fan-zh-commerce-15s-v2/product-3.png",
    "sha256": "9eb8692948ee54a2a5129b8555d978a1e92d48d5dca9fbbf48498c3bb8360815"
   }
  ],
@@ -213,7 +213,7 @@
  "reproducible": false,
  "note": "无 seed；随机模型不承诺逐次一致。",
  "dialogueGate": {
-  "video": "clipforge/data/harness-jobs/handheld-fan-zh-commerce-15s-v2/native.mp4",
+  "video": "xdesign/data/harness-jobs/handheld-fan-zh-commerce-15s-v2/native.mp4",
   "scriptFile": "krea2-edit/handheld-fan-15s-zh/outputs-commerce/script.json",
   "bounds": [
    0,

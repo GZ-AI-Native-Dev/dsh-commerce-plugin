@@ -17,12 +17,12 @@
   "taskId": "ec27b9e5-d680-4438-a595-93faa6d04b10",
   "assets": [
     {
-      "path": "/root/video-make/clipforge/data/harness-jobs/coco-mdle-intense-zh-15s-v2/product-1.png",
+      "path": "/root/video-make/xdesign/data/harness-jobs/coco-mdle-intense-zh-15s-v2/product-1.png",
       "role": "Image 1 presenter",
       "sha256": "d26a35b5b8b4cd2d9992b29a6e3426a6fead221a822763b0491f948cf372ad85"
     },
     {
-      "path": "/root/video-make/clipforge/data/harness-jobs/coco-mdle-intense-zh-15s-v2/product-2.png",
+      "path": "/root/video-make/xdesign/data/harness-jobs/coco-mdle-intense-zh-15s-v2/product-2.png",
       "role": "Image 2 product (padded 320x320, original 182x320 not resampled)",
       "sha256": "5ed80ac127697967f078d71231dfbe64c158bb9b6157f500ad38e674f816a8c1"
     }
