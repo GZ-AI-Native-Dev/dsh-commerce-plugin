@@ -1,17 +1,17 @@
 # Video Make repository layout
 
-Video Make owns the single Git repository at the checkout root. ClipForge and OpenMotion are internal source modules, not submodules or independent nested repositories. Run Git status, diff, commit and push from the root. Preserve module licenses and upstream attribution.
+Video Make owns the single Git repository at the checkout root. Xdesign and OpenMotion are internal source modules, not submodules or independent nested repositories. Run Git status, diff, commit and push from the root. Preserve module licenses and upstream attribution.
 
 | Location | Responsibility | Commands from repository root |
 | --- | --- | --- |
-| `clipforge/` | ClipForge application and plugin integrations | `pnpm --dir clipforge dev`, `pnpm --dir clipforge test` |
+| `xdesign/` | Xdesign application and plugin integrations | `pnpm --dir xdesign dev`, `pnpm --dir xdesign test` |
 | `openmotion/` | Motion templates, Studio and rendering engine | `npm --prefix openmotion run dev`, `npm --prefix openmotion run mcp` |
-| Root `src/`, `integrations/`, `package.json` | Existing legacy ClipForge application entry point | `pnpm dev`, `pnpm test` |
+| Root `src/`, `integrations/`, `package.json` | Existing legacy Xdesign application entry point | `pnpm dev`, `pnpm test` |
 | `test6/`, `scripts/gate-video-prompt.mjs` | Video production workflows and mandatory prompt gate | Follow root AGENTS.md before any paid generation |
 
 ## Existing application duplication
 
-The root application and `clipforge/` are currently separate working copies with meaningful source differences. Root commands still operate on the root application; module commands operate on the module. Repository consolidation does not merge their implementations or redirect running services.
+The root application and `xdesign/` are currently separate working copies with meaningful source differences. Root commands still operate on the root application; module commands operate on the module. Repository consolidation does not merge their implementations or redirect running services.
 
 Do not copy changes blindly between them or delete either application tree. A later application migration must reconcile source differences, plugin integrations, runtime data locations, installed launch commands and build configuration before removing the legacy root entry point.
 
@@ -23,8 +23,8 @@ The consolidation preserved both nested repositories in ignored local `.reposito
 
 For history inspection, extract a selected archive into a separate temporary directory outside this checkout and use `git --git-dir=<temporary-directory>/.git log`. Do not restore nested `.git` directories into the modules during normal development.
 
-The accidental tracked `clipforge/.git.moved/` files are removed from the current index; old commits remain unchanged. This cleanup does not rewrite shared history or publish changes.
+The accidental tracked `xdesign/.git.moved/` files are removed from the current index; old commits remain unchanged. This cleanup does not rewrite shared history or publish changes.
 
 ## Module issue tracking
 
-Track unresolved ClipForge and OpenMotion work, verification criteria and resolution evidence in [the module issue tracker](module-issues.md).
+Track unresolved Xdesign and OpenMotion work, verification criteria and resolution evidence in [the module issue tracker](module-issues.md).

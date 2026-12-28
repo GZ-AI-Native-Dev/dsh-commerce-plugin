@@ -11,7 +11,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## 1. 提示词与闸门
 - wan3（`wan3.0-video*`）提示词必须经 skill `wan3-pe`（项目原件 `wan3-pe/SKILL.md`）产出五段结构请求体；插件经 `optimizeWan3Prompt`，根路径 `--pe` 可选（计费，须用户同意）。提交前过 `gate-video-prompt.mjs --wan3pe`。
-- 动笔写任何 wan3 复刻手写稿（`replicateScene`/`replicateScript`/台词）之前，先加载 skill `wan3-gate-rules`（`clipforge/integrations/deepseek-harness/skills/wan3-gate-rules/`，规则在 `rules.md`），与 `wan3-pe`、`ai-transition-prompts` 一起用；建任务前跑它的 `preflight.mjs`（纯本地、不计费），FAIL 只能改稿重跑。闸门规则变更时同步更新 `rules.md`（`test/gate-rules-skill.test.mjs` 钉住出处字面量）。
+- 动笔写任何 wan3 复刻手写稿（`replicateScene`/`replicateScript`/台词）之前，先加载 skill `wan3-gate-rules`（`xdesign/integrations/deepseek-harness/skills/wan3-gate-rules/`，规则在 `rules.md`），与 `wan3-pe`、`ai-transition-prompts` 一起用；建任务前跑它的 `preflight.mjs`（纯本地、不计费），FAIL 只能改稿重跑。闸门规则变更时同步更新 `rules.md`（`test/gate-rules-skill.test.mjs` 钉住出处字面量）。
 - 多分镜（≥2 镜）或含场景切换的任务，任何模型都必须经 skill `ai-transition-prompts`（原件 `docs/references/AI分镜转场Skill_独立完整版.txt`），每个切点写明转场类型与切点条件，落入 `[转场与切点]` 段；手写 `transitions` 时也必须先加载 skill。
 - 任何视频提交前必须运行 `node scripts/gate-video-prompt.mjs <prompt> [--strict] [--lipsync] [--single-person] [--reference-video] [--scene-image N]`，FAIL 禁止提交；唯一修复方式是改提示词，不得删断言或绕过。
 - 所有视频提示词必须含哈苏中画幅写实条款（真实皮肤纹理、有机景深、细颗粒、自然色彩、方向性光与物理衰减、织物纹理、自然运动模糊；皮肤与环境曝光不得过亮）与动作物理条款（铰链连续旋转、握持接触点连续、缓起缓停、手指不穿透物体）；负面词含塑料蜡感皮肤/CG 渲染感/磨皮/过曝/洪水光/脱体/瞬移。
@@ -54,14 +54,14 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## 6. 质检与交付
 - 先交付后报告：PASS/FAIL 均保留成片，FAIL 标 `delivered_with_issues` 并附机器可读报告，不用 `REJECTED-` 隔离。
-- **坏点必入 RSI 经验池（闭环强制）**：交付质检 issues 与用户反馈的任何 bad case（物理规律不符、漂浮/morph、AI 感、肢体不协调、光线、音乐、字幕、道具状态、人物一致性、口型台词等）必须当场记录。**用户对任何生成视频的负面反馈一律先入池再处理，不以“是否已确认 bad case”为门槛**——包括观感、节奏、表演/表情、文案台词、画质、字幕、音乐、构图、商品呈现等，逐条 `rsi capture`（同一条可在确认后补 `fix`/`lessonId` 或升格）——插件任务用 `clipforge_commerce_rsi` 工具 `action=capture`（`symptom` 中文症状 + `fix` 可直接注入提示词的英文约束 + `tags`/`keywords`/`categories` 供检索），本机 CLI 用 `node clipforge/integrations/deepseek-harness/cli.mjs rsi capture --job ID --symptom "…" --fix "…" [--tags a,b] [--category 品类]`；教训已注入仍复发时带 `lessonId` 记 `recurred`。交付带 `finished_with_issues` 的质检坏点会自动落台账（`rsi report` 的 `pending`），向用户报告问题后须把确认的坏点升格为教训。写脚本、写台词、手写 `replicatePrompt` 之前先 `rsi report`：模型写稿与提示词编译会自动注入命中教训（含负面词），手写稿必须人工把相关教训逐条落实进全文；`graduate` 条目（count≥2 且 ≥2 任务）按发布流程升格为闸门规则。
+- **坏点必入 RSI 经验池（闭环强制）**：交付质检 issues 与用户反馈的任何 bad case（物理规律不符、漂浮/morph、AI 感、肢体不协调、光线、音乐、字幕、道具状态、人物一致性、口型台词等）必须当场记录。**用户对任何生成视频的负面反馈一律先入池再处理，不以“是否已确认 bad case”为门槛**——包括观感、节奏、表演/表情、文案台词、画质、字幕、音乐、构图、商品呈现等，逐条 `rsi capture`（同一条可在确认后补 `fix`/`lessonId` 或升格）——插件任务用 `xdesign_commerce_rsi` 工具 `action=capture`（`symptom` 中文症状 + `fix` 可直接注入提示词的英文约束 + `tags`/`keywords`/`categories` 供检索），本机 CLI 用 `node xdesign/integrations/deepseek-harness/cli.mjs rsi capture --job ID --symptom "…" --fix "…" [--tags a,b] [--category 品类]`；教训已注入仍复发时带 `lessonId` 记 `recurred`。交付带 `finished_with_issues` 的质检坏点会自动落台账（`rsi report` 的 `pending`），向用户报告问题后须把确认的坏点升格为教训。写脚本、写台词、手写 `replicatePrompt` 之前先 `rsi report`：模型写稿与提示词编译会自动注入命中教训（含负面词），手写稿必须人工把相关教训逐条落实进全文；`graduate` 条目（count≥2 且 ≥2 任务）按发布流程升格为闸门规则。
 - 成片执行 `scripts/gate-dialogue.mjs <成片> <script.json> <切点csv>`：拼音音节级逐窗 ≥0.9，全片顺序比对 recall/precision ≥0.9 为主判据（逐窗错位仅诊断），音轨总长 = 窗口和；交付后 `scripts/transcribe-local.mjs` 强制语检。ASR 是筛查，不代替视听验收。
 - 告知用户动作连续性检查结果（铰链/握持/接触点）；不自然处列为问题，用户要求才按第 2 节确认重生。
 - 每次交付保存 `reproduction.json`：素材 SHA-256、模型参数、分镜、台词、预算、提示词指纹；无 seed 时不声称可复现。离线测试不等于画质验收。
-- **交付物 OSS 一年有效期**：成片/素材上传 `ecjoy-media-us-20260921` 的 `clipforge-deliverables/` 前缀后，必须显式设对象 ACL `public-read`（`ossutil64 set-acl oss://ecjoy-media-us-20260921/clipforge-deliverables/ public-read -r -f -e oss-us-west-1.aliyuncs.com`），明链无签名、无过期时间，保证自交付起**至少一年**可访问；不得给该前缀配置一年内过期删除的生命周期规则；确需签名链接时有效期 ≥365 天（禁止用小时/天级短签名链接交付）；交付前对链接做 HEAD 验证（非 200 不得交付）。
+- **交付物 OSS 一年有效期**：成片/素材上传 `ecjoy-media-us-20260921` 的 `xdesign-deliverables/` 前缀后，必须显式设对象 ACL `public-read`（`ossutil64 set-acl oss://ecjoy-media-us-20260921/xdesign-deliverables/ public-read -r -f -e oss-us-west-1.aliyuncs.com`），明链无签名、无过期时间，保证自交付起**至少一年**可访问；不得给该前缀配置一年内过期删除的生命周期规则；确需签名链接时有效期 ≥365 天（禁止用小时/天级短签名链接交付）；交付前对链接做 HEAD 验证（非 200 不得交付）。
 
 ## 7. 工具复用
-写自定义脚本前先确认 OpenMotion(hyperframes)/clipforge 已有能力：`measure probe/cuts/look/frames/face/events`、`audio`、`diff`、`engine.mjs` 的 `dataImage`/`replicateFidelity`/`sanitizeAuthoredFiles`、`scripts/` 既有闸门与脚本。确有缺口才自写，并注明「现有 X 不足因为 Y」。
+写自定义脚本前先确认 OpenMotion(hyperframes)/xdesign 已有能力：`measure probe/cuts/look/frames/face/events`、`audio`、`diff`、`engine.mjs` 的 `dataImage`/`replicateFidelity`/`sanitizeAuthoredFiles`、`scripts/` 既有闸门与脚本。确有缺口才自写，并注明「现有 X 不足因为 Y」。
 
 ## 8. OpenMotion 操作契约
 - `openmotion_create_project` 的 referenceUrl 只收 http(s)，本地文件临时 `python3 -m http.server`；requestId 幂等但换输入即冲突，重试须新 id。

@@ -2,9 +2,9 @@
 
 **日期**：2026-12-08
 **对比对象**：DashScope 国际站 `wan3.0-video-prime`（Wan3，下称 wan3）vs `happywan-prime`（HappyWan，下称 happywan）
-**流程**：全部走 ClipForge 插件口播模式（commerce），720P、9:16、原生口播（audio:true、prompt_extend:false）
-**交付**：每组 wan3 / happywan 成片各一条，全部上传 OSS（`ecjoy-media-us-20260921` / `clipforge-deliverables/20261208-wan3-vs-happywan/`，public-read、明链一年有效、交付前 HEAD 200 验证）
-**链接前缀**：`https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/`
+**流程**：全部走 Xdesign 插件口播模式（commerce），720P、9:16、原生口播（audio:true、prompt_extend:false）
+**交付**：每组 wan3 / happywan 成片各一条，全部上传 OSS（`ecjoy-media-us-20260921` / `xdesign-deliverables/20261208-wan3-vs-happywan/`，public-read、明链一年有效、交付前 HEAD 200 验证）
+**链接前缀**：`https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/`
 
 > 口径说明：
 > - 组 1–5：同一单商品（同人物参考图 + 同商品图 + 同场景/台词要求），两模型各走插件标准口播流程（提示词由插件按模型分别编译），对比「同任务不同模型」的成片效果。
@@ -20,18 +20,18 @@
 
 | # | 任务 | 语言/时长 | 模型 | 成片完整链接 | 语检（全片 recall/precision） | 出片速度 |
 |---|---|---|---|---|---|---|
-| 1 | 免洗洗发巾 | 泰语 15s | wan3 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/wan3-final.mp4) | 0.35/0.41 ✗ | （旧单） |
-| 1 | 免洗洗发巾 | 泰语 15s | happywan | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/happywan-final.mp4) | 0.79/0.77 ✗ | ≈4.6 min |
-| 2 | 电动研磨机 | 中文 15s | wan3 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/wan3-final.mp4) | 0.98/0.98 ✓ | ≈2.0 min |
-| 2 | 电动研磨机 | 中文 15s | happywan | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/happywan-final.mp4) | 1.00/1.00 ✓ | ≈3.5 min |
-| 3 | 不锈钢研磨机 | 英文 15s | wan3 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/wan3-final.mp4) | 1.00/0.88 ✗ | （旧单） |
-| 3 | 不锈钢研磨机 | 英文 15s | happywan | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/happywan-final.mp4) | 1.00/1.00 ✓ | ≈4.1 min |
-| 4 | LV Giant Monogram 托特包 | 英文 16s | wan3 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/wan3-final.mp4) | 1.00/1.00 ✓ | （旧单） |
-| 4 | LV Giant Monogram 托特包 | 英文 15s | happywan | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/happywan-final.mp4) | 1.00/1.00 ✓ | ≈8.6 min |
-| 5 | 雅诗兰黛 ANR 精华 | 英文 15s | wan3 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/wan3-final.mp4) | 0.97/0.97 ✓ | （旧单） |
-| 5 | 雅诗兰黛 ANR 精华 | 英文 15s | happywan | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/happywan-final.mp4) | 0.97/0.97 ✓ | ≈4.5 min |
-| 6 | La Marzocco 咖啡机（同提示词 A/B） | 中文 30s | wan3 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/wan3-final.mp4) | 1.00/1.00 ✓ | ≈3.3 min |
-| 6 | La Marzocco 咖啡机（同提示词 A/B） | 中文 30s | happywan | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/happywan-final.mp4) | 1.00/0.92 ✓ | ≈10.1 min |
+| 1 | 免洗洗发巾 | 泰语 15s | wan3 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/wan3-final.mp4) | 0.35/0.41 ✗ | （旧单） |
+| 1 | 免洗洗发巾 | 泰语 15s | happywan | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/happywan-final.mp4) | 0.79/0.77 ✗ | ≈4.6 min |
+| 2 | 电动研磨机 | 中文 15s | wan3 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/wan3-final.mp4) | 0.98/0.98 ✓ | ≈2.0 min |
+| 2 | 电动研磨机 | 中文 15s | happywan | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/happywan-final.mp4) | 1.00/1.00 ✓ | ≈3.5 min |
+| 3 | 不锈钢研磨机 | 英文 15s | wan3 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/wan3-final.mp4) | 1.00/0.88 ✗ | （旧单） |
+| 3 | 不锈钢研磨机 | 英文 15s | happywan | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/happywan-final.mp4) | 1.00/1.00 ✓ | ≈4.1 min |
+| 4 | LV Giant Monogram 托特包 | 英文 16s | wan3 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/wan3-final.mp4) | 1.00/1.00 ✓ | （旧单） |
+| 4 | LV Giant Monogram 托特包 | 英文 15s | happywan | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/happywan-final.mp4) | 1.00/1.00 ✓ | ≈8.6 min |
+| 5 | 雅诗兰黛 ANR 精华 | 英文 15s | wan3 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/wan3-final.mp4) | 0.97/0.97 ✓ | （旧单） |
+| 5 | 雅诗兰黛 ANR 精华 | 英文 15s | happywan | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/happywan-final.mp4) | 0.97/0.97 ✓ | ≈4.5 min |
+| 6 | La Marzocco 咖啡机（同提示词 A/B） | 中文 30s | wan3 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/wan3-final.mp4) | 1.00/1.00 ✓ | ≈3.3 min |
+| 6 | La Marzocco 咖啡机（同提示词 A/B） | 中文 30s | happywan | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/happywan-final.mp4) | 1.00/0.92 ✓ | ≈10.1 min |
 
 **单次成本（国际站 720P）**：wan3 ≈ $0.2544/秒（15s ≈ $3.82、30s ≈ $7.63）；happywan ≈ $0.14/秒（15s ≈ $2.10、30s ≈ $4.20）——happywan 约便宜 45%。
 
@@ -43,7 +43,7 @@
 
 | 项 | wan3 | happywan |
 |---|---|---|
-| 链接 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/wan3-final.mp4) | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/happywan-final.mp4) |
+| 链接 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/wan3-final.mp4) | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/01-th-dryshampoo-towel-15s/happywan-final.mp4) |
 | 规格 | 720×1280 · **30fps** · 15.02s · 6.6MB | 720×1280 · **24fps** · 15.04s · 6.8MB |
 | look | luma 156.8 · contrast 41.8 · sat 0.102 · warmth 8.7 | luma 156.0 · contrast 46.6 · **sat 0.183** · **warmth 24.1** |
 | 语检全片 | recall 0.35 / precision 0.41 ✗ | recall 0.79 / precision 0.77 ✗ |
@@ -59,7 +59,7 @@
 
 | 项 | wan3 | happywan |
 |---|---|---|
-| 链接 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/wan3-final.mp4) | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/happywan-final.mp4) |
+| 链接 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/wan3-final.mp4) | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/02-grinder-zh-15s/happywan-final.mp4) |
 | 规格 | 720×1280 · **30fps** · 15.02s · 5.5MB（烧字幕重编码；raw 原片 13.7MB） | 720×1280 · **24fps** · 15.04s · 10.6MB |
 | look | luma 146.9（raw 147.3） · contrast 46.5 · sat 0.201 · warmth 27.6 | **luma 81.0** · contrast 51.5 · **sat 0.501** · **warmth 53** |
 | 语检全片 | recall 0.98 / precision 0.98 ✓（第 5 窗 0.89） | recall 1.00 / precision 1.00 ✓（第 5 窗 0.89） |
@@ -75,7 +75,7 @@
 
 | 项 | wan3 | happywan |
 |---|---|---|
-| 链接 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/wan3-final.mp4) | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/happywan-final.mp4) |
+| 链接 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/wan3-final.mp4) | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/03-grinder-en-15s/happywan-final.mp4) |
 | 规格 | 720×1280 · **30fps** · 15.02s · 6.8MB | 720×1280 · **24fps** · 15.04s · 9.9MB |
 | look | luma 106.2 · contrast 45.1 · sat 0.273 · warmth 28.5 | **luma 69.8** · contrast 38.6 · **sat 0.464** · **warmth 39.4** |
 | 语检全片 | recall 1.00 / precision 0.88 ✗（第 2 窗 0.55，多词/串词） | recall 1.00 / precision 1.00 ✓（第 1 窗 0.20 疑 ASR 首词漏听） |
@@ -91,7 +91,7 @@
 
 | 项 | wan3（复刻 motion） | happywan（口播模式） |
 |---|---|---|
-| 链接 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/wan3-final.mp4) | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/happywan-final.mp4) |
+| 链接 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/wan3-final.mp4) | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/04-lv-tote-16s/happywan-final.mp4) |
 | 规格 | **832×1108** · 30fps · 16.10s · 18.4MB | 720×1280 · **24fps** · 15.04s · 12.6MB |
 | look | luma 107.2 · contrast 48.6 · sat 0.343 · warmth 37.7 | **luma 77.4** · contrast 46.6 · **sat 0.511** · **warmth 45.3** |
 | 语检全片 | recall 1.00 / precision 1.00 ✓（S1–S4 全过） | recall 1.00 / precision 1.00 ✓（S1–S4 全过；生成后插件本地语检媒体故障，已用 `gate-dialogue.mjs` 手动补测） |
@@ -108,7 +108,7 @@
 
 | 项 | wan3 | happywan |
 |---|---|---|
-| 链接 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/wan3-final.mp4) | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/happywan-final.mp4) |
+| 链接 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/wan3-final.mp4) | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/05-estee-anr-en-15s/happywan-final.mp4) |
 | 规格 | 720×1280 · **30fps** · 15.02s · 6.0MB | 720×1280 · **24fps** · 15.04s · 5.7MB |
 | look | luma 114.0 · contrast 56.2 · sat 0.275 · warmth 11.1 | luma 108.2 · contrast 51.2 · **sat 0.313** · **warmth 24.7** |
 | 语检全片 | recall 0.97 / precision 0.97 ✓ | recall 0.97 / precision 0.97 ✓（两侧同分；生成后插件本地语检媒体故障，已用 `gate-dialogue.mjs` 手动补测） |
@@ -125,7 +125,7 @@
 
 | 项 | wan3 | happywan |
 |---|---|---|
-| 链接 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/wan3-final.mp4) | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/clipforge-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/happywan-final.mp4) |
+| 链接 | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/wan3-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/wan3-final.mp4) | [https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/happywan-final.mp4](https://ecjoy-media-us-20260921.oss-us-west-1.aliyuncs.com/xdesign-deliverables/20261208-wan3-vs-happywan/06-espresso-zh-30s/happywan-final.mp4) |
 | 规格 | 720×1280 · **30fps** · 30.02s · 22.9MB | 720×1280 · **24fps** · 30.04s · 18.5MB |
 | look | **luma 142.5** · contrast 50.8 · **sat 0.168** · warmth 14.2 | luma 108.1 · contrast 53.3 · **sat 0.288** · **warmth 29.0** |
 | 语检全片 | recall 1.00 / precision 1.00 ✓（S5–S7 窗口错位，全片顺序比对通过） | recall 1.00 / precision 0.92 ✓（全片通过） |
@@ -150,8 +150,8 @@
 
 ### 复现留痕
 
-- 插件包：`dist/dsh-clipforge-commerce-0.8.60-universal.tgz`（解至 `/tmp/cf-0860/package`），模型覆盖 `videoModel: happywan-prime` / 直连 `wan3.0-video-prime`。
+- 插件包：`dist/dsh-xdesign-commerce-0.8.60-universal.tgz`（解至 `/tmp/cf-0860/package`），模型覆盖 `videoModel: happywan-prime` / 直连 `wan3.0-video-prime`。
 - 任务目录：`krea2-edit/happywan-{lv-tote-en-v1, estee-anr-en-v1, grinder-zh-v1, grinder-en-v1, espresso-zh-v1/v2}`、`krea2-edit/wan3-espresso-zh-v1`（含 `submit-wan3.mjs`、`prompt-reused-from-happywan-v2.txt`、`task.json`）。
-- 任务回执：`clipforge/data/harness-jobs/`（happywan-lv-tote-en-v1、happywan-estee-anr-en-v1、happywan-espresso-zh-v2b、wan3 直连 task_id `a5890984-ef6e-42bb-8396-8e02188010c6`）。
+- 任务回执：`xdesign/data/harness-jobs/`（happywan-lv-tote-en-v1、happywan-estee-anr-en-v1、happywan-espresso-zh-v2b、wan3 直连 task_id `a5890984-ef6e-42bb-8396-8e02188010c6`）。
 - 测量工具：`openmotion/node_modules/hyperframes/bin/hyperframes.mjs measure look`；语检：`scripts/gate-dialogue.mjs`。
-- OSS：`oss://ecjoy-media-us-20260921/clipforge-deliverables/20261208-wan3-vs-happywan/`（public-read、无签名、一年有效；逐对象 HEAD 200 验证）。
+- OSS：`oss://ecjoy-media-us-20260921/xdesign-deliverables/20261208-wan3-vs-happywan/`（public-read、无签名、一年有效；逐对象 HEAD 200 验证）。

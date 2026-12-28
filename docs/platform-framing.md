@@ -17,12 +17,12 @@
 
 ```bash
 # 固定版本，预览第 3 秒的右侧裁切；JSON 中 preview 是 JPEG data URL
-node bin/clipforge.mjs export --project PROJECT_ID --composition COMPOSITION_ID \
+node bin/xdesign.mjs export --project PROJECT_ID --composition COMPOSITION_ID \
   --platform douyin --framing crop --position-x 1 --position-y 0.5 \
   --preview --time 3 --json
 
 # 使用相同版本和构图导出完整视频
-node bin/clipforge.mjs export --project PROJECT_ID --composition COMPOSITION_ID \
+node bin/xdesign.mjs export --project PROJECT_ID --composition COMPOSITION_ID \
   --platform douyin --framing crop --position-x 1 --position-y 0.5 --json
 ```
 
@@ -30,7 +30,7 @@ node bin/clipforge.mjs export --project PROJECT_ID --composition COMPOSITION_ID 
 
 ## MCP / API
 
-`clipforge_export_platform` 和 `POST /api/project/:id/export-platform` 共用参数：
+`xdesign_export_platform` 和 `POST /api/project/:id/export-platform` 共用参数：
 
 ```json
 {

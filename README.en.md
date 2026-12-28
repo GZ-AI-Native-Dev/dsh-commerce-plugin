@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/icon.png" width="76" alt="Commerce Ads plugin icon">
+  <img src="docs/icon.png" width="76" alt="Xdesign plugin icon">
 </p>
 
-# Commerce Ads
+# Xdesign
 
 English | [中文](README.md)
 
@@ -14,7 +14,7 @@ English | [中文](README.md)
 
 **Inside DeepSeek Harness, turn a product link or a few product photos into a short sales video.** Four modes, 56 languages, 720P output. Every paid call is confirmed first, and the finished video plus its QC report are delivered right in the chat.
 
-<p align="center"><img src="docs/banner-en.jpg" width="1000" alt="Commerce Ads: a DeepSeek Harness plugin that turns a product link into a sales video"></p>
+<p align="center"><img src="docs/banner-en.jpg" width="1000" alt="Xdesign: a DeepSeek Harness plugin that turns a product link into a sales video"></p>
 
 <p align="center">
   <b><a href="#inside-harness">Interface</a></b> ·
@@ -30,7 +30,7 @@ English | [中文](README.md)
 
 ## Architecture
 
-<p align="center"><a href="docs/architecture.png"><img src="docs/architecture.png" width="1080" alt="Commerce Ads plugin production architecture: four modes, nine-stage pipeline, project memory and hard gates"></a></p>
+<p align="center"><a href="docs/architecture.png"><img src="docs/architecture.png" width="1080" alt="Xdesign plugin production architecture: four modes, nine-stage pipeline, project memory and hard gates"></a></p>
 
 <p align="center"><sub>Click to enlarge · diagram labels are in Chinese · editable source: <code>docs/architecture.svg</code> (needs Ma Shan Zheng / LXGW WenKai installed)</sub></p>
 
@@ -40,13 +40,13 @@ English | [中文](README.md)
 
 ## Inside Harness
 
-<p align="center"><img src="docs/plugin-ui.png" width="1000" alt="Commerce Ads plugin UI: creation settings on the left, durations, recent jobs and render preset on the right"></p>
+<p align="center"><img src="docs/plugin-ui.png" width="1000" alt="Xdesign plugin UI: creation settings on the left, durations, recent jobs and render preset on the right"></p>
 
 <p align="center"><sub>The interface is rendered from the plugin's own components; sample job data is for illustration only</sub></p>
 
 Once installed, the plugin lives in Harness's own sidebar — no separate web app:
 
-- **The 「电商广告」 panel on the left**: pick a mode, language, presenter gender, duration and captions.
+- **The 「Xdesign」 panel on the left**: pick a mode, language, presenter gender, duration and captions.
 - **The chat**: paste a product link, or upload product photos, a presenter reference and reference videos.
 - **「制作进度」 on the right**: live task progress. Before any paid generation, the plugin lists the model, purpose and cost.
 
@@ -62,7 +62,7 @@ A presenter holds the product and explains its selling points, with native lip s
 
 <p align="center"><img src="docs/showcase-talking.png" width="1080" alt="Talking-head showcase: espresso machine, no-rinse towel and clear drink tote"></p>
 
-<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-espresso.mp4">Espresso machine</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-towel.mp4">No-rinse towel</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-tote.mp4">Clear drink tote</a></sub></p>
+<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/xdesign/integrations/deepseek-harness/showcase/talking-espresso.mp4">Espresso machine</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/xdesign/integrations/deepseek-harness/showcase/talking-towel.mp4">No-rinse towel</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/xdesign/integrations/deepseek-harness/showcase/talking-tote.mp4">Clear drink tote</a></sub></p>
 
 ### Remake
 
@@ -70,7 +70,7 @@ Retakes a reference video's scene, lighting and camera work with a new product a
 
 <p align="center"><img src="docs/showcase-remake.png" width="1080" alt="Remake showcase: LV OnTheGo tote and fish-snack reference/remake pairs"></p>
 
-<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/lv-remake.mp4">LV OnTheGo tote</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fish-remake.mp4">Fish-snack pack</a></sub></p>
+<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/xdesign/integrations/deepseek-harness/showcase/lv-remake.mp4">LV OnTheGo tote</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/xdesign/integrations/deepseek-harness/showcase/fish-remake.mp4">Fish-snack pack</a></sub></p>
 
 ### Fashion
 
@@ -78,7 +78,7 @@ Street-style fashion framing and material close-ups, no narration. 6–30 s.
 
 <p align="center"><img src="docs/showcase-fashion.png" width="1080" alt="Fashion showcase: cream halter dress and rose-gold watch"></p>
 
-<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fashion-halter.mp4">Cream halter dress</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fashion-watch.mp4">Rose-gold watch</a></sub></p>
+<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/xdesign/integrations/deepseek-harness/showcase/fashion-halter.mp4">Cream halter dress</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/xdesign/integrations/deepseek-harness/showcase/fashion-watch.mp4">Rose-gold watch</a></sub></p>
 
 ### Transition show
 
@@ -90,17 +90,17 @@ Arranges 2–9 existing clips into one video with transitions or picture-in-pict
 
 1. Open the **Plugins** page and click **Add plugin**.
 2. Enter the package address `https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases/latest/download/dsh-commerce-plugin-universal.tgz` and confirm.
-3. The 「电商广告」 entry appears in the sidebar. Open it, pick a mode and start.
+3. The 「Xdesign」 entry appears in the sidebar. Open it, pick a mode and start.
 
 FFmpeg and the image components ship inside the installed files — one set each for Windows x64, macOS Intel / Apple silicon, Linux x64 / arm64 — so nothing is downloaded on first use.
 
 <details>
 <summary><b>Install or update from the command line</b></summary>
 
-Install the newest version from the plugin source by package name (`dsh-clipforge-commerce` is this package's technical identifier):
+Install the newest version from the plugin source by package name (`dsh-xdesign-commerce` is this package's technical identifier):
 
 ```sh
-dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://spicy-cc-us.oss-us-west-1.aliyuncs.com/plugins/registry
+dsh plugin --profile web add dsh-xdesign-commerce@latest --registry https://spicy-cc-us.oss-us-west-1.aliyuncs.com/plugins/registry
 ```
 
 Run the same command again to update. Do not re-add the same package address to update: some Harness versions report "cannot determine which package was installed"; uninstall and reinstall, or use the **Update** button at the bottom of the plugin page.
@@ -118,7 +118,7 @@ Run the same command again to update. Do not re-add the same package address to 
 
 ## Usage
 
-1. In the 「电商广告」 panel, pick a mode, language, presenter gender, duration and captions.
+1. In the 「Xdesign」 panel, pick a mode, language, presenter gender, duration and captions.
 2. In the chat, provide a product link, or upload product photos and a presenter reference.
 3. Before every paid generation (image or video), the plugin lists the model, purpose and cost — nothing runs until you confirm.
 4. Follow progress in 「制作进度」 on the right; the video and QC report arrive in the conversation.
@@ -127,14 +127,14 @@ Run the same command again to update. Do not re-add the same package address to 
 
 ## Configuration
 
-Fill in the model and endpoint settings in the 「电商广告」 panel, or write them to a local `.env` (`CLIPFORGE_ENV_FILE` selects another path). Model names, endpoints and parameters are all configurable and not tied to one provider. **Keys stay on your machine and are never shipped with the plugin.**
+Fill in the model and endpoint settings in the 「Xdesign」 panel, or write them to a local `.env` (`XDESIGN_ENV_FILE` selects another path). Model names, endpoints and parameters are all configurable and not tied to one provider. **Keys stay on your machine and are never shipped with the plugin.**
 
 | Purpose | Panel fields / env prefix |
 | --- | --- |
-| Script, review, analysis | `llm*` / `CLIPFORGE_LLM_*` |
-| Image translation | `CLIPFORGE_TRANSLATION_*` |
-| Reference-image refinement | `CLIPFORGE_IMAGE_*` |
-| Video | `CLIPFORGE_VIDEO_*` |
+| Script, review, analysis | `llm*` / `XDESIGN_LLM_*` |
+| Image translation | `XDESIGN_TRANSLATION_*` |
+| Reference-image refinement | `XDESIGN_IMAGE_*` |
+| Video | `XDESIGN_VIDEO_*` |
 
 ## Update
 
@@ -145,15 +145,15 @@ An update downloads and verifies the new package (components and runtimes for ev
 
 ## Other
 
-- **Self-improving experience pool**: customer feedback becomes writing constraints, so similar products automatically avoid known problems. QC defects are logged automatically; a defect reported in chat via `clipforge_commerce_rsi capture` is injected into planning, scriptwriting and prompt compilation (constraint block + negative list), so later jobs avoid it without manual work.
+- **Self-improving experience pool**: customer feedback becomes writing constraints, so similar products automatically avoid known problems. QC defects are logged automatically; a defect reported in chat via `xdesign_commerce_rsi capture` is injected into planning, scriptwriting and prompt compilation (constraint block + negative list), so later jobs avoid it without manual work.
 - **Runtime**: Node 22 or newer; Windows x64, macOS (Intel / Apple silicon), Linux x64 / arm64. FFmpeg and the image components are bundled.
-- **Release notes**: see [GitHub Releases](https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases); the full log lives in `clipforge/integrations/deepseek-harness/HISTORY.md`.
+- **Release notes**: see [GitHub Releases](https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases); the full log lives in `xdesign/integrations/deepseek-harness/HISTORY.md`.
 
 ## License
 
 [MIT](LICENSE) © 2026 GZ-AI-Native-Dev
 
-The plugin is released under MIT; the `clipforge/` and `openmotion/` modules in this repository keep their own licenses.
+The plugin is released under MIT; the `xdesign/` and `openmotion/` modules in this repository keep their own licenses.
 
 ---
 

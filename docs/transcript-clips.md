@@ -15,7 +15,7 @@
 ## CLI
 
 ```sh
-node bin/clipforge.mjs clips --project PROJECT_ID --media MEDIA_ID --query 不漏水 --seconds 30 --limit 6
+node bin/xdesign.mjs clips --project PROJECT_ID --media MEDIA_ID --query 不漏水 --seconds 30 --limit 6
 ```
 
 返回 `latestRevision` 和 `candidates`。每个候选包含 `text`、`sourceRange`、`duration`、`firstWordId`、`lastWordId`、`reasons`、`plan`。`speechRatio` 表示逐词时间覆盖占比。候选查询只读，不渲染、不创建版本。
@@ -41,14 +41,14 @@ node bin/clipforge.mjs clips --project PROJECT_ID --media MEDIA_ID --query 不�
 
 ```sh
 # 预演，核对返回的 diff 和实际预计时长
-node bin/clipforge.mjs transcript-edit --project PROJECT_ID --media MEDIA_ID --plan clip.json --operation clip-edit-001
+node bin/xdesign.mjs transcript-edit --project PROJECT_ID --media MEDIA_ID --plan clip.json --operation clip-edit-001
 # 确认采用后，以相同计划和 operation 提交新版本
-node bin/clipforge.mjs transcript-edit --project PROJECT_ID --media MEDIA_ID --plan clip.json --operation clip-edit-001 --apply
+node bin/xdesign.mjs transcript-edit --project PROJECT_ID --media MEDIA_ID --plan clip.json --operation clip-edit-001 --apply
 ```
 
 ## MCP / API
 
-`clipforge_find_clips` 接受 `projectId`、`mediaId`，以及可选 `query`、`targetSeconds`、`limit`。将选定的 `plan` 交给 `clipforge_transcript_edit` 预演；`baseRevision` 使用 `latestRevision`。如需保留当前草稿删词设置，先 inspect 获取完整计划，仅替换其 `sourceRange`。
+`xdesign_find_clips` 接受 `projectId`、`mediaId`，以及可选 `query`、`targetSeconds`、`limit`。将选定的 `plan` 交给 `xdesign_transcript_edit` 预演；`baseRevision` 使用 `latestRevision`。如需保留当前草稿删词设置，先 inspect 获取完整计划，仅替换其 `sourceRange`。
 
 HTTP 查询：`GET /api/project/{projectId}/media/{mediaId}/clips?query=...&targetSeconds=30&limit=6`。关键词最多 160 字，目标时长 5–120 秒，数量 1–12；未完成转写返回 409，无效参数返回 400。
 

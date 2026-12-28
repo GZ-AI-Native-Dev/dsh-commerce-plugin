@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/icon.png" width="76" alt="电商广告插件图标">
+  <img src="docs/icon.png" width="76" alt="Xdesign 插件图标">
 </p>
 
-# 电商广告
+# Xdesign
 
 中文 | [English](README.en.md)
 
@@ -14,7 +14,7 @@
 
 **在 DeepSeek Harness 里，给一个商品链接或几张商品图，直接生成带货短视频。** 四种模式、56 种语言、720P 输出；付费前逐项确认，成片和质检报告直接在对话里交付。
 
-<p align="center"><img src="docs/banner-zh.jpg" width="1000" alt="电商广告：DeepSeek Harness 插件，给一个商品链接直接生成带货短视频"></p>
+<p align="center"><img src="docs/banner-zh.jpg" width="1000" alt="Xdesign：DeepSeek Harness 插件，给一个商品链接直接生成带货短视频"></p>
 
 <p align="center">
   <b><a href="#在-harness-里">界面</a></b> ·
@@ -30,7 +30,7 @@
 
 ## 架构
 
-<p align="center"><a href="docs/architecture.png"><img src="docs/architecture.png" width="1080" alt="电商广告插件生产架构：四种模式、九阶段流水线、项目记忆与硬闸门"></a></p>
+<p align="center"><a href="docs/architecture.png"><img src="docs/architecture.png" width="1080" alt="Xdesign 插件生产架构：四种模式、九阶段流水线、项目记忆与硬闸门"></a></p>
 
 <p align="center"><sub>点击放大 · 可编辑源文件：<code>docs/architecture.svg</code>（本地需安装 Ma Shan Zheng / 霞鹜文楷字体）</sub></p>
 
@@ -40,13 +40,13 @@
 
 ## 在 Harness 里
 
-<p align="center"><img src="docs/plugin-ui.png" width="1000" alt="电商广告插件界面：左侧创作配置，右侧任务耗时、最近任务与成片预设"></p>
+<p align="center"><img src="docs/plugin-ui.png" width="1000" alt="Xdesign 插件界面：左侧创作配置，右侧任务耗时、最近任务与成片预设"></p>
 
 <p align="center"><sub>界面由插件自身的界面组件渲染，示例任务数据仅用于展示</sub></p>
 
 装好之后，插件就在 Harness 的侧边栏里，不用另开网页：
 
-- **左侧「电商广告」面板**：选模式、语言、主播性别、时长和字幕。
+- **左侧「Xdesign」面板**：选模式、语言、主播性别、时长和字幕。
 - **对话框**：贴商品链接，或上传商品图、人物参考图、参考视频。
 - **右侧「制作进度」**：实时看任务；每一笔付费生成开始前，都会先列出模型、用途和费用。
 
@@ -62,7 +62,7 @@
 
 <p align="center"><img src="docs/showcase-talking.png" width="1080" alt="电商口播效果展示：咖啡机、免洗洗发巾、透明饮料手提袋"></p>
 
-<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-espresso.mp4">咖啡机</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-towel.mp4">免洗洗发巾</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/talking-tote.mp4">透明饮料手提袋</a></sub></p>
+<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/xdesign/integrations/deepseek-harness/showcase/talking-espresso.mp4">咖啡机</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/xdesign/integrations/deepseek-harness/showcase/talking-towel.mp4">免洗洗发巾</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/xdesign/integrations/deepseek-harness/showcase/talking-tote.mp4">透明饮料手提袋</a></sub></p>
 
 ### 复刻爆款
 
@@ -70,7 +70,7 @@
 
 <p align="center"><img src="docs/showcase-remake.png" width="1080" alt="复刻爆款效果展示：LV OnTheGo 托特包与馋典贝黄鱼酥的原片和复刻成片"></p>
 
-<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/lv-remake.mp4">LV OnTheGo 托特包</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fish-remake.mp4">馋典贝 黄鱼酥</a></sub></p>
+<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/xdesign/integrations/deepseek-harness/showcase/lv-remake.mp4">LV OnTheGo 托特包</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/xdesign/integrations/deepseek-harness/showcase/fish-remake.mp4">馋典贝 黄鱼酥</a></sub></p>
 
 ### 时尚广告
 
@@ -78,7 +78,7 @@
 
 <p align="center"><img src="docs/showcase-fashion.png" width="1080" alt="时尚广告效果展示：奶油色挂脖长裙与玫瑰金腕表"></p>
 
-<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fashion-halter.mp4">奶油色挂脖长裙</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/clipforge/integrations/deepseek-harness/showcase/fashion-watch.mp4">玫瑰金腕表</a></sub></p>
+<p align="center"><sub><a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/xdesign/integrations/deepseek-harness/showcase/fashion-halter.mp4">奶油色挂脖长裙</a> · <a href="https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/blob/main/xdesign/integrations/deepseek-harness/showcase/fashion-watch.mp4">玫瑰金腕表</a></sub></p>
 
 ### 转场 show
 
@@ -90,17 +90,17 @@
 
 1. 打开 Harness 的「插件」页，点 **添加插件**。
 2. 输入安装包地址 `https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases/latest/download/dsh-commerce-plugin-universal.tgz` 并确认。
-3. 装好后左侧出现「电商广告」，点进去选模式即可开始。
+3. 装好后左侧出现「Xdesign」，点进去选模式即可开始。
 
 安装文件里已带 FFmpeg 和图片处理组件（Windows x64、macOS Intel / Apple 芯片、Linux x64 / arm64 各一份），第一次使用**不需要再下载**。
 
 <details>
 <summary><b>命令行安装 / 更新</b></summary>
 
-按包名从插件源安装或更新最新版（`dsh-clipforge-commerce` 是这个包的技术标识）：
+按包名从插件源安装或更新最新版（`dsh-xdesign-commerce` 是这个包的技术标识）：
 
 ```sh
-dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://spicy-cc-us.oss-us-west-1.aliyuncs.com/plugins/registry
+dsh plugin --profile web add dsh-xdesign-commerce@latest --registry https://spicy-cc-us.oss-us-west-1.aliyuncs.com/plugins/registry
 ```
 
 更新时再运行一次同一条命令即可。不要重复添加同一个安装包地址来更新：部分版本的 Harness 会报「无法从依赖变更中确定安装了哪一个包」；遇到这个提示，先卸载插件再重新安装，或改用「插件」页详情底部的「更新」按钮。
@@ -118,7 +118,7 @@ dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://sp
 
 ## 使用
 
-1. 在左侧「电商广告」里选择模式、语言、主播性别、时长和字幕。
+1. 在左侧「Xdesign」里选择模式、语言、主播性别、时长和字幕。
 2. 在对话框里提供商品链接，或上传商品图和人物参考图。
 3. 每一笔付费生成（生图、视频）开始前，都会先列出模型、用途和费用，**确认后才执行**。
 4. 任务进度在右侧「制作进度」里查看，成片和质检报告在对话中交付。
@@ -127,14 +127,14 @@ dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://sp
 
 ## 配置
 
-在「电商广告」面板填写模型和接口信息，或写入本机 `.env`（`CLIPFORGE_ENV_FILE` 可指定路径）。模型名称、接口地址和参数都可以自定义，不绑定某一家服务商。**密钥只保存在本机，不随插件分发。**
+在「Xdesign」面板填写模型和接口信息，或写入本机 `.env`（`XDESIGN_ENV_FILE` 可指定路径）。模型名称、接口地址和参数都可以自定义，不绑定某一家服务商。**密钥只保存在本机，不随插件分发。**
 
 | 用途 | 面板字段 / 环境变量前缀 |
 | --- | --- |
-| 脚本、审核、分析 | `llm*` / `CLIPFORGE_LLM_*` |
-| 图片翻译 | `CLIPFORGE_TRANSLATION_*` |
-| 参考图精修 | `CLIPFORGE_IMAGE_*` |
-| 视频 | `CLIPFORGE_VIDEO_*` |
+| 脚本、审核、分析 | `llm*` / `XDESIGN_LLM_*` |
+| 图片翻译 | `XDESIGN_TRANSLATION_*` |
+| 参考图精修 | `XDESIGN_IMAGE_*` |
+| 视频 | `XDESIGN_VIDEO_*` |
 
 ## 更新
 
@@ -145,15 +145,15 @@ dsh plugin --profile web add dsh-clipforge-commerce@latest --registry https://sp
 
 ## 其他
 
-- **自进化经验池**：客户反馈沉淀为写稿约束，同类商品自动避开已知问题。交付质检坏点自动记入台账；对话中反馈的坏点用 `clipforge_commerce_rsi capture` 记录后，命中教训会在规划 / 台词写稿与提示词编译（约束段 + 负面词）三处自动注入，同类新任务无需人工干预。
+- **自进化经验池**：客户反馈沉淀为写稿约束，同类商品自动避开已知问题。交付质检坏点自动记入台账；对话中反馈的坏点用 `xdesign_commerce_rsi capture` 记录后，命中教训会在规划 / 台词写稿与提示词编译（约束段 + 负面词）三处自动注入，同类新任务无需人工干预。
 - **运行环境**：Node 22 及以上；Windows x64、macOS（Intel / Apple 芯片）、Linux x64 / arm64。安装包内自带 FFmpeg 和图片处理组件。
-- **版本记录**：见 [GitHub Releases](https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases)；完整记录在 `clipforge/integrations/deepseek-harness/HISTORY.md`。
+- **版本记录**：见 [GitHub Releases](https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases)；完整记录在 `xdesign/integrations/deepseek-harness/HISTORY.md`。
 
 ## License
 
 [MIT](LICENSE) © 2026 GZ-AI-Native-Dev
 
-插件本体以 MIT 许可发布；仓库内 `clipforge/`、`openmotion/` 模块沿用各自许可证。
+插件本体以 MIT 许可发布；仓库内 `xdesign/`、`openmotion/` 模块沿用各自许可证。
 
 ---
 

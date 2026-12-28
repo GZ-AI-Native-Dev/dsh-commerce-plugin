@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1840" height="1410" viewBox="0 0 1840 1410" role="img" aria-labelledby="title desc">
 <title id="title">电商视频插件技术架构图</title>
-<desc id="desc">分层分组架构：左侧为接入层、核心层、支撑层、存储层和技术栈；右侧为全程管理。核心层按三种广告模式分流，各自完成创作后汇入生成与交付。支撑层提供 ClipForge 素材处理、Hyperframes 视频分析和非默认 OpenMotion 工程渲染。组内箭头表示步骤顺序，层间连接表示调用与支撑关系。</desc>
+<desc id="desc">分层分组架构：左侧为接入层、核心层、支撑层、存储层和技术栈；右侧为全程管理。核心层按三种广告模式分流，各自完成创作后汇入生成与交付。支撑层提供 Xdesign 素材处理、Hyperframes 视频分析和非默认 OpenMotion 工程渲染。组内箭头表示步骤顺序，层间连接表示调用与支撑关系。</desc>
 <style>text{font-family:Inter,"Noto Sans CJK SC","Microsoft YaHei",sans-serif}path,rect{shape-rendering:geometricPrecision}</style>
 <defs>
 <linearGradient id="page" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fafbfd"/><stop offset="1" stop-color="#f1f5fa"/></linearGradient>
@@ -114,7 +114,7 @@
 <rect x="220" y="750" width="1560" height="260" rx="18" fill="#edf8f5" stroke="#dce5ef" filter="url(#shadow)"/>
 <rect x="244" y="770" width="490" height="218" rx="12" fill="#fff" stroke="#3679d660" stroke-dasharray="5 5"/>
 <g transform="translate(266 790) scale(0.9)" fill="none" stroke="#3679d6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l16-7 16 7-16 7zM4 18l16 7 16-7M4 26l16 7 16-7"/></g>
-<text x="320" y="814" font-size="24" fill="#172c47" font-weight="700" text-anchor="start">ClipForge</text>
+<text x="320" y="814" font-size="24" fill="#172c47" font-weight="700" text-anchor="start">Xdesign</text>
 <text x="712" y="814" font-size="15" fill="#3679d6" font-weight="500" text-anchor="end">素材与脚本</text>
 <rect x="264" y="843" width="135.33333333333334" height="42" rx="9" fill="#f7fafd" stroke="#dce5ef"/>
 <text x="331.6666666666667" y="870" font-size="17" fill="#172c47" font-weight="550" text-anchor="middle">校验素材</text>

@@ -14,7 +14,7 @@
 
 ## 存储与接口
 
-- 文件位于 `APP_DATA_DIR/uploads/<projectId>/materials/`；未配置数据目录时使用项目的 `data/`。名称和标签保存在同目录的 `.clipforge.json` 元数据文件中，不修改原始媒体内容。
+- 文件位于 `APP_DATA_DIR/uploads/<projectId>/materials/`；未配置数据目录时使用项目的 `data/`。名称和标签保存在同目录的 `.xdesign.json` 元数据文件中，不修改原始媒体内容。
 - 新上传文件先流式写入临时文件，按实际字节限制大小，经媒体探测检查格式、尺寸和视频时长后，以内容哈希命名保存。请求取消或失败会清理本次临时文件。
 - 手动放入目录的旧图片和视频仍可读取并添加名称、标签；没有元数据时按原文件名搜索。符号链接、临时文件和自动提取的尾帧不列入素材库。
 - `GET /api/project/<id>/materials` 返回素材及预览地址；`PATCH` 接收 `{ name, originalName, tags }`，其中 `name` 为返回的实际存储文件名。
