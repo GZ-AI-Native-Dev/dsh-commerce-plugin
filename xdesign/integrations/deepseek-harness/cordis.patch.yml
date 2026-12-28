@@ -1,0 +1,7 @@
+- insert:
+    - id: xdesign-commerce
+      name: dsh-xdesign-commerce
+      inject:
+        - tools
+      config:
+        videoGenerationEnabled: false

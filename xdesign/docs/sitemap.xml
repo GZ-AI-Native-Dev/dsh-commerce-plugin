@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://xixihhhh.github.io/xdesign/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xixihhhh.github.io/xdesign/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xixihhhh.github.io/xdesign/en.html"/>
+  </url>
+  <url>
+    <loc>https://xixihhhh.github.io/xdesign/en.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xixihhhh.github.io/xdesign/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xixihhhh.github.io/xdesign/en.html"/>
+  </url>
+  <url>
+    <loc>https://xixihhhh.github.io/xdesign/guide.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xixihhhh.github.io/xdesign/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xixihhhh.github.io/xdesign/guide.en.html"/>
+  </url>
+  <url>
+    <loc>https://xixihhhh.github.io/xdesign/guide.en.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xixihhhh.github.io/xdesign/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xixihhhh.github.io/xdesign/guide.en.html"/>
+  </url>
+  <url><loc>https://xixihhhh.github.io/xdesign/feature-free.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://xixihhhh.github.io/xdesign/feature-ugc.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://xixihhhh.github.io/xdesign/feature-clone.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://xixihhhh.github.io/xdesign/feature-compliance.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://xixihhhh.github.io/xdesign/templates.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://xixihhhh.github.io/xdesign/compare.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://xixihhhh.github.io/xdesign/mcp.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://xixihhhh.github.io/xdesign/faq.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+</urlset>

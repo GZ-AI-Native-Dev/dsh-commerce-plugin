@@ -1,0 +1,43 @@
+{
+  "name": "xdesign-mcp",
+  "version": "0.1.6",
+  "mcpName": "io.github.xixihhhh/xdesign",
+  "description": "MCP server for Xdesign — drive the keyless AI 带货/short-video pipeline (create_video, generate_script, list_voices, get_video …) from any MCP client. Thin stdio wrapper over a running Xdesign instance; stock + Edge-TTS are keyless, only script generation needs an LLM key.",
+  "type": "module",
+  "bin": {
+    "xdesign-mcp": "xdesign-mcp.mjs"
+  },
+  "files": [
+    "xdesign-mcp.mjs",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "video",
+    "short-video",
+    "tiktok",
+    "douyin",
+    "ecommerce",
+    "ai-video",
+    "text-to-video",
+    "ffmpeg",
+    "xdesign"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xixihhhh/xdesign",
+    "directory": "mcp"
+  },
+  "homepage": "https://github.com/xixihhhh/xdesign/tree/main/mcp",
+  "bugs": "https://github.com/xixihhhh/xdesign/issues",
+  "license": "AGPL-3.0",
+  "author": "xixihhhh"
+}

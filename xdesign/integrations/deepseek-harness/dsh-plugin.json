@@ -1,0 +1,15 @@
+{
+  "$schema": "https://dsh.community/schemas/dsh-plugin-0.15.json",
+  "id": "local.xdesign.commerce",
+  "name": "dsh-xdesign-commerce",
+  "version": "0.8.97",
+  "manifestVersion": "0.15",
+  "facets": {
+    "host": {
+      "entry": "index.mjs",
+      "apiVersion": "v1alpha1"
+    }
+  },
+  "subscriptions": [],
+  "license": "MIT"
+}

@@ -1,0 +1,28 @@
+{
+  "name": "xdesign",
+  "owner": {
+    "name": "xixihhhh",
+    "url": "https://github.com/xixihhhh"
+  },
+  "plugins": [
+    {
+      "name": "xdesign",
+      "source": "./skills",
+      "description": "AI short-video production: a topic or product link becomes a finished vertical video (script → free stock footage → free TTS → captions → BGM → FFmpeg compose), keyless by default. Installs the xdesign-video skill plus the Xdesign MCP server (xdesign_create_video, xdesign_product_script, xdesign_gate …) targeting your local Xdesign instance. 一句话/商品链接直接出带货短视频。",
+      "version": "0.9.7",
+      "author": { "name": "xixihhhh" },
+      "homepage": "https://github.com/xixihhhh/xdesign",
+      "license": "AGPL-3.0-only",
+      "category": "media",
+      "tags": ["video", "ai-video", "short-video", "tiktok", "douyin", "ecommerce", "ffmpeg", "mcp"],
+      "strict": false,
+      "skills": ["./xdesign-video", "./script-judges"],
+      "mcpServers": {
+        "xdesign": {
+          "command": "npx",
+          "args": ["-y", "--package", "https://github.com/xixihhhh/xdesign/releases/download/v0.9.7/xdesign-mcp-0.1.6.tgz", "xdesign-mcp"]
+        }
+      }
+    }
+  ]
+}
