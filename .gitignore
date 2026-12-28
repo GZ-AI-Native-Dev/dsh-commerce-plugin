@@ -58,7 +58,7 @@ next-env.d.ts
 /findings.md
 /progress.md
 
-# ClipForge 插件构建产物（可再生：next build + 拷贝生成，不入库）
+# Xdesign 插件构建产物（可再生：next build + 拷贝生成，不入库）
 integrations/deepseek-harness/backend/
 integrations/deepseek-harness/*.tgz
 
@@ -69,7 +69,19 @@ integrations/deepseek-harness/*.tgz
 *.mov
 *.webm
 # 插件详情页的效果展示随安装包分发，需要入库
-!clipforge/integrations/deepseek-harness/showcase/*.mp4
+!xdesign/integrations/deepseek-harness/showcase/*.mp4
+
+# 本地图片素材与截屏（避免工作区堆积；已跟踪图片不受影响，新增需入库的图片用 git add -f）
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.bmp
+*.tiff
+*.tif
+*.heic
+*.avif
 
 # 备份文件与备份目录
 *.bak
@@ -79,16 +91,27 @@ _wetwipe_dedup_backup/
 dist/
 
 # 内部模块源码由 Video Make 主仓库统一管理
-# clipforge 插件源码纳入仓库跟踪；依赖、构建产物与运行时数据不跟踪
-!clipforge/
-clipforge/node_modules/
-clipforge/.next/
-clipforge/data/
-clipforge/.git/
-clipforge/tsconfig.tsbuildinfo
+# xdesign 插件源码纳入仓库跟踪；依赖、构建产物与运行时数据不跟踪
+!xdesign/
+# 保留 xdesign 源码目录内原本已入库的图片资源（根目录本地截屏仍按上面的图片忽略规则）
+!xdesign/**/*.png
+!xdesign/**/*.jpg
+!xdesign/**/*.jpeg
+!xdesign/**/*.webp
+!xdesign/**/*.gif
+!xdesign/**/*.bmp
+!xdesign/**/*.tiff
+!xdesign/**/*.tif
+!xdesign/**/*.heic
+!xdesign/**/*.avif
+xdesign/node_modules/
+xdesign/.next/
+xdesign/data/
+xdesign/.git/
+xdesign/tsconfig.tsbuildinfo
 # 插件的 FFmpeg 与图片处理组件是构建产物，按系统和架构打包，随发布页分发，不入库
-clipforge/integrations/deepseek-harness/native-assets/*.tar.gz
-clipforge/integrations/deepseek-harness/native-assets/*_sha256_checksums.txt
+xdesign/integrations/deepseek-harness/native-assets/*.tar.gz
+xdesign/integrations/deepseek-harness/native-assets/*_sha256_checksums.txt
 
 # Agent 工具状态目录
 .agents/
