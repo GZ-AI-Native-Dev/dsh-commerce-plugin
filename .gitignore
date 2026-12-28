@@ -271,5 +271,7 @@ ad-ideas/cookies/
 # ===== 根目录整理后 =====
 # 本地工作素材：截图、录屏、案例成片，只保留在本机
 /assets/local/
+# 本地 Xdesign logo 与推广设计素材目录（含账号信息与本地生成文件，不入库）
+/xdesign-logo/
 # 历史备份文件
 /_archive/
