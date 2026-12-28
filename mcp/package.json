@@ -1,14 +1,14 @@
 {
-  "name": "clipforge-mcp",
+  "name": "xdesign-mcp",
   "version": "0.1.6",
-  "mcpName": "io.github.xixihhhh/clipforge",
-  "description": "MCP server for ClipForge — drive the keyless AI 带货/short-video pipeline (create_video, generate_script, list_voices, get_video …) from any MCP client. Thin stdio wrapper over a running ClipForge instance; stock + Edge-TTS are keyless, only script generation needs an LLM key.",
+  "mcpName": "io.github.xixihhhh/xdesign",
+  "description": "MCP server for Xdesign — drive the keyless AI 带货/short-video pipeline (create_video, generate_script, list_voices, get_video …) from any MCP client. Thin stdio wrapper over a running Xdesign instance; stock + Edge-TTS are keyless, only script generation needs an LLM key.",
   "type": "module",
   "bin": {
-    "clipforge-mcp": "clipforge-mcp.mjs"
+    "xdesign-mcp": "xdesign-mcp.mjs"
   },
   "files": [
-    "clipforge-mcp.mjs",
+    "xdesign-mcp.mjs",
     "README.md"
   ],
   "engines": {
@@ -29,15 +29,15 @@
     "ai-video",
     "text-to-video",
     "ffmpeg",
-    "clipforge"
+    "xdesign"
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/xixihhhh/clipforge",
+    "url": "https://github.com/xixihhhh/xdesign",
     "directory": "mcp"
   },
-  "homepage": "https://github.com/xixihhhh/clipforge/tree/main/mcp",
-  "bugs": "https://github.com/xixihhhh/clipforge/issues",
+  "homepage": "https://github.com/xixihhhh/xdesign/tree/main/mcp",
+  "bugs": "https://github.com/xixihhhh/xdesign/issues",
   "license": "AGPL-3.0",
   "author": "xixihhhh"
 }

@@ -4,7 +4,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { speechBudgetPlan, silenceSpansFromDetect } from '../../clipforge/integrations/deepseek-harness/replicate-live.mjs';
+import { speechBudgetPlan, silenceSpansFromDetect } from '../../xdesign/integrations/deepseek-harness/replicate-live.mjs';
 
 const sh = (c) => execFileSync('bash', ['-c', c], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 

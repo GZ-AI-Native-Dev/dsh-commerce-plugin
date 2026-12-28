@@ -10,7 +10,7 @@ vi.mock("@/lib/media-validate", () => ({ validateOrDelete: vi.fn() }));
 let directory: string;
 const fetchMock = vi.fn();
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), "clipforge-video-download-"));
+  directory = mkdtempSync(join(tmpdir(), "xdesign-video-download-"));
   vi.stubEnv("APP_DATA_DIR", directory);
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockReset();

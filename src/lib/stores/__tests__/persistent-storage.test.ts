@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createPersistentStorage, persistentStorage } from "../persistent-storage";
 beforeEach(() => localStorage.clear());
-afterEach(() => { delete window.clipforgeStorage; vi.restoreAllMocks(); });
+afterEach(() => { delete window.xdesignStorage; vi.restoreAllMocks(); });
 it("migrates the current browser store once and prioritizes desktop data", () => {
   const disk = new Map<string, string>();
-  window.clipforgeStorage = {
+  window.xdesignStorage = {
     getItem: (key) => disk.get(key) ?? null,
     setItem: (key, value) => { disk.set(key, value); },
     removeItem: (key) => { disk.delete(key); },
@@ -24,7 +24,7 @@ it("retains date revival and browser persistence on web installs", async () => {
   expect(await storage.getItem("products")).toEqual(value);
 });
 it("surfaces disk failures rather than pretending browser fallback was durable", () => {
-  window.clipforgeStorage = { getItem: () => null, setItem: () => { throw new Error("disk full"); }, removeItem: () => {} };
+  window.xdesignStorage = { getItem: () => null, setItem: () => { throw new Error("disk full"); }, removeItem: () => {} };
   expect(() => persistentStorage.setItem("settings", "{}")).toThrow("disk full");
   expect(localStorage.getItem("settings")).toBeNull();
 });

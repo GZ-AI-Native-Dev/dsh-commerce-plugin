@@ -1,5 +1,5 @@
 {
-  "name": "clipforge",
+  "name": "xdesign",
   "version": "0.9.12",
   "private": true,
   "license": "MIT",
@@ -21,8 +21,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "mcp": "node mcp/clipforge-mcp.mjs",
-    "cli": "node bin/clipforge.mjs",
+    "mcp": "node mcp/xdesign-mcp.mjs",
+    "cli": "node bin/xdesign.mjs",
     "render:element": "node scripts/render-element.mjs",
     "bundle:standalone": "node scripts/bundle-standalone.mjs",
     "electron": "electron .",
@@ -67,8 +67,8 @@
     ]
   },
   "build": {
-    "appId": "com.clipforge.app",
-    "productName": "ClipForge",
+    "appId": "com.xdesign.app",
+    "productName": "Xdesign",
     "npmRebuild": false,
     "compression": "maximum",
     "directories": {

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { editReference } from '../clipforge/integrations/deepseek-harness/reference-images.mjs';
+import { editReference } from '../xdesign/integrations/deepseek-harness/reference-images.mjs';
 
 const ROOT = resolve(join(fileURLToPath(import.meta.url)), '../..');
 const [src, out, promptFile] = process.argv.slice(2);
@@ -15,14 +15,14 @@ if (!src || !out || !promptFile) throw new Error('用法：node scripts/characte
 process.loadEnvFile(join(ROOT, '.env'));
 const connection = {
   protocol: 'dashscope-multimodal',
-  model: process.env.CLIPFORGE_IMAGE_MODEL,
-  baseUrl: process.env.CLIPFORGE_IMAGE_BASE_URL,
-  endpoint: process.env.CLIPFORGE_IMAGE_ENDPOINT || '/services/aigc/multimodal-generation/generation',
-  apiKey: process.env.CLIPFORGE_IMAGE_API_KEY || process.env.DASHSCOPE_API_KEY,
+  model: process.env.XDESIGN_IMAGE_MODEL,
+  baseUrl: process.env.XDESIGN_IMAGE_BASE_URL,
+  endpoint: process.env.XDESIGN_IMAGE_ENDPOINT || '/services/aigc/multimodal-generation/generation',
+  apiKey: process.env.XDESIGN_IMAGE_API_KEY || process.env.DASHSCOPE_API_KEY,
   options: { size: '2048*1152', n: 1 },
 };
-if (process.env.CLIPFORGE_IMAGE_OPTIONS) {
-  const roles = JSON.parse(process.env.CLIPFORGE_IMAGE_OPTIONS).referenceRoles || {};
+if (process.env.XDESIGN_IMAGE_OPTIONS) {
+  const roles = JSON.parse(process.env.XDESIGN_IMAGE_OPTIONS).referenceRoles || {};
   Object.assign(connection.options, roles['presenter-turnaround'] || {});
 }
 

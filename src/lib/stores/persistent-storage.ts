@@ -2,7 +2,7 @@ import { createJSONStorage, type StateStorage } from "zustand/middleware";
 
 declare global {
   interface Window {
-    clipforgeStorage?: {
+    xdesignStorage?: {
       getItem(name: string): string | null;
       setItem(name: string, value: string): void;
       removeItem(name: string): void;
@@ -14,7 +14,7 @@ declare global {
 export const persistentStorage: StateStorage = {
   getItem(name) {
     if (typeof window === "undefined") return null;
-    const desktop = window.clipforgeStorage;
+    const desktop = window.xdesignStorage;
     if (!desktop) return window.localStorage.getItem(name);
     const saved = desktop.getItem(name);
     if (saved !== null) return saved;
@@ -24,11 +24,11 @@ export const persistentStorage: StateStorage = {
   },
   setItem(name, value) {
     if (typeof window === "undefined") return;
-    (window.clipforgeStorage ?? window.localStorage).setItem(name, value);
+    (window.xdesignStorage ?? window.localStorage).setItem(name, value);
   },
   removeItem(name) {
     if (typeof window === "undefined") return;
-    window.clipforgeStorage?.removeItem(name);
+    window.xdesignStorage?.removeItem(name);
     window.localStorage.removeItem(name);
   },
 };

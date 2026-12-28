@@ -8,8 +8,8 @@ import { renderTranscriptEdit } from "@/lib/transcript-render";
 import { extractFirstFrame } from "@/lib/video-composer/frame-extract";
 
 type Edit = typeof mediaEdits.$inferSelect;
-const registry = globalThis as typeof globalThis & { clipforgeTranscriptRenders?: Map<string, { attemptId: string; controller: AbortController }> };
-const activeRenders = registry.clipforgeTranscriptRenders ??= new Map();
+const registry = globalThis as typeof globalThis & { xdesignTranscriptRenders?: Map<string, { attemptId: string; controller: AbortController }> };
+const activeRenders = registry.xdesignTranscriptRenders ??= new Map();
 export const TRANSCRIPT_LEASE_MS = 45_000;
 const activeStatuses = ["queued", "rendering"] as const;
 

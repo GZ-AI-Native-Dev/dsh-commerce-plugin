@@ -15,7 +15,7 @@ vi.mock("@/lib/platform-export", () => ({ renderPlatformExport: state.render, pr
 vi.mock("@/lib/export-guard", () => ({ probeEncodeStats: async () => ({ durationSec: 3 }) }));
 import { POST } from "@/app/api/project/[id]/export-platform/route";
 
-const directory = mkdtempSync(join(tmpdir(), "clipforge-platform-route-"));
+const directory = mkdtempSync(join(tmpdir(), "xdesign-platform-route-"));
 const sqlite = new Database(":memory:");
 const db = drizzle(sqlite, { schema });
 beforeAll(() => {

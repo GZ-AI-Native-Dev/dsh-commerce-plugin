@@ -925,8 +925,8 @@ export function resolveComposeMaxConcurrency(raw = process.env.COMPOSE_MAX_CONCU
 // Module-level render gate: N concurrent compose requests used to spawn N parallel ffmpeg
 // processes (each up to 10 min), starving CPU so every render slowed down and collectively
 // timed out. Excess renders now queue in FIFO order instead of stampeding.
-const renderRegistry = globalThis as typeof globalThis & { clipforgeComposeLimiter?: Limiter };
-const composeLimiter = renderRegistry.clipforgeComposeLimiter ??= createLimiter(resolveComposeMaxConcurrency());
+const renderRegistry = globalThis as typeof globalThis & { xdesignComposeLimiter?: Limiter };
+const composeLimiter = renderRegistry.xdesignComposeLimiter ??= createLimiter(resolveComposeMaxConcurrency());
 
 /** Share the same expensive-render gate with adjacent local editors so independent FFmpeg jobs cannot stampede the machine. */
 export function withComposeSlot<T>(fn: () => Promise<T> | T, signal?: AbortSignal): Promise<T> {

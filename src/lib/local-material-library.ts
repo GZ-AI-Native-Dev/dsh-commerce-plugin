@@ -23,7 +23,7 @@ import {
   type LocalMaterial,
 } from "@/lib/material-library";
 
-const META_SUFFIX = ".clipforge.json";
+const META_SUFFIX = ".xdesign.json";
 const SAFE_NAME = /^[^/\\\u0000-\u001f]+$/;
 type Metadata = Pick<
   LocalMaterial,

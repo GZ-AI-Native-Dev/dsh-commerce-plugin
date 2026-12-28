@@ -17,7 +17,7 @@ const manifestPath = resolve(option("--manifest"));
 const samples = JSON.parse(await readFile(manifestPath, "utf8"));
 if (!Array.isArray(samples) || !samples.length || samples.length > 50 || samples.some((sample) => !sample.id || typeof sample.audio !== "string" || !sample.reference?.trim() || !["zh", "en"].includes(sample.language))) throw new Error("Invalid evaluation manifest");
 const { pipeline, env } = await import("@huggingface/transformers");
-env.cacheDir = resolve(option("--cache", "/tmp/clipforge-asr-model-cache"));
+env.cacheDir = resolve(option("--cache", "/tmp/xdesign-asr-model-cache"));
 env.allowLocalModels = false;
 env.allowRemoteModels = true;
 const started = performance.now();
@@ -40,5 +40,5 @@ try {
 } finally { await transcriber.dispose(); }
 const errors = results.reduce((sum, row) => sum + row.errors, 0);
 const characters = results.reduce((sum, row) => sum + row.characters, 0);
-const report = { format: "clipforge-asr-evaluation@1", model: `onnx-community/whisper-${size}_timestamped`, runtime: "node-cpu", dtype: "q8", platform: process.platform, arch: process.arch, loadMs, peakRssMb: process.resourceUsage().maxRSS / 1024, createdAt: new Date().toISOString(), cer: errors / characters, normalization: "NFKC; lowercase; punctuation, symbols and whitespace removed; numbers and scripts unchanged", limitation: "Local evaluation samples only. CPU timings do not predict browser WASM/WebGPU performance.", results };
+const report = { format: "xdesign-asr-evaluation@1", model: `onnx-community/whisper-${size}_timestamped`, runtime: "node-cpu", dtype: "q8", platform: process.platform, arch: process.arch, loadMs, peakRssMb: process.resourceUsage().maxRSS / 1024, createdAt: new Date().toISOString(), cer: errors / characters, normalization: "NFKC; lowercase; punctuation, symbols and whitespace removed; numbers and scripts unchanged", limitation: "Local evaluation samples only. CPU timings do not predict browser WASM/WebGPU performance.", results };
 await writeFile(resolve(option("--output", `asr-${size}-report.json`)), JSON.stringify(report, null, 2) + "\n");

@@ -21,8 +21,8 @@ vi.mock("@/lib/providers/openverse", () => ({
 }));
 let first: string, second: string;
 beforeEach(async () => {
-  first = await mkdtemp(join(tmpdir(), "clipforge-pool-a-"));
-  second = await mkdtemp(join(tmpdir(), "clipforge-pool-b-"));
+  first = await mkdtemp(join(tmpdir(), "xdesign-pool-a-"));
+  second = await mkdtemp(join(tmpdir(), "xdesign-pool-b-"));
   await writeFile(join(first, "coffee.png"), "a");
   await writeFile(join(second, "tea.png"), "b");
 });

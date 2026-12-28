@@ -7,7 +7,7 @@ import { beforeEach, afterEach, describe, expect, it } from "vitest";
 
 const { prepareBundledMediaTools } = createRequire(import.meta.url)("../../../electron/media-tools.cjs");
 let directory: string;
-beforeEach(() => { directory = mkdtempSync(join(tmpdir(), "clipforge-desktop-tools-")); });
+beforeEach(() => { directory = mkdtempSync(join(tmpdir(), "xdesign-desktop-tools-")); });
 afterEach(() => rmSync(directory, { recursive: true, force: true }));
 function tools(script = "#!/bin/sh\necho fixture version\n") {
   const modules = join(directory, "app.asar.unpacked", "node_modules");

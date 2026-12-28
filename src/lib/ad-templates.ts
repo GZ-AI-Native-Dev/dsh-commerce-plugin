@@ -2,7 +2,7 @@
  * Ad templates — named end-to-end finished-video recipes with a selling-point title,
  * one-line pitch, and pick-and-go configuration.
  *
- * ClipForge's three template systems were fragmented (style packs = compose only,
+ * Xdesign's three template systems were fragmented (style packs = compose only,
  * script templates = shot structure only, category templates = few-shot only).
  * An AdTemplate is the missing bundle across the WHOLE pipeline:
  *   script style + video mode  → pre-fills the new-project form
@@ -10,7 +10,7 @@
  *   visual look (preset id)    → applied as the global look for keyframes + i2v
  *   compose recipe             → pre-fills the video-page config (StylePackCompose shape)
  *
- * Selection is persisted per project in localStorage (`clipforge-ad-template:<projectId>`),
+ * Selection is persisted per project in localStorage (`xdesign-ad-template:<projectId>`),
  * matching the existing convention that template state lives client-side
  * (ScriptTemplate store is localStorage too) — no DB migration needed.
  *
@@ -5736,12 +5736,12 @@ export function adTemplateScriptDirective(template: AdTemplate): string {
 
 /** localStorage key carrying a project's chosen ad template (client-side, same convention as template store). */
 export function adTemplateStorageKey(projectId: string): string {
-  return `clipforge-ad-template:${projectId}`;
+  return `xdesign-ad-template:${projectId}`;
 }
 
 /** localStorage key marking that the video page already applied the template's compose recipe once. */
 export function adTemplateAppliedKey(projectId: string): string {
-  return `clipforge-ad-template-applied:${projectId}`;
+  return `xdesign-ad-template-applied:${projectId}`;
 }
 
 /* ==================== Shareable recipe format (template economy) ==================== */
@@ -5760,7 +5760,7 @@ export function adTemplateAppliedKey(projectId: string): string {
  * all false positives. The hard gate stays where context is real: the compose
  * stage scans the actual voiceover/captions of the finished video.
  */
-export const AD_TEMPLATE_SHARE_KIND = "clipforge-ad-template";
+export const AD_TEMPLATE_SHARE_KIND = "xdesign-ad-template";
 export const AD_TEMPLATE_SHARE_VERSION = 1;
 
 export type AdTemplateShareError =
@@ -5813,7 +5813,7 @@ function complianceTerms(template: AdTemplate): string[] {
 
 /* ==================== Multi-template pack ==================== */
 
-export const AD_TEMPLATE_PACK_KIND = "clipforge-ad-template-pack";
+export const AD_TEMPLATE_PACK_KIND = "xdesign-ad-template-pack";
 /** Hard ceiling on pack size — entries past it are dropped (protects the DB from a hostile multi-megabyte file). */
 const AD_TEMPLATE_PACK_MAX = 100;
 

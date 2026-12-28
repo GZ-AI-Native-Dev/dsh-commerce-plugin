@@ -11,7 +11,7 @@ import { createTranscriptEditProposal } from "@/lib/transcript-edit-protocol";
 let db: ReturnType<typeof drizzle<typeof schema>>;
 let sqlite: Database.Database;
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
-vi.mock("@/lib/paths", () => ({ getOutputDir: () => "/private/tmp/clipforge-job-tests" }));
+vi.mock("@/lib/paths", () => ({ getOutputDir: () => "/private/tmp/xdesign-job-tests" }));
 const { pending } = vi.hoisted(() => ({ pending: new Map<string, { resolve: () => void; signal: AbortSignal; transcript: TranscriptDocument }>() }));
 vi.mock("@/lib/transcript-render", () => ({ renderTranscriptEdit: (input: { outputPath: string; signal: AbortSignal; transcript: TranscriptDocument }) => new Promise<void>((resolve, reject) => {
   pending.set(input.outputPath, { resolve, signal: input.signal, transcript: input.transcript });

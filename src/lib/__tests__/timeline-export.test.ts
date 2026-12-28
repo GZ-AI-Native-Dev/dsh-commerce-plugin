@@ -25,7 +25,7 @@ describe("professional timeline export", () => {
     expect(otio.tracks.children[0].children).toHaveLength(2);
     expect(otio.tracks.children[0].children[0].source_range.start_time).toEqual(expect.objectContaining({ rate: 25, value: 25 }));
     expect(otio.tracks.children[0].children[0].media_reference.target_url).toBe("interview.mov");
-    expect(otio.tracks.children[0].children[0].metadata.clipforge.transcript).toBe("开场");
+    expect(otio.tracks.children[0].children[0].metadata.xdesign.transcript).toBe("开场");
     expect(otio.markers).toHaveLength(2);
     expect(otio.markers[1].name).toBe("重点");
     expect(otio.tracks.children[2].name).toBe("C1 · Captions");
@@ -42,7 +42,7 @@ describe("professional timeline export", () => {
     expect(csv).toContain("interview.mov");
     expect(csv).toContain('"重点,包含逗号"');
     expect(csv).toContain("00:00:03:13 重点");
-    expect(edl).toContain("* CLIPFORGE RHYTHM MARKERS");
+    expect(edl).toContain("* XDESIGN RHYTHM MARKERS");
     expect(edl).toContain("* BEAT 00:00:03:13 · 重点");
     expect(edl).toContain("* CAPTION 00:00:00:00-00:00:01:06 · 开场介绍");
     expect(csv).toContain("Caption Cues");

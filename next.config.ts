@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   // standalone output: next build additionally emits .next/standalone (minimal server.js + nft-traced dependency subset),
   // used by the Electron main process to fork-start the server without requiring npm install on the user's machine. Does not affect next dev.
   output: "standalone",
-  // 2026-11-20 事故修复:与 clipforge/ 内层仓库同源——Turbopack dev 缓存(beta,默认开)在 32 核
+  // 2026-11-20 事故修复:与 xdesign/ 内层仓库同源——Turbopack dev 缓存(beta,默认开)在 32 核
   // 宿主机上导致 next-server 无界增长至 30GB+,曾两次把整机压死。统一关闭。
   experimental: {
     turbopackFileSystemCacheForDev: false,
@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
   // .next/standalone, which then shipped inside every desktop installer (issue: 330MB dmg).
   // data/ is a runtime-created directory (Electron uses userData anyway), never a build input.
   outputFileTracingExcludes: {
-    "/**": ["./.git/**", "./.github/**", "./data/**", "./docs/**", "./tasks/**", "./release/**", "./integrations/**", "./clipforge/**", "./e2e/**", "./remotion/**"],
+    "/**": ["./.git/**", "./.github/**", "./data/**", "./docs/**", "./tasks/**", "./release/**", "./integrations/**", "./xdesign/**", "./e2e/**", "./remotion/**"],
   },
 };
 

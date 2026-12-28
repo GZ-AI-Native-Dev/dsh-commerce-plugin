@@ -6,12 +6,12 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { pinyin } from 'pinyin-pro';
-const { dialogueMatchScore } = await import(process.env.CLIPFORGE_REPLICATE_LIVE_URL || new URL('../clipforge/integrations/deepseek-harness/replicate-live.mjs',import.meta.url).href);
+const { dialogueMatchScore } = await import(process.env.XDESIGN_REPLICATE_LIVE_URL || new URL('../xdesign/integrations/deepseek-harness/replicate-live.mjs',import.meta.url).href);
 const args=process.argv.slice(2),[video,scriptFile,boundsCsv]=args;
 const option=(key,fallback)=>args.includes(key)?args[args.indexOf(key)+1]:fallback;
 const lang=option('--lang','zh'),reportPath=option('--report','');
 if(!video||!scriptFile||!boundsCsv)throw new Error('usage: gate-dialogue.mjs <video> <script> <bounds csv> [--lang zh] [--report json]');
-const ffmpeg=process.env.CLIPFORGE_FFMPEG||'ffmpeg',ffprobe=process.env.CLIPFORGE_FFPROBE||'ffprobe';
+const ffmpeg=process.env.XDESIGN_FFMPEG||'ffmpeg',ffprobe=process.env.XDESIGN_FFPROBE||'ffprobe';
 const run=(bin,argv,options={})=>execFileSync(bin,argv,{encoding:'utf8',maxBuffer:64*1024*1024,...options});
 const bounds=boundsCsv.split(',').map(Number),lines=JSON.parse(readFileSync(scriptFile,'utf8')).lines||[];
 if(bounds.length<2||bounds.some((t,i)=>!Number.isFinite(t)||t<0||(i>0&&t<=bounds[i-1]))||bounds[0]!==0)throw new Error('台词窗必须从0开始、严格递增且有限');
@@ -26,7 +26,7 @@ const clean=s=>s.toLowerCase().replace(/[\p{P}\p{S}\s]/gu,'');
 // 仍走顺序敏感的 recall/precision，截断与额外填词照样拦得住。
 const nasal=x=>x.replace(/ing$/,'in').replace(/eng$/,'en').replace(/ang$/,'an');
 const tokens=s=>/^zh/i.test(lang)?pinyin(clean(s),{toneType:'none',type:'array'}).map(x=>nasal(x.toLowerCase())).filter(Boolean).filter(x=>x!=='er'):Array.from(new Intl.Segmenter(lang,{granularity:'word'}).segment(s.toLowerCase())).filter(x=>x.isWordLike).map(x=>x.segment);
-const work=mkdtempSync(join(tmpdir(),'clipforge-dialogue-')),rows=[],windowIssues=[];
+const work=mkdtempSync(join(tmpdir(),'xdesign-dialogue-')),rows=[],windowIssues=[];
 try{
  const wavs=bounds.slice(0,-1).map((t,i)=>{const wav=join(work,`w${i+1}.wav`);run(ffmpeg,['-v','error','-y','-ss',String(t),'-t',String(bounds[i+1]-t),'-i',video,'-vn','-ar','16000','-ac','1','-c:a','pcm_s16le',wav]);return wav;});
  // 全片音轨另转写一次：提示词要求「原生对白连续跨切点」，短句会连读、语音未必落在各自窗内。

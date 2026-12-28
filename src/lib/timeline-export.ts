@@ -47,7 +47,7 @@ export interface TimelineExportResult {
 
 function safeStem(value: string, stripExtension = false): string {
   const base = basename(value);
-  return ((stripExtension ? base.replace(/\.[^.]+$/, "") : base).replace(/[^\p{L}\p{N}._-]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "clipforge-edit");
+  return ((stripExtension ? base.replace(/\.[^.]+$/, "") : base).replace(/[^\p{L}\p{N}._-]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "xdesign-edit");
 }
 
 function safeSourceName(value: string): string {
@@ -106,7 +106,7 @@ function otioMarker(marker: TimelineBeatMarker, rate: number) {
     color: "YELLOW",
     name: marker.label || "Beat",
     marked_range: timeRange(marker.time, 0, rate),
-    metadata: { clipforge: { kind: "beat", ...(marker.sourceTime != null && { sourceTimeSeconds: marker.sourceTime }) } },
+    metadata: { xdesign: { kind: "beat", ...(marker.sourceTime != null && { sourceTimeSeconds: marker.sourceTime }) } },
   };
 }
 
@@ -114,7 +114,7 @@ function externalReference(sourceName: string, sourceDuration: number, rate: num
   return {
     OTIO_SCHEMA: "ExternalReference.1",
     available_range: timeRange(0, sourceDuration, rate),
-    metadata: { clipforge: { pathMode: "relative", relinkBy: "file-name" } },
+    metadata: { xdesign: { pathMode: "relative", relinkBy: "file-name" } },
     target_url: encodeURI(sourceName),
     name: sourceName,
   };
@@ -128,7 +128,7 @@ function otioClip(range: TimeRange, index: number, input: TimelineExportInput, r
     enabled: true,
     media_reference: externalReference(safeSourceName(input.sourceName), input.sourceDuration, rate),
     metadata: {
-      clipforge: {
+      xdesign: {
         sourceStartSeconds: range.start,
         sourceEndSeconds: range.end,
         revision: input.revision ?? null,
@@ -176,7 +176,7 @@ function otioCaptionTrack(cues: TimelineCaptionCue[], rate: number) {
         generator_kind: "Text",
         parameters: { text: cue.text },
       },
-      metadata: { clipforge: { role: "caption", sourceTime: cue.time, sourceEndTime: cue.endTime } },
+      metadata: { xdesign: { role: "caption", sourceTime: cue.time, sourceEndTime: cue.endTime } },
       name: `Caption ${String(index + 1).padStart(3, "0")}`,
       source_range: timeRange(0, duration, rate),
     });
@@ -189,7 +189,7 @@ function otioCaptionTrack(cues: TimelineCaptionCue[], rate: number) {
     kind: "Video",
     markers: [],
     enabled: true,
-    metadata: { clipforge: { role: "captions", editable: true } },
+    metadata: { xdesign: { role: "captions", editable: true } },
     name: "C1 · Captions",
     source_range: null,
   };
@@ -207,7 +207,7 @@ export function buildOtioTimeline(input: TimelineExportInput): string {
   return JSON.stringify({
     OTIO_SCHEMA: "Timeline.1",
     metadata: {
-      clipforge: {
+      xdesign: {
         exportedAt: new Date().toISOString(),
         pathMode: "relative",
         sourceName: safeSourceName(input.sourceName),
@@ -216,7 +216,7 @@ export function buildOtioTimeline(input: TimelineExportInput): string {
         captionCues: captionCues.map((cue) => ({ ...cue })),
       },
     },
-    name: input.projectName || "ClipForge edit",
+    name: input.projectName || "Xdesign edit",
     markers: beatMarkers.map((marker) => otioMarker(marker, rate)),
     tracks: {
       OTIO_SCHEMA: "Stack.1",
@@ -257,7 +257,7 @@ export function buildCmx3600Edl(input: TimelineExportInput): string {
   const ranges = normalizeTimeRanges(input.keepRanges, input.sourceDuration);
   const captionCues = normalizedCaptionCues(input, outputDuration(ranges));
   let recordCursor = 0;
-  const lines = [`TITLE: ${input.projectName || "CLIPFORGE EDIT"}`, "FCM: NON-DROP FRAME", ""];
+  const lines = [`TITLE: ${input.projectName || "XDESIGN EDIT"}`, "FCM: NON-DROP FRAME", ""];
   ranges.forEach((range, index) => {
     const length = range.end - range.start;
     const event = String(index + 1).padStart(3, "0");
@@ -267,12 +267,12 @@ export function buildCmx3600Edl(input: TimelineExportInput): string {
     if (input.clipNotes?.[index]) lines.push(`* TRANSCRIPT: ${input.clipNotes[index].replace(/[\r\n]+/g, " ")}`);
     const captions = captionCues.filter((cue) => cue.time >= recordCursor - 0.001 && cue.time <= recordCursor + length + 0.001);
     for (const cue of captions) lines.push(`* CAPTION ${secondsToTimecode(cue.time, rate)}-${secondsToTimecode(cue.endTime, rate)} · ${cue.text}`);
-    lines.push(`* CLIPFORGE SOURCE: ${range.start.toFixed(3)} - ${range.end.toFixed(3)} seconds`, "");
+    lines.push(`* XDESIGN SOURCE: ${range.start.toFixed(3)} - ${range.end.toFixed(3)} seconds`, "");
     recordCursor += length;
   });
   const beatMarkers = normalizedBeatMarkers(input, recordCursor);
   if (beatMarkers.length) {
-    lines.push("* CLIPFORGE RHYTHM MARKERS");
+    lines.push("* XDESIGN RHYTHM MARKERS");
     for (const marker of beatMarkers) {
       lines.push(`* BEAT ${secondsToTimecode(marker.time, rate)}${marker.label ? ` · ${marker.label}` : ""}`);
     }

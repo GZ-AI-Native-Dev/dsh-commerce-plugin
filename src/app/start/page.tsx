@@ -26,8 +26,8 @@ import type { TrendTopic, TrendCategoryId } from "@/lib/trends";
 const TRENDS_PAGE_SIZE = 8;
 
 /** localStorage keys for the daily-persona picker (device-local, no account concept) */
-const DAILY_PERSONA_KEY = "clipforge_daily_persona";
-const DAILY_LAST_KEY = "clipforge_daily_last";
+const DAILY_PERSONA_KEY = "xdesign_daily_persona";
+const DAILY_LAST_KEY = "xdesign_daily_last";
 
 /** Local calendar date (YYYY-MM-DD) — "today" for the daily-pick marker follows the user's clock. */
 function localDateStamp(): string {
@@ -109,14 +109,14 @@ export default function StartPage() {
     queueMicrotask(() => {
       if (cancelled) return;
       try {
-        if (localStorage.getItem("clipforge_guide_dismissed") !== "1") setShowGuide(true);
+        if (localStorage.getItem("xdesign_guide_dismissed") !== "1") setShowGuide(true);
       } catch { /* storage unavailable → keep hidden */ }
     });
     return () => { cancelled = true; };
   }, []);
   const dismissGuide = () => {
     setShowGuide(false);
-    try { localStorage.setItem("clipforge_guide_dismissed", "1"); } catch { /* ignore */ }
+    try { localStorage.setItem("xdesign_guide_dismissed", "1"); } catch { /* ignore */ }
   };
 
   const fileRef = useRef<HTMLInputElement>(null);

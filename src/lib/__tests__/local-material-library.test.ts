@@ -26,7 +26,7 @@ const stream = (text = "image content") =>
     },
   });
 beforeEach(async () => {
-  directory = await mkdtemp(join(tmpdir(), "clipforge-material-test-"));
+  directory = await mkdtemp(join(tmpdir(), "xdesign-material-test-"));
   vi.mocked(probeMedia).mockResolvedValue({
     width: 320,
     height: 180,

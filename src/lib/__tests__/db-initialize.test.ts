@@ -7,7 +7,7 @@ import { Worker } from "node:worker_threads";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { initializeSqlite, retryDatabaseBusy } from "@/lib/db/initialize";
 let directory: string;
-beforeEach(() => { directory = mkdtempSync(join(tmpdir(), "clipforge-db-")); });
+beforeEach(() => { directory = mkdtempSync(join(tmpdir(), "xdesign-db-")); });
 afterEach(() => rmSync(directory, { recursive: true, force: true }));
 it("serializes concurrent startup migrations against a fresh database (#37)", async () => {
   const file = join(directory, "sqlite.db");

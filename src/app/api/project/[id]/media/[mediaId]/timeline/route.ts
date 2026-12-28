@@ -83,8 +83,8 @@ export async function POST(
         "Content-Type": result.mimeType,
         "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(result.fileName)}`,
         "Cache-Control": "private, no-store",
-        "X-ClipForge-Clips": String(result.clips),
-        "X-ClipForge-Frame-Rate": String(result.frameRate),
+        "X-Xdesign-Clips": String(result.clips),
+        "X-Xdesign-Frame-Rate": String(result.frameRate),
       },
     });
   } catch (error) {

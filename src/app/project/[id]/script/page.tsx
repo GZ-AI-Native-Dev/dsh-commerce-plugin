@@ -501,7 +501,7 @@ export default function ScriptPage() {
 
   // ---- AI film chain (grid → one-call film): the paid path. The free script above is the
   // zero-cost "video plan" gate — money is only spent after this one explicit click, and the
-  // bill goes to the user's own model platform (open-source BYOK, ClipForge itself is free) ----
+  // bill goes to the user's own model platform (open-source BYOK, Xdesign itself is free) ----
   const { characters: presenterLib, updateCharacter } = useCharacterStore();
   const [aiFilming, setAiFilming] = useState(false);
   const [aiFilmStage, setAiFilmStage] = useState("");

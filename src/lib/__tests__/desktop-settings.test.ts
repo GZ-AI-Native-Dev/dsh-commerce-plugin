@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { afterEach, beforeEach, expect, it } from "vitest";
 const { createSettingsStorage } = createRequire(import.meta.url)("../../../electron/settings-storage.cjs");
 let directory: string;
-beforeEach(() => { directory = mkdtempSync(join(tmpdir(), "clipforge-settings-")); });
+beforeEach(() => { directory = mkdtempSync(join(tmpdir(), "xdesign-settings-")); });
 afterEach(() => rmSync(directory, { recursive: true, force: true }));
 it("keeps all five stores across process/storage restarts (#39)", () => {
   const first = createSettingsStorage(directory);

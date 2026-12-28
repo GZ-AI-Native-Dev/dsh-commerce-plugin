@@ -162,7 +162,7 @@ if (wan3pe) {
 if (refVideo || /\[Video \d+\]/.test(text)) {
   try {
     // 源码布局在 scripts/，打包后随插件位于 runtime/（同级上层即 replicate-live.mjs）
-    const candidates = ['../clipforge/integrations/deepseek-harness/replicate-live.mjs', '../replicate-live.mjs'];
+    const candidates = ['../xdesign/integrations/deepseek-harness/replicate-live.mjs', '../replicate-live.mjs'];
     const target = candidates.find(rel => existsSync(fileURLToPath(new URL(rel, import.meta.url))));
     if (!target) throw new Error('replicate-live.mjs not found next to the gate script');
     const { lintSourceActionTopology } = await import(new URL(target, import.meta.url));

@@ -33,7 +33,7 @@ describe("style packs", () => {
   it("rejects non-packs: bad JSON / wrong format tag / missing name", () => {
     expect(parseStylePack("not json")).toBeNull();
     expect(parseStylePack(JSON.stringify({ name: "x", compose: {} }))).toBeNull();
-    expect(parseStylePack(JSON.stringify({ format: "clipforge-style-pack@99", name: "x" }))).toBeNull();
+    expect(parseStylePack(JSON.stringify({ format: "xdesign-style-pack@99", name: "x" }))).toBeNull();
     expect(parseStylePack(JSON.stringify({ format: STYLE_PACK_FORMAT, name: "  " }))).toBeNull();
     expect(parseStylePack("null")).toBeNull();
   });

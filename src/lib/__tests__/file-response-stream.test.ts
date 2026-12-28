@@ -8,7 +8,7 @@ let directory: string;
 let path: string;
 const bytes = Buffer.alloc(2 * 1024 * 1024);
 for (let index = 0; index < bytes.length; index++) bytes[index] = index % 251;
-beforeEach(async () => { directory = await mkdtemp(join(tmpdir(), "clipforge-stream-")); path = join(directory, "video.bin"); await writeFile(path, bytes); });
+beforeEach(async () => { directory = await mkdtemp(join(tmpdir(), "xdesign-stream-")); path = join(directory, "video.bin"); await writeFile(path, bytes); });
 afterEach(async () => { await rm(directory, { recursive: true, force: true }); });
 describe("cancel-safe file responses", () => {
   it("preserves full and range byte contents", async () => {

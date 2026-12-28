@@ -35,7 +35,7 @@ function initLog() {
     const logDir = path.join(app.getPath("userData"), "logs");
     fs.mkdirSync(logDir, { recursive: true });
     logFilePath = path.join(logDir, "server.log");
-    fs.writeFileSync(logFilePath, `=== ClipForge 启动 ${new Date().toISOString()} (${process.platform}/${process.arch}) ===\n`);
+    fs.writeFileSync(logFilePath, `=== Xdesign 启动 ${new Date().toISOString()} (${process.platform}/${process.arch}) ===\n`);
   } catch {
     logFilePath = "";
   }
@@ -191,7 +191,7 @@ function killServer() {
 
 if (hasInstanceLock) app.whenReady().then(async () => {
   const storage = createSettingsStorage(path.join(app.getPath("userData"), "data", "settings"));
-  ipcMain.on("clipforge:settings", (event, operation, key, value) => {
+  ipcMain.on("xdesign:settings", (event, operation, key, value) => {
     try {
       if (!mainWindow || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame ||
           !serverUrl || new URL(event.senderFrame.url).origin !== serverUrl) {
@@ -215,7 +215,7 @@ if (hasInstanceLock) app.whenReady().then(async () => {
     // window simply never appears and the user reports "clicked, nothing happened" with no way to diagnose.
     if (!process.env.HEADLESS_SMOKE) {
       dialog.showErrorBox(
-        "ClipForge 启动失败 / Failed to start",
+        "Xdesign 启动失败 / Failed to start",
         `本地服务未能启动 / The local service failed to start.\n\n${(e && e.message) || e}\n\n` +
           `日志 / Log: ${logFilePath || "(不可用)"}\n\n--- 日志末尾 / log tail ---\n${readLogTail()}`
       );
@@ -251,7 +251,7 @@ function createWindow(url) {
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 860,
-    title: "ClipForge",
+    title: "Xdesign",
     backgroundColor: "#0a0a0a",
     webPreferences: { contextIsolation: true, preload: path.join(__dirname, "preload.cjs") },
   });
@@ -260,7 +260,7 @@ function createWindow(url) {
     if (errorCode === -3) return; // ERR_ABORTED: benign (e.g. redirect/navigation), ignore
     log(`页面加载失败 code=${errorCode} desc=${errorDescription} url=${validatedURL}`);
     dialog.showErrorBox(
-      "ClipForge 页面加载失败 / Page load failed",
+      "Xdesign 页面加载失败 / Page load failed",
       `${errorDescription} (${errorCode})\n${validatedURL}\n\n日志 / Log: ${logFilePath || "(不可用)"}`
     );
   });

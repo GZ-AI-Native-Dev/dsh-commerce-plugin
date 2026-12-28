@@ -397,7 +397,7 @@ describe("buildComposeCommand", () => {
     const cmd = buildComposeCommand(baseConfig);
     expect(cmd).toContain("-metadata comment=");
     expect(cmd).toContain("AIGC=1");
-    expect(cmd).toContain("ClipForge");
+    expect(cmd).toContain("Xdesign");
     expect(cmd).toContain(baseConfig.projectId); // content production id = projectId
     // -metadata appears after -movflags and before the final output file
     expect(cmd.indexOf("-metadata")).toBeGreaterThan(cmd.indexOf("-movflags"));
@@ -496,7 +496,7 @@ describe("buildComposeInvocation（shell-free 执行形态：修 Windows 合成�
     projectId: "p1",
     clips: [
       // Windows-style absolute path with a space + backslashes — must be passed RAW (no shell escaping/quoting)
-      { type: "image", filePath: "C:\\clip forge\\data\\s0.png", duration: 3, transition: "direct_concat", motion: "static" },
+      { type: "image", filePath: "C:\\xdesign\\data\\s0.png", duration: 3, transition: "direct_concat", motion: "static" },
     ],
     output: { resolution: "1080p", aspectRatio: "9:16" },
     // ASCII colon in subtitle text stresses the filtergraph escaping across the two forms
@@ -507,7 +507,7 @@ describe("buildComposeInvocation（shell-free 执行形态：修 Windows 合成�
     const inv = buildComposeInvocation(cfg);
     expect(inv.inputArgs[0]).toBe("-y");
     // raw path present verbatim as one token — not `"C:\\..."` shell-quoted, not backslash-doubled
-    expect(inv.inputArgs).toContain("C:\\clip forge\\data\\s0.png");
+    expect(inv.inputArgs).toContain("C:\\xdesign\\data\\s0.png");
     expect(inv.inputArgs).toContain("-i");
     // no argv token carries the giant filtergraph or an embedded newline (that lives in the script file)
     expect(inv.inputArgs.every((a) => !a.includes("\n"))).toBe(true);

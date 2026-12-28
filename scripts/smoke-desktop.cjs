@@ -28,7 +28,7 @@ app.on("browser-window-created", (_event, window) => {
   window.webContents.once("did-finish-load", async () => {
     try {
       const result = await window.webContents.executeJavaScript(`(async () => {
-        const storage = window.clipforgeStorage;
+        const storage = window.xdesignStorage;
         if (!storage) throw new Error('Missing preload bridge');
         const keys = ['settings', 'brand', 'characters', 'products', 'templates'].map(k => 'daihuo-jianshou-' + k);
         for (const key of keys) storage.setItem(key, storage.getItem(key));

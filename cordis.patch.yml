@@ -1,6 +1,6 @@
 - insert:
-    - id: clipforge-commerce
-      name: dsh-clipforge-commerce
+    - id: xdesign-commerce
+      name: dsh-xdesign-commerce
       inject:
         - tools
       config:

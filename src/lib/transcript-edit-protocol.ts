@@ -11,7 +11,7 @@ import {
   type TranscriptEditPlan,
 } from "@/lib/transcript-editor";
 
-export const TRANSCRIPT_EDIT_FORMAT = "clipforge-transcript-edit@1" as const;
+export const TRANSCRIPT_EDIT_FORMAT = "xdesign-transcript-edit@1" as const;
 
 export type TranscriptEditActor = "human" | "agent" | "cli" | "mcp" | "api";
 

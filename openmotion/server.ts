@@ -251,7 +251,7 @@ export async function renderNext(store: WorkspaceStore, runtimeRoot: string, tra
 }
 
 function json(res: ServerResponse, status: number, data: unknown) {
-  // clipforge 本地集成：允许本机其他 Web UI 跨端口读取 /api/*（无凭据的本地回环服务）。
+  // xdesign 本地集成：允许本机其他 Web UI 跨端口读取 /api/*（无凭据的本地回环服务）。
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' }); res.end(JSON.stringify(data));
 }
 async function input(req: IncomingMessage, maxBytes = 9 * 1024 * 1024) {
