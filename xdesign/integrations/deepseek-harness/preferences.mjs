@@ -6,6 +6,7 @@ export const SETTINGS_NAMESPACE = 'xdesign-commerce';
 export const UI_LANGUAGES = ['zh', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'pt', 'ru', 'it', 'ar', 'hi', 'th', 'vi', 'id', 'tr'];
 export const preferenceDefaults = {
   uiLanguage: 'auto',
+  creativeDirection: 'ad',
   adMode: 'commerce', language: 'th-TH', presenterGender: 'female', durationSec: 30,
   subtitles: true, generationMode: 'prepare', videoGenerationEnabled: false,
   presenter: '', voice: '', requirements: '',
@@ -20,6 +21,7 @@ export const preferenceDefaults = {
 const choice = values => s.union(values.map(value => s.const(value)));
 export const Preferences = s.object({
   uiLanguage: choice(['auto', ...UI_LANGUAGES]).default('auto').description('插件界面语言：auto 跟随 Harness，或选择常用语言'),
+  creativeDirection: choice(['ui', 'ad']).default('ad').description('创作方向：ui＝UI 设计（复刻/创新自动路由与组件/风格库）；ad＝广告模式（电商口播、时尚、复刻、show、网页推广）'),
   adMode: choice(['commerce', 'fashion', 'replicate', 'show', 'promote']).default('commerce').description('广告模式：电商口播、时尚广告、复刻爆款视频、转场show、网页推广'),
   imageTranslationMode: choice(['auto', 'required', 'off']).default('auto').description('商品图片文字翻译'),
   presenterSheet: choice(['single', 'turnaround']).default('single').description('主播参考图布局：single 单张白底高清（默认）；turnaround 脸部特写+正侧背三视图。创作要求明确写三视图/多视角/turnaround 时自动按三视图'),
@@ -54,6 +56,7 @@ export const Preferences = s.object({
 export function resolvePreferences(input = {}) {
   const p = Object.fromEntries(Object.entries(preferenceDefaults).map(([key, value]) => [key, input[key] ?? value]));
   if (!['auto', ...UI_LANGUAGES].includes(p.uiLanguage)) throw new Error('Invalid uiLanguage');
+  if (!['ui', 'ad'].includes(p.creativeDirection)) throw new Error('Invalid creativeDirection');
   if (!['commerce', 'fashion', 'replicate', 'show', 'promote'].includes(p.adMode)) throw new Error('Invalid adMode');
   if (input.subtitles === undefined && (p.adMode === 'fashion' || p.adMode === 'replicate' || p.adMode === 'promote')) p.subtitles = false;
   if (!languageCodes.includes(p.language)) throw new Error('Invalid language');

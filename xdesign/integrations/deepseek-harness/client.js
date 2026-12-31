@@ -242,6 +242,14 @@ window.__ModuleLoader__.load({
 .cf-editor .cf-text{height:100px;min-height:80px;padding:10px 12px;margin:0 0 12px;text-align:left;line-height:1.6;resize:vertical;background:var(--bg);border-color:var(--line)}
 .cf-row .cf-template{grid-column:3;width:var(--control-width);height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-weight:400;background:var(--card);box-shadow:inset 0 0 0 1px var(--line),0 1px 2px #141e3c14;border-radius:9px}
 .cf-row .cf-template:hover:not(:disabled){background:var(--accent-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,var(--line))}
+.cf-mode-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 8px}
+.cf button.cf-mode-option{height:auto;min-height:62px;display:flex;align-items:center;gap:10px;padding:10px 12px;text-align:left;white-space:normal;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.cf button.cf-mode-option:hover:not(:disabled){background:var(--accent-soft)}
+.cf button.cf-mode-option[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 55%,var(--line))}
+.cf-mode-option>svg{flex:none}
+.cf-mode-option span{min-width:0}
+.cf-mode-option b{display:block;font-size:12px;font-weight:600;line-height:1.35}
+.cf-mode-option small{display:block;margin-top:2px;font-size:10px;line-height:1.35;color:var(--muted)}
 .cf :is(select,input,textarea):disabled{opacity:.5;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){.cf *,.cf *:after{transition:none!important;scroll-behavior:auto!important}}
 .cf-note{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--bg);color:var(--muted);font-size:12px;line-height:1.65}
@@ -668,7 +676,7 @@ window.__ModuleLoader__.load({
           if (accepted === false || !Object.entries(expected).every(([key, next]) => current.value?.[key] === next)) {
             setMessage(uiText('保存未成功或设置已在其他窗口更新。请重新载入设置后再保存。', 'Save did not succeed, or the settings changed in another window. Reload the settings and save again.')); setFailed(true);
           } else {
-            setDraft({}); setRevision(undefined); setMessage(uiText('已保存。接下来在对话中发送商品链接或上传商品图，即可按这些设置生成。', 'Saved. Next, send a product link or upload product images in chat to generate with these settings.'));
+            setDraft({}); setRevision(undefined); setMessage(uiDesign ? uiText('已保存。接下来在对话中描述 UI 页面或组件需求，插件会自动路由 UI 设计模式。', 'Saved. Next, describe the UI page or component you need in chat; the plugin will route the UI Design mode automatically.') : uiText('已保存。接下来在对话中发送商品链接或上传商品图，即可按这些设置生成。', 'Saved. Next, send a product link or upload product images in chat to generate with these settings.'));
           }
         } catch { setMessage(uiText('保存失败，请检查 Harness 连接后重试。', 'Save failed. Check the Harness connection and try again.')); setFailed(true); }
         finally { setSaving(false); }
@@ -697,15 +705,24 @@ window.__ModuleLoader__.load({
       const group = (title, rows) => h('div', { key: title }, h('div', { className: 'cf-group-title' }, title), ...rows);
       const language = languageLabel(languages.find(item => item.locale === value.language) || { label: '—', labelEn: '—' });
       const gender = { female: uiText('女性主播', 'Female presenter'), male: uiText('男性主播', 'Male presenter'), auto: uiText('自动选择', 'Auto') }[value.presenterGender] || '—';
-      const replicate = value.adMode === 'replicate';
-      const show = value.adMode === 'show';
-      const promote = value.adMode === 'promote';
+      const direction = value.creativeDirection === 'ui' ? 'ui' : 'ad';
+      const uiDesign = direction === 'ui';
+      const directionOptions = [
+        ['ui', uiText('UI 设计', 'UI Design'), uiText('页面与组件 · 复刻 / 创新', 'Pages & components · replicate / innovate')],
+        ['ad', uiText('广告模式', 'Ad mode'), uiText('电商口播 · 时尚 · 复刻 · show · 网页推广', 'Commerce · fashion · remake · show · web promote')],
+      ];
+      const replicate = !uiDesign && value.adMode === 'replicate';
+      const show = !uiDesign && value.adMode === 'show';
+      const promote = !uiDesign && value.adMode === 'promote';
       const locked = replicate || show;
       const promoteLocked = locked || promote;
       const mode = modeEntry(value.adMode);
       const durationOptions = Array.from({ length: 116 }, (_, i) => [i + 5, uiText(`${i + 5} 秒`, `${i + 5}s`)]).filter(([v]) => v >= (value.adMode === 'commerce' ? 15 : value.adMode === 'promote' ? 5 : 6) && v <= (replicate ? 120 : 30));
       const retries = [...new Set([0, 1, 2, 3, 4, 5, value.referenceReviewRetries ?? 2])].map(n => [n, uiText(`${n} 次`, n === 1 ? '1 time' : `${n} times`)]);
       const imageText = value.imageTranslationMode === 'off' ? uiText('保留原图', 'Keep original') : uiText('按配置翻译', 'Translate as configured');
+      const presetRows = uiDesign
+        ? [[uiText('模式', 'Mode'), uiText('复刻 / 创新', 'Replicate / innovate')], [uiText('范围', 'Scope'), uiText('组件 / 全站 / 两者', 'Component / site / both')], [uiText('模型调用', 'Model calls'), uiText('无', 'None')], [uiText('设计系统', 'Design system'), uiText('主套件 + 兼容扩展', 'Primary suite + compatible extensions')]]
+        : [[uiText('主播', 'Presenter'), gender], [uiText('画幅', 'Aspect'), uiText('9:16 竖屏', '9:16 portrait')], [uiText('字幕', 'Subtitles'), value.subtitles ? uiText('开启', 'On') : uiText('关闭', 'Off')], [uiText('图片文字', 'Image text'), imageText]];
       const stats = feed.status === 'ready' || feed.jobs.length ? jobStats(feed.jobs, feed.updatedAt || Date.now()) : null;
       const hasJobs = !!stats?.total;
       const pendingNote = feed.status === 'error' ? uiText('无法读取任务记录', 'Could not load job records') : feed.status === 'loading' ? uiText('正在读取任务记录…', 'Loading job records…') : uiText('暂无任务数据', 'No job data yet');
@@ -745,7 +762,7 @@ window.__ModuleLoader__.load({
         modelModal && h(ModelModal, { value, change, onClose: () => setModelModal(false), saving }),
         materialJob && h(JobMaterialsModal, { job: materialJob, rpc, onClose: () => setMaterialJob(null) }),
         h('header', null, h('div', null, h('div', { className: 'cf-eyebrow' }, 'XDESIGN WORKSPACE'),
-          h('h2', null, uiText('创作概览', 'Creation overview')), h('p', null, uiText('选择创作模式与成片偏好；图片精修与生成视频的模型都在「模型」里配置，密钥仍由运行环境管理。', 'Choose a creation mode and video preferences; image refinement and video models are configured in Models, while keys are still managed by the runtime environment.')))),
+          h('h2', null, uiText('创作概览', 'Creation overview')), h('p', null, uiText('选择 UI 设计或广告模式；广告模式的图片精修与生成视频模型都在「模型」里配置，密钥仍由运行环境管理。', 'Choose UI Design or Ad mode; ad image refinement and video models are configured in Models, while keys are still managed by the runtime environment.')))),
         !ready && h('p', { role: 'status', className: 'cf-banner' }, state.status === 'loading' ? uiText('正在加载设置…', 'Loading settings…') : uiText('暂时无法加载插件设置，请检查 Harness 连接。', 'Could not load plugin settings. Check the Harness connection.')),
         ready && !state.writable && h('p', { role: 'status', className: 'cf-banner' }, uiText('当前连接仅可查看设置，请在本机 Harness 中修改。', 'This connection is read-only. Change settings in the local Harness.')),
         h('fieldset', { disabled: !ready || !state.writable || saving },
@@ -759,7 +776,7 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'cf-config-head' },
                   h('h3', null, 'Config'),
                   h('span', { className: 'cf-state', 'data-dirty': String(dirty) }, dirty ? uiText('未保存', 'Unsaved') : uiText('已同步', 'Synced')),
-                  h('button', { type: 'button', className: 'cf-model-open', 'aria-label': uiText('模型', 'Models'), title: uiText('配置图片精修与生成视频模型', 'Configure image refinement and video generation models'), onClick: () => setModelModal(true) }, h(Icon, { name: 'image', size: 14 }), uiText('模型', 'Models')),
+                  !uiDesign && h('button', { type: 'button', className: 'cf-model-open', 'aria-label': uiText('模型', 'Models'), title: uiText('配置图片精修与生成视频模型', 'Configure image refinement and video generation models'), onClick: () => setModelModal(true) }, h(Icon, { name: 'image', size: 14 }), uiText('模型', 'Models')),
                   h('button', { type: 'button', className: 'cf-reset', 'aria-label': uiText('重新载入设置', 'Reload settings'), title: uiText('撤销未保存的修改', 'Discard unsaved changes'), disabled: !dirty, onClick: () => { setDraft({}); setRevision(undefined); setMessage(''); setFailed(false); } }, h(Icon, { name: 'retry', size: 15 })),
                   h('button', { type: 'submit', 'aria-label': uiText('保存设置', 'Save settings'), disabled: !dirty, className: 'cf-primary' }, saving ? uiText('保存中…', 'Saving…') : uiText('保存', 'Save'))),
                 h('p', { role: 'status', 'aria-live': 'polite', className: 'cf-msg' + (failed ? ' cf-error' : '') }, message),
@@ -768,7 +785,17 @@ window.__ModuleLoader__.load({
                     picker('globe', 'uiLanguage', uiText('界面语言', 'Interface language'), uiText('插件面板、侧边栏、进度页与插件详情的显示语言；自动跟随 Harness', 'Language for this plugin’s panel, sidebar, progress tab and plugin page; Auto follows Harness'), uiLanguageOptions(), value.uiLanguage || 'auto'),
                   ]),
                   group(uiText('创作方向', 'Creative direction'), [
-                    picker('mode', 'adMode', uiText('广告模式', 'Ad mode'), modeDescription(value.adMode), modeOptions(), value.adMode),
+                    h('div', { key: 'creativeDirection', className: 'cf-mode-pick', role: 'group', 'aria-label': uiText('创作类型', 'Creation type') },
+                      directionOptions.map(([id, label, description]) => h('button', { key: id, type: 'button', className: 'cf-mode-option', 'aria-label': label, 'aria-pressed': direction === id, onClick: () => change('creativeDirection', id) },
+                        h(Icon, { name: id === 'ui' ? 'layers' : 'film', size: 17 }),
+                        h('span', null, h('b', null, label), h('small', null, description))))),
+                    ...(uiDesign ? [
+                      h('p', { key: 'ui-design-guide', className: 'cf-note', role: 'status' }, uiText(
+                        'UI 设计模式通过对话中的 xdesign_ui_design 工具与 ui-design-principles / ui-component-library / ui-design-style-library 资料库工作：自动路由复刻（先确认范围与具体作品，再实测取证）或创新（跨行业灵感、两条原创方向、统一设计系统与可续作设计契约），再规划、实施并验收。该模式不调用图片精修或视频生成，不产生模型计费；直接在对话中描述页面或组件需求即可。',
+                        'UI Design works through the xdesign_ui_design tool and the ui-design-principles / ui-component-library / ui-design-style-library skills in chat. It routes to replication (confirm scope and specific works, then capture measured evidence) or innovation (cross-industry inspiration, two original directions, one design system and a reusable design contract), then plans, implements and verifies. It does not call image refinement or video generation models and incurs no model charges; describe your page or component request directly in chat.'
+                      )),
+                    ] : [
+                      picker('mode', 'adMode', uiText('广告模式', 'Ad mode'), modeDescription(value.adMode), modeOptions(), value.adMode),
                     picker('language', 'language', uiText('广告语言', 'Ad language'), uiText('成片口播使用的语言', 'Language used for spoken dialogue in the video'), languages.map(item => [item.locale, languageLabel(item)]), value.language),
                     picker('user', 'presenterGender', uiText('主播性别', 'Presenter gender'), replicate ? uiText('复刻模式由人物参考图决定', 'Replicate mode follows the person reference image') : promote ? uiText('网页推广不设出镜主播', 'Web promote has no on-camera presenter') : uiText('指定人物参考图时以参考图为准', 'A supplied person reference image takes precedence'), choiceOptions(choices.presenterGender), value.presenterGender, promoteLocked),
                     picker('user', 'presenterSheet', uiText('主播参考图', 'Presenter reference sheet'), replicate ? uiText('复刻模式使用用户原图', 'Replicate mode uses the user’s original image') : promote ? uiText('网页推广使用网页截图与采集的品牌素材作为参考', 'Web promote uses the webpage screenshot and harvested brand assets as references') : uiText('默认单张白底高清图；创作要求里明确写三视图/多视角时自动出三视图', 'Defaults to one high-resolution image on white; a turnaround is generated when the request explicitly asks for multiple views'), choiceOptions(choices.presenterSheet), value.presenterSheet === 'turnaround' ? 'turnaround' : 'single', promoteLocked),
@@ -787,7 +814,8 @@ window.__ModuleLoader__.load({
                     toggle('film', 'showIntro', uiText('页叠式片头', 'Page-stack intro'), uiText('用各条视频的画面叠成片头', 'Stack frames from each clip into an intro'), value.showIntro !== false),
                     picker('film', 'showStyle', uiText('编排风格', 'Arrangement style'), uiText('逐条转场，或画面缩成卡片的画中画', 'Transitions between clips, or picture-in-picture cards'), choiceOptions(choices.showStyle), value.showStyle ?? 'transitions'),
                     text('edit', 'showMattePython', uiText('抠图环境', 'Matting environment'), uiText('装有 rembg 的 Python 解释器路径；留空自动查找，找不到时不加贴纸动效', 'Path to a Python interpreter with rembg; leave blank to auto-detect. No sticker animation is added when unavailable'), uiText('例如 /path/to/venv/bin/python', 'e.g. /path/to/venv/bin/python'), 4096, false),
-                  ] : [])),
+                  ] : []))]),
+                  !uiDesign && h(React.Fragment, null,
                   replicate && h('p', { className: 'cf-note cf-warning', role: 'status' }, uiText('复刻模式：时长跟随参考片，字幕固定关闭；主播性别、音色、主播与场景、参考图精修、精修返修、图片翻译不参与。', 'Replicate mode: duration follows the reference video and subtitles are always off; presenter gender, voice, presenter and scene, reference refinement, refinement retries, and image translation are not used.')),
                   show && h('p', { className: 'cf-note cf-warning', role: 'status' }, uiText('Coming soon · 转场show：在对话中发送 2–9 条短视频（本机 .mp4/.mov 或公开链接）即可，自动加转场与贴纸动效并保留各自原声；不使用商品链接、主播、字幕、参考图精修与图片翻译，也不调用视频模型。', 'Coming soon · Transition show: send 2–9 short videos in chat (local .mp4/.mov or public links). Transitions and sticker animations are added automatically while keeping each clip’s audio; product links, presenters, subtitles, reference refinement, and image translation are not used, and no video model is called.')),
                   promote && h('p', { className: 'cf-note cf-warning', role: 'status' }, uiText('网页推广：在对话中只发送一个公开网页链接。流程按 URL → 来源分类/简报 → 素材采集（网页截图与品牌素材）→ 创意概念（3 个原创概念过闸门后选 1 个）→ 分镜（时间轴、转场类型与切点）推进，最后交给视频生成模型完成成片。模型全程依据 xdesign-web-promote skill 判断真实使用场景、设备语境与核心价值（无主播、无口播、无字幕，不使用参考图精修与图片翻译）。', 'Web promote: send only one public webpage link in chat. The pipeline runs URL → source classification/brief → asset harvest (webpage screenshot and brand assets) → creative concepts (3 original concepts gated and narrowed to 1) → timed storyboard with transition types and cut conditions, then hands the final prompt to the video generation model. The model applies the xdesign-web-promote skill throughout to judge the real use case, device context and core value (no presenter, voiceover, subtitles, reference refinement or image translation).')),
@@ -820,9 +848,16 @@ window.__ModuleLoader__.load({
                     picker('globe', 'imageTranslationRegion', uiText('翻译服务地域', 'Translation service region'), replicate ? uiText('复刻模式不启用图片翻译', 'Replicate mode does not use image translation') : promote ? uiText('网页推广不启用图片翻译', 'Web promote does not use image translation') : uiText('图片翻译服务的接入地域', 'Access region for the image translation service'), choiceOptions(choices.imageTranslationRegion), value.imageTranslationRegion, promoteLocked),
                   ]),
                   h('p', { className: 'cf-note', role: 'status' }, replicate ? uiText('复刻模式不启用图片翻译。', 'Replicate mode does not use image translation.') : promote ? uiText('网页推广不启用图片翻译。', 'Web promote does not use image translation.') : value.imageTranslationMode === 'off' ? uiText('关闭：保留原图文字。', 'Off: keep original image text.') : value.imageTranslationMode === 'required' ? uiText('必须翻译：翻译服务未配置或失败时任务停止。', 'Required: the job stops if the translation service is unconfigured or fails.') : uiText('自动：翻译服务未配置时保留原图；配置后按目标语言处理。', 'Auto: keep original images when translation is unconfigured; otherwise process for the target language.'))),
+                  ),
                 h('div', { className: 'cf-config-foot' },
-                  h('b', null, uiText('当前预设 · ', 'Current preset · '), language, ' · ', value.durationSec || '—', uiText(' 秒 · ', 's · '), value.videoResolution || '720P'),
-                  h('div', { title: uiText('模型、接口、密钥与运行参数由 Harness 进程环境变量统一注入，不在创作面板中保存。', 'Models, endpoints, keys, and runtime parameters are injected by Harness process environment variables and are not stored in the creation panel.') }, h('span', null, uiText('目标语言：', 'Target language: '), language, ' · ', value.imageTranslationMode === 'off' ? uiText('保留原图', 'Keep original images') : uiText('按配置翻译', 'Translate as configured'))), h('div', null, uiText('配置栏可滚动 · 所有选项均保留', 'Settings list scrolls · all options are kept')))),
+                  ...(uiDesign ? [
+                    h('b', { key: 'foot-title' }, uiText('当前方向 · UI 设计', 'Current direction · UI Design')),
+                    h('div', { key: 'foot-guide' }, uiText('复刻 / 创新自动路由 · 组件与风格资料库 · designContract 续作；不调用图片精修或视频生成模型。', 'Automatic replication / innovation routing · component and style libraries · continues with designContract; no image refinement or video generation model calls.')),
+                  ] : [
+                    h('b', { key: 'foot-preset' }, uiText('当前预设 · ', 'Current preset · '), language, ' · ', value.durationSec || '—', uiText(' 秒 · ', 's · '), value.videoResolution || '720P'),
+                    h('div', { key: 'foot-info', title: uiText('模型、接口、密钥与运行参数由 Harness 进程环境变量统一注入，不在创作面板中保存。', 'Models, endpoints, keys, and runtime parameters are injected by Harness process environment variables and are not stored in the creation panel.') }, h('span', null, uiText('目标语言：', 'Target language: '), language, ' · ', value.imageTranslationMode === 'off' ? uiText('保留原图', 'Keep original images') : uiText('按配置翻译', 'Translate as configured'))),
+                    h('div', { key: 'foot-scroll' }, uiText('配置栏可滚动 · 所有选项均保留', 'Settings list scrolls · all options are kept')),
+                  ]))),
               h('div', { className: 'cf-monitor' },
                 h('section', { className: 'cf-card cf-trend' }, h('div', { className: 'cf-card-head' }, h('h3', null, uiText('任务耗时', 'Job duration')),
                   h('span', { className: 'cf-duration-note' }, uiText(`最近 ${Math.min(feed.jobs.length, DURATION_JOBS)} 个任务`, `Latest ${Math.min(feed.jobs.length, DURATION_JOBS)} jobs`))),
@@ -841,12 +876,12 @@ window.__ModuleLoader__.load({
                           job.error && h('div', { className: 'cf-job-error', title: job.error }, job.error)),
                         h('span', { className: 'cf-job-status', 'data-state': jobTone(job) }, jobStatusText(job.status)))))
                     : h('div', { className: 'cf-empty' }, h('strong', null, uiText('暂无任务记录', 'No job records yet')), h('p', null, uiText('创建任务后，进度与成片在对话中查看。', 'After creating a job, check progress and videos in chat.'))))),
-                  h('section', { className: 'cf-card cf-preset', 'aria-label': uiText('当前成片预设', 'Current video preset') },
-                    h('div', { className: 'cf-preset-label' }, uiText('成片预设', 'Video preset')),
-                    h('div', { className: 'cf-preset-title' }, language, ' · ', value.durationSec || '—', uiText(' 秒', 's')),
-                    h('div', { className: 'cf-preset-meta' }, value.adMode === 'fashion' ? uiText('时尚 · 趣味 · 高级视觉广告', 'Fashion · playful · premium visual ad') : promote ? uiText('网页推广 · 来源简报 · 创意概念三选一 · 分镜 · 视频生成', 'Web promote · source brief · 3-concept pick · storyboard · video generation') : replicate ? (value.replicateMode === 'reference_video' ? uiText('Wan 3 全参考爆款复刻', 'Wan 3 full-reference viral replication') : uiText('爆款复刻 · 按目标商品重新设计演示', 'Viral replication · demo redesigned for the target product')) : uiText('自然口播带货广告', 'Natural talking commerce ad')),
+                  h('section', { className: 'cf-card cf-preset', 'aria-label': uiDesign ? uiText('当前创作方向', 'Current creative direction') : uiText('当前成片预设', 'Current video preset') },
+                    h('div', { className: 'cf-preset-label' }, uiDesign ? uiText('创作方向', 'Creative direction') : uiText('成片预设', 'Video preset')),
+                    h('div', { className: 'cf-preset-title' }, uiDesign ? uiText('UI 设计', 'UI Design') : [language, ' · ', value.durationSec || '—', uiText(' 秒', 's')]),
+                    h('div', { className: 'cf-preset-meta' }, uiDesign ? uiText('复刻 / 创新自动路由 · 组件与风格资料库 · designContract 续作', 'Automatic replication / innovation · component and style libraries · designContract continuation') : value.adMode === 'fashion' ? uiText('时尚 · 趣味 · 高级视觉广告', 'Fashion · playful · premium visual ad') : promote ? uiText('网页推广 · 来源简报 · 创意概念三选一 · 分镜 · 视频生成', 'Web promote · source brief · 3-concept pick · storyboard · video generation') : replicate ? (value.replicateMode === 'reference_video' ? uiText('Wan 3 全参考爆款复刻', 'Wan 3 full-reference viral replication') : uiText('爆款复刻 · 按目标商品重新设计演示', 'Viral replication · demo redesigned for the target product')) : uiText('自然口播带货广告', 'Natural talking commerce ad')),
                     h('div', { className: 'cf-preset-rows' },
-                      [[uiText('主播', 'Presenter'), gender], [uiText('画幅', 'Aspect'), uiText('9:16 竖屏', '9:16 portrait')], [uiText('字幕', 'Subtitles'), value.subtitles ? uiText('开启', 'On') : uiText('关闭', 'Off')], [uiText('图片文字', 'Image text'), imageText]].map(([label, detail]) =>
+                      presetRows.map(([label, detail]) =>
                         h('div', { className: 'cf-preset-row', key: label }, h('span', null, label), h('strong', null, detail)))))))))));
     }
     // Right-sidebar progress tab: one row per pipeline node, the selected node's facts from the job detail route.

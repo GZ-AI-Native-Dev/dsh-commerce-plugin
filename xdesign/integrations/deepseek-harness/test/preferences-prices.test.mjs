@@ -24,3 +24,11 @@ test('interface language defaults to auto and accepts the common language set', 
   assert.throws(() => resolvePreferences({ uiLanguage: 'nl' }), /Invalid uiLanguage/);
   assert.throws(() => resolvePreferences({ uiLanguage: 'english' }), /Invalid uiLanguage/);
 });
+
+test('creative direction defaults to ad and accepts ui while rejecting other values', () => {
+  assert.equal(preferenceDefaults.creativeDirection, 'ad');
+  assert.equal(resolvePreferences().creativeDirection, 'ad');
+  assert.equal(resolvePreferences({ creativeDirection: 'ui' }).creativeDirection, 'ui');
+  assert.equal(resolvePreferences({ creativeDirection: 'ad' }).creativeDirection, 'ad');
+  assert.throws(() => resolvePreferences({ creativeDirection: 'video' }), /Invalid creativeDirection/);
+});

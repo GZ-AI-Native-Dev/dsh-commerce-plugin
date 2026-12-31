@@ -2,7 +2,7 @@
 
 A DeepSeek Harness plugin that turns a product link, a few product images, or a public webpage link into a short sales video or a web promo video. Output is 720P, with 56 languages and optional subtitles (web promote has no narration or subtitles).
 
-## Five modes
+## Ad mode (five modes)
 
 | Mode | What it makes | Length |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ Updating downloads and verifies the new package first, and the plugin keeps work
 
 ## Use
 
-1. In the Xdesign panel on the left, choose the mode, language, presenter gender, length and subtitles.
+1. In the Xdesign panel on the left, choose UI Design or Ad mode under Creative direction; in Ad mode, choose the specific mode, language, presenter gender, length and subtitles. After choosing UI Design, describe your page or component request directly in the conversation.
 2. Give a product link or a public webpage link (Web promote) in the conversation, or upload product images and a presenter reference image.
 3. Before every paid step (image or video generation; Web promote only submits video) the plugin lists the model, purpose and cost, and runs only after you confirm.
 

@@ -1333,3 +1333,35 @@ test('promote mode exposes source-to-storyboard video workflow and locks inappli
   assert.equal(state.value.subtitles, false);
   assert.equal(state.value.durationSec, 12);
 });
+
+test('creative direction classifies UI Design and Ad mode, hides ad-only controls in UI mode and persists the choice', async () => {
+  const { render, nodes, control, state } = await panel();
+  const uiButton = control(render(), 'button', 'UI 设计');
+  const adButton = control(render(), 'button', '广告模式');
+  assert.equal(uiButton.props['aria-pressed'], false);
+  assert.equal(adButton.props['aria-pressed'], true);
+  assert.ok(control(render(), 'select', '广告模式'));
+
+  uiButton.props.onClick();
+  let tree = render();
+  assert.equal(control(tree, 'button', 'UI 设计').props['aria-pressed'], true);
+  assert.equal(control(tree, 'button', '广告模式').props['aria-pressed'], false);
+  assert.equal(nodes(tree, 'select').some(node => node.props['aria-label'] === '广告模式'), false);
+  assert.equal(nodes(tree, 'select').some(node => node.props['aria-label'] === '广告语言'), false);
+  assert.ok(JSON.stringify(tree).includes('xdesign_ui_design'));
+  assert.ok(JSON.stringify(tree).includes('当前方向 · UI 设计'));
+  assert.ok(JSON.stringify(tree).includes('UI 设计'));
+  await nodes(render(), 'form')[0].props.onSubmit({ preventDefault() {} });
+  assert.equal(state.value.creativeDirection, 'ui');
+  assert.match(JSON.stringify(render()), /已保存。接下来在对话中描述 UI 页面或组件需求/);
+
+  control(render(), 'button', '广告模式').props.onClick();
+  tree = render();
+  assert.equal(control(tree, 'button', '广告模式').props['aria-pressed'], true);
+  assert.equal(control(tree, 'button', 'UI 设计').props['aria-pressed'], false);
+  assert.ok(control(tree, 'select', '广告模式'));
+  assert.ok(control(tree, 'button', '成片字幕'));
+  await nodes(render(), 'form')[0].props.onSubmit({ preventDefault() {} });
+  assert.equal(state.value.creativeDirection, 'ad');
+  assert.equal(state.value.adMode, 'commerce');
+});
