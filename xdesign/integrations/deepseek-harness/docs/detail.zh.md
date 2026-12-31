@@ -14,6 +14,20 @@
 
 各模式的成片示例见本页底部的「效果展示」，鼠标悬停即可播放。
 
+## UI Design 模式
+
+插件同时提供独立的 UI Design 资料库与方案工具（与视频模式相互独立，不调用生图/生视频模型）：14 个组件/代码来源、17 个灵感站、16 个 UI 能力、24 张风格卡、10 套复用配方，可检索选型并生成 `DESIGN.md`。先加载 `ui-design-principles`（设计原则与预检闸门），再用 `ui-component-library`（组件、配方与 CLI）和 `ui-design-style-library`（风格与灵感）。从 `xdesign_ui_design action=route` 或 `ui-catalog.mjs route` 开始；`sources / capabilities / search / brief / plan / gate` 保留作查库、通用选型与预检。
+
+升级中的工作流：
+
+1. **确认模式与范围。** 明确的复刻或原创意图自动路由；「参考但不要复刻」走创新，确有冲突时返回 `confirm-mode`。两种模式未指定范围均返回 `confirm-scope`，适用的既有契约可提供已确认范围。
+2. **复刻：先确认，后取证。** `confirm-work` 展示具体作品而不是来源目录；`both` 须分别确认站级骨架与组件参考。用户确认后才回传作品 ID 和 `selectionKey`。`reference-evidence` 返回 `referenceKey` 与证据样例或指引，后续带两个 key 提交参考 `evidence` 数组；可追加同格式的 `implementation` 数组，对照每个作品 1440px 和 375px 的同视口、同状态测量。`verification` 的 `pass` / `fail` / `unverified` 与方案预检分开；通过不代表像素或无障碍达标。
+3. **创新：让跨领域参考服务于任务。** `design-directions` 返回具体作品，宿主提供两条不同的原创方向、所选索引 `0` 或 `1` 与推荐理由。每条方向从至少两个行业借鉴，并写清观察、任务、改造和验收；`both` 的每条方向都引用组件和站点作品。方案返回 v2 `designContract`；通过 `contract` + `pages` 续作，可用 `bindings` 将规划组件登记为已有路径绑定，沿用主套件、变体与 token，不在续作中安装依赖。
+
+设计原则：完整页面、字体排版、多表格与基础控件走同一设计系统（`strict`）；仅 `extendable` 配方允许最多 1 个标记 `supplement: true` 的外部单件补充，且映射项目 token。参考链接不授予素材或代码的复用权；复刻仅对已确认且获准的设计范围取证，使用项目自有品牌内容，不直接抓取未获许可的素材。工具不会自动爬取、安装浏览器、付费或改写目标项目。CLI 参数及示例见仓库 `docs/ui-design-mode.md`。
+
+组件库同时集成已核实的官方接入渠道（`sources.json` 的 `official` 字段）：shadcn/ui、HeroUI、React Bits、Libraries.dev、Animate UI、BoardUI 有独立官方 skill；beUI、Watermelon、Magic UI、Aceternity、Kokonut、Tailark、21st.dev 提供官方 MCP/CLI/registry；Bencho 与 Kokonut 的 skill 随 MCP 提供；Watermelon、Magic UI、Aceternity、Tailark 未核实到独立官方 skill，沿用 shadcn skill/MCP/registry。`show` / `brief` / `plan` 与生成的 `DESIGN.md` 会列出可执行命令与文档；付费或需登录的官方渠道先展示费用与配置影响并等待确认。17 个灵感站仅 Mobbin 核实到官方 MCP，其余为人工参考入口。
+
 ## 安装
 
 1. 打开 Harness 的「插件」页，点「添加插件」。

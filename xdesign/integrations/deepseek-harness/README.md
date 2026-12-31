@@ -12,6 +12,20 @@
 | 网页推广 | 给出公开网页链接，完成来源分类与简报、素材采集、3 个创意概念三选一、定时分镜，再由视频生成模型生成宣传视频 | 6–30 秒 |
 | 转场 show | 把 2–9 条已有短视频编排成转场合辑，不调用生成模型 | 每条 2–10 秒 |
 
+## UI Design 模式
+
+除上面的视频模式外，插件还提供独立的 UI Design 资料库与方案工具（不进入视频 `adMode`、不调用生图/生视频模型）：14 个组件/代码来源、17 个灵感来源、16 个 UI 能力、24 张风格卡、10 套复用配方。先加载 `ui-design-principles`（成套设计与预检），再使用 `ui-component-library`（组件、配方与 CLI）和 `ui-design-style-library`（风格与灵感）。用 `xdesign_ui_design action=route` 或 `ui-catalog.mjs route` 开始；`sources / capabilities / search / brief / plan / gate` 用于查库、通用选型与预检。
+
+升级中的路由契约：
+
+- **共用入口**：复刻与原创意图冲突时走 `confirm-mode`；两个模式缺范围时均走 `confirm-scope`（适用时沿用已有契约的范围），选组件、全站或两者。
+- **复刻**：`confirm-work` 展示具体页面或 demo；仅在用户确认后回传作品 ID 与 `selectionKey`。在 `reference-evidence` 阶段获取 `referenceKey` 和取证指引；提交参考截图与实测数组时带回两个 key。可再提交同格式的实现证据，由 `verification` 返回 `pass` / `fail` / `unverified`；方案预检通过不等于已验收。
+- **创新**：`design-directions` 给出具体作品；宿主提交两个跨领域原创方向、所选方向与推荐理由，不照搬单一站点。方案返回 v2 `designContract`；续作用 `contract` + `pages`，可用 `bindings` 登记真实组件路径，不重复安装。
+
+核心原则：字体排版、多表格、基础控件和完整页面采用一套主系统及兼容扩展（`strict`）。只有 `extendable` 配方才可补充最多 1 个标记 `supplement: true` 的外部单件，并映射项目 token。链接不是复用许可；只对已确认且获准的范围取证，不直接抓取或照搬未授权的素材与代码。路由不自动爬取、不安装浏览器或依赖、不发起付费操作。
+
+官方渠道已集成进组件库：14 个组件来源的 `official` 字段记录已核实的官方 skill / MCP / CLI / registry、可执行命令、文档与付费/登录要求，`show`、`brief`、`plan` 与生成的 `DESIGN.md` 会直接给出接入命令。其中 shadcn/ui、HeroUI、React Bits、Libraries.dev、Animate UI、BoardUI 提供独立官方 skill；beUI、Watermelon、Magic UI、Aceternity、Kokonut、Tailark、21st.dev 提供官方 MCP/CLI/registry；Bencho 与 Kokonut 的 skill 随 MCP 提供，没有独立 `skills add` 命令；Watermelon、Magic UI、Aceternity、Tailark 未核实到独立官方 skill，沿用 shadcn skill/MCP/registry。17 个灵感站中仅 Mobbin 核实到官方 MCP，其余为人工参考入口。付费或需登录的官方渠道（如 Bencho Pro MCP/skill、beUI Pro、Libraries Pro、BoardUI Pro、Tailark 付费 registry、21st.dev 登录/setup）使用前必须先确认。详细方案、CLI 参数和证据样例见仓库 `docs/ui-design-mode.md`。
+
 ## 安装
 
 在 Harness 的「插件」页点「添加插件」，输入安装包地址并确认：`https://github.com/GZ-AI-Native-Dev/dsh-commerce-plugin/releases/latest/download/dsh-commerce-plugin-universal.tgz`，装到的是最新版本。也可以直接用命令行从插件源安装。安装包只含插件代码与清单；FFmpeg 和图片处理组件按当前系统在首次使用时下载并校验（约 47–66 MB，之后复用缓存），不需要手动安装。

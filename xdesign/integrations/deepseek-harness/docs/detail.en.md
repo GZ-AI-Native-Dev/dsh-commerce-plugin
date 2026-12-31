@@ -14,6 +14,20 @@ A DeepSeek Harness plugin that turns a product link, a few product images, or a 
 
 Finished examples of each mode are in the showcase at the bottom of this page. Rest the pointer on a clip to play it.
 
+## UI Design mode
+
+The plugin also includes a UI Design library and planning tool, separate from video modes and with no image or video model calls. It catalogs 14 component/code sources, 17 inspiration sites, 16 UI capabilities, 24 style cards, and 10 reusable recipes, and can generate `DESIGN.md`. Load `ui-design-principles` first, then `ui-component-library` (components, recipes, and CLI) and `ui-design-style-library` (styles and inspiration). Start with `xdesign_ui_design action=route` or `ui-catalog.mjs route`; use `sources / capabilities / search / brief / plan / gate` for lookup, neutral planning, and preflight.
+
+Workflow contract being implemented:
+
+1. **Resolve mode and scope.** “Use as inspiration, but don't copy” routes to innovation. Conflicting requests for replication and originality return `confirm-mode`. Both modes return `confirm-scope` when scope is missing, unless an applicable existing contract supplies it. Scope can be component, site, or both.
+2. **Replicate: confirm, capture, then compare.** `confirm-work` lists specific pages or demos, not directory homepages. For `both`, confirm site structure and component references separately. Echo the work IDs with `selectionKey` only after the user confirms. `reference-evidence` supplies `referenceKey` and a capture schema, example, or guidance. Echo both keys when submitting the `evidence` capture array. Optionally submit an `implementation` array in the same format for comparison at matching 1440px and 375px viewports and states. The `verification` result (`pass`, `fail`, or `unverified`) is separate from preflight and does not certify pixel parity or accessibility.
+3. **Innovate: transfer patterns across industries without cloning.** `design-directions` returns concrete references. The host proposes two distinct directions, submits the selected index (`0` or `1`), and explains the recommendation. Each direction uses observations from at least two industries and specifies the task, adaptation, and check; for `both`, each direction includes component and site works. The plan returns a v2 `designContract`. Continue with `contract` and `pages`; optional `bindings` distinguish planned components from actual project paths. Follow-up plans reuse the design system and do not install dependencies.
+
+Typography, multiple data tables, base controls, and complete pages use one design system (`strict`). An `extendable` recipe may add at most one external component marked `supplement: true`, mapped to project tokens. Reference links do not grant reuse rights: capture only within the confirmed, authorized scope, and replace brand content with project-owned material. The route does not directly scrape sites, install browsers, initiate paid actions, or edit the target project. See `docs/ui-design-mode.md` in the repository for the CLI flags and capture examples.
+
+Verified official channels are integrated into the component library (`official` in `sources.json`): shadcn/ui, HeroUI, React Bits, Libraries.dev, Animate UI and BoardUI provide standalone official skills; beUI, Watermelon, Magic UI, Aceternity, Kokonut, Tailark and 21st.dev provide official MCP/CLI/registry channels; Bencho and Kokonut ship their skill through MCP, with no standalone `skills add` command; Watermelon, Magic UI, Aceternity and Tailark have no verified standalone official skill and use shadcn skill/MCP/registry instead. `show`, `brief`, `plan` and generated `DESIGN.md` list executable commands and docs. Explain the cost and configuration impact of paid or login-gated official channels and wait for confirmation before use. Among the 17 inspiration sites, only Mobbin has a verified official MCP; the rest are manual reference sources.
+
 ## Install
 
 1. Open the Plugins page in Harness and click Add plugin.
