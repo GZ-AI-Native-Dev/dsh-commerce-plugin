@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "marketing-sections",
+  "title": "营销页区块组合（特性 / 背书 / FAQ / CTA）",
+  "capability": "marketing-sections",
+  "systemPolicy": "strict",
+  "primarySource": "shadcn-ui",
+  "compatibleSources": ["shadcn-ui", "magic-ui", "react-bits", "tailark"],
+  "systemRule": "以 shadcn/ui 主套件承载结构；magic-ui / react-bits 只补充同风格区块与轻微动效；tailark 仅作为整页编排参考，不成为第二套控件系统。",
+  "styles": ["swiss-editorial", "product-led-light", "bento-modern"],
+  "requires": {
+    "stack": ["react", "tailwind", "shadcn"],
+    "registries": ["shadcn-ui", "magic-ui"]
+  },
+  "steps": [
+    { "action": "use-official-skill", "source": "shadcn-ui", "ref": "shadcn", "gate": "free", "note": "先安装官方 skill：npx skills add shadcn/ui；需要 MCP 时运行 npx shadcn@latest mcp init --client claude" },
+    { "action": "install-registry", "source": "shadcn-ui", "ref": "accordion, card, button", "gate": "free", "note": "官方命令 npx shadcn@latest add accordion card button" },
+    { "action": "install-registry", "source": "magic-ui", "ref": "marquee, bento-grid", "gate": "free", "note": "官方命令 npx shadcn@latest add @magicui/<name>" },
+    { "action": "install-registry", "source": "react-bits", "ref": "click-spark / light-rays（按需，限一处）", "gate": "free", "note": "官方 skill：npx skills add DavidHDev/react-bits --skill react-bits；安装命令 npx shadcn@latest add https://reactbits.dev/r/<name>.json" },
+    { "action": "reference-layout", "source": "tailark", "ref": "features, testimonials, faq, cta sections", "gate": "manual", "note": "参考 Tailark 整页区块结构与节奏；Tailark 无独立 skill，按 shadcn skill/MCP 文档可选免费 @tailark-oss（npx shadcn@latest add @tailark-oss/<name>）；付费 @tailark 需确认" },
+    { "action": "scaffold", "ref": "components/marketing/*", "gate": "free" },
+    { "action": "map-tokens", "source": "shadcn-ui", "gate": "free", "note": "统一区块间距、圆角与标题层级到项目 token" },
+    { "action": "verify", "gate": "free", "checks": ["contrast", "reduced-motion", "responsive-375", "screenshot"] }
+  ],
+  "acceptance": ["区块节奏统一", "标题层级清晰", "客户与数据为占位或已确认", "CTA 文案全页一致", "动效不超过一处主视觉"]
+}

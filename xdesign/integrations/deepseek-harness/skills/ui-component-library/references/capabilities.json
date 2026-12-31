@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "capabilities": [
+    {
+      "id": "landing-hero-bento",
+      "title": "高级落地页首屏 / Hero + Bento",
+      "keywords": ["落地页", "hero", "bento", "landing", "产品官网", "首屏", "官网"],
+      "deliverable": "page-section",
+      "variants": ["swiss-editorial", "bento-modern", "dark-aurora", "saas-linear-clean"],
+      "sources": ["shadcn-ui", "magic-ui", "aceternity", "react-bits", "tailark", "21st-dev"],
+      "recipes": ["landing-ai-saas"],
+      "styles": ["swiss-editorial", "bento-modern", "dark-aurora", "saas-linear-clean"],
+      "constraints": ["响应式 375px 起", "文字对比度 AA", "尊重 prefers-reduced-motion", "只使用项目 token"]
+    },
+    {
+      "id": "pricing-table",
+      "title": "定价页 / 套餐对比表",
+      "keywords": ["定价", "pricing", "套餐", "价格表", "订阅", "计费方案"],
+      "deliverable": "page",
+      "variants": ["三栏套餐", "月付/年付切换", "企业定制 CTA"],
+      "sources": ["shadcn-ui", "tailark", "watermelon-ui", "21st-dev"],
+      "recipes": ["pricing-page"],
+      "styles": ["saas-linear-clean", "minimal-mono", "enterprise-trust"],
+      "constraints": ["价格与套餐为占位数据时明确标注", "突出推荐套餐但不过度促销", "移动端纵向堆叠"]
+    },
+    {
+      "id": "marketing-sections",
+      "title": "营销页整页区块组合",
+      "keywords": ["营销页", "落地页", "区块", "features", "特性区", "landing page"],
+      "deliverable": "page",
+      "variants": ["特性交替区", "数据证明区", "CTA 收尾区"],
+      "sources": ["tailark", "magic-ui", "react-bits", "21st-dev"],
+      "recipes": ["marketing-sections"],
+      "styles": ["swiss-editorial", "product-led-light", "bento-modern"],
+      "constraints": ["区块间距统一节奏", "标题层级清晰", "CTA 全页一致"]
+    },
+    {
+      "id": "testimonial-wall",
+      "title": "客户评价 / Logo 信任墙",
+      "keywords": ["评价", "testimonial", "客户", "logo 墙", "信任背书", "案例"],
+      "deliverable": "page-section",
+      "variants": ["瀑布流评价卡", "Logo 墙", "案例卡片"],
+      "sources": ["shadcn-ui", "magic-ui", "tailark", "kokonut-ui"],
+      "recipes": ["marketing-sections"],
+      "styles": ["enterprise-trust", "quiet-luxury", "illustrated-soft"],
+      "constraints": ["不编造真实客户或数据", "头像与名称使用占位或已确认素材"]
+    },
+    {
+      "id": "faq-footer",
+      "title": "FAQ 与页脚",
+      "keywords": ["FAQ", "常见问题", "页脚", "footer", "帮助中心"],
+      "deliverable": "page-section",
+      "variants": ["手风琴 FAQ", "多列页脚", "订阅入口"],
+      "sources": ["shadcn-ui", "tailark", "watermelon-ui"],
+      "recipes": ["marketing-sections"],
+      "styles": ["minimal-mono", "saas-linear-clean"],
+      "constraints": ["可键盘操作", "展开状态有清晰焦点样式", "移动端可读"]
+    },
+    {
+      "id": "saas-dashboard-shell",
+      "title": "SaaS 仪表盘外壳与指标卡",
+      "keywords": ["仪表盘", "dashboard", "后台", "admin", "数据面板", "指标卡"],
+      "deliverable": "app-shell",
+      "variants": ["侧边栏 + 顶栏", "Bento 指标卡", "空状态与加载态"],
+      "sources": ["shadcn-ui", "heroui", "boardui", "watermelon-ui", "kokonut-ui"],
+      "recipes": ["dashboard-analytics"],
+      "styles": ["bento-dashboard", "minimal-mono", "saas-linear-clean"],
+      "constraints": ["导航当前态清晰", "数据为占位时标注", "图表有可读标签与空状态"]
+    },
+    {
+      "id": "data-table-filters",
+      "title": "数据表格 / 筛选 / 分页",
+      "keywords": ["表格", "table", "筛选", "filter", "分页", "列表", "搜索"],
+      "deliverable": "page-section",
+      "variants": ["服务端分页表格", "筛选工具条", "批量操作"],
+      "sources": ["shadcn-ui", "heroui", "boardui", "watermelon-ui"],
+      "recipes": ["admin-data-table"],
+      "styles": ["enterprise-trust", "bento-dashboard"],
+      "constraints": ["表头可读", "空状态与加载状态完整", "移动端横向滚动不破版"]
+    },
+    {
+      "id": "settings-form",
+      "title": "设置与账户表单",
+      "keywords": ["设置", "settings", "账户", "表单", "form", "个人资料"],
+      "deliverable": "page-section",
+      "variants": ["分组设置卡", "开关与切换", "保存反馈"],
+      "sources": ["shadcn-ui", "heroui", "animate-ui"],
+      "recipes": ["settings-account"],
+      "styles": ["minimal-mono", "saas-linear-clean"],
+      "constraints": ["标签与输入关联", "错误与成功反馈可访问", "不丢失未保存提示"]
+    },
+    {
+      "id": "auth-onboarding",
+      "title": "登录 / 注册 / 引导流程",
+      "keywords": ["登录", "注册", "auth", "login", "onboarding", "引导", "验证"],
+      "deliverable": "page",
+      "variants": ["左右分栏登录", "居中卡片", "多步引导"],
+      "sources": ["shadcn-ui", "heroui", "magic-ui", "animate-ui"],
+      "recipes": ["auth-onboarding"],
+      "styles": ["product-led-light", "dark-aurora", "frosted-glass"],
+      "constraints": ["表单可键盘完成", "错误提示明确", "不收集未说明的字段"]
+    },
+    {
+      "id": "ai-chat-workbench",
+      "title": "AI 聊天工作台",
+      "keywords": ["AI 聊天", "chat", "workbench", "对话", "工作台", "streaming", "助手"],
+      "deliverable": "app-shell",
+      "variants": ["双栏会话", "消息流 + 侧栏", "输入区与工具条"],
+      "sources": ["libraries-dev", "kokonut-ui", "shadcn-ui", "21st-dev", "aceternity"],
+      "recipes": ["ai-chat-workbench"],
+      "styles": ["dark-aurora", "deep-space-glow", "minimal-mono", "bento-dashboard"],
+      "constraints": ["流式状态有加载/停止反馈", "长消息可滚动且输入框固定", "思考态动效可降级"]
+    },
+    {
+      "id": "ai-prompt-composer",
+      "title": "AI 提示词输入区",
+      "keywords": ["prompt", "输入框", "composer", "AI 输入", "推荐词", "附件"],
+      "deliverable": "component",
+      "variants": ["多行自适应输入", "推荐提示词", "附件与模型选择"],
+      "sources": ["libraries-dev", "kokonut-ui", "bencho", "21st-dev"],
+      "recipes": ["ai-chat-workbench"],
+      "styles": ["dark-aurora", "frosted-glass"],
+      "constraints": ["Enter 发送与 Shift+Enter 换行", "禁用态清晰", "长文本不撑破布局"]
+    },
+    {
+      "id": "ai-empty-loading-states",
+      "title": "AI 空状态与思考加载态",
+      "keywords": ["empty state", "loading", "空状态", "思考中", "orb", "skeleton"],
+      "deliverable": "component",
+      "variants": ["Orb 思考态", "骨架屏", "引导建议卡"],
+      "sources": ["libraries-dev", "kokonut-ui", "magic-ui", "react-bits"],
+      "recipes": ["ai-chat-workbench"],
+      "styles": ["deep-space-glow", "translucent-depth"],
+      "constraints": ["加载态有文字说明", "动画不阻塞输入", "prefers-reduced-motion 下静止"]
+    },
+    {
+      "id": "tool-call-timeline",
+      "title": "工具调用与执行时间线",
+      "keywords": ["tool call", "时间线", "timeline", "步骤", "agent", "执行状态"],
+      "deliverable": "component",
+      "variants": ["纵向步骤", "可折叠详情", "状态标签"],
+      "sources": ["shadcn-ui", "kokonut-ui", "boardui", "animate-ui"],
+      "recipes": ["ai-chat-workbench"],
+      "styles": ["bento-dashboard", "retro-terminal", "minimal-mono"],
+      "constraints": ["成功/失败/进行中状态可区分", "长输出可折叠", "不暴露内部路径或密钥"]
+    },
+    {
+      "id": "background-effects",
+      "title": "背景光效与氛围层",
+      "keywords": ["背景", "background", "beam", "aurora", "网格", "光晕", "动效背景"],
+      "deliverable": "visual-layer",
+      "variants": ["光束", "极光渐变", "网格与粒子"],
+      "sources": ["react-bits", "magic-ui", "aceternity", "libraries-dev"],
+      "recipes": ["background-effects"],
+      "styles": ["dark-aurora", "deep-space-glow", "midnight-gradient", "y2k-chrome"],
+      "constraints": ["不遮挡正文与 CTA", "低性能设备降级", "prefers-reduced-motion 下静态"]
+    },
+    {
+      "id": "micro-interactions",
+      "title": "微交互反馈",
+      "keywords": ["微交互", "micro-interaction", "hover", "press", "反馈", "手势"],
+      "deliverable": "component",
+      "variants": ["hover 反馈", "按压手势", "拖拽与滑动"],
+      "sources": ["bencho", "animate-ui", "react-bits", "libraries-dev"],
+      "recipes": ["component-motion"],
+      "styles": ["playful-candy", "neo-brutalist", "product-led-light"],
+      "constraints": ["反馈时长短", "不阻塞点击", "触屏与键盘可用"]
+    },
+    {
+      "id": "component-motion",
+      "title": "组件动效与页面转场",
+      "keywords": ["动效", "motion", "transition", "转场", "滚动显现", "动画组件"],
+      "deliverable": "component",
+      "variants": ["列表交错入场", "弹层过渡", "滚动显现"],
+      "sources": ["animate-ui", "beui", "react-bits", "magic-ui"],
+      "recipes": ["component-motion"],
+      "styles": ["neo-brutalist", "raw-grid-bold", "y2k-chrome"],
+      "constraints": ["尊重 prefers-reduced-motion", "动效服务于层级而非炫技", "Pro 动效组件需用户确认授权"]
+    }
+  ]
+}

@@ -1,0 +1,425 @@
+{
+  "version": 1,
+  "groups": [
+    { "id": "editorial", "name": "编辑与排版" },
+    { "id": "saas-clean", "name": "SaaS 清爽" },
+    { "id": "dark-aurora", "name": "深色科技" },
+    { "id": "bento", "name": "Bento 模块化" },
+    { "id": "brutalist", "name": "粗野主义" },
+    { "id": "playful", "name": "活泼与插画" },
+    { "id": "minimal-mono", "name": "极简单色" },
+    { "id": "glass", "name": "玻璃拟态" },
+    { "id": "retro-terminal", "name": "复古与数字" },
+    { "id": "organic-soft", "name": "有机柔和" }
+  ],
+  "styles": [
+    {
+      "id": "swiss-editorial",
+      "group": "editorial",
+      "name": "瑞士网格编辑感",
+      "nameEn": "Swiss Editorial Grid",
+      "anatomy": {
+        "layout": "12 列强网格、左对齐大标题、大量留白、细分割线",
+        "type": "无衬线大字号对比 + 等宽标注与序号",
+        "surface": "纯色平面、无阴影、少量细线框",
+        "motion": "短促淡入与位移，无弹跳，尊重 reduced-motion",
+        "palette": "黑白灰为主 + 一个高饱和点色"
+      },
+      "suitableFor": ["SaaS 官网", "作品集", "文档站", "产品发布页"],
+      "avoid": ["游戏", "重装饰电商", "儿童产品"],
+      "promptFragment": "Swiss editorial grid, oversized left-aligned headline, mono labels, hairline dividers, restrained single accent color, generous whitespace.",
+      "refs": ["land-book", "sitesee", "layers"]
+    },
+    {
+      "id": "magazine-mono",
+      "group": "editorial",
+      "name": "杂志等宽排版",
+      "nameEn": "Magazine Mono",
+      "anatomy": {
+        "layout": "非对称双栏与超大标题、页码式角标、段落间留白",
+        "type": "高对比衬线标题 + 等宽正文标签",
+        "surface": "纸感米白或纯白、黑色细线、无渐变",
+        "motion": "滚动显现与文字遮罩，幅度克制",
+        "palette": "米白、炭黑、墨绿或酒红点缀"
+      },
+      "suitableFor": ["内容品牌", "博客", "案例页", "设计工作室"],
+      "avoid": ["高密度后台", "工具型控制台"],
+      "promptFragment": "Editorial magazine layout, asymmetric two-column grid, oversized serif headline, mono metadata labels, paper-like neutral background, thin black rules.",
+      "refs": ["curated-design", "one-page-love", "layers"]
+    },
+    {
+      "id": "gallery-whitespace",
+      "group": "editorial",
+      "name": "画廊留白",
+      "nameEn": "Gallery Whitespace",
+      "anatomy": {
+        "layout": "单列聚焦内容、超宽留白、图片或组件居中陈列",
+        "type": "轻字重无衬线、小字号说明、清晰层级",
+        "surface": "纯白/暖白、极浅边框、无重装饰",
+        "motion": "缓慢淡入与轻微缩放，避免抢主体",
+        "palette": "暖白、浅灰、单一柔和强调色"
+      },
+      "suitableFor": ["作品集", "品牌展示", "产品细节页"],
+      "avoid": ["信息密集型后台", "强转化营销页"],
+      "promptFragment": "Gallery-like whitespace, centered single focus, thin light sans-serif, warm white canvas, subtle borders, quiet slow fade transitions.",
+      "refs": ["sitesee", "landingfolio", "nicelydone"]
+    },
+    {
+      "id": "saas-linear-clean",
+      "group": "saas-clean",
+      "name": "线性 SaaS 清爽",
+      "nameEn": "Linear SaaS Clean",
+      "anatomy": {
+        "layout": "居中 Hero + 三等分特性 + 简洁导航与页脚",
+        "type": "几何无衬线中等字重、紧凑标题层级",
+        "surface": "浅灰底 + 白色卡片 + 1px 浅边框",
+        "motion": "短时间 hover 提升与渐显，无夸张位移",
+        "palette": "白、浅灰、近黑文字、蓝紫或靛蓝强调"
+      },
+      "suitableFor": ["SaaS 官网", "定价页", "B2B 产品"],
+      "avoid": ["粗野风格", "艺术展览"],
+      "promptFragment": "Clean modern SaaS landing page, centered hero, three-column feature grid, soft gray canvas, white cards with 1px borders, crisp geometric sans-serif.",
+      "refs": ["saaspo", "land-book", "nicelydone"]
+    },
+    {
+      "id": "enterprise-trust",
+      "group": "saas-clean",
+      "name": "企业可信",
+      "nameEn": "Enterprise Trust",
+      "anatomy": {
+        "layout": "清晰栅格、左文案右产品截屏、客户 Logo 墙与合规说明",
+        "type": "中性无衬线、稳健字重、信息密度中高",
+        "surface": "白底与浅蓝灰分区、细边框卡片",
+        "motion": "极轻过渡，优先可读与稳定",
+        "palette": "白、蓝灰、深蓝、低饱和青色"
+      },
+      "suitableFor": ["企业软件", "B2B 后台", "安全与合规页", "定价页"],
+      "avoid": ["娱乐应用", "潮流消费品"],
+      "promptFragment": "Enterprise B2B interface, structured grid, calm blue-gray palette, white panels, subtle borders, trust-focused layout with logos and compliance notes.",
+      "refs": ["saaspo", "landingfolio", "refero"]
+    },
+    {
+      "id": "product-led-light",
+      "group": "saas-clean",
+      "name": "产品驱动浅色",
+      "nameEn": "Product-led Light",
+      "anatomy": {
+        "layout": "产品界面作主角、紧凑 Hero、功能截图交错排列",
+        "type": "现代无衬线、标题偏粗、辅助文字偏灰",
+        "surface": "明亮浅色背景、柔和阴影、圆角卡片",
+        "motion": "界面演示式微动效与 hover 高亮",
+        "palette": "白、浅灰、主品牌亮色、深灰文字"
+      },
+      "suitableFor": ["工具产品", "开发者产品", "AI 应用官网"],
+      "avoid": ["强调线下体验的品牌页"],
+      "promptFragment": "Product-led light landing page, real UI screenshot as hero, alternating feature sections, bright neutral background, soft shadows, rounded cards.",
+      "refs": ["land-book", "saaspo", "screensdesign"]
+    },
+    {
+      "id": "dark-aurora",
+      "group": "dark-aurora",
+      "name": "暗夜极光",
+      "nameEn": "Dark Aurora",
+      "anatomy": {
+        "layout": "深色 Hero 居中、渐变光晕在后、内容卡片置于前景",
+        "type": "干净无衬线、亮白标题、灰蓝辅助文字",
+        "surface": "近黑底、低透明玻璃卡片、细亮边",
+        "motion": "缓慢流动的光晕与柔和视差，提供 reduced-motion 降级",
+        "palette": "近黑、青绿、紫蓝、白"
+      },
+      "suitableFor": ["AI 产品官网", "开发者工具", "发布页", "聊天工作台"],
+      "avoid": ["医疗正式文档", "传统企业门户"],
+      "promptFragment": "Dark aurora aesthetic, near-black canvas, soft green-violet glow behind a centered hero, translucent cards with fine luminous borders, calm ambient motion.",
+      "refs": ["dribbble", "layers", "curated-design"]
+    },
+    {
+      "id": "deep-space-glow",
+      "group": "dark-aurora",
+      "name": "深空微光",
+      "nameEn": "Deep Space Glow",
+      "anatomy": {
+        "layout": "大面积深色留白、稀疏星点与轨道线、少而精的内容块",
+        "type": "细字重无衬线、宽字距小标题",
+        "surface": "深蓝黑背景、微弱径向光、虚线或点阵纹理",
+        "motion": "缓慢漂浮与脉冲，低频率",
+        "palette": "深蓝黑、冷白、靛蓝微光、少量青色"
+      },
+      "suitableFor": ["AI 工作台", "加载/空状态", "技术品牌页"],
+      "avoid": ["高密度数据后台", "温暖生活方式品牌"],
+      "promptFragment": "Deep space dark UI, spacious near-black blue background, sparse stars and orbital lines, subtle radial glow, thin spaced sans-serif, restrained pulse motion.",
+      "refs": ["dribbble", "design-spells", "layers"]
+    },
+    {
+      "id": "midnight-gradient",
+      "group": "dark-aurora",
+      "name": "午夜渐变",
+      "nameEn": "Midnight Gradient",
+      "anatomy": {
+        "layout": "分栏排版、渐变背景承托大标题与产品卡片",
+        "type": "粗标题 + 中性正文，强对比",
+        "surface": "深紫蓝渐变、低对比网格、玻璃高光",
+        "motion": "渐变缓慢位移与卡片浮起反馈",
+        "palette": "午夜蓝、紫罗兰、洋红点缀、白"
+      },
+      "suitableFor": ["创意工具", "AI 应用", "活动页"],
+      "avoid": ["正式财务系统", "极简文档站"],
+      "promptFragment": "Midnight gradient UI, deep blue-violet gradient canvas, bold white headline, glass highlight cards, subtle grid overlay, smooth ambient gradient drift.",
+      "refs": ["dribbble", "sitesee", "nicelydone"]
+    },
+    {
+      "id": "bento-modern",
+      "group": "bento",
+      "name": "现代 Bento",
+      "nameEn": "Modern Bento",
+      "anatomy": {
+        "layout": "不等宽圆角卡片网格，大小格错落形成节奏",
+        "type": "清晰无衬线、卡片内短标题与一句话说明",
+        "surface": "浅底、白/浅灰卡片、柔和圆角与细描边",
+        "motion": "卡片 hover 轻微抬升与内容渐显",
+        "palette": "白、浅灰、黑文字、一到两个品牌强调色"
+      },
+      "suitableFor": ["落地页", "产品特性总览", "AI 功能展示"],
+      "avoid": ["长文阅读页", "传统表单后台"],
+      "promptFragment": "Modern bento grid landing section, asymmetrical rounded cards, tight spacing rhythm, light neutral background, concise labels, subtle hover lift.",
+      "refs": ["land-book", "landingfolio", "saaspo"]
+    },
+    {
+      "id": "bento-dashboard",
+      "group": "bento",
+      "name": "仪表盘 Bento",
+      "nameEn": "Bento Dashboard",
+      "anatomy": {
+        "layout": "顶部指标卡 + 中部主图表与侧栏 + 底部活动/列表",
+        "type": "紧凑无衬线、数字突出、标签弱化",
+        "surface": "浅灰画布 + 白色卡片、细边框、状态色小面积使用",
+        "motion": "数字滚动与图表入场短动效，避免持续闪烁",
+        "palette": "白、浅灰、深灰、蓝绿状态色"
+      },
+      "suitableFor": ["数据后台", "SaaS 仪表盘", "AI 用量面板", "管理后台"],
+      "avoid": ["品牌创意页", "极简落地页"],
+      "promptFragment": "Bento dashboard layout, KPI cards on top, primary chart panel with side list below, white cards on cool gray canvas, compact sans-serif numbers, calm status accents.",
+      "refs": ["screensdesign", "refero", "collect-ui"]
+    },
+    {
+      "id": "feature-mosaic",
+      "group": "bento",
+      "name": "功能马赛克",
+      "nameEn": "Feature Mosaic",
+      "anatomy": {
+        "layout": "大小交替的功能格、图文各半、视觉中心留一个主动效格",
+        "type": "中等字重标题、短行宽说明",
+        "surface": "浅色或深色底、卡片内嵌小型 UI 示意",
+        "motion": "主动效格循环演示，其余格轻量反馈",
+        "palette": "中性底 + 品牌主色，控制在三色内"
+      },
+      "suitableFor": ["SaaS 特性区", "AI 产品功能页"],
+      "avoid": ["单功能极简页", "内容文章页"],
+      "promptFragment": "Feature mosaic grid, alternating card sizes, each card contains a small UI vignette, one hero motion tile, neutral base with restrained brand accent.",
+      "refs": ["landingfolio", "lapa-ninja", "nicelydone"]
+    },
+    {
+      "id": "neo-brutalist",
+      "group": "brutalist",
+      "name": "新粗野主义",
+      "nameEn": "Neo Brutalist",
+      "anatomy": {
+        "layout": "强网格、粗边框、块面堆叠、刻意暴露结构",
+        "type": "超粗无衬线大字、等宽标签混排",
+        "surface": "高饱和纯色块、硬阴影、无圆角或极小圆角",
+        "motion": "硬切位移与颜色翻转，短且直接",
+        "palette": "亮黄/橙/电蓝 + 黑白"
+      },
+      "suitableFor": ["创意机构", "活动页", "潮流品牌", "个人作品集"],
+      "avoid": ["金融合规页", "医疗系统"],
+      "promptFragment": "Neo-brutalist interface, thick black borders, hard offset shadows, bold oversized sans-serif, high-contrast primary color blocks, stark grid.",
+      "refs": ["brutalist-websites", "collect-ui", "layers"]
+    },
+    {
+      "id": "raw-grid-bold",
+      "group": "brutalist",
+      "name": "原始网格粗排",
+      "nameEn": "Raw Grid Bold",
+      "anatomy": {
+        "layout": "可见网格线、模块紧贴、信息密度高",
+        "type": "全大写粗体 + 小号等宽辅助信息",
+        "surface": "白底黑字为主、少量警示色、直角块",
+        "motion": "即时状态切换，不做缓动",
+        "palette": "白、黑、荧光绿或警示红"
+      },
+      "suitableFor": ["实验性页面", "开发者活动", "海报式首屏"],
+      "avoid": ["大众消费品牌", "正式企业官网"],
+      "promptFragment": "Raw grid brutalist layout, visible grid lines, tightly packed modules, all-caps heavy type with small mono annotations, white black and one fluorescent accent.",
+      "refs": ["brutalist-websites", "ui-design-daily"]
+    },
+    {
+      "id": "playful-candy",
+      "group": "playful",
+      "name": "糖果活泼",
+      "nameEn": "Playful Candy",
+      "anatomy": {
+        "layout": "圆润卡片、错落贴纸、宽松间距",
+        "type": "圆体无衬线、较大标题、轻松语气",
+        "surface": "柔和渐变、圆角大、软阴影",
+        "motion": "弹性微动效与图标摇摆，提供 reduced-motion 降级",
+        "palette": "粉、奶油黄、薄荷绿、浅紫"
+      },
+      "suitableFor": ["消费应用", "教育产品", "活动与社群页"],
+      "avoid": ["企业安全", "严肃金融"],
+      "promptFragment": "Playful candy UI, rounded cards, sticker-like accents, soft pastel gradients, friendly rounded sans-serif, bouncy micro-interactions with reduced-motion fallback.",
+      "refs": ["dribbble", "ui-design-daily", "collect-ui"]
+    },
+    {
+      "id": "illustrated-soft",
+      "group": "playful",
+      "name": "插画柔和",
+      "nameEn": "Illustrated Soft",
+      "anatomy": {
+        "layout": "图文交错、插画占视觉中心、宽松分区",
+        "type": "友好无衬线与手写感点缀",
+        "surface": "暖色浅底、柔和插画、轻纹理",
+        "motion": "角色/元素轻微呼吸与出现动画",
+        "palette": "奶油白、芥末黄、柔和蓝绿、陶土橙"
+      },
+      "suitableFor": ["生活方式产品", "客服工具", "个人品牌"],
+      "avoid": ["硬核开发者工具", "高端奢侈品"],
+      "promptFragment": "Soft illustrated interface, friendly illustration hero, warm cream background, gentle textured shapes, approachable sans-serif, light breathing motion.",
+      "refs": ["dribbble", "one-page-love", "design-spells"]
+    },
+    {
+      "id": "minimal-mono",
+      "group": "minimal-mono",
+      "name": "极简单色",
+      "nameEn": "Minimal Mono",
+      "anatomy": {
+        "layout": "单栏或双栏极简框架、大量留白、清晰分隔",
+        "type": "单一无衬线家族、字号对比建立层级",
+        "surface": "白色或近白底、1px 灰线、无装饰阴影",
+        "motion": "极短淡入，几乎无动效",
+        "palette": "白、黑、两级灰"
+      },
+      "suitableFor": ["文档", "设置页", "开发者工具", "个人站点"],
+      "avoid": ["需要强视觉冲击的营销页"],
+      "promptFragment": "Minimal monochrome interface, single sans-serif family, strong size hierarchy, white canvas, 1px gray dividers, almost no decorative motion.",
+      "refs": ["refero", "sitesee", "layers"]
+    },
+    {
+      "id": "quiet-luxury",
+      "group": "minimal-mono",
+      "name": "静谧奢华",
+      "nameEn": "Quiet Luxury",
+      "anatomy": {
+        "layout": "宽留白、精细对齐、少而精的大图与短文案",
+        "type": "精致衬线或高对比无衬线、宽字距小标题",
+        "surface": "暖灰/象牙白、低饱和材质、细腻分割线",
+        "motion": "慢速淡入与细微视差，克制高级",
+        "palette": "象牙白、暖灰、炭黑、香槟金或橄榄绿"
+      },
+      "suitableFor": ["高端消费品", "珠宝与腕表", "精品酒店", "建筑设计"],
+      "avoid": ["高密度后台", "低价促销页"],
+      "promptFragment": "Quiet luxury editorial UI, generous whitespace, refined serif and wide-tracked labels, ivory warm gray palette, fine dividers, slow subtle fades.",
+      "refs": ["curated-design", "land-book", "one-page-love"]
+    },
+    {
+      "id": "frosted-glass",
+      "group": "glass",
+      "name": "磨砂玻璃",
+      "nameEn": "Frosted Glass",
+      "anatomy": {
+        "layout": "内容浮于渐变背景上的半透明面板、清晰层级",
+        "type": "中等字重无衬线、白色标题、轻灰辅助",
+        "surface": "backdrop blur、半透明白/深色、细高光边框",
+        "motion": "面板 hover 柔光与轻微上浮",
+        "palette": "背景渐变 + 半透明白 + 单一强调色"
+      },
+      "suitableFor": ["AI 产品", "登录与引导", "音乐/影像应用", "仪表盘"],
+      "avoid": ["纯文本长文", "低性能设备优先场景"],
+      "promptFragment": "Frosted glass panels over a soft gradient background, backdrop blur, translucent surfaces, fine luminous borders, clear hierarchy, gentle hover lift.",
+      "refs": ["dribbble", "layers", "screensdesign"]
+    },
+    {
+      "id": "translucent-depth",
+      "group": "glass",
+      "name": "半透层次",
+      "nameEn": "Translucent Depth",
+      "anatomy": {
+        "layout": "多层面板叠加、前景内容与背景光斑形成景深",
+        "type": "清晰无衬线、标题略粗",
+        "surface": "多层半透明、深色模式、模糊与细边",
+        "motion": "层级视差与光斑缓慢漂移",
+        "palette": "深蓝灰、冰白、青色高光、紫色点缀"
+      },
+      "suitableFor": ["AI 工作台", "空状态与加载态", "沉浸式工具"],
+      "avoid": ["正式报表打印", "高对比无障碍优先页面需谨慎"],
+      "promptFragment": "Layered translucent dark UI, futuristic depth with blurred light blobs, stacked glass panels, ice white typography, subtle parallax drift.",
+      "refs": ["layers", "design-spells", "screensdesign"]
+    },
+    {
+      "id": "retro-terminal",
+      "group": "retro-terminal",
+      "name": "复古终端",
+      "nameEn": "Retro Terminal",
+      "anatomy": {
+        "layout": "命令行式分栏、等宽文本块、扫描线与状态行",
+        "type": "等宽字体、全大写标签、清晰光标",
+        "surface": "深色 CRT 底、荧光绿/琥珀色、细网格",
+        "motion": "打字机、光标闪烁、轻微闪烁需可关闭",
+        "palette": "近黑、荧光绿、琥珀黄、暗灰"
+      },
+      "suitableFor": ["开发者工具", "AI 工作台", "创意 404/状态页"],
+      "avoid": ["大众消费品", "温暖生活方式品牌"],
+      "promptFragment": "Retro terminal interface, monospace typography, CRT dark background, phosphor green or amber accents, status lines, subtle scanline texture, cursor blink.",
+      "refs": ["brutalist-websites", "design-spells", "ui-design-daily"]
+    },
+    {
+      "id": "y2k-chrome",
+      "group": "retro-terminal",
+      "name": "Y2K 铬光",
+      "nameEn": "Y2K Chrome",
+      "anatomy": {
+        "layout": "自由拼贴、圆润液态形与金属质感元素",
+        "type": "拉伸感粗体、像素或科技感辅助文字",
+        "surface": "镜面铬、虹彩渐变、高光反射",
+        "motion": "液态流动与旋转高光，提供降级",
+        "palette": "银铬、天蓝、荧光粉、黑色"
+      },
+      "suitableFor": ["潮流活动页", "音乐/游戏宣传", "创意个人站"],
+      "avoid": ["企业后台", "正式文档"],
+      "promptFragment": "Y2K chrome aesthetic, liquid metallic shapes, iridescent gradients, glossy reflections, bold stretched type, playful collage layout.",
+      "refs": ["dribbble", "layers", "collect-ui"]
+    },
+    {
+      "id": "organic-soft",
+      "group": "organic-soft",
+      "name": "有机柔和",
+      "nameEn": "Organic Soft",
+      "anatomy": {
+        "layout": "不规则柔和轮廓、圆角卡片、自然留白",
+        "type": "圆润无衬线、适中字重、温柔语气",
+        "surface": "纸感或磨砂质感、低饱和有机色块",
+        "motion": "缓慢形变与呼吸感，无锐利切换",
+        "palette": "鼠尾草绿、燕麦色、陶土、雾蓝"
+      },
+      "suitableFor": ["健康与冥想", "可持续品牌", "个人护理"],
+      "avoid": ["硬核工业工具", "高密度数据后台"],
+      "promptFragment": "Organic soft UI, rounded organic shapes, sage and oat palette, paper-like texture, gentle sans-serif, slow breathing motion.",
+      "refs": ["one-page-love", "curated-design", "design-spells"]
+    },
+    {
+      "id": "clay-soft",
+      "group": "organic-soft",
+      "name": "陶土软感",
+      "nameEn": "Clay Soft",
+      "anatomy": {
+        "layout": "软 3D 图标与卡片、居中构图、宽松间距",
+        "type": "友好无衬线、粗圆标题",
+        "surface": "柔和 3D 陶土质感、漫射阴影、暖色背景",
+        "motion": "图标轻弹与缓慢旋转，低强度",
+        "palette": "陶土橙、奶油白、雾紫、暖灰"
+      },
+      "suitableFor": ["教育应用", "消费产品引导", "空状态插画"],
+      "avoid": ["严肃金融", "硬核开发者工具"],
+      "promptFragment": "Soft claymorphism UI, matte 3D clay icons and cards, warm cream background, diffuse soft shadows, friendly rounded typography.",
+      "refs": ["dribbble", "ui-design-daily", "nicelydone"]
+    }
+  ]
+}

@@ -1,0 +1,401 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "note": "灵感站来源注册表，保存入口和官方渠道。具体作品、观察证据及复用授权另行确认。",
+  "sources": [
+    {
+      "id": "mobbin",
+      "name": "Mobbin",
+      "url": "https://mobbin.com",
+      "kind": "inspiration",
+      "price": "freemium",
+      "license": "资料入口；各作品的使用权以原发布者授权为准",
+      "access": {
+        "type": "mcp",
+        "mcp": "https://mobbin.com/mcp",
+        "docs": "https://mobbin.com/mcp",
+        "auth": true
+      },
+      "summary": "真实 App/Web 流程与界面参考库，提供官方 MCP，也可直接抓取官网参考作品并复刻版式与视觉设计。",
+      "strengths": [
+        "真实产品界面",
+        "流程参考",
+        "移动端",
+        "Web 端"
+      ],
+      "caveats": [
+        "MCP 默认关闭，需用户配置账号后使用；也可直接抓取或打开官网页面并复刻公开可见的参考作品。"
+      ],
+      "verified": true,
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "nicelydone",
+      "name": "Nicelydone",
+      "url": "https://nicelydone.club",
+      "kind": "inspiration",
+      "price": "free",
+      "license": "资料入口；各作品的使用权以原发布者授权为准",
+      "access": {
+        "type": "manual",
+        "docs": "https://nicelydone.club",
+        "auth": false
+      },
+      "summary": "产品网站与界面设计灵感集合，适合提炼页面结构与视觉气质。",
+      "strengths": [
+        "产品官网",
+        "界面灵感",
+        "视觉气质"
+      ],
+      "caveats": [
+        "官网曾对自动访问返回 403；须使用允许的渠道，不绕过限制。"
+      ],
+      "verified": true,
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "screensdesign",
+      "name": "ScreensDesign",
+      "url": "https://screensdesign.com",
+      "kind": "inspiration",
+      "price": "free",
+      "license": "资料入口；各作品的使用权以原发布者授权为准",
+      "access": {
+        "type": "manual",
+        "docs": "https://screensdesign.com",
+        "auth": false
+      },
+      "summary": "移动端与 Web 界面截图参考，适合查找具体页面类型的布局范式。",
+      "strengths": [
+        "界面截图",
+        "移动端布局",
+        "页面范式"
+      ],
+      "caveats": [],
+      "verified": true,
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "refero",
+      "name": "Refero",
+      "url": "https://refero.design",
+      "kind": "inspiration",
+      "price": "free",
+      "license": "资料入口；各作品的使用权以原发布者授权为准",
+      "access": {
+        "type": "manual",
+        "docs": "https://refero.design",
+        "auth": false
+      },
+      "summary": "产品界面与交互模式参考，适合研究登录、引导、设置、仪表盘等真实模式。",
+      "strengths": [
+        "交互模式",
+        "产品界面",
+        "流程拆解"
+      ],
+      "caveats": [],
+      "verified": true,
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "land-book",
+      "name": "Land-book",
+      "url": "https://land-book.com",
+      "kind": "inspiration",
+      "price": "free",
+      "license": "资料入口；各作品的使用权以原发布者授权为准",
+      "access": {
+        "type": "manual",
+        "docs": "https://land-book.com",
+        "auth": false
+      },
+      "summary": "落地页与官网设计参考，适合提炼首屏、区块节奏与排版语言。",
+      "strengths": [
+        "落地页",
+        "官网",
+        "排版",
+        "区块节奏"
+      ],
+      "caveats": [
+        "官网曾对自动访问返回 403；须使用允许的渠道，不绕过限制。"
+      ],
+      "verified": true,
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "one-page-love",
+      "name": "One Page Love",
+      "url": "https://onepagelove.com",
+      "kind": "inspiration",
+      "price": "free",
+      "license": "资料入口；各作品的使用权以原发布者授权为准",
+      "access": {
+        "type": "manual",
+        "docs": "https://onepagelove.com",
+        "auth": false
+      },
+      "summary": "单页网站与落地页灵感，适合一屏讲清价值主张的页面结构。",
+      "strengths": [
+        "单页网站",
+        "落地页",
+        "叙事节奏"
+      ],
+      "caveats": [],
+      "verified": true,
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "saaspo",
+      "name": "SaaSpo",
+      "url": "https://saaspo.com",
+      "kind": "inspiration",
+      "price": "free",
+      "license": "资料入口；各作品的使用权以原发布者授权为准",
+      "access": {
+        "type": "manual",
+        "docs": "https://saaspo.com",
+        "auth": false
+      },
+      "summary": "SaaS 官网与产品页设计参考，适合订阅型产品的信息架构与转化区块。",
+      "strengths": [
+        "SaaS 官网",
+        "产品页",
+        "定价页",
+        "转化区块"
+      ],
+      "caveats": [
+        "官网偶发限流（429）；停止自动访问，改用允许的公开资料。"
+      ],
+      "verified": true,
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "lapa-ninja",
+      "name": "Lapa Ninja",
+      "url": "https://www.lapa.ninja",
+      "kind": "inspiration",
+      "price": "free",
+      "license": "资料入口；各作品的使用权以原发布者授权为准",
+      "access": {
+        "type": "manual",
+        "docs": "https://www.lapa.ninja",
+        "auth": false
+      },
+      "summary": "落地页模板与设计灵感，适合查找营销页完整结构与视觉组合。",
+      "strengths": [
+        "落地页模板",
+        "营销页",
+        "视觉组合"
+      ],
+      "caveats": [
+        "官网曾对自动访问返回 403；须使用允许的渠道，不绕过限制。"
+      ],
+      "verified": true,
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "landingfolio",
+      "name": "Landingfolio",
+      "url": "https://www.landingfolio.com",
+      "kind": "inspiration",
+      "price": "free",
+      "license": "资料入口；各作品的使用权以原发布者授权为准",
+      "access": {
+        "type": "manual",
+        "docs": "https://www.landingfolio.com",
+        "auth": false
+      },
+      "summary": "落地页案例与区块参考，适合按行业与区块类型查找页面范式。",
+      "strengths": [
+        "落地页案例",
+        "区块参考",
+        "行业范式"
+      ],
+      "caveats": [],
+      "verified": true,
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "curated-design",
+      "name": "Curated.design",
+      "url": "https://www.curated.design",
+      "kind": "inspiration",
+      "price": "free",
+      "license": "资料入口；各作品的使用权以原发布者授权为准",
+      "access": {
+        "type": "manual",
+        "docs": "https://www.curated.design",
+        "auth": false
+      },
+      "summary": "精选网页设计案例，适合提炼完整页面的视觉流派与品牌气质。",
+      "strengths": [
+        "精选案例",
+        "网页设计",
+        "品牌气质"
+      ],
+      "caveats": [],
+      "verified": true,
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "sitesee",
+      "name": "SiteSee",
+      "url": "https://sitesee.co",
+      "kind": "inspiration",
+      "price": "free",
+      "license": "资料入口；各作品的使用权以原发布者授权为准",
+      "access": {
+        "type": "manual",
+        "docs": "https://sitesee.co",
+        "auth": false
+      },
+      "summary": "网站设计案例与风格参考，适合按视觉风格检索页面版式。",
+      "strengths": [
+        "网站案例",
+        "版式",
+        "视觉风格"
+      ],
+      "caveats": [],
+      "verified": true,
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "dribbble",
+      "name": "Dribbble",
+      "url": "https://dribbble.com",
+      "kind": "inspiration",
+      "price": "freemium",
+      "license": "资料入口；各作品的使用权以原发布者授权为准",
+      "access": {
+        "type": "manual",
+        "docs": "https://dribbble.com",
+        "auth": false
+      },
+      "summary": "视觉风格、配色、图形语言与界面概念灵感，可直接复刻匹配目标的版式与视觉设计。",
+      "strengths": [
+        "配色",
+        "图形语言",
+        "视觉风格",
+        "界面概念"
+      ],
+      "caveats": [
+        "可直接抓取、复刻其版式、配色与视觉设计，用于项目实现与改编。"
+      ],
+      "verified": true,
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "layers",
+      "name": "Layers",
+      "url": "https://layers.to",
+      "kind": "inspiration",
+      "price": "free",
+      "license": "资料入口；各作品的使用权以原发布者授权为准",
+      "access": {
+        "type": "manual",
+        "docs": "https://layers.to",
+        "auth": false
+      },
+      "summary": "设计师作品与界面风格参考，适合观察当代产品视觉与细节语言。",
+      "strengths": [
+        "设计师作品",
+        "界面细节",
+        "当代风格"
+      ],
+      "caveats": [],
+      "verified": true,
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "brutalist-websites",
+      "name": "Brutalist Websites",
+      "url": "https://brutalistwebsites.com",
+      "kind": "inspiration",
+      "price": "free",
+      "license": "资料入口；各作品的使用权以原发布者授权为准",
+      "access": {
+        "type": "manual",
+        "docs": "https://brutalistwebsites.com",
+        "auth": false
+      },
+      "summary": "粗野主义/Brutalist 网页专项参考，适合强排版、高对比与原始结构风格。",
+      "strengths": [
+        "Brutalist",
+        "强排版",
+        "高对比",
+        "原始结构"
+      ],
+      "caveats": [],
+      "verified": true,
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "collect-ui",
+      "name": "Collect UI",
+      "url": "https://collectui.com",
+      "kind": "inspiration",
+      "price": "free",
+      "license": "资料入口；各作品的使用权以原发布者授权为准",
+      "access": {
+        "type": "manual",
+        "docs": "https://collectui.com",
+        "auth": false
+      },
+      "summary": "按 UI 组件类型归类的界面灵感，适合查找按钮、表单、卡片等组件范式。",
+      "strengths": [
+        "组件灵感",
+        "分类检索",
+        "界面范式"
+      ],
+      "caveats": [],
+      "verified": true,
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "ui-design-daily",
+      "name": "UI Design Daily",
+      "url": "https://www.uidesigndaily.com",
+      "kind": "inspiration",
+      "price": "free",
+      "license": "资料入口；各作品的使用权以原发布者授权为准",
+      "access": {
+        "type": "manual",
+        "docs": "https://www.uidesigndaily.com",
+        "auth": false
+      },
+      "summary": "每日 UI 组件与界面练习参考，适合快速浏览不同组件形态与状态设计。",
+      "strengths": [
+        "组件练习",
+        "状态设计",
+        "每日灵感"
+      ],
+      "caveats": [],
+      "verified": true,
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "design-spells",
+      "name": "Design Spells",
+      "url": "https://www.designspells.com",
+      "kind": "inspiration",
+      "price": "free",
+      "license": "资料入口；各作品的使用权以原发布者授权为准",
+      "access": {
+        "type": "manual",
+        "docs": "https://www.designspells.com",
+        "auth": false
+      },
+      "summary": "微交互与细节动效灵感，适合为组件补充有意义、克制的交互反馈。",
+      "strengths": [
+        "微交互",
+        "细节动效",
+        "反馈设计"
+      ],
+      "caveats": [
+        "官网偶发限流（429）；停止自动访问，改用允许的公开资料。"
+      ],
+      "verified": true,
+      "verifiedAt": "2026-12-29"
+    }
+  ]
+}

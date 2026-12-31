@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "background-effects",
+  "title": "背景光效与氛围层",
+  "capability": "background-effects",
+  "systemPolicy": "extendable",
+  "primarySource": "react-bits",
+  "compatibleSources": ["react-bits", "libraries-dev", "magic-ui", "aceternity"],
+  "systemRule": "背景效果只作氛围层：选择一个主效果组件，其余最多一处轻微补充；颜色由项目 token 派生，不与页面主体组件抢层级。",
+  "styles": ["dark-aurora", "deep-space-glow", "midnight-gradient", "y2k-chrome"],
+  "requires": {
+    "stack": ["react", "tailwind"],
+    "registries": ["react-bits", "magic-ui", "aceternity"]
+  },
+  "steps": [
+    { "action": "use-official-skill", "source": "react-bits", "ref": "react-bits", "gate": "free", "note": "先安装官方 skill：npx skills add DavidHDev/react-bits --skill react-bits；官方说明 registry 可直接使用，MCP 为可选" },
+    { "action": "install-registry", "source": "react-bits", "ref": "light-rays / particles（主效果，二选一）", "gate": "free", "note": "官方命令 npx shadcn@latest add https://reactbits.dev/r/<name>.json" },
+    { "action": "install-registry", "source": "magic-ui", "ref": "animated-grid-pattern / aurora（按需，限一处）", "gate": "free", "note": "官方命令 npx shadcn@latest add @magicui/<name>" },
+    { "action": "install-registry", "source": "aceternity", "ref": "background-beams（仅免费组件，按需）", "gate": "free", "note": "官方命令 npx shadcn@latest add @aceternity/<name>（仅免费组件；付费项需单独确认）" },
+    { "action": "install-npm", "source": "libraries-dev", "ref": "border-beam / liquid-gooey（按需）", "gate": "free", "note": "免费 npm 库；官方 skill 用 npx skills add Jakubantalik/Libraries.dev，Pro 能力需先确认付费" },
+    { "action": "scaffold", "ref": "components/visual/ambient-background.tsx", "gate": "free" },
+    { "action": "map-tokens", "source": "react-bits", "gate": "free", "note": "光效颜色由项目 accent token 派生，不新增孤立色值" },
+    { "action": "verify", "gate": "free", "checks": ["contrast", "reduced-motion", "perf-fallback", "screenshot"] }
+  ],
+  "acceptance": ["不遮挡正文与 CTA", "prefers-reduced-motion 下静止", "低性能设备自动降级", "背景颜色受项目 token 约束", "主效果只保留一个"]
+}

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "dashboard-analytics",
+  "title": "SaaS 数据分析仪表盘",
+  "capability": "saas-dashboard-shell",
+  "systemPolicy": "strict",
+  "primarySource": "boardui",
+  "compatibleSources": ["boardui"],
+  "systemRule": "仪表盘整套采用 BoardUI 的壳层、指标卡、图表与表格，组件视觉语言统一；不混入 shadcn、HeroUI 等其他套件。Pro 模板/高级组件需用户确认。",
+  "styles": ["bento-dashboard", "minimal-mono", "saas-linear-clean"],
+  "requires": {
+    "stack": ["react", "tailwind"],
+    "registries": ["boardui"]
+  },
+  "steps": [
+    { "action": "use-official-skill", "source": "boardui", "ref": "boardui", "gate": "free", "note": "先安装官方 skill：npx boardui@latest skill（或 npx skills add BoardUI/boardui）；官方 MCP 为 https://www.boardui.com/mcp，Pro 内容需 npx boardui@latest login <key> 并先确认付费" },
+    { "action": "install-cli", "source": "boardui", "ref": "dashboard shell, sidebar, KPI cards, charts", "gate": "free", "note": "通过 BoardUI 官方 skill / MCP 的 install_skill 或组件安装指引安装免费组件；Pro 模板/高级组件需单独确认" },
+    { "action": "scaffold", "ref": "app/(dashboard)/layout.tsx", "gate": "free" },
+    { "action": "map-tokens", "source": "boardui", "gate": "free", "note": "BoardUI token 映射到项目 CSS 变量；状态色仅小面积使用" },
+    { "action": "verify", "gate": "free", "checks": ["contrast", "keyboard-nav", "loading-empty-states", "responsive-375", "screenshot"] }
+  ],
+  "acceptance": ["侧边栏当前态清晰", "指标卡有占位/加载态", "图表标签可读", "移动端不横向溢出", "全部控件来自 BoardUI 同一套设计系统"]
+}

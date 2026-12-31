@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "auth-onboarding",
+  "title": "登录、注册与多步引导",
+  "capability": "auth-onboarding",
+  "systemPolicy": "strict",
+  "primarySource": "shadcn-ui",
+  "compatibleSources": ["shadcn-ui", "magic-ui"],
+  "systemRule": "以 shadcn/ui 的表单与卡片为主套件，magic-ui 只补充 shadcn registry 兼容的背景/边框动效；不混入 HeroUI 等第二套控件。",
+  "styles": ["product-led-light", "dark-aurora", "frosted-glass"],
+  "requires": {
+    "stack": ["react", "tailwind", "shadcn"],
+    "registries": ["shadcn-ui", "magic-ui"]
+  },
+  "steps": [
+    { "action": "use-official-skill", "source": "shadcn-ui", "ref": "shadcn", "gate": "free", "note": "先安装官方 skill：npx skills add shadcn/ui；需要 MCP 时运行 npx shadcn@latest mcp init --client claude" },
+    { "action": "install-registry", "source": "shadcn-ui", "ref": "form, input, button, card, alert", "gate": "free", "note": "官方命令 npx shadcn@latest add form input button card alert" },
+    { "action": "install-registry", "source": "magic-ui", "ref": "animated-gradient / shine-border（按需，限一处）", "gate": "free", "note": "官方命令 npx shadcn@latest add @magicui/<name>" },
+    { "action": "scaffold", "ref": "app/(auth)/login/page.tsx", "gate": "free" },
+    { "action": "map-tokens", "source": "shadcn-ui", "gate": "free", "note": "玻璃效果仅用项目 token 衍生的透明度层级" },
+    { "action": "verify", "gate": "free", "checks": ["contrast", "keyboard", "error-states", "reduced-motion", "screenshot"] }
+  ],
+  "acceptance": ["表单可键盘完成", "错误提示明确且被读屏感知", "只收集必要字段", "背景动效不遮挡表单", "表单与卡片出自同一主套件"]
+}

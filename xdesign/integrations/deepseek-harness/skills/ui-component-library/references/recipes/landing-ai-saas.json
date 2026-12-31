@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "landing-ai-saas",
+  "title": "AI SaaS 落地页首屏与 Bento 特性区",
+  "capability": "landing-hero-bento",
+  "systemPolicy": "strict",
+  "primarySource": "shadcn-ui",
+  "compatibleSources": ["shadcn-ui", "magic-ui", "aceternity", "libraries-dev"],
+  "systemRule": "以 shadcn/ui 为主套件；magic-ui / aceternity 属 shadcn registry 兼容扩展，libraries-dev 只作背景/动效层；不混用 HeroUI、BoardUI 等其他成套设计系统。",
+  "styles": ["swiss-editorial", "bento-modern", "dark-aurora", "saas-linear-clean"],
+  "requires": {
+    "stack": ["react", "tailwind", "shadcn"],
+    "registries": ["shadcn-ui", "magic-ui", "aceternity"]
+  },
+  "steps": [
+    { "action": "use-official-skill", "source": "shadcn-ui", "ref": "shadcn", "gate": "free", "note": "先安装官方 skill：npx skills add shadcn/ui；组件用 npx shadcn@latest add <item>；需要 MCP 时运行 npx shadcn@latest mcp init --client claude" },
+    { "action": "install-registry", "source": "shadcn-ui", "ref": "button, card, badge", "gate": "free", "note": "官方命令 npx shadcn@latest add button card badge" },
+    { "action": "install-registry", "source": "magic-ui", "ref": "hero, marquee", "gate": "free", "note": "官方命令 npx shadcn@latest add @magicui/<name>" },
+    { "action": "install-registry", "source": "aceternity", "ref": "background-beams（仅免费组件）", "gate": "free", "note": "官方命令 npx shadcn@latest add @aceternity/<name>（仅免费组件；付费项需单独确认）" },
+    { "action": "install-npm", "source": "libraries-dev", "ref": "border-beam", "gate": "free", "note": "免费 npm 库；官方 skill 用 npx skills add Jakubantalik/Libraries.dev，Pro skill/tune 需先确认付费" },
+    { "action": "scaffold", "ref": "app/(marketing)/page.tsx", "gate": "free" },
+    { "action": "map-tokens", "source": "shadcn-ui", "gate": "free", "note": "外部色板映射到项目 CSS 变量，不硬编码第三方色值" },
+    { "action": "verify", "gate": "free", "checks": ["contrast", "reduced-motion", "responsive-375", "screenshot"] }
+  ],
+  "acceptance": ["只使用项目 token", "正文对比度 AA", "375px 移动端不溢出", "prefers-reduced-motion 下无持续动效", "全部基础控件来自同一主套件"]
+}

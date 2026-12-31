@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "settings-account",
+  "title": "账户设置与个人资料表单",
+  "capability": "settings-form",
+  "systemPolicy": "strict",
+  "primarySource": "heroui",
+  "compatibleSources": ["heroui"],
+  "systemRule": "整套表单采用 HeroUI 的 Input / Switch / Tabs / Toast 等成套组件，交互与视觉一致；不混用 shadcn 表单控件。",
+  "styles": ["minimal-mono", "saas-linear-clean"],
+  "requires": {
+    "stack": ["react", "tailwind"],
+    "registries": ["heroui"]
+  },
+  "steps": [
+    { "action": "use-official-skill", "source": "heroui", "ref": "heroui-react", "gate": "free", "note": "先安装官方 skill：npx skills add heroui-inc/heroui；需要 MCP 时配置 stdio `npx -y @heroui/react-mcp@latest`（Node 22+）" },
+    { "action": "install-cli", "source": "heroui", "ref": "input, switch, tabs, toast, form primitives", "gate": "free", "note": "按 HeroUI 官方文档与 skill/MCP 安装 @heroui/react 并统一主题" },
+    { "action": "scaffold", "ref": "app/(dashboard)/settings/page.tsx", "gate": "free" },
+    { "action": "map-tokens", "source": "heroui", "gate": "free", "note": "聚焦态与错误色使用项目 token" },
+    { "action": "verify", "gate": "free", "checks": ["contrast", "keyboard", "aria-labels", "unsaved-guard", "screenshot"] }
+  ],
+  "acceptance": ["标签与输入框关联", "保存/错误反馈可访问", "键盘可完成全部操作", "未保存离开有提示", "表单控件全部来自 HeroUI 同一套设计系统"]
+}

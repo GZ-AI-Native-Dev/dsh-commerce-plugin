@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "ai-chat-workbench",
+  "title": "AI 聊天工作台与提示词输入",
+  "capability": "ai-chat-workbench",
+  "systemPolicy": "strict",
+  "primarySource": "shadcn-ui",
+  "compatibleSources": ["shadcn-ui", "kokonut-ui", "libraries-dev"],
+  "systemRule": "以 shadcn/ui 为骨架，kokonut-ui 取 shadcn 兼容的 AI 输入零件，libraries-dev 只做思考态/光束等氛围层；不引入第二套基础控件系统。",
+  "styles": ["dark-aurora", "deep-space-glow", "minimal-mono", "bento-dashboard"],
+  "requires": {
+    "stack": ["react", "tailwind", "shadcn"],
+    "registries": ["shadcn-ui", "kokonut-ui"]
+  },
+  "steps": [
+    { "action": "use-official-skill", "source": "shadcn-ui", "ref": "shadcn", "gate": "free", "note": "先安装官方 skill：npx skills add shadcn/ui；需要 MCP 时运行 npx shadcn@latest mcp init --client claude" },
+    { "action": "install-registry", "source": "shadcn-ui", "ref": "scroll-area, textarea, button, tooltip, skeleton", "gate": "free", "note": "官方命令 npx shadcn@latest add scroll-area textarea button tooltip skeleton" },
+    { "action": "install-registry", "source": "kokonut-ui", "ref": "ai input / prompt composer components", "gate": "free", "note": "官方命令 npx shadcn@latest add @kokonutui/<name>；官方免费只读 MCP 为 https://kokonutui.com/mcp（随附 kokonutui skill），Pro 服务器需另行确认付费" },
+    { "action": "install-npm", "source": "libraries-dev", "ref": "thinking-orbs, border-beam", "gate": "free", "note": "免费 npm 库；官方 skill 用 npx skills add Jakubantalik/Libraries.dev，Pro skill/tune 需先确认付费" },
+    { "action": "scaffold", "ref": "app/(workspace)/chat/page.tsx", "gate": "free" },
+    { "action": "map-tokens", "source": "shadcn-ui", "gate": "free", "note": "消息气泡、思考态与工具状态色映射到项目 token" },
+    { "action": "verify", "gate": "free", "checks": ["contrast", "keyboard", "streaming-stop", "reduced-motion", "screenshot"] }
+  ],
+  "acceptance": ["流式输出可停止且状态明确", "输入框固定底部、长消息独立滚动", "Enter 发送 / Shift+Enter 换行", "思考态动效可降级", "工具调用状态可区分", "基础控件来自同一主套件"]
+}

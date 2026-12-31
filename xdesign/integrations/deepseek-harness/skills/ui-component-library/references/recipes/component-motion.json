@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "component-motion",
+  "title": "组件动效与微交互",
+  "capability": "component-motion",
+  "systemPolicy": "extendable",
+  "primarySource": "animate-ui",
+  "compatibleSources": ["animate-ui", "react-bits", "magic-ui"],
+  "systemRule": "以 animate-ui 为动效主套件，react-bits / magic-ui 只补充单点反馈动效；动效时长与缓动统一到项目规范。若改用 beUI Pro，须整套替换并先确认授权，不与 animate-ui 混用。",
+  "styles": ["neo-brutalist", "raw-grid-bold", "y2k-chrome"],
+  "requires": {
+    "stack": ["react", "tailwind"],
+    "registries": ["animate-ui", "react-bits", "magic-ui"]
+  },
+  "steps": [
+    { "action": "use-official-skill", "source": "animate-ui", "ref": "animate-ui", "gate": "free", "note": "先安装官方 skill：npx skills add imskyleen/animate-ui；CLI 可用 npx @animate-ui/cli audit 检查动效问题" },
+    { "action": "install-registry", "source": "animate-ui", "ref": "animated button / tabs / dialog（按需）", "gate": "free", "note": "官方命令 npx shadcn@latest add @animate-ui/<name>" },
+    { "action": "install-registry", "source": "react-bits", "ref": "click-spark / counter / text animations", "gate": "free", "note": "官方 skill：npx skills add DavidHDev/react-bits --skill react-bits；安装命令 npx shadcn@latest add https://reactbits.dev/r/<name>.json" },
+    { "action": "install-registry", "source": "magic-ui", "ref": "shimmer-button / number-ticker（按需，限一处）", "gate": "free", "note": "官方命令 npx shadcn@latest add @magicui/<name>" },
+    { "action": "scaffold", "ref": "components/motion/*", "gate": "free" },
+    { "action": "map-tokens", "source": "animate-ui", "gate": "free", "note": "动效时长与缓动统一到项目规范" },
+    { "action": "verify", "gate": "free", "checks": ["reduced-motion", "keyboard", "no-layout-shift", "screenshot"] }
+  ],
+  "acceptance": ["动效服务于层级而非炫技", "prefers-reduced-motion 下关闭位移动画", "不造成布局抖动", "动效组件来自同一主套件", "如选 beUI Pro 已获用户确认并整套使用"],
+  "notes": ["beUI Pro 为付费授权来源；如用户明确选择，单独建立整套配方，不与免费动效库混拼。"]
+}

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "admin-data-table",
+  "title": "管理后台数据表格与筛选",
+  "capability": "data-table-filters",
+  "systemPolicy": "strict",
+  "primarySource": "shadcn-ui",
+  "compatibleSources": ["shadcn-ui", "watermelon-ui"],
+  "systemRule": "以 shadcn/ui 的 Table / Input / Select / Pagination 为主，watermelon-ui 只取 shadcn 兼容的数据区块；不引入 HeroUI 或 BoardUI 的表格控件。",
+  "styles": ["enterprise-trust", "bento-dashboard"],
+  "requires": {
+    "stack": ["react", "tailwind", "shadcn"],
+    "registries": ["shadcn-ui", "watermelon-ui"]
+  },
+  "steps": [
+    { "action": "use-official-skill", "source": "shadcn-ui", "ref": "shadcn", "gate": "free", "note": "先安装官方 skill：npx skills add shadcn/ui；需要 MCP 时运行 npx shadcn@latest mcp init --client claude" },
+    { "action": "install-registry", "source": "shadcn-ui", "ref": "table, input, select, dropdown-menu, pagination", "gate": "free", "note": "官方命令 npx shadcn@latest add table input select dropdown-menu pagination" },
+    { "action": "install-registry", "source": "watermelon-ui", "ref": "data-table / filter blocks", "gate": "free", "note": "官方命令 npx shadcn@latest add https://registry.watermelon.sh/r/<name>.json；可用官方只读 MCP 检索" },
+    { "action": "scaffold", "ref": "app/(dashboard)/users/page.tsx", "gate": "free" },
+    { "action": "map-tokens", "source": "shadcn-ui", "gate": "free", "note": "行 hover/选中态使用项目 token" },
+    { "action": "verify", "gate": "free", "checks": ["contrast", "empty-state", "loading-state", "responsive-scroll", "screenshot"] }
+  ],
+  "acceptance": ["表头与排序状态可读", "空状态与加载状态完整", "筛选可重置", "移动端横向滚动不破版", "表格与筛选属于同一套组件系统"]
+}

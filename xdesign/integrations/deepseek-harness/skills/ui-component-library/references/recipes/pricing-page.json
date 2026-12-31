@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "pricing-page",
+  "title": "SaaS 定价与套餐对比页",
+  "capability": "pricing-table",
+  "systemPolicy": "strict",
+  "primarySource": "shadcn-ui",
+  "compatibleSources": ["shadcn-ui", "watermelon-ui", "tailark"],
+  "systemRule": "以 shadcn/ui 为主套件，watermelon-ui 为 shadcn 兼容区块；tailark 只作整页结构参考，不把其他设计系统的控件拼进来。",
+  "styles": ["saas-linear-clean", "minimal-mono", "enterprise-trust"],
+  "requires": {
+    "stack": ["react", "tailwind", "shadcn"],
+    "registries": ["shadcn-ui", "watermelon-ui"]
+  },
+  "steps": [
+    { "action": "use-official-skill", "source": "shadcn-ui", "ref": "shadcn", "gate": "free", "note": "先安装官方 skill：npx skills add shadcn/ui；需要 MCP 时运行 npx shadcn@latest mcp init --client claude" },
+    { "action": "install-registry", "source": "shadcn-ui", "ref": "card, badge, button, toggle-group", "gate": "free", "note": "官方命令 npx shadcn@latest add card badge button toggle-group" },
+    { "action": "install-registry", "source": "watermelon-ui", "ref": "pricing-table, comparison-table", "gate": "free", "note": "官方命令 npx shadcn@latest add https://registry.watermelon.sh/r/<name>.json；可用官方只读 MCP https://mcp.watermelon.sh/mcp 检索" },
+    { "action": "reference-layout", "source": "tailark", "ref": "pricing-section", "gate": "manual", "note": "参考 Tailark 定价区块结构；Tailark 无独立 skill，按 shadcn skill/MCP 文档可选免费 @tailark-oss（npx shadcn@latest add @tailark-oss/<name>）；付费 @tailark 需确认" },
+    { "action": "scaffold", "ref": "app/(marketing)/pricing/page.tsx", "gate": "free" },
+    { "action": "map-tokens", "source": "shadcn-ui", "gate": "free", "note": "推荐套餐高亮使用项目 accent token" },
+    { "action": "verify", "gate": "free", "checks": ["contrast", "responsive-375", "keyboard-toggle", "screenshot"] }
+  ],
+  "acceptance": ["月付/年付切换可键盘操作", "占位价格已标注", "推荐套餐不遮挡其他列", "移动端纵向堆叠可读", "控件风格出自同一套设计系统"]
+}

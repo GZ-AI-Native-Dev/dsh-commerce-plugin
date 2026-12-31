@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "verifiedAt": "2026-12-31",
+  "sources": [
+    { "id": "gov-uk", "name": "GOV.UK", "url": "https://www.gov.uk/", "kind": "work-publisher" },
+    { "id": "linear", "name": "Linear", "url": "https://linear.app/", "kind": "work-publisher" },
+    { "id": "apple", "name": "Apple", "url": "https://www.apple.com/", "kind": "work-publisher" },
+    { "id": "mdn", "name": "MDN Web Docs", "url": "https://developer.mozilla.org/", "kind": "work-publisher" },
+    { "id": "rijksmuseum", "name": "Rijksmuseum", "url": "https://www.rijksmuseum.nl/en", "kind": "work-publisher" },
+    { "id": "github-docs", "name": "GitHub Docs", "url": "https://docs.github.com/", "kind": "work-publisher" },
+    { "id": "rtings", "name": "RTINGS.com", "url": "https://www.rtings.com/", "kind": "work-publisher" }
+  ],
+  "works": [
+    {
+      "id": "shadcn-data-table",
+      "name": "shadcn/ui Data Table",
+      "url": "https://ui.shadcn.com/docs/components/base/data-table",
+      "aliases": ["https://ui.shadcn.com/docs/components/data-table"],
+      "scope": "component", "sourceId": "shadcn-ui", "industry": "admin software",
+      "tasks": ["filtering", "sorting", "selecting rows"],
+      "patterns": ["data table", "column visibility", "pagination"],
+      "capabilityIds": ["data-table-filters"],
+      "curated": true,
+      "summary": "The runnable payments table includes an email filter, sortable columns and a column visibility menu."
+    },
+    {
+      "id": "gov-uk-home",
+      "name": "GOV.UK Home",
+      "url": "https://www.gov.uk/",
+      "scope": "site", "sourceId": "gov-uk", "industry": "public services",
+      "tasks": ["finding a service", "browsing", "navigation"],
+      "patterns": ["global search", "task-based navigation", "category links"],
+      "curated": true,
+      "summary": "The home page provides search and grouped routes into public services and information."
+    },
+    {
+      "id": "heroui-tabs",
+      "name": "HeroUI Tabs",
+      "url": "https://heroui.com/en/docs/react/components/tabs",
+      "scope": "component", "sourceId": "heroui", "industry": "application interfaces",
+      "tasks": ["switching views", "navigation"],
+      "patterns": ["tab navigation", "tab panels"],
+      "curated": true,
+      "summary": "The preview switches between tab panels; the docs show presentation variants."
+    },
+    {
+      "id": "linear-pricing",
+      "name": "Linear Pricing",
+      "url": "https://linear.app/pricing",
+      "scope": "site", "sourceId": "linear", "industry": "software project management",
+      "tasks": ["comparison", "choosing a plan"],
+      "patterns": ["pricing cards", "feature comparison", "subscription plans"],
+      "capabilityIds": ["pricing-table"], "styleIds": ["saas-linear-clean"],
+      "curated": true,
+      "summary": "Linear presents Free through Enterprise plans with price and feature information."
+    },
+    {
+      "id": "shadcn-command",
+      "name": "shadcn/ui Command",
+      "url": "https://ui.shadcn.com/docs/components/base/command",
+      "aliases": ["https://ui.shadcn.com/docs/components/command"],
+      "scope": "component", "sourceId": "shadcn-ui", "industry": "application interfaces",
+      "tasks": ["navigation", "finding an action", "filtering"],
+      "patterns": ["command palette", "keyboard shortcuts", "grouped results"],
+      "curated": true,
+      "summary": "The command palette preview shows a searchable list with Suggestions and Settings groups."
+    },
+    {
+      "id": "mdn-javascript-guide",
+      "name": "MDN JavaScript Guide",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+      "scope": "site", "sourceId": "mdn", "industry": "developer education",
+      "tasks": ["reading", "learning a language", "navigation"],
+      "patterns": ["technical documentation", "topic hierarchy", "table of contents"],
+      "curated": true,
+      "summary": "The guide links to chapters and uses an In this article navigation area."
+    },
+    {
+      "id": "magic-ui-bento-grid",
+      "name": "Magic UI Bento Grid",
+      "url": "https://magicui.design/docs/components/bento-grid",
+      "scope": "component", "sourceId": "magic-ui", "industry": "product marketing",
+      "tasks": ["showcasing features", "scanning highlights"],
+      "patterns": ["bento grid", "feature cards"],
+      "capabilityIds": ["landing-hero-bento", "marketing-sections"], "styleIds": ["bento-modern", "feature-mosaic"],
+      "curated": true,
+      "summary": "The named demo presents features as cards of different sizes within one grid."
+    },
+    {
+      "id": "apple-iphone-compare",
+      "name": "Apple Compare iPhone Models",
+      "url": "https://www.apple.com/iphone/compare/",
+      "scope": "site", "sourceId": "apple", "industry": "consumer electronics",
+      "tasks": ["comparison", "choosing a product"],
+      "patterns": ["side-by-side comparison", "product selectors", "specification rows"],
+      "curated": true,
+      "summary": "Apple compares selected phone models side by side, aligned by specification."
+    },
+    {
+      "id": "heroui-table-sorting",
+      "name": "HeroUI Table Sorting",
+      "url": "https://heroui.com/en/docs/react/components/table#sorting",
+      "scope": "component", "sourceId": "heroui", "industry": "admin software",
+      "tasks": ["sorting", "scanning records"],
+      "patterns": ["data table", "sortable headers"],
+      "capabilityIds": ["data-table-filters"],
+      "summary": "The Sorting section of the Table docs demonstrates sorting a table by its columns."
+    },
+    {
+      "id": "aceternity-navbar-menu",
+      "name": "Aceternity UI Navbar Menu",
+      "url": "https://ui.aceternity.com/components/navbar-menu",
+      "scope": "component", "sourceId": "aceternity", "industry": "product marketing",
+      "tasks": ["navigation", "browsing product sections"],
+      "patterns": ["navbar", "dropdown menu", "hover interaction"],
+      "capabilityIds": ["marketing-sections", "micro-interactions"],
+      "curated": true,
+      "summary": "The navigation demo opens menus on hover."
+    },
+    {
+      "id": "rijksmuseum-collection",
+      "name": "Rijksmuseum Collection",
+      "url": "https://www.rijksmuseum.nl/en/collection",
+      "scope": "site", "sourceId": "rijksmuseum", "industry": "arts and culture",
+      "tasks": ["browsing", "searching a collection"],
+      "patterns": ["collection search", "category links", "image-led browsing"],
+      "curated": true,
+      "summary": "The museum collection is a searchable, image-led online experience, not a UI reference gallery."
+    },
+    {
+      "id": "github-rest-docs",
+      "name": "GitHub REST API Documentation",
+      "url": "https://docs.github.com/en/rest",
+      "scope": "site", "sourceId": "github-docs", "industry": "developer tools",
+      "tasks": ["reading", "looking up an endpoint", "navigation"],
+      "patterns": ["API reference", "technical documentation", "sidebar navigation"],
+      "summary": "This GitHub Docs section organizes REST API topics in a sidebar and links to guides and endpoint categories."
+    },
+    {
+      "id": "rtings-tv-compare",
+      "name": "RTINGS TV Comparison Tool",
+      "url": "https://www.rtings.com/tv/tools/compare",
+      "scope": "site", "sourceId": "rtings", "industry": "consumer product reviews",
+      "tasks": ["comparison", "researching a purchase"],
+      "patterns": ["side-by-side comparison", "product selectors"],
+      "summary": "The comparison tool lets people select TVs and compare the tested models side by side."
+    },
+    {
+      "id": "gov-uk-search",
+      "name": "GOV.UK Search",
+      "url": "https://www.gov.uk/search/all",
+      "scope": "site", "sourceId": "gov-uk", "industry": "public services",
+      "tasks": ["filtering", "sorting", "finding public information"],
+      "patterns": ["faceted search", "date filters", "topic filters"],
+      "summary": "The actual GOV.UK results page offers date, topic and type filters alongside sort-order controls."
+    },
+    {
+      "id": "linear-product-site",
+      "name": "Linear Product Site",
+      "url": "https://linear.app/",
+      "scope": "site", "sourceId": "linear", "industry": "software project management",
+      "tasks": ["showcasing features", "introducing a product"],
+      "patterns": ["landing page", "product hero", "product marketing"],
+      "capabilityIds": ["landing-hero-bento", "marketing-sections"], "styleIds": ["saas-linear-clean"],
+      "summary": "Linear's official home page introduces the product and links to product areas and pricing."
+    },
+    {
+      "id": "shadcn-accordion",
+      "name": "shadcn/ui Accordion",
+      "url": "https://ui.shadcn.com/docs/components/base/accordion",
+      "scope": "component", "sourceId": "shadcn-ui", "industry": "application interfaces",
+      "tasks": ["reading", "revealing details"],
+      "patterns": ["accordion", "expandable sections"],
+      "capabilityIds": ["faq-footer"],
+      "summary": "The component preview toggles panels to show or hide explanatory text."
+    },
+    {
+      "id": "react-bits-aurora",
+      "name": "React Bits Aurora",
+      "url": "https://reactbits.dev/backgrounds/aurora",
+      "scope": "component", "sourceId": "react-bits", "industry": "product marketing",
+      "tasks": ["creating a visual accent"],
+      "patterns": ["animated background", "aurora effect", "gradient motion"],
+      "capabilityIds": ["background-effects", "component-motion"], "styleIds": ["dark-aurora", "midnight-gradient"],
+      "summary": "A live demo of an animated aurora-style gradient background."
+    }
+  ]
+}
